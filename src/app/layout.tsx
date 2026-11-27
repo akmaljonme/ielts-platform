@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Archivo, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
-const body = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+// Archivo: kenglik o'qi (wdth) bilan — sarlavhalar siqilgan va eng qalin, matn oddiy kenglikda
+const body = Archivo({ variable: "--font-body", subsets: ["latin", "latin-ext"], axes: ["wdth"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 

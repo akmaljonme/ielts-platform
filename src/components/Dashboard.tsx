@@ -75,7 +75,7 @@ export function Dashboard() {
           onDate={(examDate) => setProfile({ ...profile, examDate })}
           daysLeft={daysLeft}
           cta={avg !== null ? { href: "/progress", label: "O'sish grafigi" } : { href: "/reading/mock/rm-1", label: "Reading mock'ni boshlash" }}
-          color="#f2bb05"
+          color="#253031"
         />
         <ActivityCard attempts={attempts} now={now} />
 
@@ -97,7 +97,7 @@ export function Dashboard() {
                   <div className="text-xs text-ink-500">{k === "speaking" ? "Shadowing va mock" : `${mine.length} ta mashq`}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-3xl font-semibold tracking-tighter tabular-nums">{bands[k] !== null ? formatBand(bands[k]!) : "—"}</div>
+                  <div className="text-3xl num">{bands[k] !== null ? formatBand(bands[k]!) : "—"}</div>
                 </div>
               </div>
               <Sparkline values={series} color={SKILL_COLOR[k]} className="mt-4" />

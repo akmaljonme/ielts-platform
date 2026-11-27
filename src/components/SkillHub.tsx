@@ -72,7 +72,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
               <a key={s.n} href={s.anchor} className={cn("group relative block p-5 transition", rec ? "bg-white/60" : "hover:bg-white/40")}>
                 {rec && <span className="chip absolute right-4 top-4 bg-ink-900 text-white">Shundan boshlang</span>}
                 <div className="flex items-center gap-3">
-                  <div className={cn("grid h-11 w-11 place-items-center rounded-full font-display text-lg", complete ? "bg-emerald-500/15 text-emerald-700" : rec ? "bg-ink-900 text-white" : "bg-ink-900/[0.07]")}>
+                  <div className={cn("grid h-11 w-11 place-items-center rounded-full num text-lg", complete ? "bg-emerald-500/15 text-emerald-700" : rec ? "bg-ink-900 text-white" : "bg-ink-900/[0.07]")}>
                     {complete ? <CheckCircle2 className="h-5 w-5" /> : s.n}
                   </div>
                   <div>
@@ -142,7 +142,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
           const pct = b ? Math.round(((b.score ?? 0) / (b.total ?? 1)) * 100) : null;
           return (
             <Link key={u.id} href={`/${skill}/${unitPath}/${u.id}`} className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
-              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full font-display text-xl", accentBg)}>{u.part}</div>
+              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full num text-xl", accentBg)}>{u.part}</div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs text-ink-500">
                   {unitName} {u.part} · {u.count} savol {u.difficulty ? `· ${u.difficulty}` : ""} {!isReading && u.topic ? `· ${u.topic} aksent` : ""}
@@ -178,7 +178,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
                 {bestBand !== null && (
                   <div className="text-right">
                     <div className="text-[11px] text-ink-500">Eng yaxshi</div>
-                    <div className="font-display text-3xl font-semibold">{formatBand(bestBand)}</div>
+                    <div className="num text-3xl font-semibold">{formatBand(bestBand)}</div>
                   </div>
                 )}
               </div>
@@ -204,7 +204,7 @@ function SectionTitle({ id, n, title, desc }: { id: string; n: number; title: st
   return (
     <div id={id} className="mb-4 scroll-mt-24">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 font-display text-sm text-white">{n}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 num text-sm text-white">{n}</span>
         <h2 className="text-3xl">{title}</h2>
       </div>
       <p className="mt-1 text-sm text-ink-600">{desc}</p>

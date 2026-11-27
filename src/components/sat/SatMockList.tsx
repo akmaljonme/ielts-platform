@@ -35,13 +35,13 @@ export function SatMockList({ data }: { data: SatHubData }) {
             <div key={m.id} className="card p-7">
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="font-display text-3xl">{m.title}</div>
+                  <div className="num text-3xl">{m.title}</div>
                   <div className="mt-1 flex items-center gap-1.5 text-sm text-ink-500"><Clock className="h-4 w-4" /> 98 savol · 2 soat 14 daqiqa</div>
                 </div>
                 {best !== null && (
                   <div className="text-right">
                     <div className="text-[11px] text-ink-500">Eng yaxshi</div>
-                    <div className="font-display text-4xl tabular-nums">{best}</div>
+                    <div className="num text-4xl tabular-nums">{best}</div>
                   </div>
                 )}
               </div>

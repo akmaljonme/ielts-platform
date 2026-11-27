@@ -30,11 +30,11 @@ export function ProfilePage() {
             </label>
             <div className="flex gap-6 text-center">
               <div>
-                <div className="text-3xl font-semibold tracking-tighter tabular-nums">{attempts.length}</div>
+                <div className="text-3xl num">{attempts.length}</div>
                 <div className="text-xs text-ink-500">mashq</div>
               </div>
               <div>
-                <div className="text-3xl font-semibold tracking-tighter tabular-nums">{words.length}</div>
+                <div className="text-3xl num">{words.length}</div>
                 <div className="text-xs text-ink-500">so&apos;z</div>
               </div>
             </div>
@@ -62,7 +62,7 @@ export function ProfilePage() {
           <div className="eyebrow text-red-600">SAT</div>
           <h2 className="mt-1.5 text-2xl">Maqsad va sana</h2>
           <div className="mt-5 flex items-baseline justify-between text-sm text-ink-600">
-            Maqsad ball <span className="text-3xl font-semibold tracking-tighter tabular-nums text-ink-900">{sat.target}</span>
+            Maqsad ball <span className="text-3xl num text-ink-900">{sat.target}</span>
           </div>
           <input type="range" min={800} max={1600} step={10} value={sat.target} onChange={(e) => setSat({ ...sat, target: Number(e.target.value) })} className="mt-3 w-full accent-red-500" />
           <div className="flex justify-between text-xs text-ink-500">

@@ -1,10 +1,10 @@
 import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer, TrendingUp } from "lucide-react";
 
 export const SKILLS = {
-  reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-sky-600", bg: "bg-sky-500/15", ring: "ring-sky-200", href: "/reading" },
-  listening: { label: "Listening", uz: "Tinglash", icon: Headphones, color: "text-red-600", bg: "bg-red-500/15", ring: "ring-violet-200", href: "/listening" },
-  writing: { label: "Writing", uz: "Yozish", icon: PenLine, color: "text-amber-700", bg: "bg-amber-500/20", ring: "ring-amber-200", href: "/writing" },
-  speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-ink-900", bg: "bg-ink-900/10", ring: "ring-emerald-200", href: "/speaking" },
+  reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-white", bg: "bg-brand-500", ring: "ring-sky-200", href: "/reading" },
+  listening: { label: "Listening", uz: "Tinglash", icon: Headphones, color: "text-ink-900", bg: "bg-red-500", ring: "ring-violet-200", href: "/listening" },
+  writing: { label: "Writing", uz: "Yozish", icon: PenLine, color: "text-ink-900", bg: "bg-amber-500", ring: "ring-amber-200", href: "/writing" },
+  speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-white", bg: "bg-ink-900", ring: "ring-emerald-200", href: "/speaking" },
 } as const;
 
 export const NAV = [

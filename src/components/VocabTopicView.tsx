@@ -37,7 +37,7 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
         <ArrowLeft className="h-4 w-4" /> Lug&apos;at
       </Link>
       <div className="flex items-center gap-3">
-        <div className="grid h-14 w-14 place-items-center rounded-full bg-brand-500/15 font-display text-2xl text-brand-700">{topic.title[0]}</div>
+        <div className="grid h-14 w-14 place-items-center rounded-full bg-brand-500/15 num text-2xl text-brand-700">{topic.title[0]}</div>
         <div>
           <h1 className="h-section">{topic.title}</h1>
           <div className="text-sm text-ink-500">{topic.titleUz} · {topic.words.length} so&apos;z · barcha bosqichlar ixtiyoriy</div>

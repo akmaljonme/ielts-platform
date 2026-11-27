@@ -53,7 +53,7 @@ export function SatHub({ section, data }: { section: "rw" | "math"; data: SatHub
                 {complete ? <CheckCircle2 className="h-5 w-5" /> : <s.icon className="h-5 w-5" />}
               </div>
               <div className="eyebrow mt-4 text-ink-500">{s.n}-bosqich</div>
-              <div className="font-display text-2xl">{s.title}</div>
+              <div className="num text-2xl">{s.title}</div>
               <p className="mt-1 text-sm text-ink-600">{s.desc}</p>
               <div className="mt-4 flex items-center gap-2">
                 <div className="h-1 flex-1 overflow-hidden rounded-full bg-ink-900/10">
@@ -107,7 +107,7 @@ export function SatHub({ section, data }: { section: "rw" | "math"; data: SatHub
           const b = bestOf(attempts, m.id);
           return (
             <Link key={m.id} href={`/sat/module/${m.id}`} className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
-              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full font-display text-xl", tint)}>{m.index}</div>
+              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full num text-xl", tint)}>{m.index}</div>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{m.title}</div>
                 <div className="flex items-center gap-3 text-xs text-ink-500">

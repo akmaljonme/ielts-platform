@@ -1,4 +1,4 @@
-/** Test ekranlari och mavzuda — haqiqiy imtihon ko'rinishiga yaqin va uzoq o'qish uchun qulay. */
+/** Test ekranlari: kulrang fon, oq bloklar — haqiqiy imtihon kabi sokin. */
 export default function TestLayout({ children }: { children: React.ReactNode }) {
-  return <div className="theme-light">{children}</div>;
+  return <div className="min-h-screen bg-ink-100">{children}</div>;
 }

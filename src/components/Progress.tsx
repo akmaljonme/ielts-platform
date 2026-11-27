@@ -59,7 +59,7 @@ export function Progress() {
         <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-5 sm:divide-x lg:col-span-12">
           {stats.map((s) => (
             <div key={s.label} className="p-5">
-              <div className="text-3xl font-semibold tracking-tighter tabular-nums">{s.value}</div>
+              <div className="text-3xl num">{s.value}</div>
               <div className="mt-1 text-xs text-ink-500">{s.label}</div>
             </div>
           ))}

@@ -64,19 +64,19 @@ Landing'da "Natijalarimiz" bo'limi bor; har bir natijaga sertifikat rasmi birikt
 - Nusxa olish/qo'yish, o'ng tugma, Ctrl+F bloklangan. Lug'at, AI va tekshirish o'chirilgan.
 - Javoblar va izohlar faqat topshirgandan keyin.
 
-## 3. UI/UX va dizayn tizimi
+## 3. UI/UX va dizayn tizimi — "Plakat"
 
-**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · kulrang `#EBEBEB` · siyoh `#253031`. To'g'ri javob uchun yagona qo'shimcha rang — yashil.
+Uch yo'nalishdan (Daftar, Plakat, Do'stona) **Plakat** tanlangan.
 
-**Uslub — sokin, och, tartibli:** och kulrang fon, oq kartalar, 1px chiziq, deyarli sezilmas soya. Gradient, blur, nur dog'lari va stok fotolar yo'q. Rang faqat ma'no bildiradi: ko'k — interaktiv, yashil — to'g'ri, qizil — xato va urg'u, sariq — belgilash.
+**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · kulrang `#EBEBEB` · siyoh `#253031`. Ranglar katta maydon sifatida ishlatiladi. To'g'ri javob uchun yagona qo'shimcha rang — yashil.
 
-**Shriftlar:** Geist (interfeys va sarlavhalar), Geist Mono (raqam va taymerlar), Source Serif 4 (passage matni).
+**Uslub:** yirik yumaloq rang bloklari; chiziq, soya va gradient yo'q. Sahifa foni kulrang, bloklar oq, urg'u bloklari to'liq rangda (qizil bosh blok, siyoh yon panel, sariq AI Ustoz).
 
-**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz, profil); telefonda yuqorida almashtirgich, pastda menyu. Bosh sahifa: slayder, imkoniyatlar ro'yxati, ikki imtihon kartasi, metodika zinapoyasi, natijalar lifti, tariflar, savol-javob.
+**Shrift:** Archivo. Sarlavhalar va yirik raqamlar — eng qalin, siqilgan, bosh harflarda (`.display`, `.num`); matn — oddiy kenglikda. O'qiladigan matn (passage) — Source Serif 4, sarlavhasi oddiy yozuvda (`.plain-heading`).
 
-**Harakat minimal:** slayd elementlarining yumshoq paydo bo'lishi, natijalar ustunlarining sekin harakati, hover. `prefers-reduced-motion` hisobga olingan.
+**Bosh sahifa:** rangli slayder (har slayd — alohida rang maydoni, yon tomondan "artib" ochiladi) + IELTS / SAT / imtihon rejimi bloklari; imkoniyatlar; ikki imtihon bloki; metodika — ko'tarilib boruvchi uch rangli pog'ona; natijalar — siyoh blok ichida "lift"; tariflar; savol-javob; sariq yakuniy blok.
 
-**Sifat nazorati:** har bir sahifa 1440px va 390px kenglikda tekshiriladi, shu jumladan gorizontal toshib chiqish avtomatik tekshiruvi bilan.
+**Sifat nazorati:** har bir sahifa 1440px va 390px kenglikda tekshiriladi, gorizontal toshib chiqish avtomatik tekshiruvi bilan. Tarkib ko'rinishi animatsiyaga bog'liq emas (paydo bo'lish animatsiyasi sababli blok yashirinib qolmaydi).
 
 Barcha tokenlar `src/app/globals.css` da.
 

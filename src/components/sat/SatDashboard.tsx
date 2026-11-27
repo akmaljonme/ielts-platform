@@ -54,9 +54,9 @@ export function SatDashboard({ data }: { data: SatHubData }) {
   ];
 
   const sections = [
-    { key: "rw", href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, tint: "bg-brand-50 text-brand-600", color: "#1098f7", score: lastRw, sub: `${data.drills.filter((d) => d.section === "rw").length} ko'nikma · 2 modul`, values: series("rw") },
-    { key: "math", href: "/sat/math", label: "Math", icon: Sigma, tint: "bg-red-50 text-red-600", color: "#fe5e41", score: lastMath, sub: `${data.drills.filter((d) => d.section === "math").length} ko'nikma · 2 modul`, values: series("math") },
-    { key: "mock", href: "/sat/mock", label: "To'liq mock", icon: Timer, tint: "bg-amber-100 text-amber-700", color: "#b98b00", score: lastMock?.satScore ?? null, sub: "98 savol · 2 soat 14 daqiqa", values: [...attempts.filter((a) => a.satScore)].reverse().map((a) => a.satScore!) },
+    { key: "rw", href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, tint: "bg-brand-500 text-white", color: "#1098f7", score: lastRw, sub: `${data.drills.filter((d) => d.section === "rw").length} ko'nikma · 2 modul`, values: series("rw") },
+    { key: "math", href: "/sat/math", label: "Math", icon: Sigma, tint: "bg-red-500 text-ink-900", color: "#fe5e41", score: lastMath, sub: `${data.drills.filter((d) => d.section === "math").length} ko'nikma · 2 modul`, values: series("math") },
+    { key: "mock", href: "/sat/mock", label: "To'liq mock", icon: Timer, tint: "bg-amber-500 text-ink-900", color: "#b98b00", score: lastMock?.satScore ?? null, sub: "98 savol · 2 soat 14 daqiqa", values: [...attempts.filter((a) => a.satScore)].reverse().map((a) => a.satScore!) },
   ];
 
   return (
@@ -77,7 +77,7 @@ export function SatDashboard({ data }: { data: SatHubData }) {
           onDate={(examDate) => setProfile({ ...profile, examDate })}
           daysLeft={daysLeft}
           cta={lastMock ? { href: "/progress", label: "O'sish grafigi" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
-          color="#1098f7"
+          color="#253031"
         />
         <ActivityCard attempts={attempts} now={now} />
 
@@ -94,7 +94,7 @@ export function SatDashboard({ data }: { data: SatHubData }) {
                 <div className="text-lg font-semibold">{s.label}</div>
                 <div className="text-xs text-ink-500">{s.sub}</div>
               </div>
-              <div className="text-3xl font-semibold tracking-tighter tabular-nums">{s.score ?? "—"}</div>
+              <div className="text-3xl num">{s.score ?? "—"}</div>
             </div>
             <Sparkline values={s.values} color={s.color} className="mt-4" />
           </Link>

@@ -200,7 +200,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
           </div>
           <h1 className="mt-4 text-3xl">Tanaffus</h1>
           <p className="mt-2 text-sm text-ink-600">Reading and Writing bo&apos;limi tugadi. Math bo&apos;limi oldidan 10 daqiqa dam oling.</p>
-          <div className="my-6 font-display text-6xl tabular-nums">{fmtTime(left)}</div>
+          <div className="my-6 num text-6xl tabular-nums">{fmtTime(left)}</div>
           <button onClick={() => startModule(mi + 1)} className="btn-primary w-full py-3">
             Math bo&apos;limini boshlash <ArrowRight className="h-4 w-4" />
           </button>
@@ -828,10 +828,10 @@ function Summary({
         <div className="text-center">
           <div className="eyebrow text-ink-500">{cfg.title}</div>
           {isDrill ? (
-            <div className="mt-2 font-display text-7xl">{result.score}<span className="text-3xl text-ink-400">/{total}</span></div>
+            <div className="mt-2 num text-7xl">{result.score}<span className="text-3xl text-ink-400">/{total}</span></div>
           ) : (
             <>
-              <div className="mt-2 font-display text-7xl tabular-nums">{both ? result.total : (result.rw ?? result.math)}</div>
+              <div className="mt-2 num text-7xl tabular-nums">{both ? result.total : (result.rw ?? result.math)}</div>
               <div className="text-sm text-ink-500">Taxminiy ball {both ? "(400–1600)" : "(200–800)"} · {result.score}/{total} to&apos;g&apos;ri</div>
             </>
           )}
@@ -847,7 +847,7 @@ function Summary({
             ).map(([label, score, s]) => (
               <div key={label} className="rounded-2xl bg-ink-900/[0.05] p-3 text-center">
                 <div className="text-[11px] text-ink-500">{label}</div>
-                <div className="font-display text-3xl tabular-nums">{score}</div>
+                <div className="num text-3xl tabular-nums">{score}</div>
                 <div className="text-[11px] text-ink-500">{s.c}/{s.t}</div>
               </div>
             ))}

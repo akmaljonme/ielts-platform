@@ -2,7 +2,7 @@ import { cn, fmtDate } from "@/lib/utils";
 
 /** Progress halqasi. value va max bir xil birlikda. */
 export function Ring({
-  value, max, min = 0, size = 168, stroke = 12, color = "#f2bb05", children, markAt,
+  value, max, min = 0, size = 168, stroke = 12, color = "#f2bb05", track = "#ebebeb", children, markAt,
 }: {
   value: number | null;
   max: number;
@@ -10,6 +10,8 @@ export function Ring({
   size?: number;
   stroke?: number;
   color?: string;
+  /** Halqa izi rangi (rangli fon ustida boshqacha bo'ladi) */
+  track?: string;
   children?: React.ReactNode;
   /** Maqsad belgisi (shu qiymatda kichik nuqta) */
   markAt?: number;
@@ -21,7 +23,7 @@ export function Ring({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eff0f0" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -77,7 +79,7 @@ export function Sparkline({ values, color = "#253031", height = 36, className }:
 }
 
 /** Faollik xaritasi: oxirgi N hafta, har katak — bir kun. */
-export function Heatmap({ counts, weeks = 16, now }: { counts: Record<string, number>; weeks?: number; now: number }) {
+export function Heatmap({ counts, weeks = 16, now, dark }: { counts: Record<string, number>; weeks?: number; now: number; dark?: boolean }) {
   if (!now) return <div className="h-[104px]" />;
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
@@ -96,10 +98,13 @@ export function Heatmap({ counts, weeks = 16, now }: { counts: Record<string, nu
     }
     cols.push(col);
   }
-  const shade = (n: number) => (n === 0 ? "#eff0f0" : n === 1 ? "#a1dcbe" : n === 2 ? "#3fb885" : "#17855d");
+  const shade = (n: number) =>
+    dark
+      ? n === 0 ? "rgba(255,255,255,0.1)" : n === 1 ? "rgba(242,187,5,0.45)" : n === 2 ? "rgba(242,187,5,0.75)" : "#f2bb05"
+      : n === 0 ? "#ebebeb" : n === 1 ? "#9edcbc" : n === 2 ? "#3db884" : "#17855d";
   return (
     <div className="flex gap-[5px]">
-      <div className="mr-1 flex flex-col justify-between py-0.5 text-[10px] text-ink-500">
+      <div className={cn("mr-1 flex flex-col justify-between py-0.5 text-[10px]", dark ? "text-white/50" : "text-ink-500")}>
         <span>Du</span>
         <span>Pa</span>
         <span>Ya</span>

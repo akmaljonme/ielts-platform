@@ -280,7 +280,7 @@ export function TestRunner(cfg: RunnerConfig) {
               {!isListening && (
                 <>
                   <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-reading">{part.label}</div>
-                  <h2 className="mb-5 text-4xl leading-tight text-ink-900">{part.title}</h2>
+                  <h2 className="plain-heading mb-5 text-3xl text-ink-900">{part.title}</h2>
                 </>
               )}
               {phase === "review" && part.videoUrl && (
@@ -648,7 +648,7 @@ function Summary({
         <div className="mt-3 text-sm text-ink-500">{cfg.title}</div>
         {cfg.isMock ? (
           <>
-            <div className="mt-1 font-display text-7xl font-semibold tracking-tight text-ink-900">{formatBand(result.band)}</div>
+            <div className="mt-1 num text-7xl num text-ink-900">{formatBand(result.band)}</div>
             <div className="text-sm text-ink-500">Taxminiy band · {result.score}/{total} to&apos;g&apos;ri</div>
           </>
         ) : (

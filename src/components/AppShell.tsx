@@ -18,14 +18,17 @@ export function useExam(): [Exam, (e: Exam) => void] {
   return [exam, setStored];
 }
 
-function ExamSwitch({ exam, onSwitch }: { exam: Exam; onSwitch: (e: Exam) => void }) {
+function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) => void; dark?: boolean }) {
   return (
-    <div className="grid grid-cols-2 rounded-lg bg-ink-100 p-1 text-xs font-semibold">
+    <div className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-ink-100")}>
       {(["ielts", "sat"] as const).map((e) => (
         <button
           key={e}
           onClick={() => onSwitch(e)}
-          className={cn("rounded-md px-4 py-1.5 uppercase tracking-wide transition", exam === e ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}
+          className={cn(
+            "rounded-full px-4 py-1.5 uppercase tracking-wide transition-colors",
+            exam === e ? "bg-amber-500 text-ink-900" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
+          )}
         >
           {e}
         </button>
@@ -48,16 +51,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
   const home = exam === "sat" ? "/sat" : "/dashboard";
   const name = profile.name.trim() || "O'quvchi";
+  const onTutor = path.startsWith("/tutor");
 
   return (
-    <div className="min-h-screen">
-      {/* ---------- Yon panel (kompyuter) ---------- */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-ink-200 bg-white p-4 lg:flex">
-        <div className="px-2 pb-5 pt-1">
-          <Logo href={home} />
+    <div className="min-h-screen bg-ink-100">
+      {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
+      <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[28px] bg-ink-900 p-4 text-white lg:flex">
+        <div className="px-2 pb-5 pt-2">
+          <Logo href={home} invert />
         </div>
-        <ExamSwitch exam={exam} onSwitch={switchTo} />
-        <nav className="mt-5 flex flex-col gap-0.5">
+        <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+        <nav className="mt-5 flex flex-col gap-1">
           {nav.map((n) => {
             const on = active(n);
             return (
@@ -65,11 +69,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  on ? "bg-ink-100 text-ink-900" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900",
+                  "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors",
+                  on ? "bg-white text-ink-900" : "text-white/70 hover:bg-white/10 hover:text-white",
                 )}
               >
-                <n.icon className={cn("h-[18px] w-[18px]", on ? "text-ink-900" : "text-ink-400")} />
+                <n.icon className="h-[18px] w-[18px]" />
                 {n.label}
               </Link>
             );
@@ -77,47 +81,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="mt-auto space-y-2">
-          <Link
-            href="/tutor"
-            className={cn(
-              "flex items-center gap-3 rounded-xl border p-3 transition-colors",
-              path.startsWith("/tutor") ? "border-ink-900 bg-ink-900 text-white" : "border-ink-200 bg-ink-50 hover:border-ink-300",
-            )}
-          >
-            <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", path.startsWith("/tutor") ? "bg-white/15" : "bg-amber-300 text-ink-900")}>
+          <Link href="/tutor" className={cn("flex items-center gap-3 rounded-[20px] p-3 transition-colors", onTutor ? "bg-white text-ink-900" : "bg-amber-500 text-ink-900 hover:bg-amber-400")}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
               <MessageSquareText className="h-[18px] w-[18px]" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-semibold">AI Ustoz</span>
-              <span className={cn("block truncate text-xs", path.startsWith("/tutor") ? "text-white/70" : "text-ink-500")}>Savolingizni so&apos;rang</span>
+              <span className="block text-sm font-bold">AI Ustoz</span>
+              <span className="block truncate text-xs font-medium opacity-70">Savolingizni so&apos;rang</span>
             </span>
           </Link>
-          <Link href="/profile" className={cn("flex items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-ink-50", path.startsWith("/profile") && "bg-ink-100")}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-900 text-sm font-semibold uppercase text-white">{name[0]}</span>
+          <Link href="/profile" className={cn("flex items-center gap-3 rounded-full p-1.5 pr-4 transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">{name[0]}</span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-medium">{name}</span>
-              <span className="block text-xs text-ink-500">Profil</span>
+              <span className="block truncate text-sm font-semibold">{name}</span>
+              <span className="block text-xs text-white/50">Profil</span>
             </span>
           </Link>
         </div>
       </aside>
 
       {/* ---------- Yuqori panel (telefon) ---------- */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink-200 bg-white px-4 lg:hidden">
-        <Logo href={home} />
-        <ExamSwitch exam={exam} onSwitch={switchTo} />
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink-900 px-4 lg:hidden">
+        <Logo href={home} invert />
+        <ExamSwitch exam={exam} onSwitch={switchTo} dark />
       </header>
 
-      <main className="pb-24 lg:pb-10 lg:pl-60">{children}</main>
+      <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>
 
       {/* ---------- Pastki navigatsiya (telefon) ---------- */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-ink-200 bg-white px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav className="fixed inset-x-2 bottom-2 z-30 flex rounded-full bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
         {all.map((n) => {
           const on = active(n);
           return (
-            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("flex flex-1 flex-col items-center gap-0.5 py-2.5", on ? "text-ink-900" : "text-ink-400")}>
-              <n.icon className="h-5 w-5" strokeWidth={on ? 2.4 : 1.8} />
-              <span className={cn("h-1 w-1 rounded-full", on ? "bg-red-500" : "bg-transparent")} />
+            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-10 flex-1 place-items-center rounded-full transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/60")}>
+              <n.icon className="h-5 w-5" />
             </Link>
           );
         })}
@@ -128,11 +125,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: string; title: string; desc?: string; children?: React.ReactNode; image?: string; imageAlt?: string }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-2 text-ink-500">{eyebrow}</div>}
-        <h1 className="h-section">{title}</h1>
-        {desc && <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-ink-600">{desc}</p>}
+        {eyebrow && <div className="eyebrow mb-2 text-red-600">{eyebrow}</div>}
+        <h1 className="text-5xl sm:text-6xl">{title}</h1>
+        {desc && <p className="mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-ink-600">{desc}</p>}
       </div>
       {children}
     </div>
@@ -140,5 +137,5 @@ export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: strin
 }
 
 export function Container({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn("mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10", className)}>{children}</div>;
+  return <div className={cn("mx-auto max-w-6xl px-3 py-5 sm:px-6 sm:py-8", className)}>{children}</div>;
 }

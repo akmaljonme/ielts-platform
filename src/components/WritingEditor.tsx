@@ -165,7 +165,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
             <div className="card grid place-items-center p-6 text-center">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">Taxminiy band</div>
-                <div className="my-1 font-display text-7xl font-semibold tracking-tight text-ink-900">{formatBand(fb.overall)}</div>
+                <div className="my-1 num text-7xl num text-ink-900">{formatBand(fb.overall)}</div>
                 <div className="text-xs text-ink-400">AI bahosi — rasmiy natija emas</div>
               </div>
             </div>

@@ -31,46 +31,39 @@ export function HeroScore({
 }) {
   const gap = score !== null ? target - score : null;
   return (
-    <div className="card relative overflow-hidden p-6 sm:p-8 lg:col-span-8">
-      <span className="orb -left-24 -top-28 h-80 w-80 bg-brand-500/70" />
-      <span className="orb -bottom-32 right-10 h-80 w-80 bg-red-500/60" />
-      <span className="orb right-1/3 top-1/2 h-48 w-48 bg-amber-500/35" />
-      <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+    <div className="rounded-[28px] bg-red-500 p-6 text-ink-900 sm:p-9 lg:col-span-8">
+      <div className="flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="eyebrow text-ink-500">{eyebrow}</div>
-          <h1 className="mt-3 text-4xl leading-[1.02] sm:text-5xl">{headline}</h1>
-          <div className="mt-6 flex flex-wrap gap-2 text-sm">
-            <label className="flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-3.5 py-2">
-              <Target className="h-4 w-4 text-ink-500" />
-              <span className="text-ink-600">Maqsad</span>
-              <select value={target} onChange={(e) => onTarget(Number(e.target.value))} className="bg-transparent font-semibold outline-none">
+          <div className="eyebrow">{eyebrow}</div>
+          <h1 className="mt-3 text-5xl sm:text-6xl">{headline}</h1>
+          <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
+            <label className="flex items-center gap-2 rounded-full bg-white px-4 py-2">
+              <Target className="h-4 w-4" />
+              Maqsad
+              <select value={target} onChange={(e) => onTarget(Number(e.target.value))} className="bg-transparent font-bold outline-none">
                 {targets.map((t) => (
                   <option key={t} value={t}>{format(t)}</option>
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-3.5 py-2">
-              <CalendarDays className="h-4 w-4 text-ink-500" />
-              <span className="text-ink-600">Imtihon</span>
-              <input type="date" value={examDate} onChange={(e) => onDate(e.target.value)} className="bg-transparent font-medium outline-none" />
+            <label className="flex items-center gap-2 rounded-full bg-white px-4 py-2">
+              <CalendarDays className="h-4 w-4" />
+              Imtihon
+              <input type="date" value={examDate} onChange={(e) => onDate(e.target.value)} className="bg-transparent font-bold outline-none" />
             </label>
-            {daysLeft !== null && daysLeft >= 0 && <span className="rounded-xl bg-amber-100 px-3.5 py-2 font-semibold text-amber-900">{daysLeft} kun qoldi</span>}
+            {daysLeft !== null && daysLeft >= 0 && <span className="rounded-full bg-ink-900 px-4 py-2 font-bold text-white">{daysLeft} kun qoldi</span>}
           </div>
-          <Link href={cta.href} className="btn-primary mt-6">
+          <Link href={cta.href} className="btn mt-6 bg-ink-900 text-white hover:bg-white hover:text-ink-900">
             {cta.label} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="self-center sm:self-auto">
-          <Ring value={score} min={min} max={max} markAt={target} color={color} size={184} stroke={13}>
-          <div>
-            <div className="text-5xl font-semibold tracking-tighter tabular-nums">{score !== null ? format(score) : "—"}</div>
-            <div className="mt-1 text-[11px] text-ink-600">{scoreLabel}</div>
-            {gap !== null && (
-              <div className={cn("mt-1 text-[11px] font-semibold", gap <= 0 ? "text-emerald-600" : "text-ink-500")}>
-                {gap <= 0 ? "Maqsadga yetdingiz" : `Maqsadgacha ${format(gap)}`}
-              </div>
-            )}
-          </div>
+        <div className="self-center rounded-full bg-white p-3 sm:self-auto">
+          <Ring value={score} min={min} max={max} markAt={target} color={color} size={176} stroke={14}>
+            <div>
+              <div className="num text-6xl">{score !== null ? format(score) : "—"}</div>
+              <div className="mt-1.5 text-[11px] font-semibold text-ink-500">{scoreLabel}</div>
+              {gap !== null && gap <= 0 && <div className="text-[11px] font-bold text-emerald-600">Maqsadga yetdingiz</div>}
+            </div>
           </Ring>
         </div>
       </div>
@@ -83,22 +76,22 @@ export function ActivityCard({ attempts, now }: { attempts: Attempt[]; now: numb
   const s = streak(attempts, now);
   const week = now ? attempts.filter((a) => now - a.at < 7 * 86400000).length : 0;
   return (
-    <div className="card flex flex-col justify-between p-6 lg:col-span-4">
+    <div className="flex flex-col justify-between rounded-[28px] bg-ink-900 p-6 text-white lg:col-span-4">
       <div className="flex items-start justify-between">
         <div>
-          <div className="eyebrow text-ink-500">Faollik</div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-5xl font-semibold tracking-tighter tabular-nums">{s}</span>
-            <span className="text-sm text-ink-600">kun ketma-ket</span>
+          <div className="eyebrow text-amber-400">Faollik</div>
+          <div className="mt-2 flex items-end gap-2">
+            <span className="num text-7xl">{s}</span>
+            <span className="pb-1 text-sm font-semibold text-white/70">kun ketma-ket</span>
           </div>
         </div>
-        <span className={cn("grid h-11 w-11 place-items-center rounded-2xl", s > 0 ? "bg-red-50 text-red-600" : "bg-ink-100 text-ink-400")}>
+        <span className={cn("grid h-11 w-11 place-items-center rounded-full", s > 0 ? "bg-red-500 text-ink-900" : "bg-white/10 text-white/50")}>
           <Flame className="h-5 w-5" />
         </span>
       </div>
       <div className="mt-5">
-        <Heatmap counts={dailyCounts(attempts)} now={now} />
-        <div className="mt-3 flex justify-between text-xs text-ink-500">
+        <Heatmap counts={dailyCounts(attempts)} now={now} dark />
+        <div className="mt-3 flex justify-between text-xs font-medium text-white/50">
           <span>Oxirgi 16 hafta</span>
           <span>Shu hafta: {week} ta mashq</span>
         </div>
@@ -128,11 +121,11 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-ink-500">Bugungi reja</div>
-          <h2 className="mt-1.5 text-2xl">{count === tasks.length ? "Bugun hammasi bajarildi" : "Bugun nima qilamiz?"}</h2>
+          <div className="eyebrow text-red-600">Bugungi reja</div>
+          <h2 className="mt-1.5 text-3xl">{count === tasks.length ? "Bugun hammasi bajarildi" : "Bugun nima qilamiz?"}</h2>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-semibold tabular-nums">
+          <div className="num text-4xl">
             {count}
             <span className="text-ink-500">/{tasks.length}</span>
           </div>
@@ -145,7 +138,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
         {tasks.map((t) => {
           const done = isDone(t);
           return (
-            <div key={t.id} className={cn("group flex items-center gap-3 rounded-xl border border-ink-200 bg-white p-3 transition hover:border-ink-400", done && "opacity-60")}>
+            <div key={t.id} className={cn("group flex items-center gap-3 rounded-2xl bg-ink-100 p-3 transition-colors hover:bg-ink-200", done && "opacity-60")}>
               <button
                 onClick={() => !t.auto && toggle(t.id)}
                 aria-label={done ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash"}
@@ -157,7 +150,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
                 <div className={cn("truncate text-sm font-medium", done && "line-through")}>{t.title}</div>
                 <div className="truncate text-xs text-ink-500">{t.sub}</div>
               </Link>
-              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-600 transition group-hover:bg-ink-900 group-hover:text-white">
+              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-ink-900 transition-colors group-hover:bg-ink-900 group-hover:text-white">
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
@@ -178,8 +171,8 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-ink-500">Yutuqlar</div>
-          <h2 className="mt-1.5 text-2xl">
+          <div className="eyebrow text-red-600">Yutuqlar</div>
+          <h2 className="mt-1.5 text-3xl">
             {done} <span className="text-ink-500">/ {items.length}</span>
           </h2>
         </div>
@@ -193,13 +186,13 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
         {sorted.map((a) => {
           const Icon = ICONS[a.icon];
           return (
-            <div key={a.id} className={cn("flex items-center gap-3 rounded-2xl border p-3", a.done ? "border-amber-200 bg-amber-50" : "border-ink-200 bg-white")}>
-              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.done ? "bg-amber-400 text-ink-900" : "bg-ink-100 text-ink-400")}>
+            <div key={a.id} className={cn("flex items-center gap-3 rounded-2xl p-3", a.done ? "bg-amber-500" : "bg-ink-100")}>
+              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.done ? "bg-ink-900 text-white" : "bg-white text-ink-400")}>
                 <Icon className="h-[18px] w-[18px]" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{a.title}</div>
-                <div className="truncate text-xs text-ink-500">{a.desc}</div>
+                <div className={cn("truncate text-xs", a.done ? "text-ink-800" : "text-ink-500")}>{a.desc}</div>
                 {!a.done && (
                   <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink-900/10">
                     <div className="h-full rounded-full bg-ink-600" style={{ width: `${a.progress * 100}%` }} />
@@ -218,8 +211,8 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
 export function WeakSpots({ rows, labels, href, className }: { rows: { type: string; pct: number; correct: number; total: number }[]; labels: Record<string, string>; href: (type: string) => string; className?: string }) {
   return (
     <div className={cn("card p-6", className)}>
-      <div className="eyebrow text-ink-500">Tahlil</div>
-      <h2 className="mt-1.5 text-2xl">Zaif joylaringiz</h2>
+      <div className="eyebrow text-red-600">Tahlil</div>
+      <h2 className="mt-1.5 text-3xl">Zaif joylaringiz</h2>
       {rows.length === 0 ? (
         <p className="mt-6 text-sm leading-relaxed text-ink-500">Bir nechta mashq bajarganingizdan so&apos;ng qaysi savol turlarida oqsayotganingiz shu yerda ko&apos;rinadi.</p>
       ) : (
@@ -247,8 +240,8 @@ export function RecentList({ attempts, labelOf, valueOf, className }: { attempts
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-ink-500">Tarix</div>
-          <h2 className="mt-1.5 text-2xl">So&apos;nggi faoliyat</h2>
+          <div className="eyebrow text-red-600">Tarix</div>
+          <h2 className="mt-1.5 text-3xl">So&apos;nggi faoliyat</h2>
         </div>
         <Link href="/progress" className="btn-ghost btn-sm">
           Hammasi <ArrowRight className="h-3.5 w-3.5" />
@@ -266,7 +259,7 @@ export function RecentList({ attempts, labelOf, valueOf, className }: { attempts
                   {labelOf(a)} · {fmtDate(a.at)}
                 </div>
               </div>
-              <span className="rounded-full bg-ink-900/10 px-2.5 py-1 font-mono text-xs font-medium tabular-nums">{valueOf(a)}</span>
+              <span className="rounded-full bg-ink-100 px-3 py-1 text-xs font-bold tabular-nums">{valueOf(a)}</span>
             </div>
           ))}
         </div>
