@@ -283,3 +283,51 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
   .ticker-track, .sticker-ring { animation: none; }
   .lift:hover { transform: none; }
 }
+
+/* ---------- Samolyot + bayroq ---------- */
+.fly-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fly-rig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: left center;
+  will-change: transform;
+  animation: fly-path 54s linear infinite;
+}
+.fly-bob {
+  animation: fly-bob 3.2s ease-in-out infinite;
+}
+.fly-strip {
+  display: block;
+  flex: none;
+  animation: fly-wave 1.1s ease-in-out infinite;
+}
+@keyframes fly-wave {
+  0%, 100% { transform: translateY(calc(var(--a) * -1)); }
+  50% { transform: translateY(var(--a)); }
+}
+@keyframes fly-bob {
+  0%, 100% { transform: translateY(-5px) rotate(-2deg); }
+  50% { transform: translateY(5px) rotate(-3.5deg); }
+}
+/* Uch marta, har safar boshqa balandlikda o'tadi */
+@keyframes fly-path {
+  0% { transform: translate(-340px, 22vh) scale(var(--fly-s, 1)); }
+  30% { transform: translate(100vw, 12vh) scale(var(--fly-s, 1)); }
+  30.01% { transform: translate(-340px, 58vh) scale(var(--fly-s, 1)); }
+  62% { transform: translate(100vw, 46vh) scale(var(--fly-s, 1)); }
+  62.01% { transform: translate(-340px, 82vh) scale(var(--fly-s, 1)); }
+  94%, 100% { transform: translate(100vw, 70vh) scale(var(--fly-s, 1)); }
+}
+@media (max-width: 640px) {
+  .fly-rig { --fly-s: 0.6; animation-duration: 40s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly-layer { display: none; }
+}
