@@ -33,14 +33,14 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
         {wAttempts.length > 0 && (
           <div className="card px-5 py-3 text-center">
             <div className="text-xs text-ink-500">O&apos;rtacha band ({wAttempts.length} esse)</div>
-            <div className="text-2xl font-extrabold text-brand-700">
+            <div className="text-2xl font-semibold text-brand-700">
               {formatBand(Math.round((wAttempts.reduce((s, a) => s + (a.band ?? 0), 0) / wAttempts.length) * 2) / 2)}
             </div>
           </div>
         )}
       </PageHeader>
 
-      <div className="mb-5 inline-flex rounded-xl border border-ink-200 bg-white p-1">
+      <div className="mb-5 inline-flex rounded-full bg-ink-900/[0.07] p-1">
         {([1, 2] as const).map((t) => (
           <button
             key={t}
@@ -48,7 +48,7 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
               setTask(t);
               setType("all");
             }}
-            className={cn("flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition", task === t ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-50")}
+            className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition", task === t ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:bg-ink-50")}
           >
             {t === 1 ? <BarChart3 className="h-4 w-4" /> : <FileText className="h-4 w-4" />} Task {t}
           </button>
@@ -60,7 +60,7 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
           <button
             key={t}
             onClick={() => setType(t)}
-            className={cn("chip border py-1.5 text-sm transition", type === t ? "border-amber-400 bg-amber-50 text-amber-800" : "border-ink-200 bg-white text-ink-600 hover:border-ink-300")}
+            className={cn("chip border py-1.5 text-sm transition", type === t ? "border-amber-400 bg-amber-50 text-amber-800" : "border-white/70 bg-white/50 text-ink-600 hover:bg-white/80")}
           >
             {t === "all" ? "Barcha turlar" : TYPE_LABELS[t] ?? t}
           </button>
@@ -72,7 +72,7 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
           const done = wAttempts.filter((a) => a.refId === p.id);
           const bestBand = done.length ? Math.max(...done.map((d) => d.band ?? 0)) : null;
           return (
-            <Link key={p.id} href={`/writing/${p.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+            <Link key={p.id} href={`/writing/${p.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
               <div className="flex items-center gap-2">
                 <span className="chip bg-amber-50 text-amber-700">{TYPE_LABELS[p.type] ?? p.type}</span>
                 <span className="chip bg-ink-100 text-ink-600">{p.topic}</span>

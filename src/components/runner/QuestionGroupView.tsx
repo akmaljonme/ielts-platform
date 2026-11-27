@@ -29,7 +29,7 @@ export function QuestionGroupView(p: GroupViewProps) {
   const isHeadings = group.type === "matching-headings";
   return (
     <section className="mb-8">
-      <div className="mb-3 rounded-xl bg-ink-100/70 px-4 py-3">
+      <div className="mb-3 rounded-2xl bg-ink-900/[0.06] px-4 py-3">
         <div className="text-sm font-bold text-ink-900">
           Questions {first}
           {last !== first ? `–${last}` : ""}

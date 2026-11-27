@@ -82,13 +82,16 @@ export interface SavedWord {
 
 export interface Attempt {
   id: string;
-  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing";
+  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing" | "sat-drill" | "sat-module" | "sat-mock";
   refId: string;
   title: string;
   mode?: "exam" | "practice";
   score?: number;
   total?: number;
   band?: number;
+  /** SAT: umumiy ball (400–1600) yoki bo'lim balli (200–800) */
+  satScore?: number;
+  satSections?: { rw?: number; math?: number };
   at: number;
   /** Writing uchun: esse matni va baho */
   essay?: string;

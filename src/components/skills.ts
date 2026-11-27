@@ -1,10 +1,10 @@
-import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard } from "lucide-react";
+import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer } from "lucide-react";
 
 export const SKILLS = {
-  reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-ink-900", bg: "bg-sky-500", ring: "ring-sky-200", href: "/reading" },
-  listening: { label: "Listening", uz: "Tinglash", icon: Headphones, color: "text-ink-900", bg: "bg-red-500", ring: "ring-violet-200", href: "/listening" },
-  writing: { label: "Writing", uz: "Yozish", icon: PenLine, color: "text-ink-900", bg: "bg-amber-500", ring: "ring-amber-200", href: "/writing" },
-  speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-white", bg: "bg-ink-900", ring: "ring-emerald-200", href: "/speaking" },
+  reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-sky-600", bg: "bg-sky-500/15", ring: "ring-sky-200", href: "/reading" },
+  listening: { label: "Listening", uz: "Tinglash", icon: Headphones, color: "text-red-600", bg: "bg-red-500/15", ring: "ring-violet-200", href: "/listening" },
+  writing: { label: "Writing", uz: "Yozish", icon: PenLine, color: "text-amber-700", bg: "bg-amber-500/20", ring: "ring-amber-200", href: "/writing" },
+  speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-ink-900", bg: "bg-ink-900/10", ring: "ring-emerald-200", href: "/speaking" },
 } as const;
 
 export const NAV = [
@@ -13,6 +13,15 @@ export const NAV = [
   { href: "/listening", label: "Listening", icon: Headphones },
   { href: "/writing", label: "Writing", icon: PenLine },
   { href: "/speaking", label: "Speaking", icon: Mic },
+  { href: "/vocab", label: "Lug'at", icon: Library },
+  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
+];
+
+export const SAT_NAV = [
+  { href: "/sat", label: "Bosh sahifa", icon: LayoutDashboard, exact: true },
+  { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen },
+  { href: "/sat/math", label: "Math", icon: Sigma },
+  { href: "/sat/mock", label: "Mock test", icon: Timer },
   { href: "/vocab", label: "Lug'at", icon: Library },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
 ];
@@ -31,4 +40,15 @@ export const QUESTION_TYPE_LABELS: Record<string, string> = {
   "note-completion": "Note Completion",
   "table-completion": "Table Completion",
   "map-labelling": "Map Labelling",
+};
+
+export const SAT_DOMAIN_LABELS: Record<string, string> = {
+  "information-ideas": "Information and Ideas",
+  "craft-structure": "Craft and Structure",
+  "expression-ideas": "Expression of Ideas",
+  conventions: "Standard English Conventions",
+  algebra: "Algebra",
+  "advanced-math": "Advanced Math",
+  "data-analysis": "Problem-Solving and Data Analysis",
+  "geometry-trig": "Geometry and Trigonometry",
 };

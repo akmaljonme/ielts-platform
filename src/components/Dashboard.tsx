@@ -67,24 +67,23 @@ export function Dashboard() {
   return (
     <Container>
       <div className="mb-8 grid gap-4 lg:grid-cols-[1fr_auto]">
-        <div className="relative overflow-hidden rounded-2xl border-[1.5px] border-ink-900 bg-ink-900 p-7 text-white">
-          {/* Palitra bloklari — bezak */}
-          <div className="absolute -right-6 -top-6 hidden h-28 w-28 rotate-6 rounded-2xl bg-red-500 sm:block" />
-          <div className="absolute right-20 top-10 hidden h-16 w-16 -rotate-6 rounded-xl bg-amber-500 sm:block" />
-          <div className="absolute -bottom-8 right-8 hidden h-24 w-24 rotate-12 rounded-2xl bg-brand-500 sm:block" />
-          <div className="relative max-w-xl">
-            <div className="eyebrow text-amber-300">Xush kelibsiz{profile.name ? `, ${profile.name}` : ""}</div>
-            <h1 className="mt-2 text-3xl font-extrabold leading-tight sm:text-4xl">
+        <div className="glass-dark relative overflow-hidden rounded-[2rem] p-8 sm:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-red-500/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/25 blur-3xl" />
+          <div className="relative max-w-2xl">
+            <div className="eyebrow text-white/60">IELTS · Xush kelibsiz{profile.name ? `, ${profile.name}` : ""}</div>
+            <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">
               {avg !== null ? (
                 <>
-                  Hozirgi darajangiz: <span className="marker text-ink-900">Band {formatBand(avg)}</span>
+                  Hozirgi darajangiz: <span className="italic text-amber-300">Band {formatBand(avg)}</span>
                 </>
               ) : (
-                <>Darajangizni bilish uchun birinchi testni yeching</>
+                <>Birinchi test — darajangizni ko&apos;rsatadi</>
               )}
             </h1>
-            <div className="mt-4 flex flex-wrap gap-3 text-sm">
-              <label className="flex items-center gap-2 rounded-lg border-[1.5px] border-white/40 px-3 py-2">
+            <div className="mt-6 flex flex-wrap gap-2.5 text-sm">
+              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
                 <Target className="h-4 w-4" /> Maqsad:
                 <select value={profile.target} onChange={(e) => setProfile({ ...profile, target: Number(e.target.value) })} className="bg-transparent font-bold outline-none [&>option]:text-ink-900">
                   {[5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9].map((b) => (
@@ -94,11 +93,11 @@ export function Dashboard() {
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2 rounded-lg border-[1.5px] border-white/40 px-3 py-2">
+              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
                 <CalendarDays className="h-4 w-4" /> Imtihon:
                 <input type="date" value={profile.examDate} onChange={(e) => setProfile({ ...profile, examDate: e.target.value })} className="bg-transparent font-semibold outline-none [color-scheme:dark]" />
               </label>
-              {daysLeft !== null && daysLeft >= 0 && <div className="rounded-lg bg-amber-300 px-3 py-2 font-bold text-ink-900">{daysLeft} kun qoldi</div>}
+              {daysLeft !== null && daysLeft >= 0 && <div className="rounded-full bg-amber-400 px-4 py-2 font-semibold text-ink-900">{daysLeft} kun qoldi</div>}
             </div>
           </div>
         </div>
@@ -117,22 +116,22 @@ export function Dashboard() {
           return (
             <Link key={k} href={s.href} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
               <div className="flex items-center justify-between">
-                <div className={cn("grid h-11 w-11 place-items-center rounded-xl border-[1.5px] border-ink-900", s.bg, s.color)}>
+                <div className={cn("grid h-11 w-11 place-items-center rounded-full", s.bg, s.color)}>
                   <s.icon className="h-5 w-5" />
                 </div>
                 <div className="text-right">
-                  <div className="font-display text-3xl font-extrabold">{b !== null ? formatBand(b) : "—"}</div>
+                  <div className="font-display text-3xl font-semibold">{b !== null ? formatBand(b) : "—"}</div>
                   <div className="text-[11px] text-ink-500">{k === "speaking" ? "yozuvlar bilan" : "oxirgi band"}</div>
                 </div>
               </div>
-              <div className="mt-3 font-bold">{s.label}</div>
+              <div className="mt-4 font-display text-2xl">{s.label}</div>
               <div className="flex items-center justify-between text-xs text-ink-500">
                 <span>{k === "speaking" ? "Shadowing va mock" : `${count} ta mashq bajarilgan`}</span>
                 <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </div>
               {b !== null && (
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-100">
-                  <div className="h-full bg-ink-900" style={{ width: `${Math.min((b / profile.target) * 100, 100)}%` }} />
+                  <div className="h-full rounded-full bg-ink-900" style={{ width: `${Math.min((b / profile.target) * 100, 100)}%` }} />
                 </div>
               )}
             </Link>
@@ -142,30 +141,30 @@ export function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card p-6">
-          <h2 className="mb-1 text-lg font-bold">Bugun nima qilamiz?</h2>
+          <h2 className="mb-1 text-2xl">Bugun nima qilamiz?</h2>
           <p className="mb-4 text-sm text-ink-500">Natijalaringiz asosida tavsiyalar</p>
           <div className="space-y-2">
             {todo.slice(0, 5).map((t) => (
-              <Link key={t.text} href={t.href} className="flex items-center gap-3 rounded-xl border-[1.5px] border-ink-200 p-3 text-sm transition hover:border-ink-900 hover:bg-ink-50">
-                <span className="h-2.5 w-2.5 rounded-sm bg-red-500" />
+              <Link key={t.text} href={t.href} className="flex items-center gap-3 rounded-xl border border-ink-900/10 p-3 text-sm transition hover:bg-white/70">
+                <span className="h-2 w-2 rounded-full bg-red-500" />
                 <span className="flex-1">{t.text}</span>
                 <ArrowRight className="h-4 w-4 text-ink-400" />
               </Link>
             ))}
             {todo.length === 0 && <div className="text-sm text-ink-500">Zo&apos;r! Hozircha barcha tavsiyalar bajarilgan. Mock testni qayta yechib ko&apos;ring.</div>}
           </div>
-          <Link href="/tutor" className="mt-4 flex items-center gap-3 rounded-xl border-[1.5px] border-ink-900 bg-amber-300 p-4 text-sm transition hover:shadow-md">
+          <Link href="/tutor" className="mt-4 flex items-center gap-3 rounded-2xl bg-ink-900 p-4 text-sm text-white transition hover:bg-ink-700">
             <MessageSquareText className="h-5 w-5" />
             <div className="flex-1">
-              <div className="font-bold text-ink-900">AI Ustozdan shaxsiy reja so&apos;rang</div>
-              <div className="text-ink-800">Maqsad va imtihon sanangizga mos haftalik reja</div>
+              <div className="font-semibold">AI Ustozdan shaxsiy reja so&apos;rang</div>
+              <div className="text-white/70">Maqsad va imtihon sanangizga mos haftalik reja</div>
             </div>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
         <div className="card p-6">
-          <h2 className="mb-4 text-lg font-bold">So&apos;nggi faoliyat</h2>
+          <h2 className="mb-4 text-2xl">So&apos;nggi faoliyat</h2>
           {attempts.length === 0 ? (
             <div className="py-8 text-center text-sm text-ink-500">Hali mashq bajarilmagan. Yuqoridagi bo&apos;limlardan birini tanlang.</div>
           ) : (
@@ -198,9 +197,9 @@ export function Dashboard() {
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="card flex items-center gap-3 px-4 py-3 lg:min-w-52">
-      <div className="grid h-9 w-9 place-items-center rounded-lg bg-ink-100">{icon}</div>
+      <div className="grid h-10 w-10 place-items-center rounded-full bg-white/80">{icon}</div>
       <div>
-        <div className="font-display text-2xl font-extrabold leading-none">{value}</div>
+        <div className="font-display text-3xl leading-none">{value}</div>
         <div className="text-[11px] text-ink-500">{label}</div>
       </div>
     </div>

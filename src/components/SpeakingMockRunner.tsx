@@ -163,7 +163,7 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
       <div className="card p-6 sm:p-8">
         <div className="chip bg-teal-50 text-teal-700">{step.label}</div>
         {step.cue ? (
-          <div className="mt-4 rounded-2xl border-2 border-ink-900 bg-amber-50 p-5">
+          <div className="mt-4 rounded-3xl border border-amber-500/40 bg-amber-400/20 p-6">
             <div className="font-serif text-lg font-semibold">{step.cue.cue}</div>
             <div className="mt-2 text-sm text-ink-600">You should say:</div>
             <ul className="mt-1 list-disc space-y-1 pl-5 font-serif">
@@ -184,7 +184,7 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
           )}
           {prep !== null && (
             <div className="text-center">
-              <div className="text-5xl font-extrabold tabular-nums text-amber-500">{prep}</div>
+              <div className="text-5xl font-semibold tabular-nums text-amber-500">{prep}</div>
               <div className="text-sm text-ink-500">Tayyorgarlik vaqti — qoralama qiling</div>
               <button onClick={() => setPrep(0)} className="btn-ghost btn-sm mt-2 hidden">O&apos;tkazib yuborish</button>
             </div>

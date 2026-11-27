@@ -165,7 +165,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
             <div className="card grid place-items-center p-6 text-center">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wide text-ink-500">Taxminiy band</div>
-                <div className="my-1 font-display text-7xl font-extrabold tracking-tight text-ink-900">{formatBand(fb.overall)}</div>
+                <div className="my-1 font-display text-7xl font-semibold tracking-tight text-ink-900">{formatBand(fb.overall)}</div>
                 <div className="text-xs text-ink-400">AI bahosi — rasmiy natija emas</div>
               </div>
             </div>
@@ -181,7 +181,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
                 <div key={k} className="card p-4">
                   <div className="flex items-center justify-between">
                     <div className="text-sm font-semibold">{label}</div>
-                    <div className="text-lg font-extrabold text-ink-900">{formatBand(fb.criteria[k].band)}</div>
+                    <div className="text-lg font-semibold text-ink-900">{formatBand(fb.criteria[k].band)}</div>
                   </div>
                   <div className="my-2 h-1.5 overflow-hidden rounded-full bg-ink-100">
                     <div className="h-full bg-brand-500" style={{ width: `${(fb.criteria[k].band / 9) * 100}%` }} />

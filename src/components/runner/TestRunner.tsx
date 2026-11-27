@@ -189,9 +189,9 @@ export function TestRunner(cfg: RunnerConfig) {
   const twoPane = !isListening || showTranscript;
 
   return (
-    <div className={cn("flex h-screen flex-col bg-ink-50", exam && "no-select")}>
+    <div className={cn("flex h-screen flex-col", exam && "no-select")}>
       {/* ---------- Header ---------- */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b-[1.5px] border-ink-900 bg-white px-3 sm:px-5">
+      <header className="glass m-3 mb-0 flex h-14 shrink-0 items-center gap-3 rounded-full px-4">
         {exam ? (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-red-600">
             <Lock className="h-4 w-4" /> EXAM
@@ -272,15 +272,15 @@ export function TestRunner(cfg: RunnerConfig) {
       )}
 
       {/* ---------- Asosiy qism ---------- */}
-      <div className={cn("grid min-h-0 flex-1", twoPane ? "lg:grid-cols-2" : "grid-cols-1")}>
+      <div className={cn("grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")}>
         {twoPane && (
-          <div ref={leftRef} className="min-h-0 overflow-y-auto border-r border-ink-200 bg-white">
+          <div ref={leftRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/85">
             <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
               {isListening && <ListeningHeader part={part} />}
               {!isListening && (
                 <>
                   <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-reading">{part.label}</div>
-                  <h2 className="mb-5 text-3xl font-extrabold leading-tight text-ink-900">{part.title}</h2>
+                  <h2 className="mb-5 text-4xl leading-tight text-ink-900">{part.title}</h2>
                 </>
               )}
               {phase === "review" && part.videoUrl && (
@@ -313,10 +313,10 @@ export function TestRunner(cfg: RunnerConfig) {
           </div>
         )}
 
-        <div className="min-h-0 overflow-y-auto">
+        <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/60">
           <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
             {isListening && phase === "running" && (
-              <div className="sticky top-0 z-10 -mx-1 mb-5 bg-ink-50 px-1 pb-2 pt-1">
+              <div className="sticky top-0 z-10 -mx-1 mb-5 rounded-2xl bg-white/80 px-1 pb-2 pt-1 backdrop-blur">
                 <ListeningPlayer
                   ref={playerRef}
                   parts={cfg.parts}
@@ -367,7 +367,7 @@ export function TestRunner(cfg: RunnerConfig) {
       </div>
 
       {/* ---------- Navigator (pastki panel, CD-IELTS kabi) ---------- */}
-      <footer className="shrink-0 border-t-[1.5px] border-ink-900 bg-white px-3 py-2">
+      <footer className="glass m-3 mt-0 shrink-0 rounded-3xl px-3 py-2">
         <div className="flex items-center gap-2 overflow-x-auto">
           {cfg.parts.map((p, i) => {
             const qs = partQuestions(p);
@@ -375,7 +375,7 @@ export function TestRunner(cfg: RunnerConfig) {
             const isCur = i === current;
             const canSwitch = !(isListening && exam); // listening exam: audio bo'limni boshqaradi, lekin ko'rish mumkin
             return (
-              <div key={p.id} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1", isCur ? "bg-ink-100" : "")}>
+              <div key={p.id} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1", isCur ? "bg-ink-900/[0.06]" : "")}>
                 <button
                   onClick={() => setCurrent(i)}
                   className={cn("whitespace-nowrap px-1 text-xs font-bold", isCur ? "text-ink-900" : "text-ink-500 hover:text-ink-800")}
@@ -511,7 +511,7 @@ function Intro({
 }) {
   const isListening = cfg.skill === "listening";
   return (
-    <div className="min-h-screen bg-ink-50 px-4 py-10">
+    <div className="min-h-screen px-4 py-10">
       <div className="mx-auto max-w-3xl">
         <Link href={cfg.backHref} className="btn-ghost btn-sm mb-6 -ml-2">
           <ArrowLeft className="h-4 w-4" /> Orqaga
@@ -536,7 +536,7 @@ function Intro({
           </div>
 
           {cfg.strategy && (
-            <div className="mt-6 rounded-2xl border-[1.5px] border-ink-900 bg-brand-50 p-5">
+            <div className="mt-6 rounded-3xl border border-brand-500/20 bg-brand-500/[0.07] p-5">
               <div className="mb-2 flex items-center gap-2 font-bold text-ink-900">
                 <Target className="h-4 w-4" /> Strategiya
               </div>
@@ -602,7 +602,7 @@ function ModeCard({ active, onClick, title, icon, points }: { active: boolean; o
       onClick={onClick}
       className={cn(
         "rounded-2xl border-2 p-4 text-left transition",
-        active ? "border-ink-900 bg-amber-100 shadow-md" : "border-ink-300 bg-white hover:border-ink-900",
+        active ? "border-ink-900 bg-white shadow-md" : "border-ink-900/10 bg-white/40 hover:bg-white/70",
       )}
     >
       <div className={cn("mb-2 flex items-center gap-2 font-semibold", "text-ink-900")}>
@@ -642,17 +642,17 @@ function Summary({
   return (
     <Modal onClose={onClose}>
       <div className="text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-xl border-[1.5px] border-ink-900 bg-amber-300">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-400/40">
           <Trophy className="h-7 w-7" />
         </div>
         <div className="mt-3 text-sm text-ink-500">{cfg.title}</div>
         {cfg.isMock ? (
           <>
-            <div className="mt-1 font-display text-7xl font-extrabold tracking-tight text-ink-900">{formatBand(result.band)}</div>
+            <div className="mt-1 font-display text-7xl font-semibold tracking-tight text-ink-900">{formatBand(result.band)}</div>
             <div className="text-sm text-ink-500">Taxminiy band · {result.score}/{total} to&apos;g&apos;ri</div>
           </>
         ) : (
-          <div className="mt-1 text-4xl font-extrabold text-ink-900">
+          <div className="mt-1 text-4xl font-semibold text-ink-900">
             {result.score}/{total} <span className="text-lg font-semibold text-ink-500">({pct}%)</span>
           </div>
         )}

@@ -40,14 +40,14 @@ export function TutorChat({ compact = false }: { compact?: boolean }) {
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && !ai.loading && (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl border-[1.5px] border-ink-900 bg-amber-300">
+            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-amber-400/40">
               <MessageSquareText className="h-6 w-6" />
             </div>
             <div className="font-semibold">Salom! Men sizning AI ustozingizman.</div>
             <p className="mx-auto mt-1 max-w-sm text-sm text-ink-500">IELTS bo&apos;yicha istalgan savolni bering: grammatika, strategiya, esse, speaking...</p>
             <div className={compact ? "mt-4 grid gap-2" : "mt-5 grid gap-2 sm:grid-cols-2"}>
               {STARTERS.map((s) => (
-                <button key={s} onClick={() => send(s)} className="rounded-xl border-[1.5px] border-ink-900 bg-white px-3 py-2 text-left text-sm text-ink-800 hover:bg-amber-100">
+                <button key={s} onClick={() => send(s)} className="rounded-2xl border border-white/70 bg-white/60 px-3.5 py-2.5 text-left text-sm text-ink-800 transition hover:bg-white">
                   {s}
                 </button>
               ))}
@@ -66,7 +66,7 @@ export function TutorChat({ compact = false }: { compact?: boolean }) {
           e.preventDefault();
           send(input);
         }}
-        className="flex items-end gap-2 border-t border-ink-200 bg-white p-3"
+        className="flex items-end gap-2 border-t border-ink-900/10 bg-white/50 p-3"
       >
         {messages.length > 0 && (
           <button type="button" title="Suhbatni tozalash" onClick={() => setMessages([])} className="btn-ghost px-2.5">
@@ -109,10 +109,10 @@ function Bubble({ m }: { m: Msg }) {
     );
   return (
     <div className="flex gap-2.5">
-      <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border-[1.5px] border-ink-900 bg-amber-300">
+      <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-400/50">
         <MessageSquareText className="h-3.5 w-3.5" />
       </div>
-      <div className="max-w-[90%] rounded-2xl rounded-tl-sm border-[1.5px] border-ink-900 bg-white px-4 py-3">
+      <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-white/70 bg-white px-4 py-3">
         <Markdown>{m.content}</Markdown>
       </div>
     </div>

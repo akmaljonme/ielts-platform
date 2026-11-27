@@ -37,7 +37,7 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
         <ArrowLeft className="h-4 w-4" /> Lug&apos;at
       </Link>
       <div className="flex items-center gap-3">
-        <div className="grid h-14 w-14 place-items-center rounded-xl border-[1.5px] border-ink-900 bg-brand-500 font-display text-2xl font-extrabold">{topic.title[0]}</div>
+        <div className="grid h-14 w-14 place-items-center rounded-full bg-brand-500/15 font-display text-2xl text-brand-700">{topic.title[0]}</div>
         <div>
           <h1 className="h-section">{topic.title}</h1>
           <div className="text-sm text-ink-500">{topic.titleUz} · {topic.words.length} so&apos;z · barcha bosqichlar ixtiyoriy</div>
@@ -51,7 +51,7 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
             onClick={() => setStep(s.key)}
             className={cn(
               "flex flex-col items-center gap-1 rounded-2xl border-2 p-3 text-sm font-semibold transition sm:flex-row sm:justify-center sm:gap-2",
-              step === s.key ? "border-ink-900 bg-ink-900 text-white" : "border-ink-300 bg-white text-ink-700 hover:border-ink-900",
+              step === s.key ? "border-ink-900 bg-ink-900 text-white" : "border-white/70 bg-white/50 text-ink-700 hover:bg-white/80",
             )}
           >
             {done.includes(s.key) ? <CheckCircle2 className="h-5 w-5 text-emerald-500" /> : <s.icon className="h-5 w-5" />}

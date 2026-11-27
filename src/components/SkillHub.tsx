@@ -21,7 +21,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
   const isReading = skill === "reading";
   const unitName = isReading ? "Passage" : "Part";
   const unitPath = isReading ? "passages" : "sections";
-  const accentBg = isReading ? "bg-sky-500" : "bg-violet-500";
+  const accentBg = isReading ? "bg-sky-500/15 text-sky-700" : "bg-violet-500/15 text-violet-700";
 
   const drillDone = data.drills.filter((d) => {
     const b = best(attempts, d.id);
@@ -64,15 +64,15 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
 
       {/* Yo'l xaritasi */}
       <div className="card mb-10 overflow-hidden">
-        <div className="grid divide-y-[1.5px] divide-ink-900 md:grid-cols-3 md:divide-x-[1.5px] md:divide-y-0">
+        <div className="grid divide-y divide-ink-900/10 md:grid-cols-3 md:divide-x md:divide-y-0">
           {stages.map((s) => {
             const complete = s.done === s.total && s.total > 0;
             const rec = s.n === recommended;
             return (
-              <a key={s.n} href={s.anchor} className={cn("group relative block p-5 transition", rec ? "bg-amber-300" : "hover:bg-ink-50")}>
+              <a key={s.n} href={s.anchor} className={cn("group relative block p-5 transition", rec ? "bg-white/60" : "hover:bg-white/40")}>
                 {rec && <span className="chip absolute right-4 top-4 bg-ink-900 text-white">Shundan boshlang</span>}
                 <div className="flex items-center gap-3">
-                  <div className={cn("grid h-10 w-10 place-items-center rounded-lg border-[1.5px] border-ink-900 font-display font-extrabold", complete ? "bg-emerald-400" : rec ? "bg-white" : "bg-ink-100")}>
+                  <div className={cn("grid h-11 w-11 place-items-center rounded-full font-display text-lg", complete ? "bg-emerald-500/15 text-emerald-700" : rec ? "bg-ink-900 text-white" : "bg-ink-900/[0.07]")}>
                     {complete ? <CheckCircle2 className="h-5 w-5" /> : s.n}
                   </div>
                   <div>
@@ -82,7 +82,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
                 </div>
                 <p className={cn("mt-2 text-sm", rec ? "text-ink-800" : "text-ink-600")}>{s.desc}</p>
                 <div className="mt-3 flex items-center gap-2">
-                  <div className={cn("h-1.5 flex-1 overflow-hidden rounded-full", rec ? "bg-white" : "bg-ink-200")}>
+                  <div className={cn("h-1.5 flex-1 overflow-hidden rounded-full", "bg-ink-900/10")}>
                     <div className={cn("h-full transition-all", complete ? "bg-emerald-500" : "bg-ink-900")} style={{ width: `${(s.done / Math.max(s.total, 1)) * 100}%` }} />
                   </div>
                   <span className="text-xs font-semibold text-ink-600">
@@ -96,7 +96,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
       </div>
 
       {weakDrill && (
-        <Link href={`/${skill}/types/${weakDrill.id}`} className="mb-10 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm hover:bg-amber-100">
+        <Link href={`/${skill}/types/${weakDrill.id}`} className="mb-10 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-400/25 p-4 text-sm backdrop-blur hover:bg-amber-400/35">
           <MessageSquareText className="h-5 w-5 text-amber-600" />
           <div>
             <b>Zaif joyingiz:</b> {QUESTION_TYPE_LABELS[weak!.t]} — to&apos;g&apos;ri javoblar {Math.round(weak!.pct * 100)}%. Shu turni alohida mashq qiling.
@@ -112,7 +112,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
           const b = best(attempts, d.id);
           const pct = b ? Math.round(((b.score ?? 0) / (b.total ?? 1)) * 100) : null;
           return (
-            <Link key={d.id} href={`/${skill}/types/${d.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+            <Link key={d.id} href={`/${skill}/types/${d.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
               <div className="flex items-start justify-between">
                 <div className="eyebrow text-ink-500">{QUESTION_TYPE_LABELS[d.type] ?? d.type}</div>
                 <Status pct={pct} />
@@ -141,8 +141,8 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
           const b = best(attempts, u.id);
           const pct = b ? Math.round(((b.score ?? 0) / (b.total ?? 1)) * 100) : null;
           return (
-            <Link key={u.id} href={`/${skill}/${unitPath}/${u.id}`} className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-xl border-[1.5px] border-ink-900 font-display text-xl font-extrabold text-ink-900", accentBg)}>{u.part}</div>
+            <Link key={u.id} href={`/${skill}/${unitPath}/${u.id}`} className="card group flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
+              <div className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-full font-display text-xl", accentBg)}>{u.part}</div>
               <div className="min-w-0 flex-1">
                 <div className="text-xs text-ink-500">
                   {unitName} {u.part} · {u.count} savol {u.difficulty ? `· ${u.difficulty}` : ""} {!isReading && u.topic ? `· ${u.topic} aksent` : ""}
@@ -178,7 +178,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
                 {bestBand !== null && (
                   <div className="text-right">
                     <div className="text-[11px] text-ink-500">Eng yaxshi</div>
-                    <div className="font-display text-3xl font-extrabold">{formatBand(bestBand)}</div>
+                    <div className="font-display text-3xl font-semibold">{formatBand(bestBand)}</div>
                   </div>
                 )}
               </div>
@@ -204,8 +204,8 @@ function SectionTitle({ id, n, title, desc }: { id: string; n: number; title: st
   return (
     <div id={id} className="mb-4 scroll-mt-24">
       <div className="flex items-center gap-2">
-        <span className={"grid h-7 w-7 place-items-center rounded-md border-[1.5px] border-ink-900 font-display text-sm font-extrabold " + ["bg-brand-500", "bg-amber-500", "bg-red-500"][n - 1]}>{n}</span>
-        <h2 className="text-2xl font-extrabold">{title}</h2>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 font-display text-sm text-white">{n}</span>
+        <h2 className="text-3xl">{title}</h2>
       </div>
       <p className="mt-1 text-sm text-ink-600">{desc}</p>
     </div>

@@ -33,8 +33,8 @@ export default function Page() {
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-4 bg-amber-300 p-5">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink-900 text-white">
+          <div className="flex items-center gap-4 bg-amber-400/25 p-5">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
               <Video className="h-6 w-6" />
             </div>
             <div>
@@ -53,7 +53,7 @@ export default function Page() {
               {shadowingClips
                 .filter((c) => c.accent === a.key)
                 .map((c) => (
-                  <Link key={c.id} href={`/speaking/shadowing/${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-md">
+                  <Link key={c.id} href={`/speaking/shadowing/${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:bg-white/75">
                     <PlayCircle className="h-9 w-9 shrink-0 text-teal-500" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">{c.title}</div>
@@ -73,7 +73,7 @@ export default function Page() {
       <p className="mb-4 text-sm text-ink-600">Part 1, 2, 3 — haqiqiy imtihon tartibida. Javoblaringiz avtomatik yozib olinadi va saqlanadi.</p>
       <div className="grid gap-3 md:grid-cols-3">
         {speakingMocks.map((m) => (
-          <Link key={m.id} href={`/speaking/mock/${m.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
+          <Link key={m.id} href={`/speaking/mock/${m.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
             <div className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-600">
               <Mic className="h-5 w-5" />
             </div>

@@ -1,6 +1,6 @@
-# IELTS platformasi — reja, arxitektura va biznes model
+# IELTS va SAT platformasi — reja, arxitektura va biznes model
 
-> Holat: **MVP prototip tayyor** (IELTS). SAT — keyingi bosqich.
+> Holat: **MVP prototip tayyor** — IELTS va Digital SAT.
 
 ## 1. Mahsulot g'oyasi
 
@@ -37,19 +37,45 @@ O'zbekistonlik o'quvchilar uchun IELTS'ga **tizimli** tayyorlaydigan platforma. 
 | AI Ustoz | Har qanday savolga javob beradigan chat | ✅ har sahifada |
 | Dashboard | Maqsad band, imtihon sanasi, statistika, tavsiyalar | ✅ |
 
+### SAT moduli
+
+| Qism | Holat |
+|---|---|
+| Reading & Writing: 8 ko'nikma × 5 savol, strategiya bilan | ✅ |
+| Math: 8 ko'nikma × 5 savol (LaTeX formulalar) | ✅ |
+| Modullar: R&W 2 × 27 savol (32 daqiqa), Math 2 × 22 savol (35 daqiqa) | ✅ |
+| To'liq mock: 4 modul, 10 daqiqa tanaffus, taxminiy 400–1600 ball | ✅ 1 ta |
+| Test ekrani: bitta savol bir ekranda, belgilash, variantni chizib tashlash, savollar paneli | ✅ |
+| Math: formulalar varag'i, Desmos kalkulyator (iframe) | ✅ / ⚠️ Desmos shu muhitda tekshirilmagan |
+| Izoh + AI ustoz, yo'nalishlar bo'yicha tahlil | ✅ |
+| Adaptiv ikkinchi modul (haqiqiy SAT'dagi kabi) | ⏳ keyin — har bo'limga 3 ta modul kerak |
+| Grafik va chizmali savollar | ⏳ keyin |
+
+### Natijalarimiz
+
+Landing'da "Natijalarimiz" bo'limi bor. Ma'lumot `src/content/results.ts` da; hozir namuna kartalar turibdi va saytda "Namuna" deb belgilangan.
+
 ### Exam rejimi qoidalari
 - Reading: 60 daqiqa, vaqt tugasa avtomatik topshiriladi. Listening: audio bir marta, to'xtatib bo'lmaydi, har bo'lim oldidan 30 soniya, oxirida 2 daqiqa tekshirish.
 - To'liq ekran; boshqa oynaga o'tish sanaladi va natijada ko'rsatiladi.
 - Nusxa olish/qo'yish, o'ng tugma, Ctrl+F bloklangan. Lug'at, AI va tekshirish o'chirilgan.
 - Javoblar va izohlar faqat topshirgandan keyin.
 
-## 3. UI/UX tamoyillari
+## 3. UI/UX va dizayn tizimi
 
-- **Test ekrani kompyuterdagi IELTS'ga yaqin:** chapda matn, o'ngda savollar, pastda savollar navigatori, tepada taymer. O'quvchi imtihon kuni interfeysga ko'nikkan bo'ladi.
-- **Har bir ko'nikmaning o'z rangi** (Reading — ko'k, Listening — binafsha, Writing — sariq, Speaking — yashil, Lug'at — pushti).
-- **Matn uchun serif shrift** (o'qish qulay), interfeys uchun Inter.
-- **Mobil:** pastki navigatsiya; test ekranida matn tepada, savollar pastda.
-- **Bo'sh holatlar** har doim keyingi qadamni ko'rsatadi.
+**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · qog'oz `#EBEBEB` (fon) · siyoh `#253031` (matn, to'q panellar). To'g'ri javob uchun yagona qo'shimcha rang — sokin yashil.
+
+**Uslub — liquid glass:** fonda palitraning uch rangi yumshoq dog' ko'rinishida; ustida xira shaffof "shisha" panellar (blur, oq nozik hoshiya, ichki yorug'lik chizig'i, yumshoq soya). Navigatsiya — suzuvchi shisha kapsula. Tugmalar — to'liq yumaloq.
+
+**Shriftlar:** sarlavhalar — Fraunces (nafis serif), interfeys — Instrument Sans, passage matni — Source Serif 4.
+
+**Tamoyillar:**
+- IELTS test ekrani kompyuterdagi IELTS'ga, SAT test ekrani Bluebook'ga yaqin. Matn panellari deyarli shaffof emas — o'qish qulay bo'lishi uchun.
+- Rang ma'no bildiradi: yashil — to'g'ri, qizil — xato, sariq — matndagi dalil.
+- Mobil: pastda suzuvchi navigatsiya; test ekranida matn tepada, savollar pastda.
+- Bo'sh holatlar har doim keyingi qadamni ko'rsatadi.
+
+Barcha tokenlar `src/app/globals.css` da.
 
 ## 4. Texnik arxitektura
 
@@ -83,7 +109,7 @@ API kaliti faqat serverda turadi.
 - Speaking uchun AI baho (nutqni matnga o'girish + band).
 - Shaxsiy o'quv reja, eslatmalar (Telegram bot).
 - O'qituvchilar/o'quv markazlari uchun kabinet (guruh natijalari).
-- **SAT moduli** (Digital SAT: adaptiv Math + Reading & Writing).
+- SAT: adaptiv ikkinchi modul, grafik/chizmali savollar, ko'proq mock.
 
 ## 6. Biznes model (taklif — bozorda tekshirish kerak)
 
@@ -110,7 +136,9 @@ bepul tarifda AI limiti shart; `AI_MODEL` orqali arzonroq modelga (masalan, lug'
 
 ## 7. Muhim eslatmalar
 
-- **Mualliflik huquqi — testlar.** Hozirgi barcha matn va savollar original yozilgan. Cambridge IELTS kitoblaridagi testlarni saytga qo'yish mumkin emas (mualliflik huquqi).
+- **Mualliflik huquqi — testlar.** Hozirgi barcha matn va savollar original yozilgan. Cambridge IELTS kitoblari yoki College Board/Bluebook testlarini saytga qo'yish mumkin emas.
+- **SAT bali taxminiy.** Rasmiy shkala har bir test uchun alohida va adaptiv; bu yerda chiziqli taxmin ishlatilgan.
+- **Natijalar bo'limi.** Faqat haqiqiy o'quvchilar natijalarini (ularning roziligi bilan) joylang.
 - **Mualliflik huquqi — aktyor videolari.** Film/intervyu parchalarini saytga yuklash huquqiy xavf tug'diradi. Xavfsizroq yo'l: rasmiy YouTube videosini embed qilish (klip `videoUrl`) yoki o'z spikerlaringiz bilan yozish.
 - **AI bahosi rasmiy emas.** Writing band'i — taxmin; interfeysda shunday yozilgan. Ishga tushirishdan oldin 20–30 ta haqiqiy baholangan esse bilan solishtirib tekshirish kerak.
 - **Band jadvali** rasmiy jadvallarga yaqin, lekin har bir test uchun biroz farq qilishi mumkin.

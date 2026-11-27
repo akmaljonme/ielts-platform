@@ -35,14 +35,14 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
   return (
     <Container>
       <PageHeader eyebrow="Lug'at" title="Lug'at" desc="Reading va Listening'da saqlagan so'zlaringiz hamda IELTS'da eng ko'p uchraydigan mavzular bo'yicha lug'at." />
-      <div className="mb-6 inline-flex rounded-xl border border-ink-200 bg-white p-1">
+      <div className="mb-6 inline-flex rounded-full bg-ink-900/[0.07] p-1">
         {(
           [
             ["topics", "Mavzular bo'yicha", Layers],
             ["mine", `Mening so'zlarim (${words.length})`, BookMarked],
           ] as const
         ).map(([k, label, Icon]) => (
-          <button key={k} onClick={() => setTab(k)} className={cn("flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-50")}>
+          <button key={k} onClick={() => setTab(k)} className={cn("flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition", tab === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:bg-ink-50")}>
             <Icon className="h-4 w-4" /> {label}
           </button>
         ))}
@@ -53,8 +53,8 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
           {topics.map((t, ti) => {
             const done = progress[t.id]?.length ?? 0;
             return (
-              <Link key={t.id} href={`/vocab/${t.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:shadow-md">
-                <div className={cn("grid h-11 w-11 place-items-center rounded-xl border-[1.5px] border-ink-900 font-display text-lg font-extrabold", ["bg-brand-500", "bg-amber-500", "bg-red-500", "bg-white"][ti % 4])}>{String(ti + 1).padStart(2, "0")}</div>
+              <Link key={t.id} href={`/vocab/${t.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
+                <div className={cn("grid h-11 w-11 place-items-center rounded-full font-display text-lg", ["bg-brand-500/15 text-brand-700", "bg-amber-500/25 text-amber-800", "bg-red-500/15 text-red-700", "bg-ink-900/10"][ti % 4])}>{String(ti + 1).padStart(2, "0")}</div>
                 <div className="mt-2 text-lg font-bold">{t.title}</div>
                 <div className="text-sm text-ink-500">{t.titleUz} · {t.count} so&apos;z</div>
                 <div className="mt-4 flex items-center gap-1.5">
