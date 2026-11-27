@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
@@ -129,10 +130,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: string; title: string; desc?: string; children?: React.ReactNode }) {
+export function PageHeader({
+  eyebrow, title, desc, children, image, imageAlt = "",
+}: {
+  eyebrow?: string;
+  title: string;
+  desc?: string;
+  children?: React.ReactNode;
+  /** Sarlavha yonidagi foto (public/images/...) */
+  image?: string;
+  imageAlt?: string;
+}) {
   return (
-    <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
         {eyebrow && (
           <div className="eyebrow mb-3 flex items-center gap-2 text-ink-500">
             <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -143,6 +154,12 @@ export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: strin
         {desc && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-600">{desc}</p>}
       </div>
       {children}
+      {image && (
+        <div className="relative hidden h-36 w-64 shrink-0 rotate-2 overflow-hidden rounded-[24px] border border-ink-900/15 shadow-xl transition duration-500 hover:rotate-0 lg:block">
+          <Image src={image} alt={imageAlt} fill sizes="256px" className="object-cover" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/45 to-transparent" />
+        </div>
+      )}
     </div>
   );
 }

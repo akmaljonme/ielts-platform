@@ -45,6 +45,13 @@ export function HeroSlider({ slides }: { slides: { key: string; label: string; n
         if (e.key === "ArrowRight") go(i + 1);
         if (e.key === "ArrowLeft") go(i - 1);
       }}
+      onPointerMove={(e) => {
+        // Parallaks: kursorning markazdan og'ishi (-1..1)
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      }}
       onPointerDown={(e) => (startX.current = e.clientX)}
       onPointerUp={(e) => {
         if (startX.current === null) return;
@@ -65,8 +72,8 @@ export function HeroSlider({ slides }: { slides: { key: string; label: string; n
             aria-hidden={k !== i}
             inert={k !== i}
             className={cn(
-              "col-start-1 row-start-1 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
-              k === i ? "translate-x-0 opacity-100" : k < i ? "pointer-events-none -translate-x-16 opacity-0" : "pointer-events-none translate-x-16 opacity-0",
+              "slide col-start-1 row-start-1 transition-[opacity,transform,filter] duration-500 ease-out",
+              k === i ? "is-active opacity-100" : "pointer-events-none scale-[0.97] opacity-0 blur-sm",
             )}
           >
             {s.node}

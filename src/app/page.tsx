@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Check, Flag, Headphones, Lock, MessageSquareText, Mic, PenLine, Sigma, Timer, Trophy } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -181,7 +182,10 @@ export default function Landing() {
           {/* Speaking + lug'at */}
           <Bento className="md:col-span-3" orb="bg-red-500/55" orbPos="-right-12 -top-16 h-52 w-52">
             <BentoHead icon={Mic} title="Speaking va lug'at" sub="Shadowing, mock yozuvlari va bir bosishda saqlanadigan so'zlar." />
-            <div className="mt-6 flex h-14 items-end gap-[5px]">
+            <div className="relative mt-5 h-28 overflow-hidden rounded-2xl border border-ink-900/10">
+              <Image src="/images/headphones.jpg" alt="Quloqchin" fill sizes="480px" className="object-cover object-[50%_60%]" />
+            </div>
+            <div className="mt-4 flex h-10 items-end gap-[5px]">
               {[30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 75, 40, 88, 58, 32, 66, 92, 48, 72, 38, 84, 54, 28, 62].map((h, i) => (
                 <span key={i} className="flex-1 rounded-full bg-ink-900/70" style={{ height: `${h}%`, opacity: 0.35 + (h / 100) * 0.65 }} />
               ))}
@@ -195,6 +199,8 @@ export default function Landing() {
         </Reveal>
       </section>
 
+      <PhotoStrip />
+
       {/* ---------- Imtihonlar ---------- */}
       <section id="exams" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
         <SectionHead eyebrow="Ikki imtihon" title="Bitta akkaunt, ikki yo'nalish" />
@@ -204,6 +210,8 @@ export default function Landing() {
             sub="Academic · band 1–9"
             href="/dashboard"
             orb="bg-brand-500/75"
+            photo="/images/library.jpg"
+            alt="Kutubxonada birga ishlayotgan talabalar"
             items={[
               [BookOpen, "Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"],
               [Headphones, "Listening", "4 bo'lim, skript va har bir javobning joyi"],
@@ -216,6 +224,8 @@ export default function Landing() {
             sub="Digital · 400–1600 ball"
             href="/sat"
             orb="bg-red-500/70"
+            photo="/images/writing.jpg"
+            alt="Test yozayotgan o'quvchi"
             items={[
               [BookOpen, "Reading & Writing", "8 ko'nikma bo'yicha mashq, 27 savolli modullar"],
               [Sigma, "Math", "Algebra'dan trigonometriyagacha, formulalar varag'i"],
@@ -321,9 +331,27 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ---------- Savol-javob ---------- */}
+      <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-16 sm:px-6">
+        <SectionHead eyebrow="Savol-javob" title="Ko'p so'raladigan savollar" center />
+        <Reveal delay={80} className="mt-10 space-y-3">
+          {FAQ.map(([q, a]) => (
+            <details key={q} className="card group overflow-hidden px-6 [&[open]]:bg-ink-900/[0.04]">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                {q}
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900/10 text-lg leading-none transition duration-300 group-open:rotate-45">+</span>
+              </summary>
+              <p className="pb-6 pr-10 leading-relaxed text-ink-600">{a}</p>
+            </details>
+          ))}
+        </Reveal>
+      </section>
+
       {/* ---------- Yakuniy chaqiriq ---------- */}
       <section className="mx-auto max-w-6xl px-4 pb-6 pt-10 sm:px-6">
         <div className="glass relative overflow-hidden rounded-[36px] px-6 py-16 text-center sm:py-20">
+          <Image src="/images/classroom.jpg" alt="" fill sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover opacity-35" />
+          <div className="absolute inset-0 bg-linear-to-b from-black/50 via-black/30 to-black/70" />
           <span className="orb -left-20 top-0 h-80 w-80 bg-brand-500/70" />
           <span className="orb -right-16 bottom-0 h-80 w-80 bg-red-500/65" />
           <span className="orb left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 bg-amber-500/45" />
@@ -348,7 +376,7 @@ export default function Landing() {
           <p className="mt-3 max-w-sm text-sm text-ink-500">{BRAND.tagline}</p>
         </div>
         <p className="max-w-md text-xs leading-relaxed text-ink-400">
-          IELTS — British Council, IDP va Cambridge&apos;ning; SAT — College Board&apos;ning ro&apos;yxatdan o&apos;tgan savdo belgisi. Platforma ular bilan bog&apos;liq emas.
+          IELTS — British Council, IDP va Cambridge&apos;ning; SAT — College Board&apos;ning ro&apos;yxatdan o&apos;tgan savdo belgisi. Platforma ular bilan bog&apos;liq emas. Fotolar: Unsplash.
         </p>
       </footer>
     </div>
@@ -384,16 +412,17 @@ function Slide({
   secondary: { href: string; label: string };
   visual: React.ReactNode;
 }) {
+  const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
   return (
-    <div className="grid items-center gap-12 px-1 lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid items-center gap-12 px-1 lg:grid-cols-[1fr_1.05fr]">
       <div>
-        <div className="glass mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-ink-700">
+        <div className="anim glass mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-ink-700" style={i(0)}>
           <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
           {badge}
         </div>
-        <h1 className="text-[clamp(2.75rem,6.6vw,5.25rem)] leading-[0.97]">{title}</h1>
-        <p className="mt-9 max-w-md text-lg leading-relaxed text-ink-600">{text}</p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
+        <h1 className="anim text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.97]" style={i(1)}>{title}</h1>
+        <p className="anim mt-9 max-w-md text-lg leading-relaxed text-ink-600" style={i(2)}>{text}</p>
+        <div className="anim mt-8 flex flex-wrap items-center gap-3" style={i(3)}>
           <Link href={primary.href} className="btn-primary px-7 py-3.5 text-base">
             {primary.label} <ArrowRight className="h-4 w-4" />
           </Link>
@@ -402,7 +431,26 @@ function Slide({
           </Link>
         </div>
       </div>
-      <div className="relative mx-auto h-[440px] w-full max-w-[520px]">{visual}</div>
+      <div className="relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[480px]">{visual}</div>
+    </div>
+  );
+}
+
+/** Slayd fotosi: yumaloq ramka, ochilish animatsiyasi, pastdan qoraytirish. */
+function Photo({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
+  return (
+    <div className="anim anim-clip par absolute inset-0 overflow-hidden rounded-[32px] border border-ink-900/15 shadow-2xl" style={{ "--i": 1, "--depth": "-8px" } as React.CSSProperties}>
+      <Image src={src} alt={alt} fill priority={priority} sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
+      <div className="photo-shade absolute inset-0" />
+    </div>
+  );
+}
+
+/** Foto ustida suzuvchi shisha qatlam. */
+function Layer({ children, className, from = "left", order, depth = 18, float }: { children: React.ReactNode; className: string; from?: "left" | "right" | "zoom" | "up"; order: number; depth?: number; float?: boolean }) {
+  return (
+    <div className={`anim ${from === "up" ? "" : `anim-${from}`} par absolute ${className}`} style={{ "--i": order, "--depth": `${depth}px` } as React.CSSProperties}>
+      <div className={float ? "animate-float" : ""}>{children}</div>
     </div>
   );
 }
@@ -416,7 +464,7 @@ function WindowBar({ label, time }: { label: string; time: string }) {
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
       </div>
       <span className="font-mono text-xs text-ink-600">{label}</span>
-      <span className="rounded-full bg-black/30 px-2.5 py-1 font-mono text-xs">{time}</span>
+      <span className="rounded-full bg-black/40 px-2.5 py-1 font-mono text-xs">{time}</span>
     </div>
   );
 }
@@ -424,12 +472,12 @@ function WindowBar({ label, time }: { label: string; time: string }) {
 function MathQuestion() {
   return (
     <>
-      <div className="mt-5 text-[17px] leading-relaxed">
+      <div className="mt-4 text-base leading-relaxed">
         <MathText>{"If $2x^2 - 8x + 6 = 0$, what is the sum of the solutions?"}</MathText>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+      <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
         {["2", "3", "4", "6"].map((v, i) => (
-          <div key={v} className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 ${i === 2 ? "border-emerald-500/70 bg-emerald-500/20" : "border-ink-900/10 bg-black/20"}`}>
+          <div key={v} className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2 ${i === 2 ? "border-emerald-500/70 bg-emerald-500/25" : "border-ink-900/10 bg-black/30"}`}>
             <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${i === 2 ? "bg-emerald-500 text-white" : "border border-ink-900/25"}`}>
               {i === 2 ? <Check className="h-3.5 w-3.5" /> : "ABCD"[i]}
             </span>
@@ -444,28 +492,32 @@ function MathQuestion() {
 function VisualMain() {
   return (
     <>
-      <span className="orb left-0 top-6 h-60 w-60 bg-brand-500/80" />
-      <span className="orb bottom-0 right-0 h-60 w-60 bg-red-500/75" />
-      <span className="orb left-1/3 top-1/2 h-40 w-40 bg-amber-500/70" />
-      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
-        <WindowBar label="SAT · Math · 14 / 22" time="21:08" />
-        <MathQuestion />
-      </div>
-      <div className="glass animate-float absolute bottom-12 left-0 w-[78%] rounded-[24px] p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white">
-            <MessageSquareText className="h-3.5 w-3.5" />
-          </span>
-          AI Ustoz
+      <span className="orb -left-10 top-10 h-60 w-60 bg-brand-500/70" />
+      <span className="orb -right-8 bottom-0 h-60 w-60 bg-red-500/65" />
+      <Photo src="/images/group.jpg" alt="Birga dars qilayotgan o'quvchilar" priority />
+      <Layer className="-left-3 bottom-8 w-[62%] sm:-left-10" from="left" order={3} float>
+        <div className="glass rounded-[24px] p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white">
+              <MessageSquareText className="h-3.5 w-3.5" />
+            </span>
+            AI Ustoz
+          </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink-800">Zid ma&apos;lumot bo&apos;lsa — FALSE, umuman aytilmagan bo&apos;lsa — NOT GIVEN.</p>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-ink-800">
-          Viyet teoremasi: ildizlar yig&apos;indisi <MathText>{"$-\\frac{b}{a} = \\frac{8}{2} = 4$"}</MathText>. Tenglamani yechish shart emas.
-        </p>
-      </div>
-      <div className="glass absolute bottom-0 right-0 rounded-[24px] px-5 py-4 text-center">
-        <div className="eyebrow text-ink-500">IELTS band</div>
-        <div className="mt-1 text-5xl font-semibold tracking-tighter">7.5</div>
-      </div>
+      </Layer>
+      <Layer className="-right-3 top-8 sm:-right-6" from="right" order={4} depth={26}>
+        <div className="glass rounded-[22px] px-5 py-4 text-center">
+          <div className="eyebrow text-ink-600">IELTS band</div>
+          <div className="mt-1 text-5xl font-semibold tracking-tighter">7.5</div>
+        </div>
+      </Layer>
+      <Layer className="-right-2 bottom-24 sm:-right-8" from="zoom" order={5} depth={32}>
+        <div className="glass rounded-[22px] px-5 py-3 text-center">
+          <div className="eyebrow text-ink-600">SAT</div>
+          <div className="text-3xl font-semibold tracking-tighter">1480</div>
+        </div>
+      </Layer>
     </>
   );
 }
@@ -473,37 +525,36 @@ function VisualMain() {
 function VisualIelts() {
   return (
     <>
-      <span className="orb -left-4 top-0 h-72 w-72 bg-brand-500/85" />
-      <span className="orb bottom-0 right-4 h-52 w-52 bg-amber-500/60" />
-      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
-        <WindowBar label="IELTS · Reading · Passage 1" time="59:42" />
-        <p className="mt-5 font-serif text-[15px] leading-[1.8] text-ink-800">
-          Over the past two decades, flat roofs in many large cities have been converted into gardens.{" "}
-          <mark className="evidence">
-            <sup className="mr-1 rounded bg-amber-500 px-1 font-sans text-[10px] font-bold">1</sup>
-            Some are purely decorative, but a growing number are used to grow vegetables.
-          </mark>
-        </p>
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-900/10 pt-4 text-sm">
-          <span className="text-ink-700">All rooftop gardens are created to grow food.</span>
-          <span className="chip ml-auto bg-emerald-500 py-1 text-white">
-            <Check className="h-3 w-3" /> FALSE
-          </span>
-        </div>
-      </div>
-      <div className="glass animate-float absolute bottom-0 left-2 right-2 grid grid-cols-4 gap-2 rounded-[24px] p-4 text-center sm:left-10 sm:right-10">
-        {[
-          ["L", "7.5"],
-          ["R", "8.0"],
-          ["W", "6.5"],
-          ["S", "7.0"],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <div className="text-[11px] text-ink-500">{k}</div>
-            <div className="text-2xl font-semibold tracking-tighter">{v}</div>
+      <span className="orb -left-8 top-0 h-72 w-72 bg-brand-500/75" />
+      <Photo src="/images/reading.jpg" alt="Ochiq kitoblar" />
+      <Layer className="-left-3 top-8 w-[86%] sm:-left-10" from="left" order={3}>
+        <div className="glass rounded-[24px] p-5">
+          <WindowBar label="IELTS · Reading" time="59:42" />
+          <p className="mt-4 font-serif text-[15px] leading-[1.75] text-ink-800">
+            Flat roofs in many large cities have been converted into gardens.{" "}
+            <mark className="evidence">
+              <sup className="mr-1 rounded bg-amber-500 px-1 font-sans text-[10px] font-bold">1</sup>
+              Some are purely decorative, but a growing number are used to grow vegetables.
+            </mark>
+          </p>
+          <div className="mt-3 flex items-center gap-2 border-t border-ink-900/10 pt-3 text-sm">
+            <span className="text-ink-700">All rooftop gardens are created to grow food.</span>
+            <span className="chip ml-auto shrink-0 bg-emerald-500 py-1 text-white">
+              <Check className="h-3 w-3" /> FALSE
+            </span>
           </div>
-        ))}
-      </div>
+        </div>
+      </Layer>
+      <Layer className="-right-2 bottom-6 left-8 sm:-right-6 sm:left-24" from="right" order={4} depth={26} float>
+        <div className="glass grid grid-cols-4 gap-2 rounded-[22px] p-4 text-center">
+          {[["L", "7.5"], ["R", "8.0"], ["W", "6.5"], ["S", "7.0"]].map(([k, v]) => (
+            <div key={k}>
+              <div className="text-[11px] text-ink-600">{k}</div>
+              <div className="text-2xl font-semibold tracking-tighter">{v}</div>
+            </div>
+          ))}
+        </div>
+      </Layer>
     </>
   );
 }
@@ -511,28 +562,32 @@ function VisualIelts() {
 function VisualSat() {
   return (
     <>
-      <span className="orb right-0 top-0 h-72 w-72 bg-red-500/80" />
-      <span className="orb bottom-0 left-4 h-52 w-52 bg-brand-500/65" />
-      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
-        <WindowBar label="SAT · Math · Module 1" time="21:08" />
-        <MathQuestion />
-      </div>
-      <div className="glass animate-float absolute bottom-0 left-2 right-2 flex items-center justify-between rounded-[24px] px-6 py-4 sm:left-8 sm:right-8">
-        <div>
-          <div className="eyebrow text-ink-500">Taxminiy ball</div>
-          <div className="text-5xl font-semibold tracking-tighter">1480</div>
+      <span className="orb -right-8 top-0 h-72 w-72 bg-red-500/75" />
+      <Photo src="/images/math.jpg" alt="Matematik tenglamalar" />
+      <Layer className="-right-3 top-8 w-[84%] sm:-right-8" from="right" order={3}>
+        <div className="glass rounded-[24px] p-5">
+          <WindowBar label="SAT · Math · Module 1" time="21:08" />
+          <MathQuestion />
         </div>
-        <div className="flex gap-5 text-center">
+      </Layer>
+      <Layer className="-left-3 bottom-6 right-10 sm:-left-8 sm:right-24" from="left" order={4} depth={26} float>
+        <div className="glass flex items-center justify-between rounded-[22px] px-5 py-4">
           <div>
-            <div className="text-[11px] text-ink-500">R&amp;W</div>
-            <div className="text-xl font-semibold">700</div>
+            <div className="eyebrow text-ink-600">Taxminiy ball</div>
+            <div className="text-4xl font-semibold tracking-tighter">1480</div>
           </div>
-          <div>
-            <div className="text-[11px] text-ink-500">Math</div>
-            <div className="text-xl font-semibold">780</div>
+          <div className="flex gap-5 text-center">
+            <div>
+              <div className="text-[11px] text-ink-600">R&amp;W</div>
+              <div className="text-xl font-semibold">700</div>
+            </div>
+            <div>
+              <div className="text-[11px] text-ink-600">Math</div>
+              <div className="text-xl font-semibold">780</div>
+            </div>
           </div>
         </div>
-      </div>
+      </Layer>
     </>
   );
 }
@@ -540,35 +595,37 @@ function VisualSat() {
 function VisualTutor() {
   return (
     <>
-      <span className="orb left-6 top-4 h-64 w-64 bg-amber-500/70" />
-      <span className="orb bottom-0 right-0 h-64 w-64 bg-brand-500/75" />
-      <div className="glass absolute inset-0 flex flex-col rounded-[28px] p-5 sm:inset-x-4">
-        <div className="flex items-center gap-2.5 border-b border-ink-900/10 pb-4">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-amber-500 text-white">
-            <MessageSquareText className="h-4 w-4" />
-          </span>
-          <div>
-            <div className="text-sm font-semibold">AI Ustoz</div>
-            <div className="flex items-center gap-1.5 text-xs text-ink-500">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Onlayn
-            </div>
-          </div>
-        </div>
-        <div className="mt-4 flex-1 space-y-3 text-sm">
-          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink-900 px-3.5 py-2 text-white">Nega javob NOT GIVEN emas?</div>
-          <div className="w-fit max-w-[92%] rounded-2xl rounded-bl-md border border-ink-900/10 bg-black/25 px-3.5 py-2.5 leading-relaxed text-ink-800">
-            Matnda aniq zid ma&apos;lumot bor: <b>&quot;some are purely decorative&quot;</b>. Zid bo&apos;lsa — FALSE. Umuman aytilmagan bo&apos;lsa — NOT GIVEN.
-          </div>
-          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink-900 px-3.5 py-2 text-white">7.0 uchun 6 haftalik reja tuzib ber</div>
-          <div className="w-fit rounded-2xl rounded-bl-md border border-ink-900/10 bg-black/25 px-3.5 py-2.5 text-ink-800">
-            <span className="inline-flex gap-1">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600 [animation-delay:120ms]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600 [animation-delay:240ms]" />
+      <span className="orb left-0 top-6 h-64 w-64 bg-amber-500/65" />
+      <span className="orb -right-6 bottom-0 h-64 w-64 bg-brand-500/65" />
+      <Photo src="/images/focus.jpg" alt="Noutbuk oldida o'qiyotgan o'quvchi" />
+      <Layer className="-right-3 top-10 max-w-[70%] sm:-right-8" from="right" order={3}>
+        <div className="rounded-2xl rounded-br-md bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-xl">Nega javob NOT GIVEN emas?</div>
+      </Layer>
+      <Layer className="-left-3 top-28 w-[80%] sm:-left-10" from="left" order={4} depth={24}>
+        <div className="glass rounded-[22px] rounded-bl-md p-4">
+          <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white">
+              <MessageSquareText className="h-3.5 w-3.5" />
             </span>
+            AI Ustoz
           </div>
+          <p className="mt-2 text-sm leading-relaxed text-ink-800">
+            Matnda aniq zid ma&apos;lumot bor: <b>&quot;some are purely decorative&quot;</b>. Zid bo&apos;lsa — FALSE. Umuman aytilmagan bo&apos;lsa — NOT GIVEN.
+          </p>
         </div>
-      </div>
+      </Layer>
+      <Layer className="-right-3 bottom-24 max-w-[72%] sm:-right-8" from="right" order={5}>
+        <div className="rounded-2xl rounded-br-md bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-xl">7.0 uchun 6 haftalik reja tuzib ber</div>
+      </Layer>
+      <Layer className="-left-3 bottom-8 sm:-left-10" from="left" order={6}>
+        <div className="glass rounded-2xl rounded-bl-md px-4 py-3">
+          <span className="inline-flex gap-1">
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-700" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-700 [animation-delay:120ms]" />
+            <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-700 [animation-delay:240ms]" />
+          </span>
+        </div>
+      </Layer>
     </>
   );
 }
@@ -609,27 +666,33 @@ function BentoHead({ icon: Icon, title, sub }: { icon: React.ComponentType<{ cla
 }
 
 function ExamPanel({
-  name, sub, href, orb, items,
+  name, sub, href, orb, photo, alt, items,
 }: {
   name: string;
   sub: string;
   href: string;
   orb: string;
+  photo: string;
+  alt: string;
   items: [React.ComponentType<{ className?: string }>, string, string][];
 }) {
   return (
-    <Link href={href} className="card group relative block overflow-hidden p-8 transition duration-300 hover:-translate-y-1">
-      <span className={`orb -right-20 -top-24 h-80 w-80 transition duration-500 group-hover:scale-110 ${orb}`} />
-      <div className="relative flex items-start justify-between">
-        <div>
-          <div className="text-[5.5rem] font-semibold leading-none tracking-tighter">{name}</div>
-          <div className="mt-3 text-sm text-ink-600">{sub}</div>
+    <Link href={href} className="card group relative block overflow-hidden transition duration-300 hover:-translate-y-1">
+      <div className="relative h-56 overflow-hidden">
+        <Image src={photo} alt={alt} fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+        <div className="photo-shade absolute inset-0" />
+        <span className={`orb -right-20 -top-24 h-72 w-72 opacity-70 ${orb}`} />
+        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-8 pb-5">
+          <div>
+            <div className="text-[5rem] font-semibold leading-none tracking-tighter">{name}</div>
+            <div className="mt-2 text-sm text-ink-700">{sub}</div>
+          </div>
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-900 text-white transition group-hover:rotate-45">
+            <ArrowUpRight className="h-5 w-5" />
+          </span>
         </div>
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-ink-900 text-white transition group-hover:rotate-45">
-          <ArrowUpRight className="h-5 w-5" />
-        </span>
       </div>
-      <div className="relative mt-10 grid gap-x-6 gap-y-5 sm:grid-cols-2">
+      <div className="relative grid gap-x-6 gap-y-5 p-8 pt-6 sm:grid-cols-2">
         {items.map(([Icon, title, desc]) => (
           <div key={title} className="flex gap-3">
             <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ink-600" />
@@ -643,3 +706,36 @@ function ExamPanel({
     </Link>
   );
 }
+
+/** Fotolar lentasi: sekin, to'xtovsiz gorizontal harakat. */
+function PhotoStrip() {
+  const photos: [string, string][] = [
+    ["/images/library.jpg", "Kutubxonada birga ishlayotgan talabalar"],
+    ["/images/writing.jpg", "Qog'ozga yozayotgan qo'l"],
+    ["/images/headphones.jpg", "Sariq fondagi quloqchin"],
+    ["/images/classroom.jpg", "Auditoriyadagi dars"],
+    ["/images/desk.jpg", "Ish stoli: daftar va noutbuk"],
+    ["/images/laptop.jpg", "Noutbukda birga ishlash"],
+  ];
+  return (
+    <div className="photo-marquee relative overflow-hidden py-6" aria-hidden>
+      <div className="photo-track flex w-max gap-4">
+        {[...photos, ...photos].map(([src, alt], i) => (
+          <div key={i} className={`relative h-48 w-72 shrink-0 overflow-hidden rounded-[24px] border border-ink-900/15 sm:h-56 sm:w-80 ${i % 2 ? "translate-y-4" : ""}`}>
+            <Image src={src} alt={alt} fill sizes="320px" className="object-cover" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const FAQ: [string, string][] = [
+  ["Platformadan foydalanish uchun ro'yxatdan o'tish kerakmi?", "Hozircha yo'q. Mashqlar va mock testlarni darhol boshlash mumkin; natijalaringiz shu brauzerda saqlanadi. Akkaunt orqali saqlash keyingi bosqichda qo'shiladi."],
+  ["Testlar haqiqiy imtihon savollarimi?", "Yo'q. Barcha matn va savollar platforma uchun maxsus yozilgan, lekin formati, savol turlari va vaqt tartibi haqiqiy IELTS va Digital SAT'ga mos."],
+  ["Ball qanday hisoblanadi?", "IELTS Reading va Listening'da to'g'ri javoblar soni band'ga aylantiriladi. Writing'da AI to'rt mezon bo'yicha taxminiy band beradi. SAT bali ham taxminiy: rasmiy shkala adaptiv va har bir test uchun alohida."],
+  ["AI ustoz nima qila oladi?", "Javob nega to'g'ri yoki xato ekanini matndagi dalil bilan tushuntiradi, Math'ni qadamma-qadam yechadi, esseni baholaydi, notanish so'zni kontekstda tarjima qiladi va o'quv reja tuzadi."],
+  ["Imtihon rejimi mashq rejimidan nimasi bilan farq qiladi?", "Imtihon rejimida taymer bor, vaqt tugasa test o'zi topshiriladi, javoblar faqat oxirida ko'rinadi, lug'at va AI yordami o'chirilgan. Mashq rejimida har bir javobni darhol tekshirish mumkin."],
+];
+

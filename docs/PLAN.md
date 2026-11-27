@@ -56,7 +56,7 @@ O'zbekistonlik o'quvchilar uchun IELTS'ga **tizimli** tayyorlaydigan platforma. 
 
 ### Natijalarimiz
 
-Landing'da "Natijalarimiz" bo'limi bor. Ma'lumot `src/content/results.ts` da; hozir namuna kartalar turibdi va saytda "Namuna" deb belgilangan.
+Landing'da "Natijalarimiz" bo'limi bor; har bir natijaga sertifikat rasmi biriktirish mumkin (bosilganda kattalashadi). Ma'lumot `src/content/results.ts` da; hozir namuna kartalar turibdi va saytda "Namuna" deb belgilangan.
 
 ### Exam rejimi qoidalari
 - Reading: 60 daqiqa, vaqt tugasa avtomatik topshiriladi. Listening: audio bir marta, to'xtatib bo'lmaydi, har bo'lim oldidan 30 soniya, oxirida 2 daqiqa tekshirish.
@@ -149,7 +149,8 @@ bepul tarifda AI limiti shart; `AI_MODEL` orqali arzonroq modelga (masalan, lug'
 
 - **Mualliflik huquqi — testlar.** Hozirgi barcha matn va savollar original yozilgan. Cambridge IELTS kitoblari yoki College Board/Bluebook testlarini saytga qo'yish mumkin emas.
 - **SAT bali taxminiy.** Rasmiy shkala har bir test uchun alohida va adaptiv; bu yerda chiziqli taxmin ishlatilgan.
-- **Natijalar bo'limi.** Faqat haqiqiy o'quvchilar natijalarini (ularning roziligi bilan) joylang.
+- **Natijalar bo'limi.** Faqat haqiqiy o'quvchilar natijalarini (ularning roziligi bilan) joylang. Sertifikat rasmlarida shaxsiy ma'lumotlarni yoping.
+- **Fotolar** Unsplash'dan olingan stok rasmlar — ulardagi odamlar o'quv markazingizga aloqador emas. Imkon bo'lsa o'z o'quvchilaringiz va darslaringiz rasmlari bilan almashtiring.
 - **Mualliflik huquqi — aktyor videolari.** Film/intervyu parchalarini saytga yuklash huquqiy xavf tug'diradi. Xavfsizroq yo'l: rasmiy YouTube videosini embed qilish (klip `videoUrl`) yoki o'z spikerlaringiz bilan yozish.
 - **AI bahosi rasmiy emas.** Writing band'i — taxmin; interfeysda shunday yozilgan. Ishga tushirishdan oldin 20–30 ta haqiqiy baholangan esse bilan solishtirib tekshirish kerak.
 - **Band jadvali** rasmiy jadvallarga yaqin, lekin har bir test uchun biroz farq qilishi mumkin.

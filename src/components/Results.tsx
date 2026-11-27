@@ -1,6 +1,7 @@
 import { results, resultStats, RESULTS_ARE_SAMPLE, type StudentResult } from "@/content/results";
 import { cn } from "@/lib/utils";
 import { Reveal } from "./ui/Reveal";
+import { Certificate } from "./Certificate";
 
 /**
  * "Natijalarimiz" bo'limi — "lift": kartalar ustunlarda to'xtovsiz yuqoriga va pastga yuradi,
@@ -39,7 +40,7 @@ export function Results() {
       )}
 
       {/* Kompyuter: 3 ta lift ustuni. Telefon: bitta ustun, hamma kartalar. */}
-      <div className="mt-10 hidden h-[620px] gap-4 md:grid md:grid-cols-3">
+      <div className="mt-10 hidden h-[720px] gap-4 md:grid md:grid-cols-3">
         {cols.map((col, c) => (
           <Shaft key={c} items={col} down={c === 1} duration={34 + c * 6} />
         ))}
@@ -47,7 +48,7 @@ export function Results() {
       <div className="mt-10 h-[560px] md:hidden">
         <Shaft items={results} duration={48} />
       </div>
-      <p className="mt-4 text-center text-xs text-ink-500">Kartani to&apos;xtatish uchun ustiga kursorni olib boring</p>
+      <p className="mt-4 text-center text-xs text-ink-500">Kartani to&apos;xtatish uchun ustiga kursorni olib boring. Sertifikat rasmini bosib kattalashtirish mumkin.</p>
     </section>
   );
 }
@@ -76,6 +77,11 @@ function ResultCard({ r, hidden }: { r: StudentResult; hidden?: boolean }) {
         <div className="text-6xl font-semibold leading-none tracking-tighter tabular-nums">{r.score}</div>
       </div>
       {r.detail && <div className="relative mt-3 text-sm text-ink-600">{r.detail}</div>}
+      {r.certificate && (
+        <div className="relative">
+          <Certificate src={r.certificate} name={r.name} disabled={hidden} />
+        </div>
+      )}
       {r.quote && <blockquote className="relative mt-4 font-serif text-[15px] italic leading-relaxed text-ink-700">“{r.quote}”</blockquote>}
       <figcaption className="relative mt-6 flex items-center gap-3">
         {r.photo ? (

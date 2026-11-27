@@ -60,6 +60,8 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
         eyebrow={isReading ? "Reading" : "Listening"}
         title={isReading ? "Reading — bosqichma-bosqich" : "Listening — bosqichma-bosqich"}
         desc="Avval savol turlarini o'zlashtiring, keyin alohida bo'limlarni, so'ng to'liq mock testni yeching. Istalgan bosqichdan boshlashingiz mumkin — bu faqat tavsiya."
+        image={isReading ? "/images/reading.jpg" : "/images/headphones.jpg"}
+        imageAlt={isReading ? "Ochiq kitoblar" : "Quloqchin"}
       />
 
       {/* Yo'l xaritasi */}

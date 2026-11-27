@@ -38,6 +38,16 @@ shu ro'yxatga yozing (ism, imtihon, ball, bo'limlar, fikr, rasm), so'ng `RESULTS
 saytdagi "Namuna" yozuvi yo'qoladi. Umumiy raqamlar (masalan "120+ o'quvchi 7.0+ oldi") uchun `resultStats` bor;
 u yerga faqat haqiqiy raqam yozing.
 
+Sertifikat rasmi qo'shish: faylni `public/results/` papkasiga qo'ying va natijaga
+`certificate: "/results/fayl-nomi.jpg"` deb yozing. Kartada kichik ko'rinadi, bosilganda kattalashadi.
+Rasmdagi shaxsiy ma'lumotlarni (pasport raqami, tug'ilgan sana, kandidat raqami) oldindan yoping.
+
+### Fotolar
+
+Saytdagi fotolar `public/images/` papkasida (manba: Unsplash, bepul litsenziya). O'z rasmlaringiz bilan
+almashtirish uchun shu nomdagi faylni ustidan yozing: `group.jpg` (bosh slayd), `reading.jpg`, `math.jpg`,
+`focus.jpg`, `library.jpg`, `writing.jpg`, `headphones.jpg`, `classroom.jpg`, `desk.jpg`, `laptop.jpg`.
+
 ### SAT savollari
 
 Sxema: `src/content/sat/types.ts`. Matematik ifodalar LaTeX'da `$...$` ichida yoziladi
