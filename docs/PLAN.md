@@ -74,7 +74,7 @@ Landing'da "Natijalarimiz" bo'limi bor. Ma'lumot `src/content/results.ts` da; ho
 
 **Harakat:** fon nurlari sekin suzadi, kartalarda kursor ortidan yuradigan yorug'lik, sahifa ochilishida ketma-ket paydo bo'lish, aylantirganda bo'limlar ochilishi. `prefers-reduced-motion` hisobga olingan.
 
-**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz); mobil qurilmada yuqorida almashtirgich, pastda suzuvchi menyu. Bosh sahifa "bento" kompozitsiyada.
+**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz); mobil qurilmada yuqorida almashtirgich, pastda suzuvchi menyu. Bosh sahifa: tepada avtomatik almashadigan slayder (Platforma, IELTS, SAT, AI Ustoz), "bento" bloklar, metodika — ko'tarilib boruvchi zinapoya, natijalar — yuqoriga va pastga yuradigan "lift" ustunlari.
 
 **Shriftlar:** interfeys va sarlavhalar — Geist, raqam va taymerlar — Geist Mono, passage matni — Source Serif 4.
 

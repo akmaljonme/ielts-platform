@@ -387,3 +387,29 @@ body::before { inset: -6%; animation: drift 38s ease-in-out infinite alternate; 
   body::before, .stagger > *, .draw { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ---------- Natijalar "lifti": ustunlar to'xtovsiz yuqoriga / pastga yuradi ---------- */
+@keyframes lift-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes lift-down { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.lift-shaft {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+}
+.lift-track { animation: lift-up var(--dur, 40s) linear infinite; will-change: transform; }
+.lift-track.down { animation-name: lift-down; }
+.lift-shaft:hover .lift-track { animation-play-state: paused; }
+
+/* ---------- Hero slayder ---------- */
+@keyframes slide-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.slide-bar { transform-origin: left; animation: slide-progress var(--dur, 6s) linear both; }
+
+/* ---------- Metodika zinasi: pog'onalar pastdan ko'tariladi ---------- */
+.reveal.rise { transform: translateY(60px); }
+.reveal.rise.in { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lift-track { animation: none; }
+  .lift-shaft { overflow-y: auto; }
+  .slide-bar { animation: none; transform: none; }
+}

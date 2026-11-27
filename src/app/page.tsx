@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Check, Headphones, Lock, MessageSquareText, Mic, PenLine, Sigma, Timer, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Check, Flag, Headphones, Lock, MessageSquareText, Mic, PenLine, Sigma, Timer, Trophy } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { Results } from "@/components/Results";
 import { MathText } from "@/components/sat/MathText";
 import { BRAND } from "@/lib/brand";
 import { Reveal } from "@/components/ui/Reveal";
+import { HeroSlider } from "@/components/HeroSlider";
 import { Spotlight } from "@/components/ui/Spotlight";
 
 export default function Landing() {
@@ -28,104 +29,87 @@ export default function Landing() {
         </div>
       </header>
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-24 pt-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-        <div className="stagger">
-          <div className="glass mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-xs font-medium text-ink-700">
-            <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Yangi</span>
-            IELTS va Digital SAT — bitta platformada
-          </div>
-          <h1 className="text-[clamp(3rem,7.4vw,5.75rem)] leading-[0.95]">
-            Yuqori ball —
-            <br />
-            omad emas,
-            <br />
-            <span className="relative inline-block">
-              tizim.
-              <svg viewBox="0 0 300 20" className="absolute -bottom-2 left-0 w-full" preserveAspectRatio="none" aria-hidden>
-                <path d="M3 14 C 60 2, 120 2, 160 9 S 250 18, 297 6" fill="none" stroke="#F2BB05" strokeWidth="5" strokeLinecap="round" />
-              </svg>
-            </span>
-          </h1>
-          <p className="mt-9 max-w-md text-lg leading-relaxed text-ink-600">
-            Avval savol turlari, keyin bo&apos;limlar, so&apos;ng haqiqiy imtihondek mock. Har bir xatoingizni AI ustoz o&apos;zbekcha tushuntiradi.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/dashboard" className="btn-primary px-7 py-3.5 text-base">
-              IELTS&apos;ni boshlash <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="/sat" className="btn-secondary px-7 py-3.5 text-base">
-              SAT&apos;ni boshlash
-            </Link>
-          </div>
-          <div className="mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sm text-ink-500">
-            {["Ro'yxatdan o'tmasdan sinab ko'ring", "O'zbek tilida izohlar", "Haqiqiy imtihon formati"].map((x) => (
-              <span key={x} className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-600" /> {x}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Mahsulot: qatlam-qatlam shisha oynalar */}
-        <div className="animate-fade-up relative mx-auto h-[520px] w-full max-w-[520px]" style={{ animationDelay: "200ms", animationDuration: "0.8s" }}>
-          <span className="orb left-0 top-10 h-64 w-64 bg-brand-500/80" />
-          <span className="orb bottom-4 right-0 h-64 w-64 bg-red-500/75" />
-          <span className="orb left-1/3 top-1/2 h-44 w-44 bg-amber-500/70" />
-
-          {/* Asosiy oyna — SAT Math savoli */}
-          <div className="glass absolute inset-x-0 top-6 rounded-[28px] p-5 sm:inset-x-4">
-            <div className="flex items-center justify-between">
-              <div className="flex gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-              </div>
-              <span className="font-mono text-xs text-ink-600">SAT · Math · 14 / 22</span>
-              <span className="rounded-full bg-black/30 px-2.5 py-1 font-mono text-xs">21:08</span>
-            </div>
-            <div className="mt-5 text-[17px] leading-relaxed">
-              <MathText>{"If $2x^2 - 8x + 6 = 0$, what is the sum of the solutions?"}</MathText>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              {["2", "3", "4", "6"].map((v, i) => (
-                <div key={v} className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 ${i === 2 ? "border-emerald-500/70 bg-emerald-500/20" : "border-ink-900/10 bg-black/20"}`}>
-                  <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${i === 2 ? "bg-emerald-500 text-white" : "border border-ink-900/25"}`}>
-                    {i === 2 ? <Check className="h-3.5 w-3.5" /> : "ABCD"[i]}
-                  </span>
-                  {v}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* AI ustoz pufagi */}
-          <div className="glass animate-float absolute bottom-16 left-0 w-[78%] rounded-[24px] p-4 sm:-left-6">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
-              <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white">
-                <MessageSquareText className="h-3.5 w-3.5" />
-              </span>
-              AI Ustoz
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-ink-800">
-              Viyet teoremasi: ildizlar yig&apos;indisi <MathText>{"$-\\frac{b}{a} = \\frac{8}{2} = 4$"}</MathText>. Tenglamani yechish shart emas.
-            </p>
-          </div>
-
-          {/* Band kartochkasi */}
-          <div className="glass absolute bottom-0 right-0 rounded-[24px] px-5 py-4 text-center sm:-right-4" style={{ animationDelay: "1.5s" }}>
-            <div className="eyebrow text-ink-500">IELTS band</div>
-            <div className="mt-1 text-5xl font-semibold tracking-tighter">7.5</div>
-            <div className="mt-2 flex gap-1">
-              {[1, 1, 1, 1, 0.5].map((f, i) => (
-                <span key={i} className="h-1 w-5 overflow-hidden rounded-full bg-ink-900/15">
-                  <span className="block h-full rounded-full bg-amber-500" style={{ width: `${f * 100}%` }} />
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ---------- Hero: slayder ---------- */}
+      <HeroSlider
+        slides={[
+          {
+            key: "main",
+            label: "Platforma",
+            node: (
+              <Slide
+                badge="IELTS va Digital SAT — bitta platformada"
+                title={
+                  <>
+                    Yuqori ball —<br />
+                    omad emas, <Underlined>tizim.</Underlined>
+                  </>
+                }
+                text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoingizni AI ustoz o'zbekcha tushuntiradi."
+                primary={{ href: "/dashboard", label: "IELTS'ni boshlash" }}
+                secondary={{ href: "/sat", label: "SAT'ni boshlash" }}
+                visual={<VisualMain />}
+              />
+            ),
+          },
+          {
+            key: "ielts",
+            label: "IELTS",
+            node: (
+              <Slide
+                badge="IELTS Academic · band 1–9"
+                title={
+                  <>
+                    To&apos;rt ko&apos;nikma,<br />
+                    bitta <Underlined color="#1098F7">aniq yo&apos;l.</Underlined>
+                  </>
+                }
+                text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI to'rt mezon bo'yicha baholaydi, Speaking javoblaringiz yozib olinadi."
+                primary={{ href: "/dashboard", label: "IELTS bo'limiga o'tish" }}
+                secondary={{ href: "/reading/mock/rm-1", label: "Reading mock" }}
+                visual={<VisualIelts />}
+              />
+            ),
+          },
+          {
+            key: "sat",
+            label: "SAT",
+            node: (
+              <Slide
+                badge="Digital SAT · 400–1600 ball"
+                title={
+                  <>
+                    Imtihondagidek<br />
+                    <Underlined color="#FE5E41">modullar.</Underlined>
+                  </>
+                }
+                text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam."
+                primary={{ href: "/sat", label: "SAT bo'limiga o'tish" }}
+                secondary={{ href: "/sat/mock", label: "To'liq mock" }}
+                visual={<VisualSat />}
+              />
+            ),
+          },
+          {
+            key: "tutor",
+            label: "AI Ustoz",
+            node: (
+              <Slide
+                badge="24/7 · o'zbek tilida"
+                title={
+                  <>
+                    &quot;Nega meniki xato?&quot;<br />
+                    <Underlined>Javob bor.</Underlined>
+                  </>
+                }
+                text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi."
+                primary={{ href: "/tutor", label: "AI Ustoz bilan suhbat" }}
+                secondary={{ href: "/dashboard", label: "Bepul boshlash" }}
+                visual={<VisualTutor />}
+              />
+            ),
+          },
+        ]}
+      />
 
       {/* ---------- Platforma: bento ---------- */}
       <section id="platform" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
@@ -242,24 +226,55 @@ export default function Landing() {
         </Reveal>
       </section>
 
-      {/* ---------- Metodika: vaqt chizig'i ---------- */}
+      {/* ---------- Metodika: zinapoya ---------- */}
       <section id="method" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
-        <SectionHead eyebrow="Metodika" title="Tasodifiy test emas — uch bosqich" />
-        <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-6">
-          <div className="absolute left-0 right-0 top-6 hidden h-px bg-linear-to-r from-brand-500 via-amber-500 to-red-500 md:block" />
-          {[
-            { n: "01", t: "Savol turlari", d: "Har bir turni strategiyasi bilan alohida mashq qilasiz. Qaysi turda oqsayotganingiz darhol ko'rinadi.", c: "bg-brand-500" },
-            { n: "02", t: "Bo'lim va modullar", d: "Bitta passage, bitta listening bo'limi yoki bitta SAT moduli — har bir javobning izohi bilan.", c: "bg-amber-500" },
-            { n: "03", t: "To'liq mock", d: "Taymer, qat'iy qoidalar, to'liq ekran. Oxirida taxminiy ball va zaif joylar ro'yxati.", c: "bg-red-500" },
-          ].map((s) => (
-            <div key={s.n} className="relative">
-              <div className={`relative grid h-12 w-12 place-items-center rounded-full font-mono text-sm font-semibold text-white shadow-[0_0_0_6px_#141a1b,0_0_30px_rgba(255,255,255,0.15)] ${s.c}`}>{s.n}</div>
-              <h3 className="mt-6 text-2xl">{s.t}</h3>
-              <p className="mt-2 max-w-xs leading-relaxed text-ink-600">{s.d}</p>
-            </div>
+        <SectionHead eyebrow="Metodika" title="Maqsadga pog'onama-pog'ona" />
+
+        {/* Kompyuter: ko'tarilib boruvchi uch pog'ona */}
+        <div className="relative mt-24 hidden items-end md:flex">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.n} delay={i * 160} className={`rise relative flex-1 ${i ? "-ml-px" : ""}`}>
+              {i === STEPS.length - 1 && (
+                <div className="absolute -top-14 right-8 flex items-center gap-2">
+                  <span className="chip bg-amber-500 py-1.5 font-semibold text-white shadow-[0_0_24px_rgba(242,187,5,0.55)]">
+                    <Flag className="h-3.5 w-3.5" /> Maqsad ball
+                  </span>
+                </div>
+              )}
+              <div
+                className={`glass relative overflow-hidden p-7 ${i === 0 ? "rounded-tl-[28px] rounded-bl-[28px]" : ""} ${i === STEPS.length - 1 ? "rounded-r-[28px]" : ""} rounded-tr-[28px]`}
+                style={{ height: 250 + i * 95 }}
+              >
+                <span className={`orb -left-10 -top-16 h-56 w-56 ${s.orb}`} />
+                <div className="relative">
+                  <div className="flex items-center gap-3">
+                    <span className={`grid h-11 w-11 place-items-center rounded-full font-mono text-sm font-semibold text-white ${s.dot}`}>{s.n}</span>
+                    <span className="eyebrow text-ink-500">{i + 1}-pog&apos;ona</span>
+                  </div>
+                  <h3 className="mt-5 text-3xl">{s.t}</h3>
+                  <p className="mt-2 max-w-xs leading-relaxed text-ink-600">{s.d}</p>
+                </div>
+              </div>
+            </Reveal>
           ))}
         </div>
-        <p className="mt-10 text-sm text-ink-500">Istalgan bosqichdan boshlash mumkin — platforma faqat tavsiya beradi.</p>
+
+        {/* Telefon: pastga tushuvchi zina (har pog'ona biroz o'ngga suriladi) */}
+        <div className="mt-10 space-y-3 md:hidden">
+          {STEPS.map((s, i) => (
+            <Reveal key={s.n} delay={i * 120} className="rise" >
+              <div className="glass relative overflow-hidden rounded-[24px] p-6" style={{ marginLeft: i * 18 }}>
+                <span className={`orb -left-10 -top-16 h-44 w-44 ${s.orb}`} />
+                <div className="relative">
+                  <span className={`grid h-10 w-10 place-items-center rounded-full font-mono text-sm font-semibold text-white ${s.dot}`}>{s.n}</span>
+                  <h3 className="mt-4 text-2xl">{s.t}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600">{s.d}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-8 text-sm text-ink-500">Istalgan pog&apos;onadan boshlash mumkin — platforma faqat tavsiya beradi.</p>
       </section>
 
       <Results />
@@ -337,6 +352,224 @@ export default function Landing() {
         </p>
       </footer>
     </div>
+  );
+}
+
+const STEPS = [
+  { n: "01", t: "Savol turlari", d: "Har bir turni strategiyasi bilan alohida mashq qilasiz. Qaysi turda oqsayotganingiz darhol ko'rinadi.", dot: "bg-brand-500", orb: "bg-brand-500/55" },
+  { n: "02", t: "Bo'lim va modullar", d: "Bitta passage, bitta listening bo'limi yoki bitta SAT moduli — har bir javobning izohi bilan.", dot: "bg-amber-500", orb: "bg-amber-500/50" },
+  { n: "03", t: "To'liq mock", d: "Taymer, qat'iy qoidalar, to'liq ekran. Oxirida taxminiy ball va zaif joylar ro'yxati.", dot: "bg-red-500", orb: "bg-red-500/55" },
+];
+
+/* ================= Hero slaydlari ================= */
+
+function Underlined({ children, color = "#F2BB05" }: { children: React.ReactNode; color?: string }) {
+  return (
+    <span className="relative inline-block">
+      {children}
+      <svg viewBox="0 0 300 20" className="absolute -bottom-2 left-0 w-full" preserveAspectRatio="none" aria-hidden>
+        <path d="M3 14 C 60 2, 120 2, 160 9 S 250 18, 297 6" fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
+function Slide({
+  badge, title, text, primary, secondary, visual,
+}: {
+  badge: string;
+  title: React.ReactNode;
+  text: string;
+  primary: { href: string; label: string };
+  secondary: { href: string; label: string };
+  visual: React.ReactNode;
+}) {
+  return (
+    <div className="grid items-center gap-12 px-1 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <div className="glass mb-7 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-medium text-ink-700">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          {badge}
+        </div>
+        <h1 className="text-[clamp(2.75rem,6.6vw,5.25rem)] leading-[0.97]">{title}</h1>
+        <p className="mt-9 max-w-md text-lg leading-relaxed text-ink-600">{text}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Link href={primary.href} className="btn-primary px-7 py-3.5 text-base">
+            {primary.label} <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href={secondary.href} className="btn-secondary px-7 py-3.5 text-base">
+            {secondary.label}
+          </Link>
+        </div>
+      </div>
+      <div className="relative mx-auto h-[440px] w-full max-w-[520px]">{visual}</div>
+    </div>
+  );
+}
+
+function WindowBar({ label, time }: { label: string; time: string }) {
+  return (
+    <div className="flex items-center justify-between">
+      <div className="flex gap-1.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-500" />
+        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+      </div>
+      <span className="font-mono text-xs text-ink-600">{label}</span>
+      <span className="rounded-full bg-black/30 px-2.5 py-1 font-mono text-xs">{time}</span>
+    </div>
+  );
+}
+
+function MathQuestion() {
+  return (
+    <>
+      <div className="mt-5 text-[17px] leading-relaxed">
+        <MathText>{"If $2x^2 - 8x + 6 = 0$, what is the sum of the solutions?"}</MathText>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
+        {["2", "3", "4", "6"].map((v, i) => (
+          <div key={v} className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 ${i === 2 ? "border-emerald-500/70 bg-emerald-500/20" : "border-ink-900/10 bg-black/20"}`}>
+            <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold ${i === 2 ? "bg-emerald-500 text-white" : "border border-ink-900/25"}`}>
+              {i === 2 ? <Check className="h-3.5 w-3.5" /> : "ABCD"[i]}
+            </span>
+            {v}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function VisualMain() {
+  return (
+    <>
+      <span className="orb left-0 top-6 h-60 w-60 bg-brand-500/80" />
+      <span className="orb bottom-0 right-0 h-60 w-60 bg-red-500/75" />
+      <span className="orb left-1/3 top-1/2 h-40 w-40 bg-amber-500/70" />
+      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
+        <WindowBar label="SAT · Math · 14 / 22" time="21:08" />
+        <MathQuestion />
+      </div>
+      <div className="glass animate-float absolute bottom-12 left-0 w-[78%] rounded-[24px] p-4">
+        <div className="flex items-center gap-2 text-xs font-semibold text-amber-600">
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white">
+            <MessageSquareText className="h-3.5 w-3.5" />
+          </span>
+          AI Ustoz
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-ink-800">
+          Viyet teoremasi: ildizlar yig&apos;indisi <MathText>{"$-\\frac{b}{a} = \\frac{8}{2} = 4$"}</MathText>. Tenglamani yechish shart emas.
+        </p>
+      </div>
+      <div className="glass absolute bottom-0 right-0 rounded-[24px] px-5 py-4 text-center">
+        <div className="eyebrow text-ink-500">IELTS band</div>
+        <div className="mt-1 text-5xl font-semibold tracking-tighter">7.5</div>
+      </div>
+    </>
+  );
+}
+
+function VisualIelts() {
+  return (
+    <>
+      <span className="orb -left-4 top-0 h-72 w-72 bg-brand-500/85" />
+      <span className="orb bottom-0 right-4 h-52 w-52 bg-amber-500/60" />
+      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
+        <WindowBar label="IELTS · Reading · Passage 1" time="59:42" />
+        <p className="mt-5 font-serif text-[15px] leading-[1.8] text-ink-800">
+          Over the past two decades, flat roofs in many large cities have been converted into gardens.{" "}
+          <mark className="evidence">
+            <sup className="mr-1 rounded bg-amber-500 px-1 font-sans text-[10px] font-bold">1</sup>
+            Some are purely decorative, but a growing number are used to grow vegetables.
+          </mark>
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-900/10 pt-4 text-sm">
+          <span className="text-ink-700">All rooftop gardens are created to grow food.</span>
+          <span className="chip ml-auto bg-emerald-500 py-1 text-white">
+            <Check className="h-3 w-3" /> FALSE
+          </span>
+        </div>
+      </div>
+      <div className="glass animate-float absolute bottom-0 left-2 right-2 grid grid-cols-4 gap-2 rounded-[24px] p-4 text-center sm:left-10 sm:right-10">
+        {[
+          ["L", "7.5"],
+          ["R", "8.0"],
+          ["W", "6.5"],
+          ["S", "7.0"],
+        ].map(([k, v]) => (
+          <div key={k}>
+            <div className="text-[11px] text-ink-500">{k}</div>
+            <div className="text-2xl font-semibold tracking-tighter">{v}</div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function VisualSat() {
+  return (
+    <>
+      <span className="orb right-0 top-0 h-72 w-72 bg-red-500/80" />
+      <span className="orb bottom-0 left-4 h-52 w-52 bg-brand-500/65" />
+      <div className="glass absolute inset-x-0 top-0 rounded-[28px] p-5 sm:inset-x-4">
+        <WindowBar label="SAT · Math · Module 1" time="21:08" />
+        <MathQuestion />
+      </div>
+      <div className="glass animate-float absolute bottom-0 left-2 right-2 flex items-center justify-between rounded-[24px] px-6 py-4 sm:left-8 sm:right-8">
+        <div>
+          <div className="eyebrow text-ink-500">Taxminiy ball</div>
+          <div className="text-5xl font-semibold tracking-tighter">1480</div>
+        </div>
+        <div className="flex gap-5 text-center">
+          <div>
+            <div className="text-[11px] text-ink-500">R&amp;W</div>
+            <div className="text-xl font-semibold">700</div>
+          </div>
+          <div>
+            <div className="text-[11px] text-ink-500">Math</div>
+            <div className="text-xl font-semibold">780</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function VisualTutor() {
+  return (
+    <>
+      <span className="orb left-6 top-4 h-64 w-64 bg-amber-500/70" />
+      <span className="orb bottom-0 right-0 h-64 w-64 bg-brand-500/75" />
+      <div className="glass absolute inset-0 flex flex-col rounded-[28px] p-5 sm:inset-x-4">
+        <div className="flex items-center gap-2.5 border-b border-ink-900/10 pb-4">
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-amber-500 text-white">
+            <MessageSquareText className="h-4 w-4" />
+          </span>
+          <div>
+            <div className="text-sm font-semibold">AI Ustoz</div>
+            <div className="flex items-center gap-1.5 text-xs text-ink-500">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Onlayn
+            </div>
+          </div>
+        </div>
+        <div className="mt-4 flex-1 space-y-3 text-sm">
+          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink-900 px-3.5 py-2 text-white">Nega javob NOT GIVEN emas?</div>
+          <div className="w-fit max-w-[92%] rounded-2xl rounded-bl-md border border-ink-900/10 bg-black/25 px-3.5 py-2.5 leading-relaxed text-ink-800">
+            Matnda aniq zid ma&apos;lumot bor: <b>&quot;some are purely decorative&quot;</b>. Zid bo&apos;lsa — FALSE. Umuman aytilmagan bo&apos;lsa — NOT GIVEN.
+          </div>
+          <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-ink-900 px-3.5 py-2 text-white">7.0 uchun 6 haftalik reja tuzib ber</div>
+          <div className="w-fit rounded-2xl rounded-bl-md border border-ink-900/10 bg-black/25 px-3.5 py-2.5 text-ink-800">
+            <span className="inline-flex gap-1">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600 [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-ink-600 [animation-delay:240ms]" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }
 
