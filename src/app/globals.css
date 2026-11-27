@@ -336,8 +336,8 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
   inset: 0;
   z-index: 100;
   overflow: hidden;
-  pointer-events: none;
-  animation: intro-out 0s linear 3s forwards;
+  background: #f2bb05;
+  animation: intro-out 0.4s ease 2.6s forwards;
 }
 .intro-rig {
   --u: min(0.4vh, 0.95vw);
@@ -354,7 +354,7 @@ html[data-intro="seen"] .fly-rig { animation-delay: 0.5s; }
   to { transform: translate(-50%, -50%) translateY(135vh) rotate(90deg); }
 }
 @keyframes intro-out {
-  to { visibility: hidden; }
+  to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly-layer, .intro-layer { display: none; }
