@@ -1,0 +1,710 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
+} from "lucide-react";
+import type { Question, QuestionGroup } from "@/content/types";
+import { bandFromRaw, formatBand, isCorrect } from "@/lib/scoring";
+import { addAttempt } from "@/lib/storage";
+import { cn, fmtTime, isVideoFile, toEmbed } from "@/lib/utils";
+import { QUESTION_TYPE_LABELS } from "../skills";
+import { QuestionGroupView } from "./QuestionGroupView";
+import { ListeningPlayer, type PlayerHandle } from "./ListeningPlayer";
+import { SelectionTools } from "./SelectionTools";
+import { TextWithMarks, type Mark } from "./TextWithMarks";
+import { useExamGuard } from "./useExamGuard";
+import type { Answers, RunnerConfig, RunnerPart } from "./types";
+
+type Phase = "intro" | "running" | "review";
+type Mode = "exam" | "practice";
+
+const partQuestions = (p: RunnerPart) => p.groups.flatMap((g) => g.questions);
+
+function partContext(p: RunnerPart) {
+  if (p.paragraphs) return `${p.title}\n\n${p.paragraphs.map((x) => (x.label ? `${x.label}. ` : "") + x.text).join("\n\n")}`;
+  if (p.listening) return p.listening.script.map((l) => `${l.speaker}: ${l.text}`).join("\n");
+  return "";
+}
+
+export function TestRunner(cfg: RunnerConfig) {
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [mode, setMode] = useState<Mode>(cfg.defaultMode ?? (cfg.isMock ? "exam" : "practice"));
+  const [answers, setAnswers] = useState<Answers>({});
+  const [current, setCurrent] = useState(0);
+  const [flagged, setFlagged] = useState<Set<number>>(new Set());
+  const [revealedParts, setRevealedParts] = useState<Set<string>>(new Set());
+  const [openExplain, setOpenExplain] = useState<number | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const [reviewLeft, setReviewLeft] = useState<number | null>(null); // listening exam: 2 daqiqa tekshirish
+  const [showSummary, setShowSummary] = useState(false);
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [showVideo, setShowVideo] = useState(false);
+  const [showScript, setShowScript] = useState(false);
+  const [activeQ, setActiveQ] = useState<number | null>(null);
+  const leftRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<PlayerHandle>(null);
+  const startedAt = useRef(0);
+  const reviewEndsAt = useRef<number | null>(null);
+
+  const isListening = cfg.skill === "listening";
+  const exam = mode === "exam" && phase === "running";
+  const guard = useExamGuard(exam);
+
+  const allQuestions = useMemo(
+    () => cfg.parts.flatMap((p) => p.groups.flatMap((g) => g.questions.map((q) => ({ q, g, part: p })))),
+    [cfg.parts],
+  );
+  const total = allQuestions.length;
+  const timeLimit = mode === "exam" && !isListening ? cfg.examTimeSec : undefined;
+  const timeLeft = timeLimit ? timeLimit - elapsed : undefined;
+
+  // ---------- Natija ----------
+  const result = useMemo(() => {
+    let score = 0;
+    const byType: Record<string, { correct: number; total: number }> = {};
+    const byPart = cfg.parts.map((p) => ({ label: p.label, correct: 0, total: 0 }));
+    for (const { q, g, part } of allQuestions) {
+      const ok = isCorrect(q, answers[q.id]);
+      if (ok) score++;
+      byType[g.type] ??= { correct: 0, total: 0 };
+      byType[g.type].total++;
+      if (ok) byType[g.type].correct++;
+      const bp = byPart[cfg.parts.indexOf(part)];
+      bp.total++;
+      if (ok) bp.correct++;
+    }
+    return { score, byType, byPart, band: bandFromRaw(cfg.skill, score, total) };
+  }, [answers, allQuestions, cfg.parts, cfg.skill, total]);
+
+  const submit = useCallback(() => {
+    setConfirmSubmit(false);
+    setPhase("review");
+    setShowSummary(true);
+    setReviewLeft(null);
+    reviewEndsAt.current = null;
+    setRevealedParts(new Set(cfg.parts.map((p) => p.id)));
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    addAttempt({
+      kind: cfg.kind,
+      refId: cfg.refId,
+      title: cfg.title,
+      mode,
+      score: result.score,
+      total,
+      band: cfg.isMock ? result.band : undefined,
+      byType: result.byType,
+    });
+  }, [cfg, mode, result, total]);
+
+  // ---------- Taymer (devor soati bo'yicha — tab fonda bo'lsa ham aniq) ----------
+  const submitRef = useRef(submit);
+  useEffect(() => {
+    submitRef.current = submit;
+  }, [submit]);
+
+  useEffect(() => {
+    if (phase !== "running") return;
+    const t = setInterval(() => {
+      const el = Math.floor((Date.now() - startedAt.current) / 1000);
+      setElapsed(el);
+      if (timeLimit && el >= timeLimit) return submitRef.current();
+      if (reviewEndsAt.current !== null) {
+        const left = Math.ceil((reviewEndsAt.current - Date.now()) / 1000);
+        if (left <= 0) return submitRef.current();
+        setReviewLeft(left);
+      }
+    }, 500);
+    return () => clearInterval(t);
+  }, [phase, timeLimit]);
+
+  const onAudioFinished = useCallback(() => {
+    reviewEndsAt.current = Date.now() + 120_000;
+    setReviewLeft(120);
+  }, []);
+
+  /** Izohni ochish: kerakli bo'limga o'tib, matndagi dalilga aylantirish. */
+  const showExplainFor = useCallback(
+    (n: number | null) => {
+      setOpenExplain(n);
+      if (n == null) return;
+      const info = allQuestions.find((x) => x.q.number === n);
+      if (info) setCurrent(cfg.parts.indexOf(info.part));
+      setTimeout(() => {
+        const el = [...(leftRef.current?.querySelectorAll<HTMLElement>("mark[data-evidence]") ?? [])].find((m) =>
+          m.dataset.evidence!.split(",").includes(String(n)),
+        );
+        el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    },
+    [allQuestions, cfg.parts],
+  );
+
+  const start = () => {
+    startedAt.current = Date.now();
+    setPhase("running");
+    setElapsed(0);
+    if (mode === "exam") {
+      guard.enterFullscreen();
+      if (isListening) setTimeout(() => playerRef.current?.startExam(), 300);
+    }
+  };
+
+  const setAnswer = useCallback((qid: string, v: string) => setAnswers((a) => ({ ...a, [qid]: v })), []);
+  const toggleFlag = useCallback(
+    (n: number) =>
+      setFlagged((f) => {
+        const s = new Set(f);
+        if (s.has(n)) s.delete(n);
+        else s.add(n);
+        return s;
+      }),
+    [],
+  );
+
+  const goTo = (n: number) => {
+    const info = allQuestions.find((x) => x.q.number === n);
+    if (!info) return;
+    const idx = cfg.parts.indexOf(info.part);
+    setCurrent(idx);
+    setTimeout(() => {
+      const el = document.getElementById(`q-${n}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (el?.querySelector("input,select") as HTMLElement | null)?.focus({ preventScroll: true });
+    }, 50);
+  };
+
+  const part = cfg.parts[current];
+  const partRevealed = phase === "review" || revealedParts.has(part.id);
+  const marks: Mark[] = partRevealed
+    ? partQuestions(part).map((q) => ({ text: q.evidence, n: q.number, active: q.number === openExplain }))
+    : [];
+  const context = partContext(part);
+
+  // ============ INTRO ============
+  if (phase === "intro") return <Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={start} />;
+
+  const unanswered = total - Object.values(answers).filter((v) => v?.trim()).length;
+  const showTranscript = isListening && (phase === "review" || (mode === "practice" && (partRevealed || showScript)));
+  const twoPane = !isListening || showTranscript;
+
+  return (
+    <div className={cn("flex h-screen flex-col bg-ink-50", exam && "no-select")}>
+      {/* ---------- Header ---------- */}
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b-[1.5px] border-ink-900 bg-white px-3 sm:px-5">
+        {exam ? (
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-red-600">
+            <Lock className="h-4 w-4" /> EXAM
+          </div>
+        ) : (
+          <Link href={cfg.backHref} className="btn-ghost btn-sm">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        )}
+        <div className="min-w-0">
+          <div className="truncate text-sm font-semibold">{cfg.title}</div>
+          <div className="text-[11px] text-ink-500">
+            {mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"} · {total} savol
+          </div>
+        </div>
+        <div className="mx-auto flex items-center gap-2">
+          {phase === "running" && (
+            <div
+              className={cn(
+                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-sm font-semibold tabular-nums",
+                timeLeft !== undefined && timeLeft < 600 ? "bg-red-50 text-red-600" : "bg-ink-100 text-ink-800",
+              )}
+            >
+              <Clock className="h-4 w-4" />
+              {reviewLeft !== null
+                ? `Tekshirish: ${fmtTime(reviewLeft)}`
+                : timeLeft !== undefined
+                  ? `${fmtTime(timeLeft)} qoldi`
+                  : isListening && mode === "exam"
+                    ? "Audio davom etmoqda"
+                    : fmtTime(elapsed)}
+            </div>
+          )}
+          {phase === "review" && (
+            <button onClick={() => setShowSummary(true)} className="chip bg-brand-50 py-1.5 text-sm text-brand-700">
+              <Trophy className="h-4 w-4" /> {result.score}/{total}
+              {cfg.isMock && ` · Band ${formatBand(result.band)}`}
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
+            <button
+              onClick={() => setRevealedParts((s) => new Set(s).add(part.id))}
+              className="btn-secondary btn-sm hidden sm:inline-flex"
+            >
+              <CheckCheck className="h-4 w-4" /> {part.label}ni tekshirish
+            </button>
+          )}
+          {phase === "running" && (
+            <button onClick={() => setConfirmSubmit(true)} className="btn-primary btn-sm">
+              Yakunlash
+            </button>
+          )}
+          {phase === "review" && (
+            <Link href={cfg.backHref} className="btn-secondary btn-sm">
+              Chiqish
+            </Link>
+          )}
+        </div>
+      </header>
+
+      {guard.warning && exam && (
+        <div className="flex items-center gap-3 bg-red-600 px-4 py-2 text-sm text-white">
+          <ShieldAlert className="h-4 w-4 shrink-0" /> {guard.warning}
+          <button onClick={guard.dismissWarning} className="ml-auto">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {exam && !guard.isFullscreen && (
+        <div className="flex items-center gap-3 bg-amber-500 px-4 py-2 text-sm text-white">
+          <ShieldAlert className="h-4 w-4" /> Imtihon to&apos;liq ekranda o&apos;tkaziladi.
+          <button onClick={guard.enterFullscreen} className="ml-auto rounded-md bg-white/20 px-2 py-0.5 font-semibold">
+            To&apos;liq ekranga qaytish
+          </button>
+        </div>
+      )}
+
+      {/* ---------- Asosiy qism ---------- */}
+      <div className={cn("grid min-h-0 flex-1", twoPane ? "lg:grid-cols-2" : "grid-cols-1")}>
+        {twoPane && (
+          <div ref={leftRef} className="min-h-0 overflow-y-auto border-r border-ink-200 bg-white">
+            <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+              {isListening && <ListeningHeader part={part} />}
+              {!isListening && (
+                <>
+                  <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-reading">{part.label}</div>
+                  <h2 className="mb-5 text-3xl font-extrabold leading-tight text-ink-900">{part.title}</h2>
+                </>
+              )}
+              {phase === "review" && part.videoUrl && (
+                <button onClick={() => setShowVideo(true)} className="mb-5 flex w-full items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-left text-sm hover:bg-sky-100">
+                  <Video className="h-5 w-5 text-sky-600" />
+                  <div>
+                    <div className="font-semibold text-sky-900">Video tushuntirish</div>
+                    <div className="text-xs text-sky-700">Ustozning ushbu passage bo&apos;yicha video tahlili</div>
+                  </div>
+                  <PlayCircle className="ml-auto h-6 w-6 text-sky-600" />
+                </button>
+              )}
+              <div className={cn("passage", !isListening && "")}>
+                {part.paragraphs?.map((para, i) => (
+                  <p key={i}>
+                    {para.label && <span className="mr-2 font-sans font-bold text-ink-900">{para.label}</span>}
+                    <TextWithMarks text={para.text} marks={marks} />
+                  </p>
+                ))}
+                {showTranscript &&
+                  part.listening?.script.map((l, i) => (
+                    <div key={i} className="mb-3 font-sans text-[15px] leading-relaxed">
+                      <span className="mr-2 text-xs font-bold uppercase tracking-wide text-violet-600">{l.speaker}</span>
+                      <TextWithMarks text={l.text} marks={marks} />
+                    </div>
+                  ))}
+              </div>
+              <SelectionTools containerRef={leftRef} allowLookup={!exam} source={`${cfg.skill === "reading" ? "Reading" : "Listening"}: ${part.title}`} />
+            </div>
+          </div>
+        )}
+
+        <div className="min-h-0 overflow-y-auto">
+          <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+            {isListening && phase === "running" && (
+              <div className="sticky top-0 z-10 -mx-1 mb-5 bg-ink-50 px-1 pb-2 pt-1">
+                <ListeningPlayer
+                  ref={playerRef}
+                  parts={cfg.parts}
+                  mode={mode}
+                  current={current}
+                  onPartChange={setCurrent}
+                  onFinished={onAudioFinished}
+                />
+                {mode === "practice" && !partRevealed && (
+                  <button onClick={() => setShowScript((s) => !s)} className="mt-2 flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
+                    {showScript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {showScript ? "Skriptni yashirish" : "Skriptni ko'rsatish (yordam)"}
+                  </button>
+                )}
+              </div>
+            )}
+            {isListening && !twoPane && <ListeningHeader part={part} />}
+            {part.groups.map((g) => (
+              <QuestionGroupView
+                key={g.id}
+                group={g}
+                answers={answers}
+                setAnswer={setAnswer}
+                revealed={partRevealed}
+                locked={partRevealed}
+                flagged={flagged}
+                toggleFlag={toggleFlag}
+                openExplain={openExplain}
+                setOpenExplain={showExplainFor}
+                skill={cfg.skill}
+                context={context}
+                showExplain={phase === "review" || mode === "practice"}
+                onFocusQuestion={setActiveQ}
+              />
+            ))}
+            {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
+              <button onClick={() => setRevealedParts((s) => new Set(s).add(part.id))} className="btn-primary w-full">
+                <CheckCheck className="h-4 w-4" /> Javoblarni tekshirish
+              </button>
+            )}
+            {current < cfg.parts.length - 1 && (phase === "review" || mode === "practice") && (
+              <button onClick={() => setCurrent(current + 1)} className="btn-secondary mt-3 w-full">
+                Keyingi: {cfg.parts[current + 1].label} →
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ---------- Navigator (pastki panel, CD-IELTS kabi) ---------- */}
+      <footer className="shrink-0 border-t-[1.5px] border-ink-900 bg-white px-3 py-2">
+        <div className="flex items-center gap-2 overflow-x-auto">
+          {cfg.parts.map((p, i) => {
+            const qs = partQuestions(p);
+            const done = qs.filter((q) => answers[q.id]?.trim()).length;
+            const isCur = i === current;
+            const canSwitch = !(isListening && exam); // listening exam: audio bo'limni boshqaradi, lekin ko'rish mumkin
+            return (
+              <div key={p.id} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1", isCur ? "bg-ink-100" : "")}>
+                <button
+                  onClick={() => setCurrent(i)}
+                  className={cn("whitespace-nowrap px-1 text-xs font-bold", isCur ? "text-ink-900" : "text-ink-500 hover:text-ink-800")}
+                  title={canSwitch ? "" : "Audio bilan birga avtomatik o'tadi"}
+                >
+                  {p.label}
+                </button>
+                {isCur ? (
+                  <div className="flex gap-1">
+                    {qs.map((q) => {
+                      const ans = !!answers[q.id]?.trim();
+                      const rev = partRevealed;
+                      const ok = rev && isCorrect(q, answers[q.id]);
+                      return (
+                        <button
+                          key={q.id}
+                          onClick={() => goTo(q.number)}
+                          className={cn(
+                            "relative h-7 min-w-7 rounded-md border px-1 text-xs font-semibold transition",
+                            rev
+                              ? ok
+                                ? "border-emerald-500 bg-emerald-500 text-white"
+                                : "border-red-400 bg-red-50 text-red-600"
+                              : ans
+                                ? "border-ink-800 bg-ink-800 text-white"
+                                : "border-ink-300 bg-white text-ink-700 hover:border-ink-500",
+                            activeQ === q.number && "ring-2 ring-brand-400 ring-offset-1",
+                          )}
+                        >
+                          {q.number}
+                          {flagged.has(q.number) && !rev && <Flag className="absolute -right-1 -top-1.5 h-3 w-3 fill-amber-400 text-amber-500" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <span className="text-[11px] text-ink-500">
+                    {done}/{qs.length}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </footer>
+
+      {/* ---------- Modallar ---------- */}
+      {confirmSubmit && (
+        <Modal onClose={() => setConfirmSubmit(false)}>
+          <div className="text-lg font-bold">Testni yakunlaysizmi?</div>
+          <p className="mt-2 text-sm text-ink-600">
+            {unanswered > 0 ? (
+              <>
+                <b className="text-red-600">{unanswered} ta savol</b> javobsiz qoldi.{" "}
+              </>
+            ) : (
+              "Barcha savollarga javob berdingiz. "
+            )}
+            Yakunlagandan so&apos;ng javoblarni o&apos;zgartirib bo&apos;lmaydi.
+          </p>
+          {flagged.size > 0 && <p className="mt-2 text-sm text-amber-700">Belgilangan savollar: {[...flagged].sort((a, b) => a - b).join(", ")}</p>}
+          <div className="mt-5 flex justify-end gap-2">
+            <button onClick={() => setConfirmSubmit(false)} className="btn-secondary">
+              Davom etish
+            </button>
+            <button onClick={submit} className="btn-primary">
+              Ha, yakunlash
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {showSummary && (
+        <Summary
+          cfg={cfg}
+          mode={mode}
+          result={result}
+          total={total}
+          elapsed={elapsed}
+          violations={mode === "exam" ? guard.violations : 0}
+          onClose={() => setShowSummary(false)}
+        />
+      )}
+
+      {showVideo && part.videoUrl && (
+        <Modal onClose={() => setShowVideo(false)} wide>
+          <div className="aspect-video overflow-hidden rounded-xl bg-black">
+            {isVideoFile(part.videoUrl) ? (
+              <video src={part.videoUrl} controls className="h-full w-full" />
+            ) : (
+              <iframe src={toEmbed(part.videoUrl)} className="h-full w-full" allowFullScreen title="Video tushuntirish" />
+            )}
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function ListeningHeader({ part }: { part: RunnerPart }) {
+  return (
+    <div className="mb-5">
+      <div className="text-xs font-semibold uppercase tracking-wider text-listening">{part.label}</div>
+      <h2 className="text-xl font-bold text-ink-900">{part.title}</h2>
+      {part.listening && <p className="mt-1 text-sm text-ink-600">{part.listening.context}</p>}
+    </div>
+  );
+}
+
+function Modal({ children, onClose, wide }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
+      <div className={cn("card w-full p-6 animate-fade-up", wide ? "max-w-4xl" : "max-w-md")} onClick={(e) => e.stopPropagation()}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ================= Intro =================
+function Intro({
+  cfg,
+  mode,
+  setMode,
+  total,
+  onStart,
+}: {
+  cfg: RunnerConfig;
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  total: number;
+  onStart: () => void;
+}) {
+  const isListening = cfg.skill === "listening";
+  return (
+    <div className="min-h-screen bg-ink-50 px-4 py-10">
+      <div className="mx-auto max-w-3xl">
+        <Link href={cfg.backHref} className="btn-ghost btn-sm mb-6 -ml-2">
+          <ArrowLeft className="h-4 w-4" /> Orqaga
+        </Link>
+        <div className="card p-6 sm:p-8">
+          <div className={cn("text-xs font-semibold uppercase tracking-wider", isListening ? "text-listening" : "text-reading")}>
+            {isListening ? "Listening" : "Reading"} {cfg.isMock ? "· Mock test" : ""}
+          </div>
+          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{cfg.title}</h1>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <span className="chip bg-ink-100 text-ink-700">
+              <FileText className="h-3.5 w-3.5" /> {total} savol
+            </span>
+            <span className="chip bg-ink-100 text-ink-700">
+              <GraduationCap className="h-3.5 w-3.5" /> {cfg.parts.length} {isListening ? "bo'lim" : "passage"}
+            </span>
+            {cfg.isMock && (
+              <span className="chip bg-ink-100 text-ink-700">
+                <Clock className="h-3.5 w-3.5" /> {isListening ? "~30 daqiqa + 2 daqiqa tekshirish" : "60 daqiqa"}
+              </span>
+            )}
+          </div>
+
+          {cfg.strategy && (
+            <div className="mt-6 rounded-2xl border-[1.5px] border-ink-900 bg-brand-50 p-5">
+              <div className="mb-2 flex items-center gap-2 font-bold text-ink-900">
+                <Target className="h-4 w-4" /> Strategiya
+              </div>
+              <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-700">
+                {cfg.strategy.map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {cfg.isMock && (
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <ModeCard
+                active={mode === "exam"}
+                onClick={() => setMode("exam")}
+                title="Imtihon rejimi"
+                icon={<Lock className="h-5 w-5" />}
+                points={[
+                  isListening ? "Audio faqat bir marta, to'xtatib bo'lmaydi" : "60 daqiqa, vaqt tugasa avtomatik topshiriladi",
+                  "Javoblar faqat oxirida ko'rsatiladi",
+                  "To'liq ekran, boshqa oynaga o'tish qayd etiladi",
+                  "Lug'at va AI yordami o'chirilgan",
+                ]}
+              />
+              <ModeCard
+                active={mode === "practice"}
+                onClick={() => setMode("practice")}
+                title="Mashq rejimi"
+                icon={<GraduationCap className="h-5 w-5" />}
+                points={[
+                  "Vaqt cheklovi yo'q",
+                  "Har bo'limni alohida tekshirish",
+                  "AI ustoz izohlari va lug'at yoqilgan",
+                  isListening ? "Audioni to'xtatish, qayta eshitish, skript" : "Matnni belgilash va so'zlarni saqlash",
+                ]}
+              />
+            </div>
+          )}
+
+          {mode === "exam" && cfg.isMock && (
+            <div className="mt-5 flex gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+              <ShieldAlert className="h-5 w-5 shrink-0" />
+              <div>Imtihon boshlangandan so&apos;ng uni to&apos;xtatib bo&apos;lmaydi. Tinch joyda, {isListening ? "quloqchin bilan, " : ""}vaqtingiz yetarli bo&apos;lganda boshlang.</div>
+            </div>
+          )}
+          {isListening && (
+            <p className="mt-4 text-xs text-ink-500">Ovoz balandligini oldindan sozlang. Audio tugmani bosganingizdan so&apos;ng boshlanadi.</p>
+          )}
+
+          <button onClick={onStart} className="btn-primary mt-6 w-full py-3 text-base">
+            <PlayCircle className="h-5 w-5" /> Boshlash
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ModeCard({ active, onClick, title, icon, points }: { active: boolean; onClick: () => void; title: string; icon: React.ReactNode; points: string[] }) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "rounded-2xl border-2 p-4 text-left transition",
+        active ? "border-ink-900 bg-amber-100 shadow-md" : "border-ink-300 bg-white hover:border-ink-900",
+      )}
+    >
+      <div className={cn("mb-2 flex items-center gap-2 font-semibold", "text-ink-900")}>
+        {icon} {title}
+      </div>
+      <ul className="space-y-1 text-sm text-ink-600">
+        {points.map((p) => (
+          <li key={p}>• {p}</li>
+        ))}
+      </ul>
+    </button>
+  );
+}
+
+// ================= Natija oynasi =================
+function Summary({
+  cfg,
+  mode,
+  result,
+  total,
+  elapsed,
+  violations,
+  onClose,
+}: {
+  cfg: RunnerConfig;
+  mode: Mode;
+  result: { score: number; band: number; byType: Record<string, { correct: number; total: number }>; byPart: { label: string; correct: number; total: number }[] };
+  total: number;
+  elapsed: number;
+  violations: number;
+  onClose: () => void;
+}) {
+  const pct = Math.round((result.score / Math.max(total, 1)) * 100);
+  const weakest = Object.entries(result.byType)
+    .map(([t, v]) => ({ t, pct: v.correct / v.total, ...v }))
+    .sort((a, b) => a.pct - b.pct);
+  return (
+    <Modal onClose={onClose}>
+      <div className="text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-xl border-[1.5px] border-ink-900 bg-amber-300">
+          <Trophy className="h-7 w-7" />
+        </div>
+        <div className="mt-3 text-sm text-ink-500">{cfg.title}</div>
+        {cfg.isMock ? (
+          <>
+            <div className="mt-1 font-display text-7xl font-extrabold tracking-tight text-ink-900">{formatBand(result.band)}</div>
+            <div className="text-sm text-ink-500">Taxminiy band · {result.score}/{total} to&apos;g&apos;ri</div>
+          </>
+        ) : (
+          <div className="mt-1 text-4xl font-extrabold text-ink-900">
+            {result.score}/{total} <span className="text-lg font-semibold text-ink-500">({pct}%)</span>
+          </div>
+        )}
+        <div className="mt-1 text-xs text-ink-400">
+          Sarflangan vaqt: {fmtTime(elapsed)} · {mode === "exam" ? "Imtihon rejimi" : "Mashq rejimi"}
+        </div>
+      </div>
+      {cfg.parts.length > 1 && (
+        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {result.byPart.map((p) => (
+            <div key={p.label} className="rounded-xl bg-ink-50 p-2.5 text-center">
+              <div className="text-[11px] text-ink-500">{p.label}</div>
+              <div className="font-bold">
+                {p.correct}/{p.total}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-5">
+        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Savol turlari bo&apos;yicha</div>
+        <div className="space-y-2">
+          {weakest.map((w) => (
+            <div key={w.t} className="text-sm">
+              <div className="flex justify-between">
+                <span>{QUESTION_TYPE_LABELS[w.t] ?? w.t}</span>
+                <span className="font-semibold">
+                  {w.correct}/{w.total}
+                </span>
+              </div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink-100">
+                <div className={cn("h-full", w.pct >= 0.75 ? "bg-emerald-500" : w.pct >= 0.5 ? "bg-amber-400" : "bg-red-400")} style={{ width: `${w.pct * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {weakest[0] && weakest[0].pct < 0.7 && (
+        <div className="mt-4 rounded-xl bg-brand-50 p-3 text-sm text-brand-900">
+          Tavsiya: <b>{QUESTION_TYPE_LABELS[weakest[0].t]}</b> savollarini &quot;Savol turlari&quot; bo&apos;limida alohida mashq qiling.
+        </div>
+      )}
+      {violations > 0 && (
+        <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+          Imtihon vaqtida {violations} marta boshqa oynaga o&apos;tildi yoki to&apos;liq ekrandan chiqildi.
+        </div>
+      )}
+      <button onClick={onClose} className="btn-primary mt-5 w-full">
+        Javoblar va izohlarni ko&apos;rish
+      </button>
+    </Modal>
+  );
+}
+
+export type { Question, QuestionGroup };

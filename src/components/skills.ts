@@ -1,0 +1,34 @@
+import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard } from "lucide-react";
+
+export const SKILLS = {
+  reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-ink-900", bg: "bg-sky-500", ring: "ring-sky-200", href: "/reading" },
+  listening: { label: "Listening", uz: "Tinglash", icon: Headphones, color: "text-ink-900", bg: "bg-red-500", ring: "ring-violet-200", href: "/listening" },
+  writing: { label: "Writing", uz: "Yozish", icon: PenLine, color: "text-ink-900", bg: "bg-amber-500", ring: "ring-amber-200", href: "/writing" },
+  speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-white", bg: "bg-ink-900", ring: "ring-emerald-200", href: "/speaking" },
+} as const;
+
+export const NAV = [
+  { href: "/dashboard", label: "Bosh sahifa", icon: LayoutDashboard },
+  { href: "/reading", label: "Reading", icon: BookOpen },
+  { href: "/listening", label: "Listening", icon: Headphones },
+  { href: "/writing", label: "Writing", icon: PenLine },
+  { href: "/speaking", label: "Speaking", icon: Mic },
+  { href: "/vocab", label: "Lug'at", icon: Library },
+  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
+];
+
+export const QUESTION_TYPE_LABELS: Record<string, string> = {
+  tfng: "True / False / Not Given",
+  ynng: "Yes / No / Not Given",
+  mcq: "Multiple Choice",
+  "matching-headings": "Matching Headings",
+  "matching-information": "Matching Information",
+  "matching-features": "Matching Features",
+  "sentence-completion": "Sentence Completion",
+  "summary-completion": "Summary Completion",
+  "short-answer": "Short Answer",
+  "form-completion": "Form Completion",
+  "note-completion": "Note Completion",
+  "table-completion": "Table Completion",
+  "map-labelling": "Map Labelling",
+};

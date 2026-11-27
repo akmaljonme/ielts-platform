@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BandUp — IELTS tayyorgarlik platformasi
 
-## Getting Started
+IELTS Reading, Listening, Writing, Speaking va Lug'at — bosqichma-bosqich mashqlar, haqiqiy imtihonga
+o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.
 
-First, run the development server:
+To'liq reja, arxitektura va biznes model: [`docs/PLAN.md`](docs/PLAN.md)
+
+## Ishga tushirish
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # ichiga ANTHROPIC_API_KEY yozing
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+AI kaliti bo'lmasa ham sayt ishlaydi: testlar, tekshirish, oldindan yozilgan izohlar, lug'at, speaking yozuvlari.
+Faqat AI funksiyalari ("AI ustoz tushuntirsin", writing bahosi, so'z tarjimasi, chat) kalit talab qiladi.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kontent qo'shish
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Barcha kontent `src/content/` papkasida, sxemasi `src/content/types.ts` da:
 
-## Learn More
+| Fayl | Nima |
+|---|---|
+| `reading.ts` | passage'lar, mock testlar, savol turi mashqlari |
+| `listening.ts` | bo'limlar (skript + savollar), mock, mashqlar |
+| `writing.ts` | Task 1 (grafik ma'lumoti bilan) va Task 2 savollari |
+| `speaking.ts` | shadowing kliplari, speaking mock'lar |
+| `vocab.ts` | mavzuli lug'at (so'zlar, maqola, speaking savollari, esse) |
 
-To learn more about Next.js, take a look at the following resources:
+- **Video tushuntirish:** passage obyektiga `videoUrl: "https://youtu.be/..."` qo'shing.
+- **Haqiqiy audio:** listening bo'limiga `audioUrl: "/audio/ls-1.mp3"` qo'shing (fayl `public/audio/` da). Bo'lmasa brauzer TTS o'qiydi.
+- **Shadowing videosi:** klipga `videoUrl` qo'shing. Kirish videosi: `src/lib/brand.ts` → `shadowingIntroVideo`.
+- **Brend nomi:** `src/lib/brand.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Muhim: `evidence` maydoni matndagi iqtibosning **aynan nusxasi** bo'lishi kerak — u matnda sariq bilan belgilanadi.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tuzilma
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/(main)/        navigatsiyali sahifalar (dashboard, hub'lar, writing, speaking, vocab, tutor)
+  app/(test)/        to'liq ekranli test sahifalari (reading/listening drill, passage, mock)
+  app/api/ai/        AI endpoint'lari (explain, define, tutor, writing/assess, writing/band8)
+  components/runner/ test dvigateli (TestRunner, savollar, pleyer, exam qo'riqchisi)
+  content/           kontent va sxema
+  lib/               baholash, saqlash, TTS, AI klient, promptlar
+```

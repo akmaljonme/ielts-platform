@@ -1,0 +1,32 @@
+import { streamText } from "@/lib/ai";
+import { EXPLAIN_SYSTEM } from "@/lib/prompts";
+import { z } from "zod";
+
+const Body = z.object({
+  skill: z.enum(["reading", "listening"]),
+  questionType: z.string().max(60),
+  instructions: z.string().max(2000),
+  question: z.string().max(2000),
+  options: z.array(z.string().max(300)).max(20).optional(),
+  correct: z.array(z.string().max(200)).max(10),
+  given: z.string().max(200).optional(),
+  context: z.string().max(40000), // passage yoki skript
+});
+
+export async function POST(req: Request) {
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
+  const b = parsed.data;
+  const userMsg = [
+    `<${b.skill === "reading" ? "passage" : "transcript"}>\n${b.context}\n</${b.skill === "reading" ? "passage" : "transcript"}>`,
+    `Question type: ${b.questionType}`,
+    `Instructions: ${b.instructions}`,
+    `Question: ${b.question}`,
+    b.options?.length ? `Options:\n${b.options.join("\n")}` : "",
+    `Correct answer: ${b.correct.join(" / ")}`,
+    `Student's answer: ${b.given?.trim() ? b.given : "(no answer)"}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  return streamText({ system: EXPLAIN_SYSTEM, effort: "low", maxTokens: 4000, messages: [{ role: "user", content: userMsg }] });
+}
