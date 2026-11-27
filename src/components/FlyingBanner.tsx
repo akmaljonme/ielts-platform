@@ -6,7 +6,7 @@ const STRIPS = 20;
 const SW = W / STRIPS;
 const u = (n: number) => `calc(${n} * var(--u))`;
 
-function Rig() {
+function Rig({ flag = "/brand/flag.png", plane = 1 }: { flag?: string; plane?: number }) {
   return (
     <div className="fly-bob flex items-center">
       <div className="flex" style={{ width: u(W), height: u(H) }}>
@@ -21,7 +21,7 @@ function Rig() {
                   width: `calc(${SW} * var(--u) + 1px)`,
                   marginRight: -1,
                   height: u(H),
-                  backgroundImage: "url(/brand/flag.png)",
+                  backgroundImage: `url(${flag})`,
                   backgroundSize: `${u(W)} ${u(H)}`,
                   backgroundPosition: `${u(-i * SW)} 0`,
                   "--a": u(1.5 + fromPlane * 0.3),
@@ -39,7 +39,7 @@ function Rig() {
       <svg
         viewBox="-2 -2 100 52"
         className="shrink-0"
-        style={{ width: u(100), height: u(52), marginLeft: u(-3) }}
+        style={{ width: u(100 * plane), height: u(52 * plane), marginLeft: u(-3 * plane) }}
       >
         <g stroke="#fff" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke">
           <path d="M4 6 L18 6 L26 20 L4 22 Z" fill="#fe5e41" />
@@ -75,15 +75,15 @@ export function FlyingBanner() {
 const SEEN = `try{if(sessionStorage.getItem("bandup:intro")){document.documentElement.dataset.intro="seen"}else{sessionStorage.setItem("bandup:intro","1")}}catch(e){}`;
 
 /**
- * Birinchi kirishdagi 3 soniyalik yuklanish ekrani: samolyot butun ekran bo'ylab
- * yuqoridan pastga tushadi. Faqat CSS — skript ishlamasa ham o'zi yopiladi.
+ * Birinchi kirishdagi 3 soniyalik kirish animatsiyasi: katta samolyot sayt ustidan
+ * burni pastga qarab tushadi. Faqat CSS — skript ishlamasa ham o'zi yopiladi.
  */
 export function IntroFlight() {
   return (
     <>
       <div aria-hidden id="intro" className="intro-layer">
         <div className="intro-rig">
-          <Rig />
+          <Rig flag="/brand/flag-v.png" plane={1.7} />
         </div>
       </div>
       <script dangerouslySetInnerHTML={{ __html: SEEN }} />
