@@ -6,41 +6,9 @@ const STRIPS = 20;
 const SW = W / STRIPS;
 const u = (n: number) => `calc(${n} * var(--u))`;
 
-function Rig({ flag = "/brand/flag.png", plane = 1 }: { flag?: string; plane?: number }) {
+function Plane({ style, className }: { style?: React.CSSProperties; className?: string }) {
   return (
-    <div className="fly-bob flex items-center">
-      <div className="flex" style={{ width: u(W), height: u(H) }}>
-        {Array.from({ length: STRIPS }, (_, i) => {
-          const fromPlane = STRIPS - 1 - i;
-          return (
-            <span
-              key={i}
-              className="fly-strip"
-              style={
-                {
-                  width: `calc(${SW} * var(--u) + 1px)`,
-                  marginRight: -1,
-                  height: u(H),
-                  backgroundImage: `url(${flag})`,
-                  backgroundSize: `${u(W)} ${u(H)}`,
-                  backgroundPosition: `${u(-i * SW)} 0`,
-                  "--a": u(1.5 + fromPlane * 0.3),
-                  animationDelay: `${-fromPlane * 0.09}s`,
-                } as React.CSSProperties
-              }
-            />
-          );
-        })}
-      </div>
-      <svg viewBox="0 0 46 80" className="shrink-0" style={{ width: u(46), height: u(80) }}>
-        <path d="M0 2 L46 40 L0 78" fill="none" stroke="#fff" strokeWidth="4" />
-        <path d="M0 2 L46 40 L0 78" fill="none" stroke="#253031" strokeWidth="1.5" />
-      </svg>
-      <svg
-        viewBox="-2 -2 100 52"
-        className="shrink-0"
-        style={{ width: u(100 * plane), height: u(52 * plane), marginLeft: u(-3 * plane) }}
-      >
+    <svg viewBox="-2 -2 100 52" className={className ?? "shrink-0"} style={style}>
         <g stroke="#fff" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke">
           <path d="M4 6 L18 6 L26 20 L4 22 Z" fill="#fe5e41" />
           <path
@@ -57,6 +25,40 @@ function Rig({ flag = "/brand/flag.png", plane = 1 }: { flag?: string; plane?: n
           <circle cx="60" cy="21.8" r="1.8" />
         </g>
       </svg>
+  );
+}
+
+function Rig() {
+  return (
+    <div className="fly-bob flex items-center">
+      <div className="flex" style={{ width: u(W), height: u(H) }}>
+        {Array.from({ length: STRIPS }, (_, i) => {
+          const fromPlane = STRIPS - 1 - i;
+          return (
+            <span
+              key={i}
+              className="fly-strip"
+              style={
+                {
+                  width: `calc(${SW} * var(--u) + 1px)`,
+                  marginRight: -1,
+                  height: u(H),
+                  backgroundImage: "url(/brand/flag.png)",
+                  backgroundSize: `${u(W)} ${u(H)}`,
+                  backgroundPosition: `${u(-i * SW)} 0`,
+                  "--a": u(1.5 + fromPlane * 0.3),
+                  animationDelay: `${-fromPlane * 0.09}s`,
+                } as React.CSSProperties
+              }
+            />
+          );
+        })}
+      </div>
+      <svg viewBox="0 0 46 80" className="shrink-0" style={{ width: u(46), height: u(80) }}>
+        <path d="M0 2 L46 40 L0 78" fill="none" stroke="#fff" strokeWidth="4" />
+        <path d="M0 2 L46 40 L0 78" fill="none" stroke="#253031" strokeWidth="1.5" />
+      </svg>
+      <Plane style={{ width: u(100), height: u(52), marginLeft: u(-3) }} />
     </div>
   );
 }
@@ -74,16 +76,52 @@ export function FlyingBanner() {
 
 const SEEN = `try{if(sessionStorage.getItem("bandup:intro")){document.documentElement.dataset.intro="seen"}else{sessionStorage.setItem("bandup:intro","1")}}catch(e){}`;
 
+const BAND = 5; // vh
+const PANELS = [
+  { img: "/brand/khwarizmi.png", bg: "#ffffff" },
+  { img: "/brand/gauge.png", bg: "#fe5e41" },
+];
+
 /**
- * Birinchi kirishdagi 3 soniyalik kirish animatsiyasi: katta samolyot sayt ustidan
- * burni pastga qarab tushadi. Faqat CSS — skript ishlamasa ham o'zi yopiladi.
+ * Birinchi kirishdagi 3 soniyalik kirish ekrani: samolyot burni pastga qarab tushadi,
+ * ortidan har biri butun ekranni egallaydigan ikki bayroqni tortib o'tadi.
+ * Faqat CSS — skript ishlamasa ham o'zi yopiladi.
  */
 export function IntroFlight() {
+  const bands = 100 / BAND;
   return (
     <>
       <div aria-hidden id="intro" className="intro-layer">
+        <div className="intro-back" />
         <div className="intro-rig">
-          <Rig flag="/brand/flag-v.png" plane={1.7} />
+          {PANELS.map((p, pi) =>
+            Array.from({ length: bands }, (_, i) => {
+              const fromPlane = (PANELS.length - 1 - pi) * bands + (bands - 1 - i);
+              return (
+                <span
+                  key={`${pi}-${i}`}
+                  className="intro-band"
+                  style={
+                    {
+                      height: `calc(${BAND}vh + 1px)`,
+                      backgroundColor: p.bg,
+                      backgroundImage: `url(${p.img})`,
+                      backgroundPosition: `center calc(50vh - var(--logo) / 2 - ${i * BAND}vh)`,
+                      "--a": `${0.4 + fromPlane * 0.035}vw`,
+                      animationDelay: `${-fromPlane * 0.07}s`,
+                    } as React.CSSProperties
+                  }
+                />
+              );
+            }),
+          )}
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="intro-rope">
+            <path d="M0 0 L50 100 L100 0" fill="none" stroke="#fff" strokeWidth="5" vectorEffect="non-scaling-stroke" />
+            <path d="M0 0 L50 100 L100 0" fill="none" stroke="#253031" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <div className="intro-plane">
+            <Plane className="" />
+          </div>
         </div>
       </div>
       <script dangerouslySetInnerHTML={{ __html: SEEN }} />
