@@ -5,7 +5,7 @@ import { Results } from "@/components/Results";
 import { HeroSlider } from "@/components/HeroSlider";
 import { BRAND } from "@/lib/brand";
 import { TryIt, type TryItem } from "@/components/TryIt";
-import { FlyingBanner } from "@/components/FlyingBanner";
+import { FlyingBanner, IntroFlight } from "@/components/FlyingBanner";
 import { CountUp } from "@/components/CountUp";
 import { MathText } from "@/components/sat/MathText";
 import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
@@ -87,6 +87,7 @@ function facts() {
 export default function Landing() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
+      <IntroFlight />
       <FlyingBanner />
       {/* ---------- Navigatsiya ---------- */}
       <header className="sticky top-0 z-40 -mx-3 flex h-[72px] items-center justify-between bg-white px-3 sm:-mx-6 sm:px-6">

@@ -293,12 +293,13 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
   pointer-events: none;
 }
 .fly-rig {
+  --u: 1px;
   position: absolute;
   left: 0;
   top: 0;
   transform-origin: left center;
   will-change: transform;
-  animation: fly-path 54s linear infinite;
+  animation: fly-path 54s linear 3.5s infinite backwards;
 }
 .fly-bob {
   animation: fly-bob 3.2s ease-in-out infinite;
@@ -318,16 +319,43 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
 }
 /* Uch marta, har safar boshqa balandlikda o'tadi */
 @keyframes fly-path {
-  0% { transform: translate(-340px, 22vh) scale(var(--fly-s, 1)); }
-  30% { transform: translate(100vw, 12vh) scale(var(--fly-s, 1)); }
-  30.01% { transform: translate(-340px, 58vh) scale(var(--fly-s, 1)); }
-  62% { transform: translate(100vw, 46vh) scale(var(--fly-s, 1)); }
-  62.01% { transform: translate(-340px, 82vh) scale(var(--fly-s, 1)); }
-  94%, 100% { transform: translate(100vw, 70vh) scale(var(--fly-s, 1)); }
+  0% { transform: translate(-340px, 22vh); }
+  30% { transform: translate(100vw, 12vh); }
+  30.01% { transform: translate(-340px, 58vh); }
+  62% { transform: translate(100vw, 46vh); }
+  62.01% { transform: translate(-340px, 82vh); }
+  94%, 100% { transform: translate(100vw, 70vh); }
 }
 @media (max-width: 640px) {
-  .fly-rig { --fly-s: 0.6; animation-duration: 40s; }
+  .fly-rig { --u: 0.6px; animation-duration: 40s; }
+}
+
+/* Kirish ekrani: 3 soniya, samolyot yuqoridan pastga tushadi */
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #f2bb05;
+  animation: intro-out 0.45s cubic-bezier(0.7, 0, 0.3, 1) 2.55s forwards;
+}
+.intro-rig {
+  --u: 0.27vw;
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  animation: intro-dive 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+}
+html[data-intro="seen"] .intro-layer { display: none; }
+html[data-intro="seen"] .fly-rig { animation-delay: 0.5s; }
+@keyframes intro-dive {
+  from { transform: translate(-4vw, -45vh) rotate(14deg); }
+  to { transform: translate(22vw, 115vh) rotate(14deg); }
+}
+@keyframes intro-out {
+  to { transform: translateY(100%); visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fly-layer { display: none; }
+  .fly-layer, .intro-layer { display: none; }
 }

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" className={`${body.variable} ${mono.variable} ${serif.variable} h-full`}>
+    <html lang="uz" suppressHydrationWarning className={`${body.variable} ${mono.variable} ${serif.variable} h-full`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
