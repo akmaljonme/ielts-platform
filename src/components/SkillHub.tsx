@@ -60,8 +60,6 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
         eyebrow={isReading ? "Reading" : "Listening"}
         title={isReading ? "Reading — bosqichma-bosqich" : "Listening — bosqichma-bosqich"}
         desc="Avval savol turlarini o'zlashtiring, keyin alohida bo'limlarni, so'ng to'liq mock testni yeching. Istalgan bosqichdan boshlashingiz mumkin — bu faqat tavsiya."
-        image={isReading ? "/images/reading.jpg" : "/images/headphones.jpg"}
-        imageAlt={isReading ? "Ochiq kitoblar" : "Quloqchin"}
       />
 
       {/* Yo'l xaritasi */}
@@ -98,8 +96,8 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
       </div>
 
       {weakDrill && (
-        <Link href={`/${skill}/types/${weakDrill.id}`} className="mb-10 flex items-center gap-3 rounded-2xl border border-amber-500/40 bg-amber-400/25 p-4 text-sm backdrop-blur hover:bg-amber-400/35">
-          <MessageSquareText className="h-5 w-5 text-amber-600" />
+        <Link href={`/${skill}/types/${weakDrill.id}`} className="mb-10 flex items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm hover:bg-amber-100">
+          <MessageSquareText className="h-5 w-5 text-amber-700" />
           <div>
             <b>Zaif joyingiz:</b> {QUESTION_TYPE_LABELS[weak!.t]} — to&apos;g&apos;ri javoblar {Math.round(weak!.pct * 100)}%. Shu turni alohida mashq qiling.
           </div>

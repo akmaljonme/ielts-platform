@@ -1,7 +1,7 @@
 import type { ChartData } from "@/content/types";
 
 // Palitra: ko'k, qizil, sariq, siyoh + neytral tuslar
-const COLORS = ["#1098f7", "#fe5e41", "#f2bb05", "#f5f7f7", "#8d9899", "#74c0fa", "#ffa191"];
+const COLORS = ["#1098f7", "#fe5e41", "#f2bb05", "#253031", "#98a0a1", "#0a63a5", "#bc351e"];
 
 /** Writing Task 1 uchun sodda SVG grafiklar (line / bar / pie / table). */
 export function Chart({ data }: { data: ChartData }) {
@@ -35,14 +35,14 @@ function XY({ data }: { data: ChartData }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.12)" />
-            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#aab4b5">
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e3e5e5" />
+            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6d7778">
               {Number.isInteger(t) ? t : t.toFixed(1)}
             </text>
           </g>
         ))}
         {data.labels.map((l, i) => (
-          <text key={l} x={L + band * i + band / 2} y={H - 12} textAnchor="middle" fontSize="11" fill="#e0e5e5">
+          <text key={l} x={L + band * i + band / 2} y={H - 12} textAnchor="middle" fontSize="11" fill="#3b4647">
             {l}
           </text>
         ))}
@@ -62,7 +62,7 @@ function XY({ data }: { data: ChartData }) {
                   points={s.values.map((v, i) => `${L + band * i + band / 2},${y(v)}`).join(" ")}
                 />
                 {s.values.map((v, i) => (
-                  <circle key={i} cx={L + band * i + band / 2} cy={y(v)} r="3.5" fill="#141a1b" stroke={COLORS[si % COLORS.length]} strokeWidth="2" />
+                  <circle key={i} cx={L + band * i + band / 2} cy={y(v)} r="3.5" fill="#ffffff" stroke={COLORS[si % COLORS.length]} strokeWidth="2" />
                 ))}
               </g>
             ))}
@@ -90,11 +90,11 @@ function Pie({ data }: { data: ChartData }) {
               <path
                 d={`M${C},${C} L${C + R * Math.cos(a0)},${C + R * Math.sin(a0)} A${R},${R} 0 ${large} 1 ${C + R * Math.cos(a1)},${C + R * Math.sin(a1)} Z`}
                 fill={COLORS[i % COLORS.length]}
-                stroke="#141a1b"
+                stroke="#ffffff"
                 strokeWidth="2"
               />
               {v / total > 0.05 && (
-                <text x={C + R * 0.62 * Math.cos(mid)} y={C + R * 0.62 * Math.sin(mid) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0e1415">
+                <text x={C + R * 0.62 * Math.cos(mid)} y={C + R * 0.62 * Math.sin(mid) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={COLORS[i % COLORS.length] === "#253031" ? "#ffffff" : "#253031"}>
                   {v}%
                 </text>
               )}
@@ -126,9 +126,9 @@ function TableView({ data }: { data: ChartData }) {
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr>
-            <th className="border border-ink-900/15 bg-ink-900/[0.06] px-3 py-2 text-left"></th>
+            <th className="border border-ink-200 bg-ink-50 px-3 py-2 text-left"></th>
             {data.labels.map((l) => (
-              <th key={l} className="border border-ink-900/15 bg-ink-900/[0.06] px-3 py-2 text-right font-semibold">
+              <th key={l} className="border border-ink-200 bg-ink-50 px-3 py-2 text-right font-semibold">
                 {l}
               </th>
             ))}
@@ -137,9 +137,9 @@ function TableView({ data }: { data: ChartData }) {
         <tbody>
           {data.series.map((s) => (
             <tr key={s.name}>
-              <td className="border border-ink-900/15 px-3 py-2 font-medium">{s.name}</td>
+              <td className="border border-ink-200 px-3 py-2 font-medium">{s.name}</td>
               {s.values.map((v, i) => (
-                <td key={i} className="border border-ink-900/15 px-3 py-2 text-right tabular-nums">
+                <td key={i} className="border border-ink-200 px-3 py-2 text-right tabular-nums">
                   {v}
                 </td>
               ))}

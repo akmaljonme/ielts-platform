@@ -66,25 +66,17 @@ Landing'da "Natijalarimiz" bo'limi bor; har bir natijaga sertifikat rasmi birikt
 
 ## 3. UI/UX va dizayn tizimi
 
-**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · `#EBEBEB` (yorug' matn) · `#253031` (to'q asos). To'g'ri javob uchun yagona qo'shimcha rang — yashil.
+**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · kulrang `#EBEBEB` · siyoh `#253031`. To'g'ri javob uchun yagona qo'shimcha rang — yashil.
 
-**Uslub — to'q liquid glass:** to'q fon ustida palitraning uch rangi yorqin nur dog'lari ko'rinishida; ustida shaffof shisha panellar (kuchli blur, yuqori chetda yorug'lik aksi, nozik oq hoshiya, mayin don). Uzoq matn o'qiladigan panellar qalinroq "tutunli" shishadan.
+**Uslub — sokin, och, tartibli:** och kulrang fon, oq kartalar, 1px chiziq, deyarli sezilmas soya. Gradient, blur, nur dog'lari va stok fotolar yo'q. Rang faqat ma'no bildiradi: ko'k — interaktiv, yashil — to'g'ri, qizil — xato va urg'u, sariq — belgilash.
 
-**Test ekranlari och mavzuda** (`.theme-light`): haqiqiy IELTS va SAT oq fonda o'tadi, uzoq matn o'qish ham shunda qulay. Qolgan sayt to'q.
+**Shriftlar:** Geist (interfeys va sarlavhalar), Geist Mono (raqam va taymerlar), Source Serif 4 (passage matni).
 
-**Harakat:** fon nurlari sekin suzadi, kartalarda kursor ortidan yuradigan yorug'lik, sahifa ochilishida ketma-ket paydo bo'lish, aylantirganda bo'limlar ochilishi. `prefers-reduced-motion` hisobga olingan.
+**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz, profil); telefonda yuqorida almashtirgich, pastda menyu. Bosh sahifa: slayder, imkoniyatlar ro'yxati, ikki imtihon kartasi, metodika zinapoyasi, natijalar lifti, tariflar, savol-javob.
 
-**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz); mobil qurilmada yuqorida almashtirgich, pastda suzuvchi menyu. Bosh sahifa: tepada avtomatik almashadigan slayder (Platforma, IELTS, SAT, AI Ustoz), "bento" bloklar, metodika — ko'tarilib boruvchi zinapoya, natijalar — yuqoriga va pastga yuradigan "lift" ustunlari.
+**Harakat minimal:** slayd elementlarining yumshoq paydo bo'lishi, natijalar ustunlarining sekin harakati, hover. `prefers-reduced-motion` hisobga olingan.
 
-**Shriftlar:** interfeys va sarlavhalar — Geist, raqam va taymerlar — Geist Mono, passage matni — Source Serif 4.
-
-**Texnik eslatma:** to'q mavzu rang shkalalarini teskari qilish orqali qurilgan (`ink-900` = eng yorug', `white` = to'q asos). Tushuntirish `src/app/globals.css` boshida.
-
-**Tamoyillar:**
-- IELTS test ekrani kompyuterdagi IELTS'ga, SAT test ekrani Bluebook'ga yaqin. Matn panellari deyarli shaffof emas — o'qish qulay bo'lishi uchun.
-- Rang ma'no bildiradi: yashil — to'g'ri, qizil — xato, sariq — matndagi dalil.
-- Mobil: pastda suzuvchi navigatsiya; test ekranida matn tepada, savollar pastda.
-- Bo'sh holatlar har doim keyingi qadamni ko'rsatadi.
+**Sifat nazorati:** har bir sahifa 1440px va 390px kenglikda tekshiriladi, shu jumladan gorizontal toshib chiqish avtomatik tekshiruvi bilan.
 
 Barcha tokenlar `src/app/globals.css` da.
 
@@ -150,7 +142,6 @@ bepul tarifda AI limiti shart; `AI_MODEL` orqali arzonroq modelga (masalan, lug'
 - **Mualliflik huquqi — testlar.** Hozirgi barcha matn va savollar original yozilgan. Cambridge IELTS kitoblari yoki College Board/Bluebook testlarini saytga qo'yish mumkin emas.
 - **SAT bali taxminiy.** Rasmiy shkala har bir test uchun alohida va adaptiv; bu yerda chiziqli taxmin ishlatilgan.
 - **Natijalar bo'limi.** Faqat haqiqiy o'quvchilar natijalarini (ularning roziligi bilan) joylang. Sertifikat rasmlarida shaxsiy ma'lumotlarni yoping.
-- **Fotolar** Unsplash'dan olingan stok rasmlar — ulardagi odamlar o'quv markazingizga aloqador emas. Imkon bo'lsa o'z o'quvchilaringiz va darslaringiz rasmlari bilan almashtiring.
 - **Mualliflik huquqi — aktyor videolari.** Film/intervyu parchalarini saytga yuklash huquqiy xavf tug'diradi. Xavfsizroq yo'l: rasmiy YouTube videosini embed qilish (klip `videoUrl`) yoki o'z spikerlaringiz bilan yozish.
 - **AI bahosi rasmiy emas.** Writing band'i — taxmin; interfeysda shunday yozilgan. Ishga tushirishdan oldin 20–30 ta haqiqiy baholangan esse bilan solishtirib tekshirish kerak.
 - **Band jadvali** rasmiy jadvallarga yaqin, lekin har bir test uchun biroz farq qilishi mumkin.

@@ -31,16 +31,16 @@ export function HeroScore({
 }) {
   const gap = score !== null ? target - score : null;
   return (
-    <div className="card relative overflow-hidden p-7 sm:p-9 lg:col-span-8">
+    <div className="card relative overflow-hidden p-6 sm:p-8 lg:col-span-8">
       <span className="orb -left-24 -top-28 h-80 w-80 bg-brand-500/70" />
       <span className="orb -bottom-32 right-10 h-80 w-80 bg-red-500/60" />
       <span className="orb right-1/3 top-1/2 h-48 w-48 bg-amber-500/35" />
       <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="eyebrow text-ink-600">{eyebrow}</div>
+          <div className="eyebrow text-ink-500">{eyebrow}</div>
           <h1 className="mt-3 text-4xl leading-[1.02] sm:text-5xl">{headline}</h1>
           <div className="mt-6 flex flex-wrap gap-2 text-sm">
-            <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-black/25 px-3.5 py-2">
+            <label className="flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-3.5 py-2">
               <Target className="h-4 w-4 text-ink-500" />
               <span className="text-ink-600">Maqsad</span>
               <select value={target} onChange={(e) => onTarget(Number(e.target.value))} className="bg-transparent font-semibold outline-none">
@@ -49,12 +49,12 @@ export function HeroScore({
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-black/25 px-3.5 py-2">
+            <label className="flex items-center gap-2 rounded-xl border border-ink-200 bg-ink-50 px-3.5 py-2">
               <CalendarDays className="h-4 w-4 text-ink-500" />
               <span className="text-ink-600">Imtihon</span>
               <input type="date" value={examDate} onChange={(e) => onDate(e.target.value)} className="bg-transparent font-medium outline-none" />
             </label>
-            {daysLeft !== null && daysLeft >= 0 && <span className="rounded-full bg-amber-500 px-3.5 py-2 font-semibold text-white">{daysLeft} kun qoldi</span>}
+            {daysLeft !== null && daysLeft >= 0 && <span className="rounded-xl bg-amber-100 px-3.5 py-2 font-semibold text-amber-900">{daysLeft} kun qoldi</span>}
           </div>
           <Link href={cta.href} className="btn-primary mt-6">
             {cta.label} <ArrowRight className="h-4 w-4" />
@@ -66,7 +66,7 @@ export function HeroScore({
             <div className="text-5xl font-semibold tracking-tighter tabular-nums">{score !== null ? format(score) : "—"}</div>
             <div className="mt-1 text-[11px] text-ink-600">{scoreLabel}</div>
             {gap !== null && (
-              <div className={cn("mt-1 text-[11px] font-semibold", gap <= 0 ? "text-emerald-600" : "text-amber-600")}>
+              <div className={cn("mt-1 text-[11px] font-semibold", gap <= 0 ? "text-emerald-600" : "text-ink-500")}>
                 {gap <= 0 ? "Maqsadga yetdingiz" : `Maqsadgacha ${format(gap)}`}
               </div>
             )}
@@ -92,7 +92,7 @@ export function ActivityCard({ attempts, now }: { attempts: Attempt[]; now: numb
             <span className="text-sm text-ink-600">kun ketma-ket</span>
           </div>
         </div>
-        <span className={cn("grid h-11 w-11 place-items-center rounded-2xl", s > 0 ? "bg-red-500/25 text-red-600 shadow-[0_0_24px_rgba(254,94,65,0.45)]" : "bg-ink-900/10 text-ink-500")}>
+        <span className={cn("grid h-11 w-11 place-items-center rounded-2xl", s > 0 ? "bg-red-50 text-red-600" : "bg-ink-100 text-ink-400")}>
           <Flame className="h-5 w-5" />
         </span>
       </div>
@@ -145,7 +145,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
         {tasks.map((t) => {
           const done = isDone(t);
           return (
-            <div key={t.id} className={cn("group flex items-center gap-3 rounded-2xl border border-ink-900/10 bg-black/20 p-3 transition hover:border-ink-900/25", done && "opacity-60")}>
+            <div key={t.id} className={cn("group flex items-center gap-3 rounded-xl border border-ink-200 bg-white p-3 transition hover:border-ink-400", done && "opacity-60")}>
               <button
                 onClick={() => !t.auto && toggle(t.id)}
                 aria-label={done ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash"}
@@ -157,7 +157,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
                 <div className={cn("truncate text-sm font-medium", done && "line-through")}>{t.title}</div>
                 <div className="truncate text-xs text-ink-500">{t.sub}</div>
               </Link>
-              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900/10 text-ink-700 transition group-hover:bg-ink-900 group-hover:text-white">
+              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-100 text-ink-600 transition group-hover:bg-ink-900 group-hover:text-white">
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
@@ -193,8 +193,8 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
         {sorted.map((a) => {
           const Icon = ICONS[a.icon];
           return (
-            <div key={a.id} className={cn("flex items-center gap-3 rounded-2xl border p-3", a.done ? "border-amber-500/40 bg-amber-500/10" : "border-ink-900/10 bg-black/20")}>
-              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.done ? "bg-amber-500 text-white shadow-[0_0_20px_rgba(242,187,5,0.5)]" : "bg-ink-900/10 text-ink-500")}>
+            <div key={a.id} className={cn("flex items-center gap-3 rounded-2xl border p-3", a.done ? "border-amber-200 bg-amber-50" : "border-ink-200 bg-white")}>
+              <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", a.done ? "bg-amber-400 text-ink-900" : "bg-ink-100 text-ink-400")}>
                 <Icon className="h-[18px] w-[18px]" />
               </span>
               <div className="min-w-0 flex-1">
@@ -227,7 +227,7 @@ export function WeakSpots({ rows, labels, href, className }: { rows: { type: str
           {rows.slice(0, 5).map((w) => (
             <Link key={w.type} href={href(w.type)} className="group block text-sm">
               <div className="flex justify-between">
-                <span className="transition group-hover:text-amber-600">{labels[w.type] ?? w.type}</span>
+                <span className="transition group-hover:text-brand-600">{labels[w.type] ?? w.type}</span>
                 <span className="font-mono font-medium tabular-nums">{Math.round(w.pct * 100)}%</span>
               </div>
               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-900/10">

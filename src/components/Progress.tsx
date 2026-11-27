@@ -72,9 +72,9 @@ export function Progress() {
               <div className="eyebrow text-ink-500">O&apos;sish grafigi</div>
               <h2 className="mt-1.5 text-2xl">{sat ? "Mock ballari" : "Band o'zgarishi"}</h2>
             </div>
-            <div className="flex rounded-full bg-black/30 p-1 text-xs font-semibold">
+            <div className="flex rounded-lg bg-ink-100 p-1 text-xs font-semibold">
               {filters.map(([k, l]) => (
-                <button key={k} onClick={() => setFilter(k)} className={cn("rounded-full px-3 py-1.5 transition", filter === k ? "bg-ink-900 text-white" : "text-ink-500 hover:text-ink-800")}>
+                <button key={k} onClick={() => setFilter(k)} className={cn("rounded-md px-3 py-1.5 transition", filter === k ? "bg-white text-ink-900 shadow-sm" : "text-ink-500 hover:text-ink-800")}>
                   {l}
                 </button>
               ))}

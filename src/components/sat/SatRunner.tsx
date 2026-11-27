@@ -823,7 +823,7 @@ function Summary({
 }) {
   const both = result.rw !== undefined && result.math !== undefined;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/40 p-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/40 p-4" onClick={onClose}>
       <div className="glass w-full max-w-md rounded-3xl !bg-white/90 p-7 animate-fade-up" onClick={(e) => e.stopPropagation()}>
         <div className="text-center">
           <div className="eyebrow text-ink-500">{cfg.title}</div>

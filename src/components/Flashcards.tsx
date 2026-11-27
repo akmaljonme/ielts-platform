@@ -31,7 +31,7 @@ export function Flashcards({ cards, onResult, onDone }: { cards: Card[]; onResul
         <div className="mx-auto h-10 w-10 rounded-lg bg-amber-400" />
         <div className="mt-2 text-lg font-bold">Takrorlash tugadi</div>
         <div className="mt-1 text-sm text-ink-600">
-          Bilaman: <b className="text-emerald-600">{stats.known}</b> · Takrorlash kerak: <b className="text-amber-600">{stats.unknown}</b>
+          Bilaman: <b className="text-emerald-600">{stats.known}</b> · Takrorlash kerak: <b className="text-amber-700">{stats.unknown}</b>
         </div>
         <button
           onClick={() => {

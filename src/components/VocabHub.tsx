@@ -34,7 +34,7 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
 
   return (
     <Container>
-      <PageHeader image="/images/library.jpg" imageAlt="Kutubxona" eyebrow="Lug'at" title="Lug'at" desc="Reading va Listening'da saqlagan so'zlaringiz hamda IELTS'da eng ko'p uchraydigan mavzular bo'yicha lug'at." />
+      <PageHeader eyebrow="Lug'at" title="Lug'at" desc="Reading va Listening'da saqlagan so'zlaringiz hamda IELTS'da eng ko'p uchraydigan mavzular bo'yicha lug'at." />
       <div className="mb-6 inline-flex rounded-full bg-ink-900/[0.07] p-1">
         {(
           [

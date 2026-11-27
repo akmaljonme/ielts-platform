@@ -39,8 +39,6 @@ export function SatHub({ section, data }: { section: "rw" | "math"; data: SatHub
       <PageHeader
         eyebrow={`Digital SAT · ${isRw ? "Reading and Writing" : "Math"}`}
         title={isRw ? "Reading & Writing" : "Math"}
-        image={isRw ? "/images/desk.jpg" : "/images/math.jpg"}
-        imageAlt={isRw ? "Daftar va noutbuk" : "Matematik tenglamalar"}
         desc="Avval ko'nikmalarni birma-bir o'zlashtiring, keyin to'liq modul yeching, so'ng mock testga o'ting. Istalgan bosqichdan boshlash mumkin."
       />
 

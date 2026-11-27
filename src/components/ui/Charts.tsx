@@ -21,7 +21,7 @@ export function Ring({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#eff0f0" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -33,12 +33,12 @@ export function Ring({
           strokeDasharray={len}
           strokeDashoffset={len * (1 - pct)}
           className="draw"
-          style={{ "--len": len, filter: `drop-shadow(0 0 10px ${color}99)` } as React.CSSProperties}
+          style={{ "--len": len } as React.CSSProperties}
         />
       </svg>
       {angle !== null && (
         <span
-          className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-900 bg-white"
+          className="absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-ink-900 shadow-sm"
           style={{ left: size / 2 + r * Math.cos(angle), top: size / 2 + r * Math.sin(angle) }}
           title="Maqsad"
         />
@@ -49,7 +49,7 @@ export function Ring({
 }
 
 /** Kichik chiziqli grafik (oxirgi natijalar). */
-export function Sparkline({ values, color = "#f5f7f7", height = 36, className }: { values: number[]; color?: string; height?: number; className?: string }) {
+export function Sparkline({ values, color = "#253031", height = 36, className }: { values: number[]; color?: string; height?: number; className?: string }) {
   if (values.length < 2)
     return (
       <div className={cn("flex items-center", className)} style={{ height }}>
@@ -66,7 +66,7 @@ export function Sparkline({ values, color = "#f5f7f7", height = 36, className }:
     <svg viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none" className={cn("w-full overflow-visible", className)} style={{ height }}>
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity="0.35" />
+          <stop offset="0" stopColor={color} stopOpacity="0.18" />
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
@@ -96,7 +96,7 @@ export function Heatmap({ counts, weeks = 16, now }: { counts: Record<string, nu
     }
     cols.push(col);
   }
-  const shade = (n: number) => (n === 0 ? "rgba(255,255,255,0.07)" : n === 1 ? "rgba(242,187,5,0.4)" : n === 2 ? "rgba(242,187,5,0.7)" : "#f2bb05");
+  const shade = (n: number) => (n === 0 ? "#eff0f0" : n === 1 ? "#a1dcbe" : n === 2 ? "#3fb885" : "#17855d");
   return (
     <div className="flex gap-[5px]">
       <div className="mr-1 flex flex-col justify-between py-0.5 text-[10px] text-ink-500">
@@ -111,7 +111,7 @@ export function Heatmap({ counts, weeks = 16, now }: { counts: Record<string, nu
               key={c.key}
               title={`${fmtDate(c.key)}: ${c.n} ta mashq`}
               className="aspect-square w-full rounded-[4px]"
-              style={{ background: c.future ? "transparent" : shade(c.n), boxShadow: c.n >= 3 ? "0 0 8px rgba(242,187,5,0.6)" : undefined }}
+              style={{ background: c.future ? "transparent" : shade(c.n) }}
             />
           ))}
         </div>
@@ -142,32 +142,32 @@ export function TrendChart({
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
       <defs>
         <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor={color} stopOpacity="0.3" />
+          <stop offset="0" stopColor={color} stopOpacity="0.14" />
           <stop offset="1" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="rgba(255,255,255,0.08)" />
-          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#8d9899">{format(t)}</text>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#eff0f0" />
+          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6d7778">{format(t)}</text>
         </g>
       ))}
       {target !== undefined && target >= min && target <= max && (
         <g>
-          <line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="#f5f7f7" strokeOpacity="0.5" strokeDasharray="5 5" />
-          <text x={W - R} y={y(target) - 6} textAnchor="end" fontSize="11" fill="#c7cecf">Maqsad {format(target)}</text>
+          <line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="#98a0a1" strokeDasharray="5 5" />
+          <text x={W - R} y={y(target) - 6} textAnchor="end" fontSize="11" fill="#505a5b">Maqsad {format(target)}</text>
         </g>
       )}
       {points.length > 1 && <path d={`${d} L${x(points.length - 1)},${T + ih} L${x(0)},${T + ih} Z`} fill="url(#trend-fill)" />}
-      {points.length > 1 && <path d={d} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 8px ${color}88)` }} />}
+      {points.length > 1 && <path d={d} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.value)} r="5" fill="#141a1b" stroke={color} strokeWidth="2.5" />
+          <circle cx={x(i)} cy={y(p.value)} r="5" fill="#ffffff" stroke={color} strokeWidth="2.5" />
           {(i === points.length - 1 || points.length <= 6) && (
-            <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#f5f7f7">{format(p.value)}</text>
+            <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#253031">{format(p.value)}</text>
           )}
           {(i === 0 || i === points.length - 1 || points.length <= 6) && (
-            <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#8d9899">
+            <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#6d7778">
               {fmtDate(p.at)}
             </text>
           )}

@@ -263,9 +263,9 @@ export function TestRunner(cfg: RunnerConfig) {
         </div>
       )}
       {exam && !guard.isFullscreen && (
-        <div className="flex items-center gap-3 bg-amber-500 px-4 py-2 text-sm text-white">
+        <div className="flex items-center gap-3 bg-amber-100 px-4 py-2 text-sm text-amber-900">
           <ShieldAlert className="h-4 w-4" /> Imtihon to&apos;liq ekranda o&apos;tkaziladi.
-          <button onClick={guard.enterFullscreen} className="ml-auto rounded-md bg-white/20 px-2 py-0.5 font-semibold">
+          <button onClick={guard.enterFullscreen} className="ml-auto rounded-md bg-amber-900 px-2 py-0.5 font-semibold text-white">
             To&apos;liq ekranga qaytish
           </button>
         </div>
@@ -316,7 +316,7 @@ export function TestRunner(cfg: RunnerConfig) {
         <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/60">
           <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
             {isListening && phase === "running" && (
-              <div className="sticky top-0 z-10 -mx-1 mb-5 rounded-2xl bg-white/80 px-1 pb-2 pt-1 backdrop-blur">
+              <div className="sticky top-0 z-10 -mx-1 mb-5 rounded-2xl bg-white px-1 pb-2 pt-1">
                 <ListeningPlayer
                   ref={playerRef}
                   parts={cfg.parts}

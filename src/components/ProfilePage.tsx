@@ -21,7 +21,7 @@ export function ProfilePage() {
         <div className="card relative overflow-hidden p-6 md:col-span-2">
           <span className="orb -right-16 -top-20 h-56 w-56 bg-brand-500/50" />
           <div className="relative flex flex-wrap items-center gap-5">
-            <div className="grid h-20 w-20 place-items-center rounded-full bg-ink-900/15 text-3xl font-semibold uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+            <div className="grid h-20 w-20 place-items-center rounded-full bg-ink-100 text-3xl font-semibold uppercase">
               {(profile.name.trim() || "O")[0]}
             </div>
             <label className="min-w-56 flex-1">

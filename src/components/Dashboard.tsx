@@ -15,7 +15,7 @@ const KIND_LABEL: Record<string, string> = {
   "reading-drill": "Reading · savol turi", "reading-passage": "Reading · passage", "reading-mock": "Reading · mock",
   "listening-drill": "Listening · savol turi", "listening-section": "Listening · bo'lim", "listening-mock": "Listening · mock", writing: "Writing",
 };
-const SKILL_COLOR = { reading: "#41abf9", listening: "#ff7d66", writing: "#f5c822", speaking: "#f5f7f7" } as const;
+const SKILL_COLOR = { reading: "#1098f7", listening: "#fe5e41", writing: "#b98b00", speaking: "#253031" } as const;
 // Savol turi qaysi ko'nikmaga tegishli (zaif joy havolasi uchun)
 const LISTENING_TYPES = new Set(["form-completion", "note-completion", "table-completion", "map-labelling"]);
 

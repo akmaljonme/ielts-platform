@@ -26,8 +26,6 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
   return (
     <Container>
       <PageHeader
-        image="/images/writing.jpg"
-        imageAlt="Qog'ozga yozayotgan qo'l"
         eyebrow="Writing"
         title="Writing — AI tekshiruvi bilan"
         desc="Savol turini tanlang, esse yozing. AI xatolaringizni ko'rsatadi, 4 mezon bo'yicha band beradi va essengizning Band 8 versiyasini yozib beradi."

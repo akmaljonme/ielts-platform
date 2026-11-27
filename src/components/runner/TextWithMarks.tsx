@@ -28,7 +28,7 @@ export function TextWithMarks({ text, marks }: { text: string; marks: Mark[] }) 
     const active = f.m.some((m) => m.active);
     out.push(
       <mark key={`m${f.start}`} data-evidence={f.m.map((m) => m.n).join(",")} className={`evidence ${active ? "active" : ""}`}>
-        <sup className="mr-0.5 rounded bg-amber-500 px-1 font-sans text-[10px] font-bold text-white">{f.m.map((m) => m.n).join(",")}</sup>
+        <sup className="mr-0.5 rounded bg-amber-600 px-1 font-sans text-[10px] font-bold text-white">{f.m.map((m) => m.n).join(",")}</sup>
         {text.slice(f.start, f.end)}
       </mark>,
     );
