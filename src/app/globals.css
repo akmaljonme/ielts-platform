@@ -268,3 +268,18 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
   .reveal { opacity: 1; transform: none; transition: none; }
   .lift-shaft { overflow-y: auto; }
 }
+
+/* ---------- Yirik yozuv lentasi (bosh sahifa) ---------- */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { animation: ticker 38s linear infinite; will-change: transform; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+/* Sticker sekin aylanadi */
+@keyframes sticker-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.sticker-ring { animation: sticker-spin 16s linear infinite; }
+/* Bosh sahifa bloklari: hover'da biroz ko'tariladi */
+.lift { transition: transform 0.2s ease-out; }
+.lift:hover { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track, .sticker-ring { animation: none; }
+  .lift:hover { transform: none; }
+}

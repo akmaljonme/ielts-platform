@@ -4,6 +4,11 @@ import { Logo } from "@/components/Logo";
 import { Results } from "@/components/Results";
 import { HeroSlider } from "@/components/HeroSlider";
 import { BRAND } from "@/lib/brand";
+import { TryIt, type TryItem } from "@/components/TryIt";
+import { CountUp } from "@/components/CountUp";
+import { MathText } from "@/components/sat/MathText";
+import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
+import { satDrills, satModules } from "@/content/sat";
 
 const FEATURES = [
   { title: "Javobning dalili", text: "Reading va Listening'da har bir javob matnning qayerida ekani belgilab ko'rsatiladi." },
@@ -28,11 +33,61 @@ const FAQ: [string, string][] = [
   ["Imtihon rejimi nimasi bilan farq qiladi?", "Imtihon rejimida taymer bor, vaqt tugasa test o'zi topshiriladi, javoblar faqat oxirida ko'rinadi, lug'at va AI yordami o'chirilgan. Mashq rejimida har bir javobni darhol tekshirish mumkin."],
 ];
 
+/** "Sinab ko'ring" bloki uchun platformadagi haqiqiy savollar. */
+function tryItems(): TryItem[] {
+  const items: TryItem[] = [];
+  const drill = readingDrills.find((d) => d.type === "tfng");
+  const group = drill?.groups[0];
+  const q = group?.questions[0];
+  if (drill && group && q) {
+    const opts = q.options ?? group.sharedOptions ?? [];
+    items.push({
+      key: "ielts",
+      label: "IELTS · Reading",
+      passage: drill.passage?.paragraphs[0]?.text,
+      prompt: q.prompt,
+      options: opts.map((o) => ({ value: o.value, node: o.label })),
+      answer: q.answer[0],
+      explanation: q.explanation,
+      href: `/reading/types/${drill.id}`,
+      more: "Shu mashqni davom ettirish",
+    });
+  }
+  const sd = satDrills.find((d) => d.id === "sd-m-quadratics") ?? satDrills.find((d) => d.section === "math");
+  const sq = sd?.questions.find((x) => x.kind === "choice");
+  if (sd && sq?.options) {
+    items.push({
+      key: "sat",
+      label: "SAT · Math",
+      prompt: <MathText>{sq.prompt}</MathText>,
+      options: sq.options.map((o) => ({ value: o.value, node: <MathText>{o.label}</MathText> })),
+      answer: sq.answer[0],
+      explanation: <MathText>{sq.explanation}</MathText>,
+      href: `/sat/practice/${sd.id}`,
+      more: "Shu mashqni davom ettirish",
+    });
+  }
+  return items;
+}
+
+/** Platformadagi haqiqiy hajm (kontentdan hisoblanadi). */
+function facts() {
+  const count = (gs: { questions: unknown[] }[]) => gs.reduce((n, g) => n + g.questions.length, 0);
+  const satQs = satModules.reduce((n, m) => n + m.questions.length, 0) + satDrills.reduce((n, d) => n + d.questions.length, 0);
+  const ieltsQs = [...readingDrills, ...listeningDrills, ...readingPassages, ...listeningSections].reduce((n, d) => n + count(d.groups), 0);
+  return [
+    { value: ieltsQs, label: "IELTS Reading va Listening savoli", bg: "bg-brand-500 text-white" },
+    { value: satQs, label: "SAT savoli, yechimi bilan", bg: "bg-amber-500 text-ink-900" },
+    { value: readingDrills.length + listeningDrills.length + satDrills.length, label: "savol turi va ko'nikma mashqi", bg: "bg-red-500 text-ink-900" },
+    { value: vocabTopics.reduce((n, t) => n + t.words.length, 0), label: "mavzuli lug'at so'zi", bg: "bg-ink-900 text-white" },
+  ];
+}
+
 export default function Landing() {
   return (
-    <div className="mx-auto max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
+    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
       {/* ---------- Navigatsiya ---------- */}
-      <header className="sticky top-0 z-40 flex h-[72px] items-center justify-between bg-white">
+      <header className="sticky top-0 z-40 -mx-3 flex h-[72px] items-center justify-between bg-white px-3 sm:-mx-6 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-8 text-[15px] font-semibold md:flex">
           <a href="#features" className="transition-colors hover:text-red-600">Imkoniyatlar</a>
@@ -58,31 +113,35 @@ export default function Landing() {
               { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-amber-500" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
             ]}
           />
-          <div className="sticker pointer-events-none absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-center text-[13px] font-extrabold uppercase leading-tight sm:grid">
-            <span className="grid h-full w-full place-items-center rounded-full bg-white text-ink-900">
-              Bepul
-              <br />
-              boshlang
-            </span>
-          </div>
+          <Link href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
+            <svg viewBox="0 0 100 100" className="sticker-ring absolute inset-0 h-full w-full">
+              <defs>
+                <path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+              </defs>
+              <text fontSize="11.5" fontWeight="800" letterSpacing="2.2" fill="currentColor">
+                <textPath href="#ring">HOZIROQ SINAB KO&apos;RING · BEPUL · </textPath>
+              </text>
+            </svg>
+            <ArrowRight className="h-7 w-7 rotate-90" />
+          </Link>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1 lg:gap-4">
-          <Link href="/dashboard" className="group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors hover:bg-ink-900">
+          <Link href="/dashboard" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors hover:bg-ink-900">
             <div>
               <div className="eyebrow">Academic · band 1–9</div>
               <div className="num mt-2 text-7xl xl:text-8xl">IELTS</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/sat" className="group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors hover:bg-ink-900 hover:text-white">
+          <Link href="/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors hover:bg-ink-900 hover:text-white">
             <div>
               <div className="eyebrow">Digital · 400–1600</div>
               <div className="num mt-2 text-7xl xl:text-8xl">SAT</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/reading/mock/rm-1" className="group flex min-h-40 items-end justify-between rounded-[32px] bg-ink-900 p-7 text-white transition-colors hover:bg-red-500 hover:text-ink-900">
+          <Link href="/reading/mock/rm-1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-ink-900 p-7 text-white transition-colors hover:bg-red-500 hover:text-ink-900">
             <div>
               <div className="eyebrow text-amber-400 group-hover:text-ink-900">Imtihon rejimi</div>
               <div className="num mt-2 text-7xl xl:text-8xl">60:00</div>
@@ -90,6 +149,38 @@ export default function Landing() {
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
         </div>
+      </section>
+
+      {/* ---------- Yirik yozuv lentasi ---------- */}
+      <div className="ticker -mx-3 mt-4 overflow-hidden py-3 sm:-mx-6" aria-hidden>
+        <div className="ticker-track flex w-max items-center gap-8">
+          {Array.from({ length: 2 }).flatMap((_, k) =>
+            ["Reading", "Listening", "Writing", "Speaking", "Math", "Lug'at", "Mock test", "AI ustoz"].map((w, i) => (
+              <span key={`${k}-${i}`} className="flex items-center gap-8">
+                <span className={`display text-6xl sm:text-8xl ${i % 2 ? "text-ink-200" : "text-ink-900"}`}>{w}</span>
+                <span className={`h-5 w-5 shrink-0 rounded-full sm:h-7 sm:w-7 ${["bg-red-500", "bg-brand-500", "bg-amber-500"][i % 3]}`} />
+              </span>
+            )),
+          )}
+        </div>
+      </div>
+
+      {/* ---------- Hoziroq sinab ko'ring ---------- */}
+      <section id="try" className="scroll-mt-24 pt-10">
+        <SectionHead eyebrow="Ro'yxatdan o'tmasdan" a="Hoziroq" b="sinab ko'ring." />
+        <div className="mt-8">
+          <TryIt items={tryItems()} />
+        </div>
+      </section>
+
+      {/* ---------- Raqamlar ---------- */}
+      <section className="grid grid-cols-2 gap-3 pt-3 lg:grid-cols-4 lg:gap-4 lg:pt-4">
+        {facts().map((f) => (
+          <div key={f.label} className={`lift flex min-h-44 flex-col justify-between rounded-[28px] p-6 ${f.bg}`}>
+            <CountUp value={f.value} className="num text-7xl sm:text-8xl" />
+            <div className="text-sm font-bold leading-snug sm:text-[15px]">{f.label}</div>
+          </div>
+        ))}
       </section>
 
       {/* ---------- Imkoniyatlar ---------- */}
@@ -273,7 +364,14 @@ export default function Landing() {
         </div>
       </section>
 
-      <footer className="mt-3 flex flex-col gap-4 rounded-[36px] bg-ink-900 p-8 text-white sm:mt-4 sm:p-10 md:flex-row md:items-end md:justify-between">
+      {/* Telefonda pastda doim turadigan tugma */}
+      <div className="fixed inset-x-3 bottom-3 z-40 md:hidden">
+        <Link href="/dashboard" className="btn w-full bg-ink-900 py-4 text-base text-white shadow-xl">
+          Bepul boshlash <ArrowRight className="h-5 w-5" />
+        </Link>
+      </div>
+
+      <footer className="mb-20 mt-3 flex md:mb-0 flex-col gap-4 rounded-[36px] bg-ink-900 p-8 text-white sm:mt-4 sm:p-10 md:flex-row md:items-end md:justify-between">
         <div>
           <Logo invert />
           <p className="mt-2 text-sm font-medium text-white/60">{BRAND.tagline}</p>
@@ -328,6 +426,7 @@ function Slide({
         <Link href={href} className={`btn mt-6 px-7 py-3.5 text-base ${dark ? "bg-white text-ink-900 hover:bg-amber-500" : "bg-ink-900 text-white hover:bg-white hover:text-ink-900"}`}>
           {cta} <ArrowRight className="h-5 w-5" />
         </Link>
+        <div className="mt-3 text-sm font-semibold opacity-75">Ro&apos;yxatdan o&apos;tish shart emas</div>
       </div>
     </div>
   );

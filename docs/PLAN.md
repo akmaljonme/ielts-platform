@@ -76,6 +76,8 @@ Uch yo'nalishdan (Daftar, Plakat, Do'stona) **Plakat** tanlangan.
 
 **Bosh sahifa:** rangli slayder (har slayd — alohida rang maydoni, yon tomondan "artib" ochiladi) + IELTS / SAT / imtihon rejimi bloklari; imkoniyatlar; ikki imtihon bloki; metodika — ko'tarilib boruvchi uch rangli pog'ona; natijalar — siyoh blok ichida "lift"; tariflar; savol-javob; sariq yakuniy blok.
 
+**Jalb qilish vositalari (bosh sahifa):** "Hoziroq sinab ko'ring" — ro'yxatdan o'tmasdan javob beriladigan haqiqiy IELTS va SAT savoli (javobga qarab blok rangi o'zgaradi, izoh chiqadi); harakatlanuvchi yirik yozuv lentasi; platformadagi haqiqiy hajmni ko'rsatuvchi sanoq raqamlari (kontentdan hisoblanadi); aylanuvchi sticker; telefonda doim ko'rinadigan "Bepul boshlash" tugmasi.
+
 **Sifat nazorati:** har bir sahifa 1440px va 390px kenglikda tekshiriladi, gorizontal toshib chiqish avtomatik tekshiruvi bilan. Tarkib ko'rinishi animatsiyaga bog'liq emas (paydo bo'lish animatsiyasi sababli blok yashirinib qolmaydi).
 
 Barcha tokenlar `src/app/globals.css` da.
