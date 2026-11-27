@@ -119,3 +119,22 @@ export function saveWord(w: Omit<SavedWord, "addedAt" | "level" | "nextReview">)
   writeStore("vocab", [{ ...w, addedAt: Date.now(), level: 0, nextReview: Date.now() }, ...list]);
   return true;
 }
+
+/** Brauzerdagi barcha platforma ma'lumotini o'chirish (profil sahifasidagi "Tozalash"). */
+export function clearAll() {
+  for (const k of Object.keys(window.localStorage)) if (k.startsWith(PREFIX)) window.localStorage.removeItem(k);
+  cache.clear();
+  listeners.forEach((l) => l());
+}
+
+export interface Profile {
+  name: string;
+  target: number;
+  examDate: string;
+}
+export interface SatProfile {
+  target: number;
+  examDate: string;
+}
+export const useProfile = () => useStore<Profile>("profile", { name: "", target: 7, examDate: "" });
+export const useSatProfile = () => useStore<SatProfile>("sat-profile", { target: 1400, examDate: "" });

@@ -1,4 +1,4 @@
-import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer } from "lucide-react";
+import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer, TrendingUp } from "lucide-react";
 
 export const SKILLS = {
   reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-sky-600", bg: "bg-sky-500/15", ring: "ring-sky-200", href: "/reading" },
@@ -14,6 +14,7 @@ export const NAV = [
   { href: "/writing", label: "Writing", icon: PenLine },
   { href: "/speaking", label: "Speaking", icon: Mic },
   { href: "/vocab", label: "Lug'at", icon: Library },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
 ];
 
@@ -23,6 +24,7 @@ export const SAT_NAV = [
   { href: "/sat/math", label: "Math", icon: Sigma },
   { href: "/sat/mock", label: "Mock test", icon: Timer },
   { href: "/vocab", label: "Lug'at", icon: Library },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
 ];
 

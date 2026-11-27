@@ -19,3 +19,10 @@ export function toEmbed(url: string) {
 }
 
 export const isVideoFile = (url: string) => /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+
+const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+/** Sana: "27-noy" yoki "27-noy 2026". (Brauzerlarda uz-UZ oy nomlari ishonchsiz.) */
+export function fmtDate(ts: number | string, withYear = false) {
+  const d = new Date(ts);
+  return `${d.getDate()}-${MONTHS[d.getMonth()]}${withYear ? ` ${d.getFullYear()}` : ""}`;
+}

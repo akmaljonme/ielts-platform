@@ -4,10 +4,13 @@ import { Logo } from "@/components/Logo";
 import { Results } from "@/components/Results";
 import { MathText } from "@/components/sat/MathText";
 import { BRAND } from "@/lib/brand";
+import { Reveal } from "@/components/ui/Reveal";
+import { Spotlight } from "@/components/ui/Spotlight";
 
 export default function Landing() {
   return (
     <div className="overflow-x-clip">
+      <Spotlight />
       {/* ---------- Navigatsiya ---------- */}
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
         <div className="glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full pl-5 pr-2">
@@ -27,7 +30,7 @@ export default function Landing() {
 
       {/* ---------- Hero ---------- */}
       <section className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-24 pt-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-        <div>
+        <div className="stagger">
           <div className="glass mb-8 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-xs font-medium text-ink-700">
             <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Yangi</span>
             IELTS va Digital SAT — bitta platformada
@@ -65,7 +68,7 @@ export default function Landing() {
         </div>
 
         {/* Mahsulot: qatlam-qatlam shisha oynalar */}
-        <div className="relative mx-auto h-[520px] w-full max-w-[520px]">
+        <div className="animate-fade-up relative mx-auto h-[520px] w-full max-w-[520px]" style={{ animationDelay: "200ms", animationDuration: "0.8s" }}>
           <span className="orb left-0 top-10 h-64 w-64 bg-brand-500/80" />
           <span className="orb bottom-4 right-0 h-64 w-64 bg-red-500/75" />
           <span className="orb left-1/3 top-1/2 h-44 w-44 bg-amber-500/70" />
@@ -127,7 +130,7 @@ export default function Landing() {
       {/* ---------- Platforma: bento ---------- */}
       <section id="platform" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
         <SectionHead eyebrow="Platforma" title="Tayyorgarlik uchun kerak bo'lgan hamma narsa" />
-        <div className="mt-12 grid auto-rows-[minmax(200px,auto)] gap-4 md:grid-cols-6">
+        <Reveal delay={80} className="mt-12 grid auto-rows-[minmax(200px,auto)] gap-4 md:grid-cols-6">
           {/* Reading — katta */}
           <Bento className="md:col-span-4 md:row-span-2" orb="bg-brand-500/70" orbPos="-left-16 -top-20 h-72 w-72">
             <BentoHead icon={BookOpen} title="Javob matnning qayerida — ko'rsatib beradi" sub="Reading va Listening'da har bir javobning dalili belgilanadi." />
@@ -205,13 +208,13 @@ export default function Landing() {
               ))}
             </div>
           </Bento>
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------- Imtihonlar ---------- */}
       <section id="exams" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
         <SectionHead eyebrow="Ikki imtihon" title="Bitta akkaunt, ikki yo'nalish" />
-        <div className="mt-12 grid gap-4 lg:grid-cols-2">
+        <Reveal delay={80} className="mt-12 grid gap-4 lg:grid-cols-2">
           <ExamPanel
             name="IELTS"
             sub="Academic · band 1–9"
@@ -236,7 +239,7 @@ export default function Landing() {
               [Trophy, "Tahlil", "Taxminiy ball va yo'nalishlar bo'yicha zaif joylar"],
             ]}
           />
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------- Metodika: vaqt chizig'i ---------- */}
@@ -339,13 +342,13 @@ export default function Landing() {
 
 function SectionHead({ eyebrow, title, center }: { eyebrow: string; title: string; center?: boolean }) {
   return (
-    <div className={center ? "text-center" : ""}>
+    <Reveal className={center ? "text-center" : ""}>
       <div className={`eyebrow flex items-center gap-2 text-ink-500 ${center ? "justify-center" : ""}`}>
         <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {eyebrow}
       </div>
       <h2 className={`mt-4 text-4xl leading-[1.02] sm:text-6xl ${center ? "mx-auto" : ""} max-w-3xl`}>{title}</h2>
-    </div>
+    </Reveal>
   );
 }
 

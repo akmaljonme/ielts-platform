@@ -33,7 +33,7 @@ export function Results() {
         {results.map((r, i) => {
           const ielts = r.exam === "IELTS";
           return (
-            <figure key={i} className="card relative flex flex-col overflow-hidden p-6">
+            <figure key={i} className="card relative flex flex-col overflow-hidden p-6 transition duration-300 hover:-translate-y-1">
               <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl", ielts ? "bg-brand-500/50" : "bg-red-500/45")} />
               <div className="relative flex items-start justify-between">
                 <span className={cn("chip py-1", ielts ? "bg-brand-500/15 text-brand-700" : "bg-red-500/15 text-red-700")}>{r.exam}</span>

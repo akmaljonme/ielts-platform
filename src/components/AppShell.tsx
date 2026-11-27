@@ -5,8 +5,8 @@ import { MessageSquareText } from "lucide-react";
 import { NAV, SAT_NAV } from "./skills";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/lib/storage";
-import { TutorWidget } from "./TutorWidget";
+import { useProfile, useStore } from "@/lib/storage";
+import { Spotlight } from "./ui/Spotlight";
 
 export type Exam = "ielts" | "sat";
 
@@ -14,7 +14,7 @@ export type Exam = "ielts" | "sat";
 export function useExam(): [Exam, (e: Exam) => void] {
   const path = usePathname();
   const [stored, setStored] = useStore<Exam>("exam", "ielts");
-  const shared = path.startsWith("/vocab") || path.startsWith("/tutor");
+  const shared = ["/vocab", "/tutor", "/progress", "/profile"].some((p) => path.startsWith(p));
   const exam: Exam = path.startsWith("/sat") ? "sat" : shared ? stored : "ielts";
   return [exam, setStored];
 }
@@ -47,9 +47,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.push(e === "sat" ? "/sat" : "/dashboard");
   };
   const home = exam === "sat" ? "/sat" : "/dashboard";
+  const [profile] = useProfile();
+  const name = profile.name.trim() || "O'quvchi";
 
   return (
     <div className="min-h-screen">
+      <Spotlight />
       {/* ---------- Yon panel (desktop) ---------- */}
       <aside className="glass fixed inset-y-3 left-3 z-30 hidden w-[248px] flex-col rounded-[28px] p-4 lg:flex">
         <div className="px-2 pb-5 pt-2">
@@ -92,13 +95,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <span className="relative mt-1 block text-xs leading-relaxed text-ink-600">Istalgan savolni o&apos;zbek tilida so&apos;rang</span>
           </Link>
-          <div className="flex items-center gap-3 rounded-2xl px-2 py-1.5">
-            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink-900/15 text-sm font-semibold">U</div>
+          <Link href="/profile" className={cn("flex items-center gap-3 rounded-2xl px-2 py-1.5 transition hover:bg-ink-900/[0.06]", path.startsWith("/profile") && "bg-ink-900/[0.1]")}>
+            <div className="grid h-9 w-9 place-items-center rounded-full bg-ink-900/15 text-sm font-semibold uppercase">{name[0]}</div>
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-sm font-medium">O&apos;quvchi</div>
-              <div className="text-xs text-ink-500">Demo rejim</div>
+              <div className="truncate text-sm font-medium">{name}</div>
+              <div className="text-xs text-ink-500">Profil va sozlamalar</div>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
 
@@ -116,17 +119,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="fixed inset-x-3 bottom-3 z-30 lg:hidden">
         <div className="glass flex justify-between rounded-full p-1.5">
           {mobileNav.map((n) => (
-            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-11 flex-1 place-items-center rounded-full transition", active(n) ? "bg-ink-900 text-white" : "text-ink-500")}>
+            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-10 flex-1 place-items-center rounded-full transition", active(n) ? "bg-ink-900 text-white" : "text-ink-500")}>
               <n.icon className="h-5 w-5" />
             </Link>
           ))}
         </div>
       </nav>
-      {!path.startsWith("/tutor") && (
-        <div className="hidden lg:block">
-          <TutorWidget />
-        </div>
-      )}
     </div>
   );
 }

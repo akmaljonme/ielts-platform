@@ -35,7 +35,10 @@ O'zbekistonlik o'quvchilar uchun IELTS'ga **tizimli** tayyorlaydigan platforma. 
 | Lug'at | Saqlangan so'zlar + takrorlash | ✅ |
 | | Mavzular: so'z → maqola → speaking → esse | ✅ 6 mavzu × 14 so'z |
 | AI Ustoz | Har qanday savolga javob beradigan chat | ✅ har sahifada |
-| Dashboard | Maqsad band, imtihon sanasi, statistika, tavsiyalar | ✅ |
+| Dashboard | Ball halqasi, maqsad, imtihon sanasi, faollik xaritasi, kunlik reja, zaif joylar | ✅ |
+| Natijalar | O'sish grafigi, savol turlari bo'yicha aniqlik, barcha urinishlar tarixi | ✅ |
+| Yutuqlar | 10 ta nishon (ketma-ket kunlar, birinchi mock, Band 7.0+, SAT 1400+ ...) | ✅ |
+| Profil | Ism, IELTS va SAT maqsadlari, imtihon sanalari, ma'lumotni tozalash | ✅ (brauzerda saqlanadi) |
 
 ### SAT moduli
 
@@ -66,6 +69,10 @@ Landing'da "Natijalarimiz" bo'limi bor. Ma'lumot `src/content/results.ts` da; ho
 **Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · `#EBEBEB` (yorug' matn) · `#253031` (to'q asos). To'g'ri javob uchun yagona qo'shimcha rang — yashil.
 
 **Uslub — to'q liquid glass:** to'q fon ustida palitraning uch rangi yorqin nur dog'lari ko'rinishida; ustida shaffof shisha panellar (kuchli blur, yuqori chetda yorug'lik aksi, nozik oq hoshiya, mayin don). Uzoq matn o'qiladigan panellar qalinroq "tutunli" shishadan.
+
+**Test ekranlari och mavzuda** (`.theme-light`): haqiqiy IELTS va SAT oq fonda o'tadi, uzoq matn o'qish ham shunda qulay. Qolgan sayt to'q.
+
+**Harakat:** fon nurlari sekin suzadi, kartalarda kursor ortidan yuradigan yorug'lik, sahifa ochilishida ketma-ket paydo bo'lish, aylantirganda bo'limlar ochilishi. `prefers-reduced-motion` hisobga olingan.
 
 **Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz); mobil qurilmada yuqorida almashtirgich, pastda suzuvchi menyu. Bosh sahifa "bento" kompozitsiyada.
 

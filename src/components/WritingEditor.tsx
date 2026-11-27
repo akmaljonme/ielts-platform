@@ -6,7 +6,7 @@ import type { WritingPrompt } from "@/content/types";
 import type { AssessmentT } from "@/app/api/ai/writing/assess/route";
 import { addAttempt, useAttempts, useStore } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
-import { cn, fmtTime, wordCount } from "@/lib/utils";
+import { cn, fmtDate, fmtTime, wordCount } from "@/lib/utils";
 import { Chart, chartToText } from "./Chart";
 import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
@@ -123,7 +123,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
                     }}
                     className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-ink-50"
                   >
-                    <span className="text-ink-600">{new Date(h.at).toLocaleString("uz-UZ")}</span>
+                    <span className="text-ink-600">{fmtDate(h.at, true)}</span>
                     <span className="font-bold text-brand-700">Band {formatBand(h.band ?? 0)}</span>
                   </button>
                 ))}

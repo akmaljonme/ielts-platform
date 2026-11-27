@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Download, Mic, Trash2 } from "lucide-react";
 import { deleteRecording, listRecordings, type Recording } from "@/lib/recordings";
-import { fmtTime } from "@/lib/utils";
+import { fmtDate, fmtTime } from "@/lib/utils";
 
 export function Recordings() {
   const [items, setItems] = useState<(Recording & { url: string })[] | null>(null);
@@ -31,7 +31,7 @@ export function Recordings() {
             <div>
               <div className="font-semibold">{list[0].title}</div>
               <div className="text-xs text-ink-500">
-                {list[0].kind === "shadowing" ? "Shadowing" : "Speaking mock"} · {new Date(list[list.length - 1].at).toLocaleString("uz-UZ")}
+                {list[0].kind === "shadowing" ? "Shadowing" : "Speaking mock"} · {fmtDate(list[list.length - 1].at, true)}
               </div>
             </div>
             <span className="chip bg-ink-100 text-ink-600">{list.length} ta yozuv</span>

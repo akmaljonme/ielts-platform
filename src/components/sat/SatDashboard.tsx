@@ -1,160 +1,109 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Sigma, Target, Timer } from "lucide-react";
+import { ArrowUpRight, BookOpen, Sigma, Timer } from "lucide-react";
 import type { SatHubData } from "@/content/sat";
-import { useAttempts, useStore } from "@/lib/storage";
+import { useAttempts, useSatProfile, useSavedWords } from "@/lib/storage";
+import { accuracyByType, achievements, doneToday, forExam } from "@/lib/progress";
 import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
 import { SAT_DOMAIN_LABELS } from "../skills";
 import { useNow } from "../useNow";
-
-interface SatProfile {
-  target: number;
-  examDate: string;
-}
+import { Sparkline } from "../ui/Charts";
+import { Achievements, ActivityCard, DailyPlan, HeroScore, RecentList, WeakSpots, type PlanTask } from "../dash/blocks";
 
 const KIND: Record<string, string> = { "sat-drill": "Ko'nikma mashqi", "sat-module": "Modul", "sat-mock": "To'liq mock" };
+const MATH_DOMAINS = new Set(["algebra", "advanced-math", "data-analysis", "geometry-trig"]);
 
 export function SatDashboard({ data }: { data: SatHubData }) {
-  const [profile, setProfile] = useStore<SatProfile>("sat-profile", { target: 1400, examDate: "" });
+  const [profile, setProfile] = useSatProfile();
   const [all] = useAttempts();
+  const [words] = useSavedWords();
   const now = useNow();
-  const attempts = all.filter((a) => a.kind.startsWith("sat"));
-  const lastMock = attempts.find((a) => a.kind === "sat-mock");
-  const lastRw = attempts.find((a) => a.satSections?.rw)?.satSections?.rw;
-  const lastMath = attempts.find((a) => a.satSections?.math)?.satSections?.math;
+  const attempts = forExam(all, "sat");
+  const lastMock = attempts.find((a) => a.kind === "sat-mock" && a.satScore);
+  const lastRw = attempts.find((a) => a.satSections?.rw)?.satSections?.rw ?? null;
+  const lastMath = attempts.find((a) => a.satSections?.math)?.satSections?.math ?? null;
   const daysLeft = profile.examDate && now ? Math.ceil((new Date(profile.examDate).getTime() - now) / 86400000) : null;
+  const weak = accuracyByType(attempts).filter((w) => w.total >= 3);
+  const due = now ? words.filter((w) => w.level < 5 && w.nextReview <= now).length : 0;
 
-  const stats: Record<string, { c: number; t: number }> = {};
-  for (const a of attempts)
-    for (const [d, v] of Object.entries(a.byType ?? {})) {
-      stats[d] ??= { c: 0, t: 0 };
-      stats[d].c += v.correct;
-      stats[d].t += v.total;
-    }
-  const domains = Object.entries(stats)
-    .map(([d, v]) => ({ d, pct: v.c / v.t, ...v }))
-    .sort((a, b) => a.pct - b.pct);
+  const isSection = (sec: "rw" | "math") => (a: (typeof attempts)[number]) => {
+    const types = Object.keys(a.byType ?? {});
+    return types.length > 0 && types.every((t) => MATH_DOMAINS.has(t) === (sec === "math"));
+  };
+  const series = (sec: "rw" | "math") => [...attempts.filter(isSection(sec))].reverse().map((a) => (a.score ?? 0) / (a.total ?? 1));
+
+  const weakRw = weak.find((w) => !MATH_DOMAINS.has(w.type) && w.pct < 0.7);
+  const weakMath = weak.find((w) => MATH_DOMAINS.has(w.type) && w.pct < 0.7);
+  const tasks: PlanTask[] = [
+    {
+      id: "rw",
+      title: weakRw ? `R&W: ${SAT_DOMAIN_LABELS[weakRw.type]}` : "Reading & Writing: bitta ko'nikma",
+      sub: weakRw ? `Aniqligingiz ${Math.round(weakRw.pct * 100)}% — mustahkamlang` : "5 ta savol, strategiya bilan — 10 daqiqa",
+      href: "/sat/rw",
+      auto: doneToday(attempts, now, isSection("rw")),
+    },
+    {
+      id: "math",
+      title: weakMath ? `Math: ${SAT_DOMAIN_LABELS[weakMath.type]}` : "Math: bitta ko'nikma",
+      sub: weakMath ? `Aniqligingiz ${Math.round(weakMath.pct * 100)}% — mustahkamlang` : "5 ta savol, yechimi bilan — 10 daqiqa",
+      href: "/sat/math",
+      auto: doneToday(attempts, now, isSection("math")),
+    },
+    { id: "vocab", title: due > 0 ? `${due} ta so'zni takrorlang` : "Lug'at: yangi so'zlar", sub: "Words in Context savollari uchun asos", href: "/vocab" },
+  ];
 
   const sections = [
-    { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, tint: "bg-brand-500/15 text-brand-700", score: lastRw, sub: `${data.drills.filter((d) => d.section === "rw").length} ko'nikma · 2 modul` },
-    { href: "/sat/math", label: "Math", icon: Sigma, tint: "bg-red-500/15 text-red-700", score: lastMath, sub: `${data.drills.filter((d) => d.section === "math").length} ko'nikma · 2 modul` },
-    { href: "/sat/mock", label: "To'liq mock", icon: Timer, tint: "bg-amber-500/25 text-amber-800", score: lastMock?.satScore, sub: "98 savol · 2 soat 14 daqiqa" },
+    { key: "rw", href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, tint: "bg-brand-500/20 text-brand-600", color: "#41abf9", score: lastRw, sub: `${data.drills.filter((d) => d.section === "rw").length} ko'nikma · 2 modul`, values: series("rw") },
+    { key: "math", href: "/sat/math", label: "Math", icon: Sigma, tint: "bg-red-500/20 text-red-600", color: "#ff7d66", score: lastMath, sub: `${data.drills.filter((d) => d.section === "math").length} ko'nikma · 2 modul`, values: series("math") },
+    { key: "mock", href: "/sat/mock", label: "To'liq mock", icon: Timer, tint: "bg-amber-500/20 text-amber-600", color: "#f5c822", score: lastMock?.satScore ?? null, sub: "98 savol · 2 soat 14 daqiqa", values: [...attempts.filter((a) => a.satScore)].reverse().map((a) => a.satScore!) },
   ];
 
   return (
     <Container>
-      <div className="glass relative mb-6 overflow-hidden rounded-[2rem] p-8 sm:p-10">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-brand-500/70 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 right-40 h-72 w-72 rounded-full bg-red-500/65 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/40 blur-3xl" />
-        <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <div className="eyebrow text-ink-600">Digital SAT</div>
-            <h1 className="mt-3 text-4xl leading-[1.02] sm:text-6xl">
-              {lastMock?.satScore ? (
-                <>Oxirgi natija: <span className="text-amber-600">{lastMock.satScore}</span></>
-              ) : (
-                <>Birinchi mock — darajangizni ko&apos;rsatadi</>
-              )}
-            </h1>
-            <div className="mt-6 flex flex-wrap gap-2.5 text-sm">
-              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
-                <Target className="h-4 w-4" /> Maqsad:
-                <select value={profile.target} onChange={(e) => setProfile({ ...profile, target: Number(e.target.value) })} className="bg-transparent font-semibold outline-none [&>option]:text-ink-900">
-                  {[1000, 1100, 1200, 1300, 1400, 1450, 1500, 1550, 1600].map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
-                <CalendarDays className="h-4 w-4" /> Imtihon:
-                <input type="date" value={profile.examDate} onChange={(e) => setProfile({ ...profile, examDate: e.target.value })} className="bg-transparent font-medium outline-none [color-scheme:dark]" />
-              </label>
-              {daysLeft !== null && daysLeft >= 0 && <span className="rounded-full bg-amber-500 px-4 py-2 font-semibold text-white">{daysLeft} kun qoldi</span>}
-            </div>
-          </div>
-          {lastMock?.satScore ? (
-            <div className="w-full lg:w-80">
-              <div className="mb-1.5 flex justify-between text-xs text-ink-600">
-                <span>400</span>
-                <span>Maqsad {profile.target}</span>
-                <span>1600</span>
-              </div>
-              <div className="relative h-2 rounded-full bg-ink-900/15">
-                <div className="h-full rounded-full bg-amber-500" style={{ width: `${((lastMock.satScore - 400) / 1200) * 100}%` }} />
-                <div className="absolute -top-1 h-4 w-0.5 bg-ink-900" style={{ left: `${((profile.target - 400) / 1200) * 100}%` }} />
-              </div>
-            </div>
-          ) : (
-            <Link href="/sat/mock" className="btn-primary">
-              Mock testni boshlash <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
-        </div>
-      </div>
+      <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
+        <HeroScore
+          eyebrow="Digital SAT"
+          headline={!lastMock?.satScore ? <>Birinchi mock darajangizni ko&apos;rsatadi</> : lastMock.satScore >= profile.target ? <>Maqsadga yetdingiz. Yuqoriroq qo&apos;yamizmi?</> : <>Maqsadgacha {profile.target - lastMock.satScore} ball qoldi</>}
+          score={lastMock?.satScore ?? null}
+          scoreLabel="oxirgi mock"
+          format={(v) => String(Math.round(v))}
+          min={400}
+          max={1600}
+          target={profile.target}
+          targets={[1000, 1100, 1200, 1300, 1400, 1450, 1500, 1550, 1600]}
+          onTarget={(target) => setProfile({ ...profile, target })}
+          examDate={profile.examDate}
+          onDate={(examDate) => setProfile({ ...profile, examDate })}
+          daysLeft={daysLeft}
+          cta={lastMock ? { href: "/progress", label: "O'sish grafigi" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
+          color="#1098f7"
+        />
+        <ActivityCard attempts={attempts} now={now} />
 
-      <div className="mb-8 grid gap-4 md:grid-cols-3">
         {sections.map((s) => (
-          <Link key={s.href} href={s.href} className="card group p-6 transition hover:-translate-y-0.5 hover:bg-white/75">
-            <div className="flex items-start justify-between">
-              <div className={cn("grid h-12 w-12 place-items-center rounded-full", s.tint)}>
-                <s.icon className="h-5 w-5" />
-              </div>
-              <div className="text-right">
-                <div className="font-display text-4xl tabular-nums">{s.score ?? "—"}</div>
-                <div className="text-[11px] text-ink-500">oxirgi ball</div>
-              </div>
+          <Link key={s.key} href={s.href} className="card group flex flex-col p-5 transition duration-300 hover:-translate-y-1 lg:col-span-4">
+            <div className="flex items-center justify-between">
+              <span className={cn("grid h-10 w-10 place-items-center rounded-2xl", s.tint)}>
+                <s.icon className="h-[18px] w-[18px]" />
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-ink-500 transition group-hover:rotate-45 group-hover:text-ink-900" />
             </div>
-            <div className="mt-5 font-display text-2xl">{s.label}</div>
-            <div className="flex items-center justify-between text-sm text-ink-500">
-              <span>{s.sub}</span>
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <div className="mt-5 flex items-end justify-between gap-3">
+              <div>
+                <div className="text-lg font-semibold">{s.label}</div>
+                <div className="text-xs text-ink-500">{s.sub}</div>
+              </div>
+              <div className="text-3xl font-semibold tracking-tighter tabular-nums">{s.score ?? "—"}</div>
             </div>
+            <Sparkline values={s.values} color={s.color} className="mt-4" />
           </Link>
         ))}
-      </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <div className="card p-7">
-          <h2 className="text-2xl">Yo&apos;nalishlar bo&apos;yicha natija</h2>
-          <p className="mb-5 text-sm text-ink-500">Eng zaif yo&apos;nalish yuqorida turadi</p>
-          {domains.length === 0 ? (
-            <div className="py-8 text-center text-sm text-ink-500">Mashq bajarganingizdan so&apos;ng shu yerda tahlil paydo bo&apos;ladi.</div>
-          ) : (
-            <div className="space-y-4">
-              {domains.map((w) => (
-                <div key={w.d} className="text-sm">
-                  <div className="flex justify-between">
-                    <span>{SAT_DOMAIN_LABELS[w.d] ?? w.d}</span>
-                    <span className="font-semibold">{Math.round(w.pct * 100)}%</span>
-                  </div>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-900/10">
-                    <div className={cn("h-full rounded-full", w.pct >= 0.75 ? "bg-emerald-500" : w.pct >= 0.5 ? "bg-amber-500" : "bg-red-500")} style={{ width: `${w.pct * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="card p-7">
-          <h2 className="mb-5 text-2xl">So&apos;nggi faoliyat</h2>
-          {attempts.length === 0 ? (
-            <div className="py-8 text-center text-sm text-ink-500">Hali mashq bajarilmagan. Yuqoridagi bo&apos;limlardan birini tanlang.</div>
-          ) : (
-            <div className="divide-y divide-ink-900/10">
-              {attempts.slice(0, 7).map((a) => (
-                <div key={a.id} className="flex items-center gap-3 py-3 text-sm">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{a.title}</div>
-                    <div className="text-xs text-ink-500">{KIND[a.kind]} · {new Date(a.at).toLocaleDateString("uz-UZ")}</div>
-                  </div>
-                  <span className="chip bg-ink-900/[0.07] text-ink-800">{a.satScore ?? `${a.score}/${a.total}`}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <DailyPlan exam="sat" tasks={tasks} now={now} className="lg:col-span-5" />
+        <WeakSpots rows={weak} labels={SAT_DOMAIN_LABELS} href={(t) => (MATH_DOMAINS.has(t) ? "/sat/math#skills" : "/sat/rw#skills")} className="lg:col-span-4" />
+        <Achievements items={achievements(all, words, now)} limit={3} className="lg:col-span-3" />
+        <RecentList attempts={attempts} labelOf={(a) => KIND[a.kind] ?? a.kind} valueOf={(a) => String(a.satScore ?? `${a.score}/${a.total}`)} className="lg:col-span-12" />
       </div>
     </Container>
   );
