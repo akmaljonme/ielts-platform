@@ -330,31 +330,31 @@ a.card:hover, button.card:hover { box-shadow: 0 0 0 3px var(--color-ink-900); }
   .fly-rig { --u: 0.6px; animation-duration: 40s; }
 }
 
-/* Kirish ekrani: 3 soniya, samolyot yuqoridan pastga tushadi */
+/* Kirish ekrani: 3 soniya, samolyot burni pastga qarab tepadan pastga sho'ng'iydi */
 .intro-layer {
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   background: #f2bb05;
-  animation: intro-out 0.45s cubic-bezier(0.7, 0, 0.3, 1) 2.55s forwards;
+  animation: intro-out 0.4s ease 2.6s forwards;
 }
 .intro-rig {
-  --u: 0.27vw;
+  --u: min(0.3vh, 0.9vw);
   position: absolute;
-  left: 0;
-  top: 0;
+  left: 50%;
+  top: 50%;
   will-change: transform;
-  animation: intro-dive 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  animation: intro-dive 3s cubic-bezier(0.2, 0.7, 0.8, 0.3) forwards;
 }
 html[data-intro="seen"] .intro-layer { display: none; }
 html[data-intro="seen"] .fly-rig { animation-delay: 0.5s; }
 @keyframes intro-dive {
-  from { transform: translate(-4vw, -45vh) rotate(14deg); }
-  to { transform: translate(22vw, 115vh) rotate(14deg); }
+  from { transform: translate(-50%, -50%) translateY(-110vh) rotate(90deg); }
+  to { transform: translate(-50%, -50%) translateY(110vh) rotate(90deg); }
 }
 @keyframes intro-out {
-  to { transform: translateY(100%); visibility: hidden; }
+  to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fly-layer, .intro-layer { display: none; }
