@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Instrument_Sans, Source_Serif_4 } from "next/font/google";
+import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
-const display = Fraunces({ variable: "--font-display", subsets: ["latin", "latin-ext"], axes: ["opsz", "SOFT"] });
-const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+const body = Geist({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
+const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" className={`${display.variable} ${body.variable} ${serif.variable} h-full`}>
+    <html lang="uz" className={`${body.variable} ${mono.variable} ${serif.variable} h-full`}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

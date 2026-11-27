@@ -63,11 +63,15 @@ Landing'da "Natijalarimiz" bo'limi bor. Ma'lumot `src/content/results.ts` da; ho
 
 ## 3. UI/UX va dizayn tizimi
 
-**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · qog'oz `#EBEBEB` (fon) · siyoh `#253031` (matn, to'q panellar). To'g'ri javob uchun yagona qo'shimcha rang — sokin yashil.
+**Palitra:** qizil `#FE5E41` · ko'k `#1098F7` · sariq `#F2BB05` · `#EBEBEB` (yorug' matn) · `#253031` (to'q asos). To'g'ri javob uchun yagona qo'shimcha rang — yashil.
 
-**Uslub — liquid glass:** fonda palitraning uch rangi yumshoq dog' ko'rinishida; ustida xira shaffof "shisha" panellar (blur, oq nozik hoshiya, ichki yorug'lik chizig'i, yumshoq soya). Navigatsiya — suzuvchi shisha kapsula. Tugmalar — to'liq yumaloq.
+**Uslub — to'q liquid glass:** to'q fon ustida palitraning uch rangi yorqin nur dog'lari ko'rinishida; ustida shaffof shisha panellar (kuchli blur, yuqori chetda yorug'lik aksi, nozik oq hoshiya, mayin don). Uzoq matn o'qiladigan panellar qalinroq "tutunli" shishadan.
 
-**Shriftlar:** sarlavhalar — Fraunces (nafis serif), interfeys — Instrument Sans, passage matni — Source Serif 4.
+**Tuzilma:** ichki sahifalarda chap yon panel (logo, IELTS/SAT almashtirgich, menyu, AI Ustoz); mobil qurilmada yuqorida almashtirgich, pastda suzuvchi menyu. Bosh sahifa "bento" kompozitsiyada.
+
+**Shriftlar:** interfeys va sarlavhalar — Geist, raqam va taymerlar — Geist Mono, passage matni — Source Serif 4.
+
+**Texnik eslatma:** to'q mavzu rang shkalalarini teskari qilish orqali qurilgan (`ink-900` = eng yorug', `white` = to'q asos). Tushuntirish `src/app/globals.css` boshida.
 
 **Tamoyillar:**
 - IELTS test ekrani kompyuterdagi IELTS'ga, SAT test ekrani Bluebook'ga yaqin. Matn panellari deyarli shaffof emas — o'qish qulay bo'lishi uchun.

@@ -44,22 +44,22 @@ export function SatDashboard({ data }: { data: SatHubData }) {
 
   return (
     <Container>
-      <div className="glass-dark relative mb-6 overflow-hidden rounded-[2rem] p-8 sm:p-10">
-        <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-brand-500/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-red-500/35 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/25 blur-3xl" />
+      <div className="glass relative mb-6 overflow-hidden rounded-[2rem] p-8 sm:p-10">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-brand-500/70 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-28 right-40 h-72 w-72 rounded-full bg-red-500/65 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/40 blur-3xl" />
         <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <div className="eyebrow text-white/60">Digital SAT</div>
-            <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">
+            <div className="eyebrow text-ink-600">Digital SAT</div>
+            <h1 className="mt-3 text-4xl leading-[1.02] sm:text-6xl">
               {lastMock?.satScore ? (
-                <>Oxirgi natija: <span className="italic text-amber-300">{lastMock.satScore}</span></>
+                <>Oxirgi natija: <span className="text-amber-600">{lastMock.satScore}</span></>
               ) : (
                 <>Birinchi mock — darajangizni ko&apos;rsatadi</>
               )}
             </h1>
             <div className="mt-6 flex flex-wrap gap-2.5 text-sm">
-              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
+              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
                 <Target className="h-4 w-4" /> Maqsad:
                 <select value={profile.target} onChange={(e) => setProfile({ ...profile, target: Number(e.target.value) })} className="bg-transparent font-semibold outline-none [&>option]:text-ink-900">
                   {[1000, 1100, 1200, 1300, 1400, 1450, 1500, 1550, 1600].map((s) => (
@@ -67,27 +67,27 @@ export function SatDashboard({ data }: { data: SatHubData }) {
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
+              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
                 <CalendarDays className="h-4 w-4" /> Imtihon:
                 <input type="date" value={profile.examDate} onChange={(e) => setProfile({ ...profile, examDate: e.target.value })} className="bg-transparent font-medium outline-none [color-scheme:dark]" />
               </label>
-              {daysLeft !== null && daysLeft >= 0 && <span className="rounded-full bg-amber-400 px-4 py-2 font-semibold text-ink-900">{daysLeft} kun qoldi</span>}
+              {daysLeft !== null && daysLeft >= 0 && <span className="rounded-full bg-amber-500 px-4 py-2 font-semibold text-white">{daysLeft} kun qoldi</span>}
             </div>
           </div>
           {lastMock?.satScore ? (
             <div className="w-full lg:w-80">
-              <div className="mb-1.5 flex justify-between text-xs text-white/60">
+              <div className="mb-1.5 flex justify-between text-xs text-ink-600">
                 <span>400</span>
                 <span>Maqsad {profile.target}</span>
                 <span>1600</span>
               </div>
-              <div className="relative h-2 rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-amber-400" style={{ width: `${((lastMock.satScore - 400) / 1200) * 100}%` }} />
-                <div className="absolute -top-1 h-4 w-0.5 bg-white" style={{ left: `${((profile.target - 400) / 1200) * 100}%` }} />
+              <div className="relative h-2 rounded-full bg-ink-900/15">
+                <div className="h-full rounded-full bg-amber-500" style={{ width: `${((lastMock.satScore - 400) / 1200) * 100}%` }} />
+                <div className="absolute -top-1 h-4 w-0.5 bg-ink-900" style={{ left: `${((profile.target - 400) / 1200) * 100}%` }} />
               </div>
             </div>
           ) : (
-            <Link href="/sat/mock" className="btn bg-white text-ink-900 hover:bg-white/90">
+            <Link href="/sat/mock" className="btn-primary">
               Mock testni boshlash <ArrowRight className="h-4 w-4" />
             </Link>
           )}

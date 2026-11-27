@@ -10,7 +10,7 @@ export function Results() {
         <div>
           <div className="eyebrow text-ink-500">Natijalarimiz</div>
           <h2 className="mt-3 max-w-xl text-5xl leading-[1.02] sm:text-6xl">
-            Raqamlar <span className="italic">o&apos;zi</span> gapiradi
+            Raqamlar <span className="text-amber-600">o&apos;zi</span> gapiradi
           </h2>
         </div>
         {RESULTS_ARE_SAMPLE && (
@@ -34,11 +34,11 @@ export function Results() {
           const ielts = r.exam === "IELTS";
           return (
             <figure key={i} className="card relative flex flex-col overflow-hidden p-6">
-              <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl", ielts ? "bg-brand-500/30" : "bg-red-500/25")} />
+              <div className={cn("pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full blur-2xl", ielts ? "bg-brand-500/50" : "bg-red-500/45")} />
               <div className="relative flex items-start justify-between">
                 <span className={cn("chip py-1", ielts ? "bg-brand-500/15 text-brand-700" : "bg-red-500/15 text-red-700")}>{r.exam}</span>
                 <div className="text-right">
-                  <div className="font-display text-6xl leading-none tabular-nums">{r.score}</div>
+                  <div className="font-display text-6xl leading-none tracking-tighter tabular-nums">{r.score}</div>
                 </div>
               </div>
               {r.detail && <div className="relative mt-3 text-sm text-ink-600">{r.detail}</div>}

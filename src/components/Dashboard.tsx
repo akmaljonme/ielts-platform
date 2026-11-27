@@ -21,7 +21,9 @@ const KIND_LABEL: Record<string, string> = {
 
 export function Dashboard() {
   const [profile, setProfile] = useStore<Profile>("profile", { name: "", target: 7, examDate: "" });
-  const [attempts] = useAttempts();
+  const [allAttempts] = useAttempts();
+  // Bu IELTS bosh sahifasi — SAT urinishlari alohida (/sat) ko'rsatiladi
+  const attempts = allAttempts.filter((a) => !a.kind.startsWith("sat"));
   const [words] = useSavedWords();
   const now = useNow();
 
@@ -67,23 +69,23 @@ export function Dashboard() {
   return (
     <Container>
       <div className="mb-8 grid gap-4 lg:grid-cols-[1fr_auto]">
-        <div className="glass-dark relative overflow-hidden rounded-[2rem] p-8 sm:p-10">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-red-500/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 right-40 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/25 blur-3xl" />
+        <div className="glass relative overflow-hidden rounded-[2rem] p-8 sm:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full bg-red-500/70 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-28 right-40 h-72 w-72 rounded-full bg-brand-500/70 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-amber-500/40 blur-3xl" />
           <div className="relative max-w-2xl">
-            <div className="eyebrow text-white/60">IELTS · Xush kelibsiz{profile.name ? `, ${profile.name}` : ""}</div>
-            <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">
+            <div className="eyebrow text-ink-600">IELTS · Xush kelibsiz{profile.name ? `, ${profile.name}` : ""}</div>
+            <h1 className="mt-3 text-4xl leading-[1.02] sm:text-6xl">
               {avg !== null ? (
                 <>
-                  Hozirgi darajangiz: <span className="italic text-amber-300">Band {formatBand(avg)}</span>
+                  Hozirgi darajangiz: <span className="text-amber-600">Band {formatBand(avg)}</span>
                 </>
               ) : (
                 <>Birinchi test — darajangizni ko&apos;rsatadi</>
               )}
             </h1>
             <div className="mt-6 flex flex-wrap gap-2.5 text-sm">
-              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
+              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
                 <Target className="h-4 w-4" /> Maqsad:
                 <select value={profile.target} onChange={(e) => setProfile({ ...profile, target: Number(e.target.value) })} className="bg-transparent font-bold outline-none [&>option]:text-ink-900">
                   {[5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9].map((b) => (
@@ -93,11 +95,11 @@ export function Dashboard() {
                   ))}
                 </select>
               </label>
-              <label className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur">
+              <label className="flex items-center gap-2 rounded-full border border-ink-900/15 bg-ink-900/[0.08] px-4 py-2 backdrop-blur">
                 <CalendarDays className="h-4 w-4" /> Imtihon:
                 <input type="date" value={profile.examDate} onChange={(e) => setProfile({ ...profile, examDate: e.target.value })} className="bg-transparent font-semibold outline-none [color-scheme:dark]" />
               </label>
-              {daysLeft !== null && daysLeft >= 0 && <div className="rounded-full bg-amber-400 px-4 py-2 font-semibold text-ink-900">{daysLeft} kun qoldi</div>}
+              {daysLeft !== null && daysLeft >= 0 && <div className="rounded-full bg-amber-500 px-4 py-2 font-semibold text-white">{daysLeft} kun qoldi</div>}
             </div>
           </div>
         </div>
@@ -153,11 +155,11 @@ export function Dashboard() {
             ))}
             {todo.length === 0 && <div className="text-sm text-ink-500">Zo&apos;r! Hozircha barcha tavsiyalar bajarilgan. Mock testni qayta yechib ko&apos;ring.</div>}
           </div>
-          <Link href="/tutor" className="mt-4 flex items-center gap-3 rounded-2xl bg-ink-900 p-4 text-sm text-white transition hover:bg-ink-700">
+          <Link href="/tutor" className="mt-4 flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/15 p-4 text-sm transition hover:bg-amber-500/25">
             <MessageSquareText className="h-5 w-5" />
             <div className="flex-1">
               <div className="font-semibold">AI Ustozdan shaxsiy reja so&apos;rang</div>
-              <div className="text-white/70">Maqsad va imtihon sanangizga mos haftalik reja</div>
+              <div className="text-ink-600">Maqsad va imtihon sanangizga mos haftalik reja</div>
             </div>
             <ArrowRight className="h-4 w-4" />
           </Link>
@@ -197,7 +199,7 @@ export function Dashboard() {
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
     <div className="card flex items-center gap-3 px-4 py-3 lg:min-w-52">
-      <div className="grid h-10 w-10 place-items-center rounded-full bg-white/80">{icon}</div>
+      <div className="grid h-10 w-10 place-items-center rounded-full bg-ink-900/10">{icon}</div>
       <div>
         <div className="font-display text-3xl leading-none">{value}</div>
         <div className="text-[11px] text-ink-500">{label}</div>

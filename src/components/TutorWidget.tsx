@@ -9,7 +9,7 @@ export function TutorWidget() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-4 z-40 flex h-[min(600px,75vh)] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden glass rounded-3xl !bg-white/75 animate-fade-up lg:bottom-6">
+        <div className="fixed bottom-20 right-4 z-40 flex h-[min(600px,75vh)] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden glass-solid rounded-3xl animate-fade-up lg:bottom-6">
           <div className="flex items-center gap-2 border-b border-ink-900/10 px-4 py-3">
             <MessageSquareText className="h-4 w-4" />
             <div className="font-semibold">AI Ustoz</div>
@@ -26,9 +26,9 @@ export function TutorWidget() {
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="glass fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-ink-900 transition hover:-translate-y-0.5 hover:bg-white/80 lg:bottom-6"
+          className="glass fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-ink-900 transition hover:-translate-y-0.5 lg:bottom-6"
         >
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-400"><MessageSquareText className="h-3.5 w-3.5" /></span> AI Ustoz
+          <span className="grid h-6 w-6 place-items-center rounded-full bg-amber-500 text-white"><MessageSquareText className="h-3.5 w-3.5" /></span> AI Ustoz
         </button>
       )}
     </>
