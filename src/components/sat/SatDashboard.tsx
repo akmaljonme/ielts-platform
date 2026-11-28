@@ -1,21 +1,15 @@
 "use client";
-import Link from "next/link";
-import { ArrowUpRight, BookOpen, Sigma, Timer } from "lucide-react";
-import type { SatHubData } from "@/content/sat";
 import { useAttempts, useSatProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, achievements, doneToday, forExam } from "@/lib/progress";
-import { cn } from "@/lib/utils";
-import { Container } from "../AppShell";
+import { accuracyByType, doneToday, forExam } from "@/lib/progress";
 import { SAT_DOMAIN_LABELS } from "../skills";
 import { useNow } from "../useNow";
-import { Sparkline } from "../ui/Charts";
-import { Achievements, ActivityCard, DailyPlan, HeroScore, RecentList, WeakSpots, type PlanTask } from "../dash/blocks";
+import { SimpleDash } from "../dash/Simple";
+import type { PlanTask } from "../dash/blocks";
 
-const KIND: Record<string, string> = { "sat-drill": "Ko'nikma mashqi", "sat-module": "Modul", "sat-mock": "To'liq mock" };
 const MATH_DOMAINS = new Set(["algebra", "advanced-math", "data-analysis", "geometry-trig"]);
 
-export function SatDashboard({ data }: { data: SatHubData }) {
-  const [profile, setProfile] = useSatProfile();
+export function SatDashboard() {
+  const [profile] = useSatProfile();
   const [all] = useAttempts();
   const [words] = useSavedWords();
   const now = useNow();
@@ -31,7 +25,6 @@ export function SatDashboard({ data }: { data: SatHubData }) {
     const types = Object.keys(a.byType ?? {});
     return types.length > 0 && types.every((t) => MATH_DOMAINS.has(t) === (sec === "math"));
   };
-  const series = (sec: "rw" | "math") => [...attempts.filter(isSection(sec))].reverse().map((a) => (a.score ?? 0) / (a.total ?? 1));
 
   const weakRw = weak.find((w) => !MATH_DOMAINS.has(w.type) && w.pct < 0.7);
   const weakMath = weak.find((w) => MATH_DOMAINS.has(w.type) && w.pct < 0.7);
@@ -53,58 +46,24 @@ export function SatDashboard({ data }: { data: SatHubData }) {
     { id: "vocab", title: due > 0 ? `${due} ta so'zni takrorlang` : "Lug'at: yangi so'zlar", sub: "Words in Context savollari uchun asos", href: "/vocab" },
   ];
 
-  const sections = [
-    { key: "rw", href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, tint: "bg-brand-500 text-white", color: "#1098f7", score: lastRw, sub: `${data.drills.filter((d) => d.section === "rw").length} ko'nikma · 2 modul`, values: series("rw") },
-    { key: "math", href: "/sat/math", label: "Math", icon: Sigma, tint: "bg-red-500 text-ink-900", color: "#fe5e41", score: lastMath, sub: `${data.drills.filter((d) => d.section === "math").length} ko'nikma · 2 modul`, values: series("math") },
-    { key: "mock", href: "/sat/mock", label: "To'liq mock", icon: Timer, tint: "bg-amber-500 text-ink-900", color: "#b98b00", score: lastMock?.satScore ?? null, sub: "98 savol · 2 soat 14 daqiqa", values: [...attempts.filter((a) => a.satScore)].reverse().map((a) => a.satScore!) },
-  ];
+  const first = tasks.find((t) => !t.auto) ?? tasks[0];
 
   return (
-    <Container>
-      <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
-        <HeroScore
-          eyebrow="Digital SAT"
-          headline={!lastMock?.satScore ? <>Birinchi mock darajangizni ko&apos;rsatadi</> : lastMock.satScore >= profile.target ? <>Maqsadga yetdingiz. Yuqoriroq qo&apos;yamizmi?</> : <>Maqsadgacha {profile.target - lastMock.satScore} ball qoldi</>}
-          score={lastMock?.satScore ?? null}
-          scoreLabel="oxirgi mock"
-          format={(v) => String(Math.round(v))}
-          min={400}
-          max={1600}
-          target={profile.target}
-          targets={[1000, 1100, 1200, 1300, 1400, 1450, 1500, 1550, 1600]}
-          onTarget={(target) => setProfile({ ...profile, target })}
-          examDate={profile.examDate}
-          onDate={(examDate) => setProfile({ ...profile, examDate })}
-          daysLeft={daysLeft}
-          cta={lastMock ? { href: "/progress", label: "O'sish grafigi" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
-          color="var(--color-ink-900)"
-        />
-        <ActivityCard attempts={attempts} now={now} />
-
-        {sections.map((s) => (
-          <Link key={s.key} href={s.href} className="card group flex flex-col p-5 transition duration-300 hover:-translate-y-1 lg:col-span-4">
-            <div className="flex items-center justify-between">
-              <span className={cn("grid h-10 w-10 place-items-center rounded-2xl", s.tint)}>
-                <s.icon className="h-[18px] w-[18px]" />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-ink-500 transition group-hover:rotate-45 group-hover:text-ink-900" />
-            </div>
-            <div className="mt-5 flex items-end justify-between gap-3">
-              <div>
-                <div className="text-lg font-semibold">{s.label}</div>
-                <div className="text-xs text-ink-500">{s.sub}</div>
-              </div>
-              <div className="text-3xl num">{s.score ?? "—"}</div>
-            </div>
-            <Sparkline values={s.values} color={s.color} className="mt-4" />
-          </Link>
-        ))}
-
-        <DailyPlan exam="sat" tasks={tasks} now={now} className="lg:col-span-5" />
-        <WeakSpots rows={weak} labels={SAT_DOMAIN_LABELS} href={(t) => (MATH_DOMAINS.has(t) ? "/sat/math#skills" : "/sat/rw#skills")} className="lg:col-span-4" />
-        <Achievements items={achievements(all, words, now)} limit={3} className="lg:col-span-3" />
-        <RecentList attempts={attempts} labelOf={(a) => KIND[a.kind] ?? a.kind} valueOf={(a) => String(a.satScore ?? `${a.score}/${a.total}`)} className="lg:col-span-12" />
-      </div>
-    </Container>
+    <SimpleDash
+      exam="sat"
+      eyebrow="Digital SAT"
+      name=""
+      score={lastMock?.satScore ? String(lastMock.satScore) : null}
+      scoreLabel="Oxirgi mock"
+      facts={[`Maqsad ${profile.target}`, ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : [])]}
+      cta={lastMock ? { href: first.href, label: "Davom etish" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
+      items={[
+        { href: "/sat/rw", label: "Reading & Writing", value: lastRw ? String(lastRw) : "—", dot: "bg-brand-500" },
+        { href: "/sat/math", label: "Math", value: lastMath ? String(lastMath) : "—", dot: "bg-red-500" },
+        { href: "/sat/mock", label: "To'liq mock", value: lastMock?.satScore ? String(lastMock.satScore) : "—", dot: "bg-amber-500" },
+      ]}
+      tasks={tasks}
+      now={now}
+    />
   );
 }

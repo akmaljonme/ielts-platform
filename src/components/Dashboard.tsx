@@ -1,26 +1,17 @@
 "use client";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, achievements, doneToday, forExam } from "@/lib/progress";
+import { accuracyByType, doneToday, forExam } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
-import { Container } from "./AppShell";
 import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
 import { useNow } from "./useNow";
-import { Sparkline } from "./ui/Charts";
-import { Achievements, ActivityCard, DailyPlan, HeroScore, RecentList, WeakSpots, type PlanTask } from "./dash/blocks";
+import { SimpleDash } from "./dash/Simple";
+import type { PlanTask } from "./dash/blocks";
 
-const KIND_LABEL: Record<string, string> = {
-  "reading-drill": "Reading · savol turi", "reading-passage": "Reading · passage", "reading-mock": "Reading · mock",
-  "listening-drill": "Listening · savol turi", "listening-section": "Listening · bo'lim", "listening-mock": "Listening · mock", writing: "Writing",
-};
-const SKILL_COLOR = { reading: "#1098f7", listening: "#fe5e41", writing: "#b98b00", speaking: "var(--color-ink-900)" } as const;
 // Savol turi qaysi ko'nikmaga tegishli (zaif joy havolasi uchun)
 const LISTENING_TYPES = new Set(["form-completion", "note-completion", "table-completion", "map-labelling"]);
 
 export function Dashboard() {
-  const [profile, setProfile] = useProfile();
+  const [profile] = useProfile();
   const [all] = useAttempts();
   const [words] = useSavedWords();
   const now = useNow();
@@ -57,64 +48,26 @@ export function Dashboard() {
       : { id: "speaking", title: "Shadowing: bitta klip", sub: "Tinglang, takrorlang, solishtiring", href: "/speaking" },
   ];
 
+  const first = tasks.find((t) => !t.auto) ?? tasks[0];
+  const DOT = { reading: "bg-brand-500", listening: "bg-red-500", writing: "bg-amber-500", speaking: "bg-ink-900" } as const;
+
   return (
-    <Container>
-      <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
-        <HeroScore
-          eyebrow={`IELTS Academic${profile.name ? ` · ${profile.name}` : ""}`}
-          headline={avg === null ? <>Birinchi test darajangizni ko&apos;rsatadi</> : avg >= profile.target ? <>Maqsadga yetdingiz. Yuqoriroq qo&apos;yamizmi?</> : <>Maqsadgacha {formatBand(profile.target - avg)} band qoldi</>}
-          score={avg}
-          scoreLabel="hozirgi band"
-          format={formatBand}
-          min={0}
-          max={9}
-          target={profile.target}
-          targets={[5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9]}
-          onTarget={(target) => setProfile({ ...profile, target })}
-          examDate={profile.examDate}
-          onDate={(examDate) => setProfile({ ...profile, examDate })}
-          daysLeft={daysLeft}
-          cta={avg !== null ? { href: "/progress", label: "O'sish grafigi" } : { href: "/reading/mock/rm-1", label: "Reading mock'ni boshlash" }}
-          color="var(--color-ink-900)"
-        />
-        <ActivityCard attempts={attempts} now={now} />
-
-        {(Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((k) => {
-          const s = SKILLS[k];
-          const mine = attempts.filter((a) => a.kind.startsWith(k) && (a.total || a.band));
-          const series = [...mine].reverse().map((a) => (a.band ? a.band / 9 : (a.score ?? 0) / (a.total ?? 1)));
-          return (
-            <Link key={k} href={s.href} className="card group flex flex-col p-5 transition duration-300 hover:-translate-y-1 lg:col-span-3">
-              <div className="flex items-center justify-between">
-                <span className={cn("grid h-10 w-10 place-items-center rounded-2xl", s.bg, s.color)}>
-                  <s.icon className="h-[18px] w-[18px]" />
-                </span>
-                <ArrowUpRight className="h-4 w-4 text-ink-500 transition group-hover:rotate-45 group-hover:text-ink-900" />
-              </div>
-              <div className="mt-5 flex items-end justify-between gap-3">
-                <div>
-                  <div className="text-lg font-semibold">{s.label}</div>
-                  <div className="text-xs text-ink-500">{k === "speaking" ? "Shadowing va mock" : `${mine.length} ta mashq`}</div>
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl num">{bands[k] !== null ? formatBand(bands[k]!) : "—"}</div>
-                </div>
-              </div>
-              <Sparkline values={series} color={SKILL_COLOR[k]} className="mt-4" />
-            </Link>
-          );
-        })}
-
-        <DailyPlan exam="ielts" tasks={tasks} now={now} className="lg:col-span-5" />
-        <WeakSpots
-          rows={weak}
-          labels={QUESTION_TYPE_LABELS}
-          href={(t) => `/${LISTENING_TYPES.has(t) ? "listening" : "reading"}#types`}
-          className="lg:col-span-4"
-        />
-        <Achievements items={achievements(all, words, now)} limit={3} className="lg:col-span-3" />
-        <RecentList attempts={attempts} labelOf={(a) => KIND_LABEL[a.kind] ?? a.kind} valueOf={(a) => (a.band ? `Band ${formatBand(a.band)}` : `${a.score}/${a.total}`)} className="lg:col-span-12" />
-      </div>
-    </Container>
+    <SimpleDash
+      exam="ielts"
+      eyebrow="IELTS Academic"
+      name={profile.name.trim()}
+      score={avg === null ? null : formatBand(avg)}
+      scoreLabel="Hozirgi band"
+      facts={[`Maqsad ${formatBand(profile.target)}`, ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : [])]}
+      cta={avg === null ? { href: "/reading/mock/rm-1", label: "Birinchi testni boshlash" } : { href: first.href, label: "Davom etish" }}
+      items={(Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((k) => ({
+        href: SKILLS[k].href,
+        label: SKILLS[k].label,
+        value: bands[k] !== null ? formatBand(bands[k]!) : "—",
+        dot: DOT[k],
+      }))}
+      tasks={tasks}
+      now={now}
+    />
   );
 }
