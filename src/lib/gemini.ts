@@ -11,7 +11,18 @@ const MODELS = [
   "gemini-flash-lite-latest",
 ];
 
-export const geminiKey = () => process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+/**
+ * Kalit odatda GEMINI_API_KEY nomi bilan beriladi. Nom biroz boshqacha yozilgan
+ * bo'lsa ham (kichik harf, GEMINI_KEY, GOOGLE_API_KEY...) topib olamiz.
+ */
+export function geminiKey(): string {
+  const direct = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  if (direct?.trim()) return direct.trim();
+  for (const [name, value] of Object.entries(process.env)) {
+    if (/gemini/i.test(name) && /key|token/i.test(name) && value?.trim()) return value.trim();
+  }
+  return "";
+}
 
 export class GeminiError extends Error {
   constructor(
