@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, LayoutDashboard, Loader2, LogOut, Menu, Pencil, Plus,
+  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, LayoutDashboard, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
   ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -15,15 +15,19 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
+import { AnnouncementsAdmin, AssignmentsAdmin, CsvButton, downloadCsv, MaterialsAdmin } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "attempts" | "content" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "attempts" | "content" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
 const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "students", label: "O'quvchilar", icon: Users },
   { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
   { key: "content", label: "Testlar", icon: FileText },
+  { key: "assignments", label: "Topshiriqlar", icon: ListChecks },
+  { key: "materials", label: "Materiallar", icon: FolderOpen },
+  { key: "announcements", label: "E'lonlar", icon: Megaphone },
   { key: "results", label: "Natijalarimiz", icon: Trophy },
   { key: "ai", label: "AI nazorati", icon: Bot },
   { key: "roles", label: "Rollar va ruxsatlar", icon: ShieldCheck },
@@ -183,6 +187,9 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "students" && <Students exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
         {tab === "content" && <TestsAdmin exam={exam} />}
+        {tab === "assignments" && <AssignmentsTab exam={exam} />}
+        {tab === "materials" && <MaterialsAdmin exam={exam} />}
+        {tab === "announcements" && <AnnouncementsAdmin exam={exam} />}
         {tab === "results" && <ResultsAdmin exam={exam} />}
         {tab === "ai" && <ExamAi exam={exam} />}
         {tab === "roles" && <RolesSection only={[`${exam}_admin`, `${exam}_teacher`]} />}
@@ -190,6 +197,21 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       </div>
     </div>
   );
+}
+
+/** Topshiriqlar: "nechta o'quvchidan nechtasi bajardi" uchun o'quvchilar sonini ham yuklaydi */
+function AssignmentsTab({ exam }: { exam: Exam }) {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .rpc("admin_students", { p_exam: exam })
+      .then(({ data }) => on && setCount(((data as Student[]) ?? []).length));
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+  return <AssignmentsAdmin exam={exam} students={count} />;
 }
 
 // ---------------- Boshqaruv paneli ----------------
@@ -341,6 +363,12 @@ function Attempts({ exam }: { exam: Exam }) {
           ))}
         </select>
         <span className="text-sm font-semibold text-ink-500">{shown.length} ta</span>
+        <CsvButton
+          onClick={() =>
+            downloadCsv(`${exam}-urinishlar`, ["Sana", "Ism", "Email", "Test", "Turi", "Rejim", "To'g'ri", "Jami", "Band", "SAT ball"],
+              shown.map((a) => [a.at.slice(0, 10), a.name, a.email, a.title, KIND[a.kind] ?? a.kind, a.mode, a.score, a.total, a.band, a.sat_score]))
+          }
+        />
       </div>
       {rows.length === 0 ? (
         <p className="mt-6 text-sm text-ink-600">Hali hech kim {LABEL[exam]} mashqi yechmagan. Hisobga kirgan o&apos;quvchilar mashq yechganda shu yerda ko&apos;rinadi.</p>
@@ -493,6 +521,12 @@ function Students({ exam }: { exam: Exam }) {
       <div className="card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-3xl">O&apos;quvchilar</h2>
+          <CsvButton
+            onClick={() =>
+              downloadCsv(`${exam}-oquvchilar`, ["Ism", "Email", "Ro'yxatdan o'tgan", "Oxirgi faollik", "Mashqlar", "Oxirgi ball", "Eng yuqori ball", "AI so'rovlar"],
+                shown.map((r) => [r.name, r.email, r.created_at.slice(0, 10), r.last_active?.slice(0, 10), r.attempts, r.last_score, r.best, r.ai_requests]))
+            }
+          />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism yoki email bo'yicha qidirish" className="input max-w-xs" />
         </div>
 

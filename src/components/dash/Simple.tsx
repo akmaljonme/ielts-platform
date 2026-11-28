@@ -5,6 +5,7 @@ import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
 import type { PlanTask } from "./blocks";
+import { BoardMaterials, BoardTop } from "./StudentBoard";
 
 export interface SimpleItem {
   href: string;
@@ -59,6 +60,8 @@ export function SimpleDash({
             {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz."}
           </p>
         </header>
+
+        <BoardTop exam={exam} />
 
         {/* ---------- Daraja · maqsad · sana ---------- */}
         <section className="grid gap-3 lg:grid-cols-12">
@@ -180,6 +183,8 @@ export function SimpleDash({
             O&apos;sish grafigi va batafsil tahlil <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
+
+        <BoardMaterials exam={exam} />
       </div>
     </Container>
   );

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity, Ban, BarChart3, Bot, ChevronLeft, ChevronRight, ExternalLink, LayoutDashboard, Loader2, LogOut, Menu, ScrollText, Search, ShieldCheck, Users, X,
+  Activity, Ban, BarChart3, Bot, ChevronLeft, ChevronRight, ExternalLink, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, ScrollText, Search, ShieldCheck, Users, X,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { signOut, supabase, useUser } from "@/lib/account";
@@ -11,11 +11,13 @@ import { ROLE_HOME, ROLE_LABEL, useRole, type Role } from "@/lib/admin";
 import { cn, fmtDate } from "@/lib/utils";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
+import { AnnouncementsAdmin, CsvButton, downloadCsv } from "./AdminExtras";
 
-type Section = "dashboard" | "users" | "roles" | "ai" | "audit";
+type Section = "dashboard" | "users" | "announcements" | "roles" | "ai" | "audit";
 const NAV: { key: Section; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "users", label: "Foydalanuvchilar", icon: Users },
+  { key: "announcements", label: "E'lonlar", icon: Megaphone },
   { key: "roles", label: "Rollar va ruxsatlar", icon: ShieldCheck },
   { key: "ai", label: "AI nazorati", icon: Bot },
   { key: "audit", label: "Audit jurnali", icon: ScrollText },
@@ -146,6 +148,7 @@ export function SuperAdmin() {
 
         {section === "dashboard" && <Dashboard />}
         {section === "users" && <UsersSection />}
+        {section === "announcements" && <AnnouncementsAdmin />}
         {section === "roles" && <RolesSection />}
         {section === "ai" && <AiSection />}
         {section === "audit" && <AuditSection />}
@@ -363,6 +366,12 @@ function UsersSection() {
           <option value="banned">Bloklanganlar</option>
         </select>
         <span className="text-sm font-semibold text-ink-500">{shown.length} ta</span>
+        <CsvButton
+          onClick={() =>
+            downloadCsv("foydalanuvchilar", ["Ism", "Email", "Rol", "Ro'yxatdan o'tgan", "Oxirgi kirish", "IELTS mashqlar", "SAT mashqlar", "AI so'rovlar", "Bloklangan"],
+              shown.map((u) => [u.name, u.email, ROLE_LABEL[u.role], u.created_at.slice(0, 10), u.last_sign_in?.slice(0, 10), u.ielts_attempts, u.sat_attempts, u.ai_requests, u.banned ? "ha" : "yo'q"]))
+          }
+        />
       </div>
       {error && <p className="mt-4 rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
 
@@ -600,7 +609,7 @@ function AiSection() {
 
 interface AuditRow { id: number; actor_email: string | null; action: string; entity: string; summary: string | null; created_at: string }
 const ACTION: Record<string, string> = { insert: "Qo'shdi", update: "O'zgartirdi", delete: "O'chirdi", block: "Blokladi", unblock: "Blokdan chiqardi" };
-const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija", user_roles: "Rol", user: "Foydalanuvchi" };
+const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija", assignments: "Topshiriq", materials: "Material", announcements: "E'lon", user_roles: "Rol", user: "Foydalanuvchi" };
 const AUDIT_PAGE = 20;
 
 /** `exam` berilsa — faqat shu imtihonga tegishli yozuvlar. */

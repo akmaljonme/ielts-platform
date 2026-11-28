@@ -1,0 +1,470 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Download, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, Video } from "lucide-react";
+import { supabase } from "@/lib/account";
+import { cn, fmtDate } from "@/lib/utils";
+import { listeningDrills, listeningMocks, listeningSections, readingDrills, readingMocks, readingPassages, writingPrompts } from "@/content";
+import { satDrills, satMocks, satModules } from "@/content/sat";
+
+type Exam = "ielts" | "sat";
+const LABEL = { ielts: "IELTS", sat: "SAT" } as const;
+
+/** Jadvalni Excel'da ochiladigan CSV fayl qilib yuklab olish. */
+export function downloadCsv(name: string, header: string[], rows: (string | number | null | undefined)[][]) {
+  const esc = (v: string | number | null | undefined) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const csv = "﻿" + [header, ...rows].map((r) => r.map(esc).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `${name}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+export function CsvButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="btn-secondary btn-sm">
+      <Download className="h-3.5 w-3.5" /> Excel uchun yuklab olish
+    </button>
+  );
+}
+
+function RowActions({ published, onToggle, onDelete }: { published: boolean; onToggle: () => void; onDelete: () => void }) {
+  return (
+    <div className="flex shrink-0 gap-1">
+      <button title={published ? "Yashirish" : "Ko'rsatish"} onClick={onToggle} className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+        {published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+      </button>
+      <button title="O'chirish" onClick={onDelete} className="grid h-9 w-9 place-items-center rounded-full text-red-600 transition-colors hover:bg-white">
+        <Trash2 className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+// ---------------- Topshiriqlar ----------------
+
+interface Assignment { id: string; title: string; note: string | null; href: string; ref_id: string; due_date: string | null; published: boolean; created_at: string }
+interface TestOption { label: string; href: string; ref: string; group: string }
+
+function builtInTests(exam: Exam): TestOption[] {
+  if (exam === "sat")
+    return [
+      ...satMocks.map((m) => ({ group: "To'liq mock", label: m.title, href: `/sat/test/${m.id}`, ref: m.id })),
+      ...satModules.map((m) => ({ group: "Modullar", label: m.title, href: `/sat/module/${m.id}`, ref: m.id })),
+      ...satDrills.map((d) => ({ group: d.section === "math" ? "Math ko'nikmalari" : "R&W ko'nikmalari", label: d.title, href: `/sat/practice/${d.id}`, ref: d.id })),
+    ];
+  return [
+    ...readingMocks.map((m) => ({ group: "Reading mock", label: m.title, href: `/reading/mock/${m.id}`, ref: m.id })),
+    ...listeningMocks.map((m) => ({ group: "Listening mock", label: m.title, href: `/listening/mock/${m.id}`, ref: m.id })),
+    ...readingPassages.map((p) => ({ group: "Reading passage", label: p.title, href: `/reading/passages/${p.id}`, ref: p.id })),
+    ...listeningSections.map((s) => ({ group: "Listening bo'lim", label: s.title, href: `/listening/sections/${s.id}`, ref: s.id })),
+    ...readingDrills.map((d) => ({ group: "Reading savol turi", label: d.title, href: `/reading/types/${d.id}`, ref: d.id })),
+    ...listeningDrills.map((d) => ({ group: "Listening savol turi", label: d.title, href: `/listening/types/${d.id}`, ref: d.id })),
+    ...writingPrompts.map((w) => ({ group: `Writing Task ${w.task}`, label: w.topic, href: `/writing/${w.id}`, ref: w.id })),
+  ];
+}
+
+export function AssignmentsAdmin({ exam, students }: { exam: Exam; students: number | null }) {
+  const [rows, setRows] = useState<Assignment[] | null>(null);
+  const [done, setDone] = useState<Record<string, number>>({});
+  const [custom, setCustom] = useState<TestOption[]>([]);
+  const [pick, setPick] = useState("");
+  const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
+  const [due, setDue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const options = useMemo(() => [...custom, ...builtInTests(exam)], [custom, exam]);
+  const groups = useMemo(() => [...new Set(options.map((o) => o.group))], [options]);
+
+  const load = useCallback(async () => {
+    const db = supabase();
+    const [a, p] = await Promise.all([
+      db.from("assignments").select("*").eq("exam", exam).order("created_at", { ascending: false }),
+      db.rpc("admin_assignment_progress", { p_exam: exam }),
+    ]);
+    setRows((a.data as Assignment[]) ?? []);
+    setDone(Object.fromEntries(((p.data as { assignment_id: string; done: number }[]) ?? []).map((x) => [x.assignment_id, x.done])));
+  }, [exam]);
+
+  useEffect(() => {
+    let on = true;
+    const db = supabase();
+    void Promise.all([
+      db.from("assignments").select("*").eq("exam", exam).order("created_at", { ascending: false }),
+      db.rpc("admin_assignment_progress", { p_exam: exam }),
+      db.from("custom_tests").select("id,title").eq("exam", exam).eq("published", true).order("created_at", { ascending: false }),
+    ]).then(([a, p, c]) => {
+      if (!on) return;
+      setRows((a.data as Assignment[]) ?? []);
+      setDone(Object.fromEntries(((p.data as { assignment_id: string; done: number }[]) ?? []).map((x) => [x.assignment_id, x.done])));
+      setCustom(((c.data as { id: string; title: string }[]) ?? []).map((t) => ({ group: "Admin qo'shgan testlar", label: t.title, href: `/custom?id=${t.id}`, ref: `custom:${t.id}` })));
+    });
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const test = options.find((o) => o.ref === pick);
+    if (!test) return setMsg("Avval testni tanlang.");
+    setBusy(true);
+    const { error } = await supabase().from("assignments").insert({ exam, title: title.trim() || test.label, note: note.trim() || null, href: test.href, ref_id: test.ref, due_date: due || null });
+    setBusy(false);
+    if (error) return setMsg("Saqlab bo'lmadi.");
+    setPick("");
+    setTitle("");
+    setNote("");
+    setDue("");
+    setMsg("Topshiriq berildi. O'quvchilar bosh sahifasida ko'radi.");
+    await load();
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-5">
+      <form onSubmit={add} className="card space-y-3 p-5 sm:p-6 lg:col-span-2">
+        <h2 className="text-3xl">Topshiriq berish</h2>
+        <p className="text-xs leading-relaxed text-ink-600">Testni tanlang va muddat qo&apos;ying. Topshiriq barcha {LABEL[exam]} o&apos;quvchilarining bosh sahifasida chiqadi; o&apos;quvchi testni yechganda bajarilgan deb belgilanadi.</p>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Test *</span>
+          <select required value={pick} onChange={(e) => setPick(e.target.value)} className="input mt-1">
+            <option value="">Tanlang...</option>
+            {groups.map((g) => (
+              <optgroup key={g} label={g}>
+                {options.filter((o) => o.group === g).map((o) => (
+                  <option key={o.ref} value={o.ref}>{o.label}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Sarlavha</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 160))} placeholder="Bo'sh qoldirsangiz, test nomi olinadi" className="input mt-1" />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Izoh</span>
+          <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 500))} rows={2} placeholder="Masalan: imtihon rejimida yeching" className="input mt-1 resize-y" />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Muddat</span>
+          <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className="input mt-1" />
+        </label>
+        {msg && <p className="rounded-2xl bg-ink-100 px-4 py-3 text-sm font-medium">{msg}</p>}
+        <button disabled={busy} className="btn-primary w-full py-3">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Topshiriq berish
+        </button>
+      </form>
+
+      <div className="card p-5 sm:p-6 lg:col-span-3">
+        <h2 className="text-3xl">Berilgan topshiriqlar</h2>
+        {!rows ? (
+          <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-500" />
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali topshiriq berilmagan.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {rows.map((r) => (
+              <li key={r.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60")}>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold">{r.title}</div>
+                  <div className="text-xs text-ink-600">
+                    {r.due_date ? `Muddat: ${fmtDate(r.due_date, true)}` : "Muddatsiz"} · berilgan {fmtDate(r.created_at, true)}
+                    {r.note ? ` · ${r.note}` : ""}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="num text-2xl">
+                    {done[r.id] ?? 0}
+                    {students !== null && <span className="text-ink-400">/{students}</span>}
+                  </div>
+                  <div className="text-[11px] font-semibold text-ink-500">bajardi</div>
+                </div>
+                <RowActions
+                  published={r.published}
+                  onToggle={async () => {
+                    await supabase().from("assignments").update({ published: !r.published }).eq("id", r.id);
+                    await load();
+                  }}
+                  onDelete={async () => {
+                    if (!window.confirm(`"${r.title}" topshirig'i o'chirilsinmi?`)) return;
+                    await supabase().from("assignments").delete().eq("id", r.id);
+                    await load();
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Materiallar ----------------
+
+interface Material { id: string; title: string; description: string | null; kind: "link" | "video" | "file"; url: string; published: boolean; created_at: string }
+const KIND_ICON = { link: Link2, video: Video, file: FileText } as const;
+const KIND_NAME = { link: "Havola", video: "Video", file: "Fayl" } as const;
+
+export function MaterialsAdmin({ exam }: { exam: Exam }) {
+  const [rows, setRows] = useState<Material[] | null>(null);
+  const [kind, setKind] = useState<Material["kind"]>("link");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [url, setUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase().from("materials").select("*").eq("exam", exam).order("created_at", { ascending: false });
+    setRows((data as Material[]) ?? []);
+  }, [exam]);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("materials")
+      .select("*")
+      .eq("exam", exam)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => on && setRows((data as Material[]) ?? []));
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  async function upload(file: File) {
+    setUploading(true);
+    setMsg(null);
+    const ext = (file.name.split(".").pop() || "pdf").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase().storage.from("materials").upload(path, file, { contentType: file.type });
+    setUploading(false);
+    if (error) return setMsg("Fayl yuklanmadi. PDF, Word, PowerPoint, Excel yoki rasm, 25 MB gacha bo'lsin.");
+    setUrl(supabase().storage.from("materials").getPublicUrl(path).data.publicUrl);
+    if (!title) setTitle(file.name.replace(/\.[^.]+$/, ""));
+  }
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (!/^https?:\/\//i.test(url)) return setMsg(kind === "file" ? "Avval faylni yuklang." : "Havola https:// bilan boshlansin.");
+    setBusy(true);
+    const { error } = await supabase().from("materials").insert({ exam, title: title.trim(), description: description.trim() || null, kind, url });
+    setBusy(false);
+    if (error) return setMsg("Saqlab bo'lmadi.");
+    setTitle("");
+    setDescription("");
+    setUrl("");
+    setMsg("Material qo'shildi. O'quvchilar bosh sahifasida ko'radi.");
+    await load();
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-5">
+      <form onSubmit={add} className="card space-y-3 p-5 sm:p-6 lg:col-span-2">
+        <h2 className="text-3xl">Material qo&apos;shish</h2>
+        <p className="text-xs leading-relaxed text-ink-600">Qo&apos;llanma, video dars yoki foydali havola. {LABEL[exam]} o&apos;quvchilarining bosh sahifasida ko&apos;rinadi.</p>
+        <div className="flex rounded-full bg-ink-100 p-1 text-xs font-bold">
+          {(["link", "video", "file"] as const).map((k) => (
+            <button key={k} type="button" onClick={() => { setKind(k); setUrl(""); setMsg(null); }} className={cn("flex-1 rounded-full px-3 py-2", kind === k ? "bg-ink-900 text-white" : "text-ink-600")}>
+              {KIND_NAME[k]}
+            </button>
+          ))}
+        </div>
+        {kind === "file" ? (
+          <div>
+            {url ? (
+              <div className="flex items-center gap-3 text-sm">
+                <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline">
+                  <FileText className="h-4 w-4" /> Fayl yuklandi
+                </a>
+                <button type="button" onClick={() => setUrl("")} className="btn-ghost btn-sm">Olib tashlash</button>
+              </div>
+            ) : (
+              <label className="btn-secondary btn-sm cursor-pointer">
+                {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Fayl tanlash
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void upload(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+          </div>
+        ) : (
+          <label className="block">
+            <span className="text-xs font-bold text-ink-600">{kind === "video" ? "Video havolasi *" : "Havola *"}</span>
+            <input required value={url} onChange={(e) => setUrl(e.target.value.trim())} placeholder={kind === "video" ? "https://youtube.com/watch?v=..." : "https://..."} className="input mt-1" />
+          </label>
+        )}
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Nomi *</span>
+          <input required value={title} onChange={(e) => setTitle(e.target.value.slice(0, 160))} placeholder="Masalan: Writing Task 2 tuzilmasi" className="input mt-1" />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Qisqa tavsif</span>
+          <textarea value={description} onChange={(e) => setDescription(e.target.value.slice(0, 500))} rows={2} className="input mt-1 resize-y" />
+        </label>
+        {msg && <p className="rounded-2xl bg-ink-100 px-4 py-3 text-sm font-medium">{msg}</p>}
+        <button disabled={busy || uploading} className="btn-primary w-full py-3">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Qo&apos;shish
+        </button>
+      </form>
+
+      <div className="card p-5 sm:p-6 lg:col-span-3">
+        <h2 className="text-3xl">Materiallar</h2>
+        {!rows ? (
+          <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-500" />
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali material qo&apos;shilmagan.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {rows.map((r) => {
+              const Icon = KIND_ICON[r.kind];
+              return (
+                <li key={r.id} className={cn("flex items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60")}>
+                  <Icon className="h-5 w-5 shrink-0 text-ink-600" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold">{r.title}</div>
+                    <div className="truncate text-xs text-ink-600">{KIND_NAME[r.kind]} · {fmtDate(r.created_at, true)}{r.description ? ` · ${r.description}` : ""}</div>
+                  </div>
+                  <a href={r.url} target="_blank" rel="noreferrer" title="Ochish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                  <RowActions
+                    published={r.published}
+                    onToggle={async () => {
+                      await supabase().from("materials").update({ published: !r.published }).eq("id", r.id);
+                      await load();
+                    }}
+                    onDelete={async () => {
+                      if (!window.confirm(`"${r.title}" o'chirilsinmi?`)) return;
+                      await supabase().from("materials").delete().eq("id", r.id);
+                      await load();
+                    }}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- E'lonlar ----------------
+
+interface Announcement { id: string; exam: Exam | null; title: string; body: string; published: boolean; created_at: string }
+
+/** `exam` berilsa — shu imtihon o'quvchilariga; berilmasa (super admin) — auditoriya tanlanadi. */
+export function AnnouncementsAdmin({ exam }: { exam?: Exam }) {
+  const [rows, setRows] = useState<Announcement[] | null>(null);
+  const [target, setTarget] = useState<Exam | "all">(exam ?? "all");
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const query = useCallback(() => {
+    let q = supabase().from("announcements").select("*").order("created_at", { ascending: false });
+    if (exam) q = q.eq("exam", exam);
+    return q;
+  }, [exam]);
+  const load = useCallback(async () => {
+    const { data } = await query();
+    setRows((data as Announcement[]) ?? []);
+  }, [query]);
+  useEffect(() => {
+    let on = true;
+    void query().then(({ data }) => on && setRows((data as Announcement[]) ?? []));
+    return () => {
+      on = false;
+    };
+  }, [query]);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase().from("announcements").insert({ exam: target === "all" ? null : target, title: title.trim(), body: body.trim() });
+    setBusy(false);
+    if (error) return setMsg("Saqlab bo'lmadi.");
+    setTitle("");
+    setBody("");
+    setMsg("E'lon chiqarildi.");
+    await load();
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-5">
+      <form onSubmit={add} className="card space-y-3 p-5 sm:p-6 lg:col-span-2">
+        <h2 className="text-3xl">E&apos;lon yozish</h2>
+        <p className="text-xs leading-relaxed text-ink-600">E&apos;lon o&apos;quvchilarning bosh sahifasi tepasida ko&apos;rinadi. O&apos;chirmaguningizcha yoki yashirmaguningizcha turadi.</p>
+        {!exam && (
+          <label className="block">
+            <span className="text-xs font-bold text-ink-600">Kimga</span>
+            <select value={target} onChange={(e) => setTarget(e.target.value as Exam | "all")} className="input mt-1">
+              <option value="all">Barcha o&apos;quvchilarga</option>
+              <option value="ielts">Faqat IELTS bo&apos;limida</option>
+              <option value="sat">Faqat SAT bo&apos;limida</option>
+            </select>
+          </label>
+        )}
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Sarlavha *</span>
+          <input required value={title} onChange={(e) => setTitle(e.target.value.slice(0, 160))} placeholder="Masalan: Shanba kuni bepul mock" className="input mt-1" />
+        </label>
+        <label className="block">
+          <span className="text-xs font-bold text-ink-600">Matn *</span>
+          <textarea required value={body} onChange={(e) => setBody(e.target.value.slice(0, 1500))} rows={4} className="input mt-1 resize-y" />
+        </label>
+        {msg && <p className="rounded-2xl bg-ink-100 px-4 py-3 text-sm font-medium">{msg}</p>}
+        <button disabled={busy} className="btn-primary w-full py-3">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} E&apos;lon chiqarish
+        </button>
+      </form>
+
+      <div className="card p-5 sm:p-6 lg:col-span-3">
+        <h2 className="text-3xl">E&apos;lonlar</h2>
+        {!rows ? (
+          <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-500" />
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali e&apos;lon yo&apos;q.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {rows.map((r) => (
+              <li key={r.id} className={cn("flex items-start gap-3 rounded-2xl bg-ink-100 p-4", !r.published && "opacity-60")}>
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold">{r.title}</div>
+                  <p className="mt-1 whitespace-pre-line text-sm text-ink-700">{r.body}</p>
+                  <div className="mt-2 text-xs text-ink-500">
+                    {r.exam ? LABEL[r.exam] : "Barcha o'quvchilar"} · {fmtDate(r.created_at, true)} · {r.published ? "ko'rinmoqda" : "yashirilgan"}
+                  </div>
+                </div>
+                <RowActions
+                  published={r.published}
+                  onToggle={async () => {
+                    await supabase().from("announcements").update({ published: !r.published }).eq("id", r.id);
+                    await load();
+                  }}
+                  onDelete={async () => {
+                    if (!window.confirm(`"${r.title}" e'loni o'chirilsinmi?`)) return;
+                    await supabase().from("announcements").delete().eq("id", r.id);
+                    await load();
+                  }}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

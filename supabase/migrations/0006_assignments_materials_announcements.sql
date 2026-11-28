@@ -1,0 +1,8 @@
+-- Topshiriqlar, materiallar va e'lonlar. To'liq matn Supabase loyihasiga
+-- `assignments_materials_announcements` nomi bilan qo'llangan:
+--   public.assignments   — admin bergan test topshiriqlari (muddat bilan)
+--   public.materials     — o'quv materiallari (havola, video, fayl)
+--   public.announcements — e'lonlar; exam null = barcha o'quvchilarga (faqat super admin)
+--   admin_assignment_progress(p_exam) — topshiriqni nechta o'quvchi bajargani
+--   storage bucket `materials` (25 MB gacha), audit triggerlari
+-- RLS: e'lon qilinganini hamma o'qiydi; yozish faqat o'sha imtihon admini yoki super admin.
