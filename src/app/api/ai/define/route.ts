@@ -1,7 +1,6 @@
 import { aiGuard } from "@/lib/ai-guard";
-import { aiClient, errorResponse, FALLBACK, MODEL, noKeyResponse } from "@/lib/ai";
+import { errorResponse, generateJson } from "@/lib/ai";
 import { DEFINE_SYSTEM } from "@/lib/prompts";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
 const Body = z.object({ word: z.string().min(1).max(60), sentence: z.string().max(1000).optional() });
@@ -18,25 +17,16 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
-  const client = aiClient();
-  if (!client) return noKeyResponse();
   try {
-    const res = await client.beta.messages.parse({
-      model: MODEL,
-      max_tokens: 2000,
+    const out = await generateJson({
       system: DEFINE_SYSTEM,
-      output_config: { effort: "low", format: betaZodOutputFormat(Definition) },
-      messages: [
-        {
-          role: "user",
-          content: `Word: ${parsed.data.word}\nSentence: ${parsed.data.sentence ?? "(none)"}`,
-        },
-      ],
-      ...FALLBACK,
+      user: `Word: ${parsed.data.word}\nSentence: ${parsed.data.sentence ?? "(none)"}`,
+      schema: Definition,
+      effort: "low",
+      maxTokens: 4000,
     });
-    if (res.stop_reason === "refusal" || !res.parsed_output)
-      return Response.json({ error: "Ta'rif topilmadi." }, { status: 422 });
-    return Response.json(res.parsed_output);
+    if (!out) return Response.json({ error: "Ta'rif topilmadi." }, { status: 422 });
+    return Response.json(out);
   } catch (e) {
     return errorResponse(e);
   }

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { aiClient, noKeyResponse } from "./ai";
+import { aiConfigured, noKeyResponse } from "./ai";
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
 /** Bir o'quvchi kuniga nechta AI so'rov yubora oladi. */
@@ -11,7 +11,7 @@ const DAILY_LIMIT = Number(process.env.AI_DAILY_LIMIT) || 60;
  * Ruxsat bo'lsa null, aks holda tayyor xato javobini qaytaradi.
  */
 export async function aiGuard(req: Request): Promise<Response | null> {
-  if (!aiClient()) return noKeyResponse();
+  if (!aiConfigured()) return noKeyResponse();
   const auth = req.headers.get("authorization");
   if (!auth?.startsWith("Bearer "))
     return Response.json({ error: "AI ustozdan foydalanish uchun hisobingizga kiring." }, { status: 401 });
