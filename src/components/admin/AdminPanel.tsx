@@ -63,7 +63,7 @@ const LABEL = { ielts: "IELTS", sat: "SAT" } as const;
 const KIND: Record<string, string> = {
   "reading-drill": "Reading · savol turi", "reading-passage": "Reading · passage", "reading-mock": "Reading · mock",
   "listening-drill": "Listening · savol turi", "listening-section": "Listening · bo'lim", "listening-mock": "Listening · mock",
-  writing: "Writing", "sat-drill": "Ko'nikma mashqi", "sat-module": "Modul", "sat-mock": "To'liq mock",
+  writing: "Writing", speaking: "Speaking", "sat-drill": "Ko'nikma mashqi", "sat-module": "Modul", "sat-mock": "To'liq mock",
 };
 const fmtScore = (exam: Exam, v: number | null) => (v === null ? "—" : exam === "sat" ? String(Math.round(v)) : Number(v).toFixed(1));
 

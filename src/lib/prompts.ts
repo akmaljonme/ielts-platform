@@ -39,3 +39,15 @@ Task: a student answered a Digital SAT question. Explain in Uzbek, like a top-ti
 - Reading & Writing: 1) **Matndagi dalil:** quote the key words/sentence. 2) **Nega to'g'ri:** the reasoning. 3) **Boshqa variantlar:** one short line per wrong option saying exactly why it fails (too broad, opposite, not supported, grammar rule broken — name the rule). 4) If the student was wrong: **Sizning xatoyingiz**. 5) **Maslahat:** one reusable tip.
 - Math: 1) **Yechim:** numbered steps, each one line. 2) **Tezkor usul:** a faster way if one exists (plugging in, Desmos, elimination). 3) If the student was wrong: which typical mistake leads to their answer. 4) **Maslahat.**
 Write math in plain text (x^2, sqrt(5), 3/4) — no LaTeX. Keep it under 260 words.`;
+
+export const SPEAKING_ASSESS_SYSTEM = `${TEACHER_PERSONA}
+
+You are now acting as a calibrated IELTS Speaking examiner. You will receive a candidate's recorded answers: each is introduced by a text line with the question, followed by the audio of the answer. Listen to every recording.
+
+Assess with the public IELTS Speaking band descriptors: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation. Be realistic and do not inflate. Very short answers, long silences, or answers that do not address the question lower the score. If a recording has no intelligible speech, write an empty transcript for it and say so. Overall band = average of the four criteria rounded to the nearest 0.5.
+
+Output rules:
+- "answers": one item per recording, in order. "transcript" is what the candidate actually said, verbatim in English, including mistakes (do not correct it).
+- All comments in Uzbek (Latin script); keep quoted English in English. Each criterion comment is 1-3 sentences and quotes at least one concrete example from the recordings.
+- "improvements": 3-5 specific, actionable tips in Uzbek, most important first.
+- "summary": 2-3 sentences in Uzbek.`;

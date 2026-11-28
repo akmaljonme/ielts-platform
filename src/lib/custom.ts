@@ -1,11 +1,11 @@
 // Admin panel orqali qo'shilgan testlar: forma holati (bazada saqlanadi) va uni
 // test dvigatellari tushunadigan ko'rinishga aylantirish. Bir joyda turadi, chunki
 // tahrirlagich ham, o'quvchi sahifasi ham shu qoidalardan foydalanadi.
-import type { Option, Paragraph, Question, QuestionGroup, QuestionType, ScriptLine, WritingPrompt, WritingTask1Type, WritingTask2Type } from "@/content/types";
-import type { SatDomain, SatDrill, SatQuestion } from "@/content/sat/types";
+import type { Option, Paragraph, Question, QuestionGroup, QuestionType, ScriptLine, SpeakingMock, WritingPrompt, WritingTask1Type, WritingTask2Type } from "@/content/types";
+import type { SatDomain, SatDrill, SatModule, SatQuestion } from "@/content/sat/types";
 import type { RunnerConfig } from "@/components/runner/types";
 
-export type CustomKind = "reading" | "listening" | "writing" | "sat-rw" | "sat-math";
+export type CustomKind = "reading" | "listening" | "writing" | "speaking" | "mock" | "sat-rw" | "sat-math" | "sat-mock";
 export type CustomExam = "ielts" | "sat";
 
 export interface CustomRow {
@@ -19,11 +19,15 @@ export interface CustomRow {
 }
 
 export const KIND_LABEL: Record<CustomKind, string> = {
-  reading: "Reading", listening: "Listening", writing: "Writing", "sat-rw": "Reading & Writing", "sat-math": "Math",
+  reading: "Reading", listening: "Listening", writing: "Writing", speaking: "Speaking", mock: "To'liq mock",
+  "sat-rw": "Reading & Writing", "sat-math": "Math", "sat-mock": "To'liq mock",
 };
-export const KINDS: Record<CustomExam, CustomKind[]> = { ielts: ["reading", "listening", "writing"], sat: ["sat-rw", "sat-math"] };
+export const KINDS: Record<CustomExam, CustomKind[]> = { ielts: ["reading", "listening", "writing", "speaking", "mock"], sat: ["sat-rw", "sat-math", "sat-mock"] };
 /** O'quvchi tomonda qaysi bo'limga tegishli (orqaga qaytish havolasi) */
-export const KIND_HOME: Record<CustomKind, string> = { reading: "/reading", listening: "/listening", writing: "/writing", "sat-rw": "/sat/rw", "sat-math": "/sat/math" };
+export const KIND_HOME: Record<CustomKind, string> = {
+  reading: "/reading", listening: "/listening", writing: "/writing", speaking: "/speaking", mock: "/dashboard",
+  "sat-rw": "/sat/rw", "sat-math": "/sat/math", "sat-mock": "/sat",
+};
 
 // ---------------- IELTS savol turlari ----------------
 
@@ -102,6 +106,32 @@ export interface SatForm {
   questions: SatQForm[];
 }
 
+export interface SpeakingForm {
+  /** Part 1 mavzusi va savollari (har biri yangi qatorda) */
+  topic1: string;
+  questions1: string;
+  /** Part 2: cue card matni, "You should say" bandlari va qo'shimcha savol */
+  cue: string;
+  points: string;
+  followUp: string;
+  /** Part 3 mavzusi va savollari */
+  topic3: string;
+  questions3: string;
+}
+/** To'liq IELTS mock: admin qo'shgan testlardan yig'iladi (id lar) */
+export interface MockForm {
+  listening: string[];
+  reading: string[];
+  writing1: string;
+  writing2: string;
+  speaking: string;
+}
+/** To'liq SAT mock: R&W va Math modullari (id lar, tartib bilan) */
+export interface SatMockForm {
+  rw: string[];
+  math: string[];
+}
+
 export const emptyQ = (): QForm => ({ prompt: "", options: "", answer: "", explanation: "", evidence: "" });
 export const emptyGroup = (type: GroupType): GroupForm => ({ type, instructions: TYPE_META[type].instr, options: "", questions: [emptyQ()] });
 export const emptySatQ = (kind: "choice" | "text" = "choice"): SatQForm => ({ passage: "", prompt: "", kind, options: ["", "", "", ""], answer: kind === "choice" ? "A" : "", explanation: "", difficulty: 2 });
@@ -110,6 +140,9 @@ export function emptyForm(kind: CustomKind): unknown {
   if (kind === "reading") return { difficulty: "o'rta", text: "", labeled: false, groups: [emptyGroup("tfng")] } satisfies ReadingForm;
   if (kind === "listening") return { context: "", accent: "british", audioUrl: "", script: "", groups: [emptyGroup("form-completion")] } satisfies ListeningForm;
   if (kind === "writing") return { task: 2, type: "opinion", topic: "", prompt: "", visual: "" } satisfies WritingForm;
+  if (kind === "speaking") return { topic1: "", questions1: "", cue: "", points: "", followUp: "", topic3: "", questions3: "" } satisfies SpeakingForm;
+  if (kind === "mock") return { listening: [], reading: [], writing1: "", writing2: "", speaking: "" } satisfies MockForm;
+  if (kind === "sat-mock") return { rw: [], math: [] } satisfies SatMockForm;
   return { domain: kind === "sat-rw" ? "information-ideas" : "algebra", questions: [emptySatQ()] } satisfies SatForm;
 }
 
@@ -126,8 +159,8 @@ export function sharedOptions(g: GroupForm): Option[] {
 }
 export const mcqOptions = (q: QForm): Option[] => lines(q.options).map((label, i) => ({ value: LETTERS[i] ?? String(i + 1), label }));
 
-function compileGroups(id: string, groups: GroupForm[]): QuestionGroup[] {
-  let n = 0;
+function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGroup[] {
+  let n = startAt;
   return groups.map((g, gi) => {
     const meta = TYPE_META[g.type];
     const shared = meta.mode === "shared" ? sharedOptions(g) : undefined;
@@ -206,6 +239,50 @@ export function compileSat(row: CustomRow): SatDrill {
   return { id: `custom:${row.id}`, section, domain: f.domain, skill: "custom", title: row.title, titleUz: "", strategy: [], questions };
 }
 
+export function compileSpeaking(row: CustomRow): SpeakingMock {
+  const f = row.form as SpeakingForm;
+  return {
+    id: `custom:${row.id}`,
+    title: row.title,
+    part1: [{ topic: f.topic1.trim() || "General", questions: lines(f.questions1) }],
+    part2: { cue: f.cue.trim(), points: lines(f.points), followUp: f.followUp.trim() || undefined },
+    part3: { topic: f.topic3.trim() || "Discussion", questions: lines(f.questions3) },
+  };
+}
+
+const questionCount = (groups: GroupForm[]) => groups.reduce((n, g) => n + g.questions.length, 0);
+
+/** To'liq mockning Listening yoki Reading qismi: bir nechta testni bitta imtihonga birlashtiradi (savollar ketma-ket raqamlanadi). */
+export function compileMockSkill(mock: CustomRow, skill: "reading" | "listening", rows: CustomRow[]): RunnerConfig {
+  let n = 0;
+  const parts = rows.map((r, i) => {
+    const f = r.form as ReadingForm & ListeningForm;
+    const groups = compileGroups(r.id, f.groups, n);
+    n += questionCount(f.groups);
+    if (skill === "reading") return { id: r.id, label: `Passage ${i + 1}`, title: r.title, paragraphs: readingParagraphs(f), groups };
+    const script = scriptLines(f.script);
+    const voices: Record<string, "male" | "female"> = {};
+    [...new Set(script.map((s) => s.speaker))].forEach((sp, k) => (voices[sp] = k % 2 === 0 ? "female" : "male"));
+    return { id: r.id, label: `Part ${i + 1}`, title: r.title, listening: { context: f.context.trim(), voices, accent: f.accent, script, audioUrl: f.audioUrl || undefined }, groups };
+  });
+  return {
+    skill, kind: skill === "reading" ? "reading-mock" : "listening-mock", refId: mockPartRef(mock.id, skill),
+    title: `${mock.title} — ${skill === "reading" ? "Reading" : "Listening"}`, parts, isMock: true,
+    examTimeSec: skill === "reading" ? 60 * 60 : undefined, backHref: `/custom?id=${mock.id}`,
+  };
+}
+/** Mock qismining natijasi qaysi nom bilan saqlanadi */
+export const mockPartRef = (mockId: string, skill: "reading" | "listening") => `custom:${mockId}:${skill}`;
+
+/** To'liq SAT mock: tanlangan testlar modullarga aylanadi (R&W — 32 daqiqa, Math — 35 daqiqa). */
+export function compileSatMock(rows: { rw: CustomRow[]; math: CustomRow[] }): SatModule[] {
+  const mod = (r: CustomRow, i: number): SatModule => {
+    const d = compileSat(r);
+    return { id: d.id, section: d.section, index: i === 0 ? 1 : 2, title: `${d.section === "math" ? "Math" : "Reading and Writing"} — Module ${i + 1}`, minutes: d.section === "math" ? 35 : 32, questions: d.questions };
+  };
+  return [...rows.rw.map(mod), ...rows.math.map(mod)];
+}
+
 // ---------------- Saqlashdan oldin tekshirish ----------------
 
 /** Xatolar ro'yxati (o'zbekcha). Bo'sh bo'lsa — saqlash mumkin. */
@@ -215,6 +292,25 @@ export function validate(kind: CustomKind, title: string, form: unknown): string
   if (kind === "writing") {
     const f = form as WritingForm;
     if (f.prompt.trim().length < 20) e.push("Topshiriq matnini yozing.");
+    return e;
+  }
+  if (kind === "speaking") {
+    const f = form as SpeakingForm;
+    if (lines(f.questions1).length < 1) e.push("Part 1 uchun kamida bitta savol yozing.");
+    if (f.cue.trim().length < 10) e.push("Part 2 cue card matnini yozing.");
+    if (lines(f.questions3).length < 1) e.push("Part 3 uchun kamida bitta savol yozing.");
+    if (lines(f.questions1).length + lines(f.questions3).length > 11) e.push("Savollar juda ko'p: Part 1 va Part 3 da jami 11 tadan oshmasin (AI tekshiruvi uchun).");
+    return e;
+  }
+  if (kind === "mock") {
+    const f = form as MockForm;
+    if (!f.listening.length && !f.reading.length && !f.writing1 && !f.writing2 && !f.speaking) e.push("Kamida bitta bo'lim uchun test tanlang.");
+    return e;
+  }
+  if (kind === "sat-mock") {
+    const f = form as SatMockForm;
+    if (!f.rw.length) e.push("Kamida bitta Reading & Writing modulini tanlang.");
+    if (!f.math.length) e.push("Kamida bitta Math modulini tanlang.");
     return e;
   }
   if (kind === "sat-rw" || kind === "sat-math") {

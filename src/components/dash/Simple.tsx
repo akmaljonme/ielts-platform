@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
 import type { PlanTask } from "./blocks";
 import { BoardMaterials, BoardTop } from "./StudentBoard";
+import { CustomList } from "../CustomList";
 
 export interface SimpleItem {
   href: string;
@@ -158,6 +159,8 @@ export function SimpleDash({
             })}
           </ol>
         </section>
+
+        <CustomList kind={exam === "sat" ? "sat-mock" : "mock"} className="mt-14" title="To'liq mock imtihonlar" hint="Ustozlaringiz yig'gan to'liq imtihonlar: barcha bo'limlar va umumiy ball." />
 
         {/* ---------- Bo'limlar ---------- */}
         <section className="mt-14">

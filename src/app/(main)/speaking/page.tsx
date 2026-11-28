@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CustomList } from "@/components/CustomList";
 import { ArrowRight, AudioLines, Mic, PlayCircle, Video } from "lucide-react";
 import { shadowingClips, speakingMocks } from "@/content";
 import { Container, PageHeader } from "@/components/AppShell";
@@ -83,6 +84,7 @@ export default function Page() {
           </Link>
         ))}
       </div>
+      <CustomList kind="speaking" className="mt-12" />
     </Container>
   );
 }

@@ -6,7 +6,7 @@ import { supabase } from "@/lib/account";
 import {
   emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
-  type SatForm, type SatQForm, type WritingForm,
+  type MockForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
 } from "@/lib/custom";
 import { cn, fmtDate } from "@/lib/utils";
 import { SAT_DOMAIN_LABELS } from "../skills";
@@ -15,6 +15,9 @@ const KIND_HINT: Record<CustomKind, string> = {
   reading: "Matn va unga savollar: True/False, multiple choice, matching, completion va boshqalar.",
   listening: "Audio (yoki skript) va unga savollar: form, note, table completion, multiple choice.",
   writing: "Task 1 yoki Task 2 topshirig'i. O'quvchi yozadi, AI baholaydi.",
+  speaking: "Part 1, 2 va 3 savollari. O'quvchi ovoz yozadi, AI tinglab baholaydi.",
+  mock: "Siz qo'shgan Listening, Reading, Writing va Speaking testlaridan to'liq imtihon yig'ish.",
+  "sat-mock": "Siz qo'shgan R&W va Math testlaridan modullar bilan to'liq imtihon yig'ish.",
   "sat-rw": "Qisqa matnli savollar to'plami, har birida 4 ta variant.",
   "sat-math": "Matematik savollar: 4 variantli yoki javobi yoziladigan.",
 };
@@ -187,6 +190,9 @@ function Editor({
         {kind === "reading" && <ReadingFields f={form as ReadingForm} set={setForm} />}
         {kind === "listening" && <ListeningFields exam={exam} f={form as ListeningForm} set={setForm} />}
         {kind === "writing" && <WritingFields f={form as WritingForm} set={setForm} />}
+        {kind === "speaking" && <SpeakingFields f={form as SpeakingForm} set={setForm} />}
+        {kind === "mock" && <MockFields f={form as MockForm} set={setForm} />}
+        {kind === "sat-mock" && <SatMockFields f={form as SatMockForm} set={setForm} />}
       </div>
 
       {(kind === "reading" || kind === "listening") && (
@@ -339,6 +345,135 @@ function WritingFields({ f, set }: { f: WritingForm; set: (f: WritingForm) => vo
           <textarea value={f.visual} onChange={(e) => set({ ...f, visual: e.target.value })} rows={6} placeholder={"2010: cars 45%, buses 30%, trains 25%\n2020: cars 38%, buses 27%, trains 35%"} className="input resize-y text-sm leading-relaxed" />
         </Field>
       )}
+    </>
+  );
+}
+
+// ---------------- Speaking ----------------
+
+function SpeakingFields({ f, set }: { f: SpeakingForm; set: (f: SpeakingForm) => void }) {
+  const area = (k: keyof SpeakingForm, rows: number, placeholder: string) => (
+    <textarea value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value })} rows={rows} placeholder={placeholder} className="input resize-y text-sm leading-relaxed" />
+  );
+  return (
+    <>
+      <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
+        Savollarni brauzer ovoz chiqarib o&apos;qiydi, o&apos;quvchi javobini yozib oladi. Oxirida AI yozuvlarni tinglab, taxminiy band va maslahat beradi.
+      </p>
+      <Field label="Part 1 — mavzu" hint="Masalan: Hometown, Work or study">
+        <input value={f.topic1} onChange={(e) => set({ ...f, topic1: e.target.value })} placeholder="Free time" className="input" />
+      </Field>
+      <Field label="Part 1 — savollar *" hint="Har bir savol yangi qatorda (odatda 3–5 ta).">
+        {area("questions1", 4, "What do you usually do in your free time?\nDo you prefer spending time alone or with friends?")}
+      </Field>
+      <Field label="Part 2 — cue card *" hint="Asosiy topshiriq gapi.">
+        {area("cue", 2, "Describe a book that you enjoyed reading.")}
+      </Field>
+      <Field label={'Part 2 — "You should say" bandlari'} hint="Har biri yangi qatorda.">
+        {area("points", 4, "what the book was\nwhen you read it\nwhat it was about\nand explain why you enjoyed it")}
+      </Field>
+      <Field label="Part 2 — qo'shimcha savol" hint="Ixtiyoriy, cue carddan keyin beriladi.">
+        <input value={f.followUp} onChange={(e) => set({ ...f, followUp: e.target.value })} placeholder="Do you often read books?" className="input" />
+      </Field>
+      <Field label="Part 3 — mavzu">
+        <input value={f.topic3} onChange={(e) => set({ ...f, topic3: e.target.value })} placeholder="Reading and society" className="input" />
+      </Field>
+      <Field label="Part 3 — savollar *" hint="Har bir savol yangi qatorda (odatda 3–5 ta).">
+        {area("questions3", 4, "Why do some people prefer films to books?\nHow has technology changed the way people read?")}
+      </Field>
+    </>
+  );
+}
+
+// ---------------- To'liq mock ----------------
+
+function useMyTests() {
+  const [rows, setRows] = useState<{ id: string; kind: CustomKind; title: string }[] | null>(null);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("custom_tests")
+      .select("id,kind,title")
+      .order("created_at", { ascending: false })
+      .then(({ data }) => on && setRows((data as { id: string; kind: CustomKind; title: string }[]) ?? []));
+    return () => {
+      on = false;
+    };
+  }, []);
+  return rows;
+}
+
+/** Bir nechta test tanlash: bosilgan tartibda raqamlanadi */
+function PickMany({ label, hint, options, value, onChange, max }: { label: string; hint: string; options: { id: string; title: string }[]; value: string[]; onChange: (v: string[]) => void; max: number }) {
+  return (
+    <Field label={label} hint={hint} group>
+      {options.length === 0 ? (
+        <p className="rounded-2xl bg-ink-100 px-4 py-3 text-sm text-ink-600">Bu turda hali test yo&apos;q. Avval &quot;Testlar&quot; bo&apos;limida qo&apos;shing.</p>
+      ) : (
+        <div className="space-y-1.5">
+          {options.map((o) => {
+            const i = value.indexOf(o.id);
+            const on = i >= 0;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                disabled={!on && value.length >= max}
+                onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}
+                className={cn("flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left text-sm font-semibold transition-colors disabled:opacity-40", on ? "border-brand-500 bg-brand-500/10" : "border-ink-200 bg-white hover:border-ink-300")}
+              >
+                <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-extrabold", on ? "bg-brand-500 text-white" : "bg-ink-100 text-ink-500")}>{on ? i + 1 : ""}</span>
+                {o.title}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Field>
+  );
+}
+function PickOne({ label, hint, options, value, onChange }: { label: string; hint?: string; options: { id: string; title: string }[]; value: string; onChange: (v: string) => void }) {
+  return (
+    <Field label={label} hint={hint}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="input">
+        <option value="">— kiritilmaydi —</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>{o.title}</option>
+        ))}
+      </select>
+    </Field>
+  );
+}
+
+function MockFields({ f, set }: { f: MockForm; set: (f: MockForm) => void }) {
+  const tests = useMyTests();
+  if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
+  const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
+  return (
+    <>
+      <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
+        To&apos;liq mock siz qo&apos;shgan testlardan yig&apos;iladi. O&apos;quvchi bo&apos;limlarni birma-bir topshiradi: Listening va Reading avtomatik tekshiriladi, Writing va Speaking&apos;ni AI baholaydi, oxirida umumiy band chiqadi.
+      </p>
+      <PickMany label="Listening qismlari" hint="Haqiqiy imtihonda 4 ta. Bosilgan tartibda Part 1, 2, 3, 4 bo'ladi." options={of("listening")} value={f.listening} onChange={(listening) => set({ ...f, listening })} max={4} />
+      <PickMany label="Reading matnlari" hint="Haqiqiy imtihonda 3 ta, jami 60 daqiqa. Bosilgan tartibda Passage 1, 2, 3 bo'ladi." options={of("reading")} value={f.reading} onChange={(reading) => set({ ...f, reading })} max={3} />
+      <PickOne label="Writing Task 1" options={of("writing")} value={f.writing1} onChange={(writing1) => set({ ...f, writing1 })} />
+      <PickOne label="Writing Task 2" options={of("writing")} value={f.writing2} onChange={(writing2) => set({ ...f, writing2 })} />
+      <PickOne label="Speaking" hint="AI ovozli javoblarni tinglab baholaydi." options={of("speaking")} value={f.speaking} onChange={(speaking) => set({ ...f, speaking })} />
+    </>
+  );
+}
+
+function SatMockFields({ f, set }: { f: SatMockForm; set: (f: SatMockForm) => void }) {
+  const tests = useMyTests();
+  if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
+  const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
+  return (
+    <>
+      <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
+        To&apos;liq SAT mock siz qo&apos;shgan testlardan yig&apos;iladi: har bir test bitta modul bo&apos;ladi (R&amp;W — 32 daqiqa, Math — 35 daqiqa), bo&apos;limlar orasida 10 daqiqa tanaffus. Oxirida 400–1600 oralig&apos;ida taxminiy ball chiqadi.
+      </p>
+      <PickMany label="Reading & Writing modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 27 savol." options={of("sat-rw")} value={f.rw} onChange={(rw) => set({ ...f, rw })} max={2} />
+      <PickMany label="Math modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 22 savol." options={of("sat-math")} value={f.math} onChange={(math) => set({ ...f, math })} max={2} />
     </>
   );
 }

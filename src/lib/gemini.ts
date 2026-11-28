@@ -47,12 +47,16 @@ export interface ChatMessage {
   content: string;
 }
 
+export type MediaPart = { text: string } | { mime: string; data: string };
+
 interface Opts {
   system: string;
   messages: ChatMessage[];
   maxTokens: number;
   /** Berilsa, javob shu JSON sxemaga mos JSON bo'ladi */
   jsonSchema?: unknown;
+  /** Oxirgi xabarga qo'shiladigan qismlar: matn va audio aralash (speaking javoblari uchun) */
+  media?: MediaPart[];
   /** O'ylashga ajratiladigan tokenlar chegarasi (kichik = tezroq javob) */
   thinkingBudget?: number;
 }
@@ -60,7 +64,13 @@ interface Opts {
 function body(o: Opts) {
   return JSON.stringify({
     systemInstruction: { parts: [{ text: o.system }] },
-    contents: o.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+    contents: o.messages.map((m, i) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [
+        { text: m.content },
+        ...(i === o.messages.length - 1 ? (o.media ?? []).map((p) => ("text" in p ? { text: p.text } : { inlineData: { mimeType: p.mime, data: p.data } })) : []),
+      ],
+    })),
     generationConfig: {
       maxOutputTokens: o.maxTokens,
       ...(o.thinkingBudget ? { thinkingConfig: { thinkingBudget: o.thinkingBudget } } : {}),

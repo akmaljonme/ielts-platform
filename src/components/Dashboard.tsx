@@ -17,8 +17,8 @@ export function Dashboard() {
   const now = useNow();
   const attempts = forExam(all, "ielts");
 
-  const lastBand = (skill: string) => attempts.find((a) => (skill === "writing" ? a.kind === "writing" : a.kind === `${skill}-mock`) && a.band)?.band ?? null;
-  const bands = { reading: lastBand("reading"), listening: lastBand("listening"), writing: lastBand("writing"), speaking: null as number | null };
+  const lastBand = (skill: string) => attempts.find((a) => (skill === "writing" || skill === "speaking" ? a.kind === skill : a.kind === `${skill}-mock`) && a.band)?.band ?? null;
+  const bands = { reading: lastBand("reading"), listening: lastBand("listening"), writing: lastBand("writing"), speaking: lastBand("speaking") };
   const known = Object.values(bands).filter((b): b is number => b !== null);
   const avg = known.length ? Math.round((known.reduce((a, b) => a + b, 0) / known.length) * 2) / 2 : null;
   const daysLeft = profile.examDate && now ? Math.ceil((new Date(profile.examDate).getTime() - now) / 86400000) : null;
@@ -53,13 +53,13 @@ export function Dashboard() {
     reading: "Oxirgi Reading mock testingiz natijasi.",
     listening: "Oxirgi Listening mock testingiz natijasi.",
     writing: "AI oxirgi essengizga qo'ygan baho.",
-    speaking: "Ball qo'yilmaydi: shadowing qiling va javoblaringizni yozib oling.",
+    speaking: "AI oxirgi Speaking javoblaringizga qo'ygan taxminiy baho.",
   } as const;
   const EMPTY = {
     reading: "Hali mock yechilmagan. Bitta test yechsangiz, ball shu yerda chiqadi.",
     listening: "Hali mock yechilmagan. Bitta test yechsangiz, ball shu yerda chiqadi.",
     writing: "Hali esse yozilmagan. Yozsangiz, AI baholaydi.",
-    speaking: HINT.speaking,
+    speaking: "Hali baholanmagan. Speaking mock yechib, oxirida AI baholasin deb bosing.",
   } as const;
   const gap = avg === null ? null : Math.max(profile.target - avg, 0);
 

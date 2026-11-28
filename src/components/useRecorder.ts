@@ -28,7 +28,8 @@ export function useRecorder() {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const r = new MediaRecorder(stream);
+      // Past bitreyt: nutq uchun yetarli, AI tekshiruviga yuborishda fayl kichik bo'ladi
+      const r = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
       chunks.current = [];
       r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       r.onstop = () => {

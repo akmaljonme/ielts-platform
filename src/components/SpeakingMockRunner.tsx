@@ -1,10 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Mic, PlayCircle, Square, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Mic, PlayCircle, Sparkles, Square, Volume2 } from "lucide-react";
 import type { SpeakingMock } from "@/content/types";
 import { loadVoices, pickVoice, speak } from "@/lib/tts";
 import { saveRecording } from "@/lib/recordings";
+import { aiFetch } from "@/lib/account";
+import { addAttempt } from "@/lib/storage";
+import { formatBand } from "@/lib/scoring";
+import type { SpeakingAssessmentT } from "@/app/api/ai/speaking/assess/route";
 import { cn, fmtTime } from "@/lib/utils";
 import { useRecorder } from "./useRecorder";
 
@@ -17,7 +21,19 @@ interface Step {
   prepSec?: number;
 }
 
-export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
+const toBase64 = (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] ?? "");
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+const CRITERIA: [keyof SpeakingAssessmentT["criteria"], string][] = [
+  ["fluency", "Fluency & Coherence"], ["lexical", "Lexical Resource"], ["grammar", "Grammar"], ["pronunciation", "Pronunciation"],
+];
+
+/** `refId` — natija qaysi test nomidan saqlanadi; `backHref` — orqaga qaytish manzili (standart: Speaking bo'limi). */
+export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mock: SpeakingMock; refId?: string; backHref?: string }) {
   const steps = useMemo<Step[]>(() => {
     const s: Step[] = [];
     mock.part1.forEach((t) => t.questions.forEach((q, i) => s.push({ part: 1, label: `Part 1 · ${t.topic} · ${i + 1}`, question: q, maxSec: 45 })));
@@ -30,7 +46,10 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
   const [idx, setIdx] = useState(-1); // -1 = kirish, steps.length = yakun
   const [prep, setPrep] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
-  const [done, setDone] = useState<{ label: string; url: string; sec: number }[]>([]);
+  const [done, setDone] = useState<{ label: string; question: string; url: string; sec: number; blob: Blob }[]>([]);
+  const [ai, setAi] = useState<SpeakingAssessmentT | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
   const rec = useRecorder();
   const voice = useRef<SpeechSynthesisVoice | undefined>(undefined);
@@ -90,15 +109,35 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
         durationSec: r.durationSec,
         at: Date.now(),
       });
-      setDone((d) => [...d, { label: cur.label, url: URL.createObjectURL(r.blob), sec: r.durationSec }]);
+      setDone((d) => [...d, { label: cur.label, question: cur.question, url: URL.createObjectURL(r.blob), sec: r.durationSec, blob: r.blob }]);
     }
     setPrep(null);
     setIdx((i) => i + 1);
   }
 
+  async function assess() {
+    setAiBusy(true);
+    setAiError(null);
+    try {
+      // Juda qisqa (1 soniyadan kam) yozuvlar tashlab yuboriladi
+      const items = done.filter((d) => d.sec >= 1);
+      if (!items.length) throw new Error("Baholash uchun yozuv yo'q.");
+      const answers = await Promise.all(items.map(async (d) => ({ label: d.label, question: d.question, mime: d.blob.type || "audio/webm", audio: await toBase64(d.blob) })));
+      const res = await aiFetch("/api/ai/speaking/assess", { title: mock.title, answers });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "Xatolik");
+      setAi(j as SpeakingAssessmentT);
+      addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title, band: j.overall, feedback: j });
+    } catch (e) {
+      setAiError((e as Error).message);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
   if (idx === -1)
     return (
-      <Shell>
+      <Shell backHref={backHref}>
         <div className="card p-8">
           <div className="text-xs font-semibold uppercase tracking-wider text-speaking">Speaking mock</div>
           <h1 className="mt-1 text-2xl font-bold">{mock.title}</h1>
@@ -108,6 +147,7 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
             <li>• <b>Part 3</b> — muhokama savollari ({mock.part3.questions.length} ta)</li>
             <li>• Imtihonchi savolni ovoz chiqarib o&apos;qiydi, so&apos;ng yozuv avtomatik boshlanadi.</li>
             <li>• Barcha javoblaringiz &quot;Yozuvlarim&quot; bo&apos;limida saqlanadi.</li>
+            <li>• Oxirida AI javoblaringizni tinglab, taxminiy band va maslahat beradi.</li>
           </ul>
           {rec.error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{rec.error}</div>}
           <button
@@ -125,33 +165,92 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
 
   if (idx >= steps.length)
     return (
-      <Shell>
+      <Shell backHref={backHref}>
         <div className="card p-8">
           <div className="flex items-center gap-3">
             <CheckCircle2 className="h-8 w-8 text-teal-500" />
             <div>
-              <h1 className="text-xl font-bold">Mock yakunlandi!</h1>
+              <h1 className="text-xl font-bold">Speaking yakunlandi!</h1>
               <p className="text-sm text-ink-500">{done.length} ta javob yozib olindi va saqlandi.</p>
             </div>
           </div>
-          <div className="mt-5 space-y-2">
-            {done.map((d, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-ink-200 p-3">
-                <div className="min-w-0 flex-1 text-sm font-medium">{d.label}</div>
-                <audio controls src={d.url} className="h-9" />
+          {ai ? (
+            <div className="mt-6 space-y-4">
+              <div className="flex items-center gap-5 rounded-3xl bg-amber-500 p-5 text-ink-900">
+                <div className="num text-6xl">{formatBand(ai.overall)}</div>
+                <div>
+                  <div className="eyebrow">Taxminiy band</div>
+                  <p className="mt-1 text-sm font-semibold leading-snug">{ai.summary}</p>
+                </div>
               </div>
-            ))}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {CRITERIA.map(([k, label]) => (
+                  <div key={k} className="rounded-2xl bg-ink-100 p-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-sm font-bold">{label}</span>
+                      <span className="num text-2xl">{formatBand(ai.criteria[k].band)}</span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-700">{ai.criteria[k].comment}</p>
+                  </div>
+                ))}
+              </div>
+              {ai.improvements.length > 0 && (
+                <div className="rounded-2xl bg-ink-100 p-4">
+                  <div className="text-sm font-bold">Nimani yaxshilash kerak</div>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-700">
+                    {ai.improvements.map((t) => (
+                      <li key={t}>{t.replace(/\*\*/g, "")}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-3xl bg-ink-100 p-5">
+              <div className="font-bold">AI javoblaringizni baholasinmi?</div>
+              <p className="mt-1 text-sm leading-relaxed text-ink-600">
+                AI yozuvlarni tinglaydi, aytganlaringizni matnga aylantiradi va to&apos;rt mezon bo&apos;yicha taxminiy band qo&apos;yadi. Bu 1–2 daqiqa olishi mumkin. Hisobga kirgan bo&apos;lishingiz kerak.
+              </p>
+              {aiError && <div className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm font-medium text-red-700">{aiError}</div>}
+              <button onClick={() => void assess()} disabled={aiBusy || done.length === 0} className="btn-primary mt-4">
+                {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                {aiBusy ? "AI tinglayapti..." : "AI baholasin"}
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 space-y-2">
+            {(() => {
+              const judged = done.filter((d) => d.sec >= 1);
+              return done.map((d, i) => {
+                const a = ai?.answers[judged.indexOf(d)];
+                return (
+                  <div key={i} className="rounded-2xl border-2 border-ink-200 p-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="min-w-0 flex-1 text-sm font-bold">{d.label}</div>
+                      <audio controls src={d.url} className="h-9" />
+                    </div>
+                    {a && (
+                      <div className="mt-2 text-sm leading-relaxed">
+                        <p className="font-serif italic text-ink-700">{a.transcript ? `“${a.transcript}”` : "(nutq eshitilmadi)"}</p>
+                        {a.comment && <p className="mt-1 text-ink-600">{a.comment}</p>}
+                      </div>
+                    )}
+                  </div>
+                );
+              });
+            })()}
           </div>
           <div className="mt-6 flex gap-2">
-            <Link href="/speaking/recordings" className="btn-primary flex-1">Yozuvlarim</Link>
-            <Link href="/speaking" className="btn-secondary flex-1">Speaking bo&apos;limi</Link>
+            <Link href="/speaking/recordings" className="btn-secondary flex-1">Yozuvlarim</Link>
+            <Link href={backHref} className="btn-primary flex-1">Davom etish</Link>
           </div>
         </div>
       </Shell>
     );
 
   return (
-    <Shell>
+    <Shell backHref={backHref}>
       <div className="mb-4 flex items-center gap-3">
         <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-200">
           <div className="h-full bg-teal-500 transition-all" style={{ width: `${(idx / steps.length) * 100}%` }} />
@@ -215,11 +314,11 @@ export function SpeakingMockRunner({ mock }: { mock: SpeakingMock }) {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, backHref = "/speaking" }: { children: React.ReactNode; backHref?: string }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <Link href="/speaking" className="btn-ghost btn-sm -ml-2 mb-4">
-        <ArrowLeft className="h-4 w-4" /> Speaking
+      <Link href={backHref} className="btn-ghost btn-sm -ml-2 mb-4">
+        <ArrowLeft className="h-4 w-4" /> Orqaga
       </Link>
       {children}
     </div>

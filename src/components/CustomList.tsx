@@ -6,7 +6,8 @@ import { supabase } from "@/lib/account";
 import type { CustomKind } from "@/lib/custom";
 
 /** Bo'lim sahifasida: admin qo'shgan testlar ro'yxati. Test bo'lmasa, hech narsa ko'rsatmaydi. */
-export function CustomList({ kind, className }: { kind: CustomKind; className?: string }) {
+/** `title` va `hint` — sarlavha va izohni almashtirish (masalan, to'liq mocklar uchun). */
+export function CustomList({ kind, className, title = "Qo'shimcha testlar", hint = "Ustozlaringiz qo'shgan yangi testlar." }: { kind: CustomKind; className?: string; title?: string; hint?: string }) {
   const [rows, setRows] = useState<{ id: string; title: string }[]>([]);
 
   useEffect(() => {
@@ -26,8 +27,8 @@ export function CustomList({ kind, className }: { kind: CustomKind; className?: 
   if (!rows.length) return null;
   return (
     <section className={className}>
-      <h2 className="h-section">Qo&apos;shimcha testlar</h2>
-      <p className="mt-2 text-sm text-ink-600">Ustozlaringiz qo&apos;shgan yangi testlar.</p>
+      <h2 className="h-section">{title}</h2>
+      <p className="mt-2 text-sm text-ink-600">{hint}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((r) => (
           <Link key={r.id} href={`/custom?id=${r.id}`} className="card group flex items-center justify-between gap-3 p-5">

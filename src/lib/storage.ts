@@ -95,7 +95,7 @@ export interface SavedWord {
 
 export interface Attempt {
   id: string;
-  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing" | "sat-drill" | "sat-module" | "sat-mock";
+  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing" | "speaking" | "sat-drill" | "sat-module" | "sat-mock";
   refId: string;
   title: string;
   mode?: "exam" | "practice";

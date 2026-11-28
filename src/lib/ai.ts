@@ -2,7 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import { GeminiError, geminiJson, geminiKey, geminiStream, type ChatMessage } from "./gemini";
+import { GeminiError, geminiJson, geminiKey, geminiStream, type ChatMessage, type MediaPart } from "./gemini";
 
 // Ikki provayder qo'llanadi: GEMINI_API_KEY bo'lsa — Google Gemini,
 // aks holda ANTHROPIC_API_KEY bilan Claude. Model AI_MODEL orqali o'zgartiriladi.
@@ -144,6 +144,8 @@ export async function generateJson<T extends z.ZodType>(opts: {
   schema: T;
   effort: Effort;
   maxTokens: number;
+  /** Audio va matn qismlari (faqat Gemini bilan ishlaydi) */
+  media?: MediaPart[];
 }): Promise<z.infer<T> | null> {
   let raw: unknown;
   if (viaGemini()) {
@@ -155,10 +157,11 @@ export async function generateJson<T extends z.ZodType>(opts: {
       maxTokens: opts.maxTokens,
       thinkingBudget: BUDGET[opts.effort],
       jsonSchema,
+      media: opts.media,
     });
   } else {
     const client = aiClient();
-    if (!client) return null;
+    if (!client || opts.media) return null;
     const msg = await client.beta.messages
       .stream({
         model: MODEL,
