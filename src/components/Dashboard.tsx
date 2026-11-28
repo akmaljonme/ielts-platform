@@ -15,7 +15,7 @@ const KIND_LABEL: Record<string, string> = {
   "reading-drill": "Reading · savol turi", "reading-passage": "Reading · passage", "reading-mock": "Reading · mock",
   "listening-drill": "Listening · savol turi", "listening-section": "Listening · bo'lim", "listening-mock": "Listening · mock", writing: "Writing",
 };
-const SKILL_COLOR = { reading: "#1098f7", listening: "#fe5e41", writing: "#b98b00", speaking: "#253031" } as const;
+const SKILL_COLOR = { reading: "#1098f7", listening: "#fe5e41", writing: "#b98b00", speaking: "var(--color-ink-900)" } as const;
 // Savol turi qaysi ko'nikmaga tegishli (zaif joy havolasi uchun)
 const LISTENING_TYPES = new Set(["form-completion", "note-completion", "table-completion", "map-labelling"]);
 
@@ -75,7 +75,7 @@ export function Dashboard() {
           onDate={(examDate) => setProfile({ ...profile, examDate })}
           daysLeft={daysLeft}
           cta={avg !== null ? { href: "/progress", label: "O'sish grafigi" } : { href: "/reading/mock/rm-1", label: "Reading mock'ni boshlash" }}
-          color="#253031"
+          color="var(--color-ink-900)"
         />
         <ActivityCard attempts={attempts} now={now} />
 

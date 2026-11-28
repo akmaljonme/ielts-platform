@@ -77,7 +77,7 @@ export function SatDashboard({ data }: { data: SatHubData }) {
           onDate={(examDate) => setProfile({ ...profile, examDate })}
           daysLeft={daysLeft}
           cta={lastMock ? { href: "/progress", label: "O'sish grafigi" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
-          color="#253031"
+          color="var(--color-ink-900)"
         />
         <ActivityCard attempts={attempts} now={now} />
 

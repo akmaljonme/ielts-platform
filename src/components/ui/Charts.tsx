@@ -2,7 +2,7 @@ import { cn, fmtDate } from "@/lib/utils";
 
 /** Progress halqasi. value va max bir xil birlikda. */
 export function Ring({
-  value, max, min = 0, size = 168, stroke = 12, color = "#f2bb05", track = "#ebebeb", children, markAt,
+  value, max, min = 0, size = 168, stroke = 12, color = "#f2bb05", track = "var(--color-ink-100)", children, markAt,
 }: {
   value: number | null;
   max: number;
@@ -51,7 +51,7 @@ export function Ring({
 }
 
 /** Kichik chiziqli grafik (oxirgi natijalar). */
-export function Sparkline({ values, color = "#253031", height = 36, className }: { values: number[]; color?: string; height?: number; className?: string }) {
+export function Sparkline({ values, color = "var(--color-ink-900)", height = 36, className }: { values: number[]; color?: string; height?: number; className?: string }) {
   if (values.length < 2)
     return (
       <div className={cn("flex items-center", className)} style={{ height }}>
@@ -101,7 +101,7 @@ export function Heatmap({ counts, weeks = 16, now, dark }: { counts: Record<stri
   const shade = (n: number) =>
     dark
       ? n === 0 ? "rgba(255,255,255,0.1)" : n === 1 ? "rgba(242,187,5,0.45)" : n === 2 ? "rgba(242,187,5,0.75)" : "#f2bb05"
-      : n === 0 ? "#ebebeb" : n === 1 ? "#9edcbc" : n === 2 ? "#3db884" : "#17855d";
+      : n === 0 ? "var(--color-ink-100)" : n === 1 ? "#9edcbc" : n === 2 ? "#3db884" : "#17855d";
   return (
     <div className="flex gap-[5px]">
       <div className={cn("mr-1 flex flex-col justify-between py-0.5 text-[10px]", dark ? "text-white/50" : "text-ink-500")}>
@@ -153,26 +153,26 @@ export function TrendChart({
       </defs>
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#eff0f0" />
-          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6d7778">{format(t)}</text>
+          <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-ink-200)" />
+          <text x={L - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-ink-500)">{format(t)}</text>
         </g>
       ))}
       {target !== undefined && target >= min && target <= max && (
         <g>
-          <line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="#98a0a1" strokeDasharray="5 5" />
-          <text x={W - R} y={y(target) - 6} textAnchor="end" fontSize="11" fill="#505a5b">Maqsad {format(target)}</text>
+          <line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="var(--color-ink-400)" strokeDasharray="5 5" />
+          <text x={W - R} y={y(target) - 6} textAnchor="end" fontSize="11" fill="var(--color-ink-600)">Maqsad {format(target)}</text>
         </g>
       )}
       {points.length > 1 && <path d={`${d} L${x(points.length - 1)},${T + ih} L${x(0)},${T + ih} Z`} fill="url(#trend-fill)" />}
       {points.length > 1 && <path d={d} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />}
       {points.map((p, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(p.value)} r="5" fill="#ffffff" stroke={color} strokeWidth="2.5" />
+          <circle cx={x(i)} cy={y(p.value)} r="5" fill="var(--surface)" stroke={color} strokeWidth="2.5" />
           {(i === points.length - 1 || points.length <= 6) && (
-            <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#253031">{format(p.value)}</text>
+            <text x={x(i)} y={y(p.value) - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--color-ink-900)">{format(p.value)}</text>
           )}
           {(i === 0 || i === points.length - 1 || points.length <= 6) && (
-            <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="#6d7778">
+            <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="10" fill="var(--color-ink-500)">
               {fmtDate(p.at)}
             </text>
           )}

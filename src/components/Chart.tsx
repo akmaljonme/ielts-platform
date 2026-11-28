@@ -1,7 +1,7 @@
 import type { ChartData } from "@/content/types";
 
 // Palitra: ko'k, qizil, sariq, siyoh + neytral tuslar
-const COLORS = ["#1098f7", "#fe5e41", "#f2bb05", "#253031", "#98a0a1", "#0a63a5", "#bc351e"];
+const COLORS = ["#1098f7", "#fe5e41", "#f2bb05", "var(--color-ink-900)", "var(--color-ink-400)", "#0a63a5", "#bc351e"];
 
 /** Writing Task 1 uchun sodda SVG grafiklar (line / bar / pie / table). */
 export function Chart({ data }: { data: ChartData }) {
@@ -35,14 +35,14 @@ function XY({ data }: { data: ChartData }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e3e5e5" />
-            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6d7778">
+            <line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="var(--color-ink-200)" />
+            <text x={L - 6} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--color-ink-500)">
               {Number.isInteger(t) ? t : t.toFixed(1)}
             </text>
           </g>
         ))}
         {data.labels.map((l, i) => (
-          <text key={l} x={L + band * i + band / 2} y={H - 12} textAnchor="middle" fontSize="11" fill="#3b4647">
+          <text key={l} x={L + band * i + band / 2} y={H - 12} textAnchor="middle" fontSize="11" fill="var(--color-ink-700)">
             {l}
           </text>
         ))}
@@ -62,7 +62,7 @@ function XY({ data }: { data: ChartData }) {
                   points={s.values.map((v, i) => `${L + band * i + band / 2},${y(v)}`).join(" ")}
                 />
                 {s.values.map((v, i) => (
-                  <circle key={i} cx={L + band * i + band / 2} cy={y(v)} r="3.5" fill="#ffffff" stroke={COLORS[si % COLORS.length]} strokeWidth="2" />
+                  <circle key={i} cx={L + band * i + band / 2} cy={y(v)} r="3.5" fill="var(--surface)" stroke={COLORS[si % COLORS.length]} strokeWidth="2" />
                 ))}
               </g>
             ))}
@@ -90,11 +90,11 @@ function Pie({ data }: { data: ChartData }) {
               <path
                 d={`M${C},${C} L${C + R * Math.cos(a0)},${C + R * Math.sin(a0)} A${R},${R} 0 ${large} 1 ${C + R * Math.cos(a1)},${C + R * Math.sin(a1)} Z`}
                 fill={COLORS[i % COLORS.length]}
-                stroke="#ffffff"
+                stroke="var(--surface)"
                 strokeWidth="2"
               />
               {v / total > 0.05 && (
-                <text x={C + R * 0.62 * Math.cos(mid)} y={C + R * 0.62 * Math.sin(mid) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={COLORS[i % COLORS.length] === "#253031" ? "#ffffff" : "#253031"}>
+                <text x={C + R * 0.62 * Math.cos(mid)} y={C + R * 0.62 * Math.sin(mid) + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill={COLORS[i % COLORS.length] === "var(--color-ink-900)" ? "var(--surface)" : "var(--color-ink-900)"}>
                   {v}%
                 </text>
               )}

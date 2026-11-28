@@ -132,7 +132,7 @@ html {
   color-scheme: light;
 }
 body {
-  @apply bg-white text-ink-900 antialiased;
+  @apply text-ink-900 antialiased;
 }
 
 /* ---------- Plakat sarlavhalari ---------- */
@@ -404,3 +404,230 @@ html[data-intro="seen"] .fly-rig { animation-delay: 0.5s; }
 @media (prefers-reduced-motion: reduce) {
   .fly-layer, .intro-layer { display: none; }
 }
+
+/* =====================================================================
+   Tungi rejim. Ranglar o'zgaruvchilar orqali almashadi, uch xil muhit bor:
+   - neytral (sahifa, oq va kulrang bloklar): siyoh shkalasi teskari, "oq" = to'q sirt;
+   - siyoh bloklar: fon to'q, matn och, "oq" haqiqiy oq bo'lib qoladi;
+   - to'liq rangli bloklar (qizil, ko'k, sariq, yashil): kunduzgi qiymatlar
+     qaytariladi, chunki ularda matn to'q bo'lib qolishi kerak.
+   Ichma-ich bloklarda eng yaqin muhit ustun keladi.
+   ===================================================================== */
+:root { --page: #ffffff; --surface: #ffffff; --ink-block: #253031; }
+html[data-theme="dark"] { color-scheme: dark; --page: #0f1415; }
+html[data-theme="dark"],
+html[data-theme="dark"] :is([class~="bg-white"], [class~="bg-ink-50"], [class~="bg-ink-100"], [class~="bg-ink-200"], .card, .glass, .glass-solid, .input, .btn-secondary) {
+  --color-ink-50: #151c1d;
+  --color-ink-100: #1b2425;
+  --color-ink-200: #2f3b3d;
+  --color-ink-300: #455254;
+  --color-ink-400: #6f7b7c;
+  --color-ink-500: #8f9a9b;
+  --color-ink-600: #adb6b7;
+  --color-ink-700: #c8cece;
+  --color-ink-800: #dfe3e3;
+  --color-ink-900: #f2f3f3;
+  --color-red-50: #2b1612;
+  --color-red-100: #3b1c16;
+  --color-red-200: #58261c;
+  --color-red-700: #ff9a88;
+  --color-red-800: #ffb5a8;
+  --color-red-900: #ffd2ca;
+  --color-brand-50: #0c2233;
+  --color-brand-100: #0f2d45;
+  --color-brand-200: #123e60;
+  --color-brand-700: #74c0fa;
+  --color-brand-800: #a0d4fc;
+  --color-brand-900: #cbe7fd;
+  --color-amber-50: #2a2206;
+  --color-amber-100: #3a2f08;
+  --color-amber-200: #57460a;
+  --color-amber-700: #f2c63a;
+  --color-amber-800: #f7d868;
+  --color-amber-900: #fbe9a6;
+  --color-emerald-50: #0d241b;
+  --color-emerald-100: #113024;
+  --color-emerald-200: #174534;
+  --color-emerald-700: #5fd0a0;
+  --color-emerald-800: #8fdfbd;
+  --color-emerald-900: #c0eeda;
+  --color-sky-50: #0c2233;
+  --color-sky-100: #0f2d45;
+  --color-sky-200: #123e60;
+  --color-sky-700: #74c0fa;
+  --color-sky-900: #cbe7fd;
+  --color-violet-50: #2b1612;
+  --color-violet-100: #3b1c16;
+  --color-violet-200: #58261c;
+  --color-violet-700: #ff9a88;
+  --color-violet-800: #ffb5a8;
+  --color-violet-900: #ffd2ca;
+  --color-pink-50: #0c2233;
+  --color-pink-100: #0f2d45;
+  --color-pink-200: #123e60;
+  --color-pink-700: #74c0fa;
+  --color-pink-800: #a0d4fc;
+  --color-teal-50: #1b2425;
+  --color-teal-100: #2f3b3d;
+  --color-teal-200: #455254;
+  --color-teal-400: #c8cece;
+  --color-teal-500: #f2f3f3;
+  --color-teal-600: #f2f3f3;
+  --color-teal-700: #dfe3e3;
+  --color-yellow-100: #3a2f08;
+  --color-white: #263234;
+  --surface: #263234;
+  --ink-block: #354547;
+  --color-reading: #3da9f8;
+  --color-listening: #fe7c64;
+  --color-writing: #f4c51e;
+  --color-speaking: #f2f3f3;
+  --color-vocab: #3da9f8;
+}
+html[data-theme="dark"] :is([class~="bg-ink-900"], [class~="bg-ink-800"], [class~="bg-ink-700"], [class~="bg-ink-600"], [class*="bg-black"], [class~="hover:bg-ink-900"]:hover, .group:hover [class~="group-hover:bg-ink-900"]) {
+  --color-ink-50: #151c1d;
+  --color-ink-100: #1b2425;
+  --color-ink-200: #2f3b3d;
+  --color-ink-300: #455254;
+  --color-ink-400: #6f7b7c;
+  --color-ink-500: #8f9a9b;
+  --color-ink-600: #adb6b7;
+  --color-ink-700: #c8cece;
+  --color-ink-800: #dfe3e3;
+  --color-ink-900: #f2f3f3;
+  --color-red-50: #2b1612;
+  --color-red-100: #3b1c16;
+  --color-red-200: #58261c;
+  --color-red-700: #ff9a88;
+  --color-red-800: #ffb5a8;
+  --color-red-900: #ffd2ca;
+  --color-brand-50: #0c2233;
+  --color-brand-100: #0f2d45;
+  --color-brand-200: #123e60;
+  --color-brand-700: #74c0fa;
+  --color-brand-800: #a0d4fc;
+  --color-brand-900: #cbe7fd;
+  --color-amber-50: #2a2206;
+  --color-amber-100: #3a2f08;
+  --color-amber-200: #57460a;
+  --color-amber-700: #f2c63a;
+  --color-amber-800: #f7d868;
+  --color-amber-900: #fbe9a6;
+  --color-emerald-50: #0d241b;
+  --color-emerald-100: #113024;
+  --color-emerald-200: #174534;
+  --color-emerald-700: #5fd0a0;
+  --color-emerald-800: #8fdfbd;
+  --color-emerald-900: #c0eeda;
+  --color-sky-50: #0c2233;
+  --color-sky-100: #0f2d45;
+  --color-sky-200: #123e60;
+  --color-sky-700: #74c0fa;
+  --color-sky-900: #cbe7fd;
+  --color-violet-50: #2b1612;
+  --color-violet-100: #3b1c16;
+  --color-violet-200: #58261c;
+  --color-violet-700: #ff9a88;
+  --color-violet-800: #ffb5a8;
+  --color-violet-900: #ffd2ca;
+  --color-pink-50: #0c2233;
+  --color-pink-100: #0f2d45;
+  --color-pink-200: #123e60;
+  --color-pink-700: #74c0fa;
+  --color-pink-800: #a0d4fc;
+  --color-teal-50: #1b2425;
+  --color-teal-100: #2f3b3d;
+  --color-teal-200: #455254;
+  --color-teal-400: #c8cece;
+  --color-teal-500: #f2f3f3;
+  --color-teal-600: #f2f3f3;
+  --color-teal-700: #dfe3e3;
+  --color-yellow-100: #3a2f08;
+  --color-white: #ffffff;
+  --surface: #354547;
+  --ink-block: #354547;
+  --color-reading: #3da9f8;
+  --color-listening: #fe7c64;
+  --color-writing: #f4c51e;
+  --color-speaking: #f2f3f3;
+  --color-vocab: #3da9f8;
+}
+html[data-theme="dark"] :is([class~="bg-red-300"], [class~="bg-red-400"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-amber-300"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-brand-300"], [class~="bg-brand-400"], [class~="bg-brand-500"], [class~="bg-brand-600"], [class~="bg-emerald-300"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-sky-300"], [class~="bg-sky-400"], [class~="bg-sky-500"], [class~="bg-sky-600"], [class~="bg-violet-300"], [class~="bg-violet-400"], [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-pink-300"], [class~="bg-pink-400"], [class~="bg-pink-500"], [class~="bg-pink-600"], [class~="bg-orange-300"], [class~="bg-orange-400"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-yellow-300"], [class~="bg-yellow-400"], [class~="bg-yellow-500"], [class~="bg-yellow-600"], [class~="hover:bg-white"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-red-500"]:hover, [class~="hover:bg-red-400"]:hover) {
+  --color-ink-50: #f5f5f5;
+  --color-ink-100: #ebebeb;
+  --color-ink-200: #dcdddd;
+  --color-ink-300: #c2c6c6;
+  --color-ink-400: #949c9d;
+  --color-ink-500: #6a7475;
+  --color-ink-600: #4d5758;
+  --color-ink-700: #3a4546;
+  --color-ink-800: #2e3a3b;
+  --color-ink-900: #253031;
+  --color-red-50: #fff1ed;
+  --color-red-100: #ffe0d9;
+  --color-red-200: #ffc4b8;
+  --color-red-700: #b9341e;
+  --color-red-800: #932a1a;
+  --color-red-900: #691f14;
+  --color-brand-50: #e9f5fe;
+  --color-brand-100: #d2eafe;
+  --color-brand-200: #a8d7fc;
+  --color-brand-700: #0a62a3;
+  --color-brand-800: #0b4c7d;
+  --color-brand-900: #0a385b;
+  --color-amber-50: #fef8e0;
+  --color-amber-100: #fdefb8;
+  --color-amber-200: #fae17e;
+  --color-amber-700: #826200;
+  --color-amber-800: #654c00;
+  --color-amber-900: #483700;
+  --color-emerald-50: #e9f7f0;
+  --color-emerald-100: #ccecdb;
+  --color-emerald-200: #9edcbc;
+  --color-emerald-700: #126a4a;
+  --color-emerald-800: #0e5139;
+  --color-emerald-900: #0a3a29;
+  --color-sky-50: #e9f5fe;
+  --color-sky-100: #d2eafe;
+  --color-sky-200: #a8d7fc;
+  --color-sky-700: #0a62a3;
+  --color-sky-900: #0a385b;
+  --color-violet-50: #fff1ed;
+  --color-violet-100: #ffe0d9;
+  --color-violet-200: #ffc4b8;
+  --color-violet-700: #b9341e;
+  --color-violet-800: #932a1a;
+  --color-violet-900: #691f14;
+  --color-pink-50: #e9f5fe;
+  --color-pink-100: #d2eafe;
+  --color-pink-200: #a8d7fc;
+  --color-pink-700: #0a62a3;
+  --color-pink-800: #0b4c7d;
+  --color-teal-50: #ebebeb;
+  --color-teal-100: #dcdddd;
+  --color-teal-200: #c2c6c6;
+  --color-teal-400: #3a4546;
+  --color-teal-500: #253031;
+  --color-teal-600: #253031;
+  --color-teal-700: #2e3a3b;
+  --color-yellow-100: #fdefb8;
+  --color-white: #ffffff;
+  --surface: #ffffff;
+  --ink-block: #253031;
+  --color-reading: #0a7bcc;
+  --color-listening: #e0442a;
+  --color-writing: #826200;
+  --color-speaking: #253031;
+  --color-vocab: #0a7bcc;
+}
+@layer base {
+  body { background-color: var(--page); }
+  /* Muhit o'zgarganda meros qolgan matn rangi ham shu muhitnikiga o'tadi */
+  html[data-theme="dark"] :where([class~="bg-white"], [class~="bg-ink-50"], [class~="bg-ink-100"], [class~="bg-ink-200"], .card, .glass, .glass-solid, .input, .btn-secondary, [class~="bg-ink-900"], [class~="bg-ink-800"], [class~="bg-ink-700"], [class~="bg-ink-600"], [class*="bg-black"], [class~="hover:bg-ink-900"]:hover, .group:hover [class~="group-hover:bg-ink-900"], [class~="bg-red-300"], [class~="bg-red-400"], [class~="bg-red-500"], [class~="bg-red-600"], [class~="bg-amber-300"], [class~="bg-amber-400"], [class~="bg-amber-500"], [class~="bg-amber-600"], [class~="bg-brand-300"], [class~="bg-brand-400"], [class~="bg-brand-500"], [class~="bg-brand-600"], [class~="bg-emerald-300"], [class~="bg-emerald-400"], [class~="bg-emerald-500"], [class~="bg-emerald-600"], [class~="bg-sky-300"], [class~="bg-sky-400"], [class~="bg-sky-500"], [class~="bg-sky-600"], [class~="bg-violet-300"], [class~="bg-violet-400"], [class~="bg-violet-500"], [class~="bg-violet-600"], [class~="bg-pink-300"], [class~="bg-pink-400"], [class~="bg-pink-500"], [class~="bg-pink-600"], [class~="bg-orange-300"], [class~="bg-orange-400"], [class~="bg-orange-500"], [class~="bg-orange-600"], [class~="bg-yellow-300"], [class~="bg-yellow-400"], [class~="bg-yellow-500"], [class~="bg-yellow-600"], [class~="hover:bg-white"]:hover, [class~="hover:bg-amber-400"]:hover, [class~="hover:bg-amber-500"]:hover, [class~="hover:bg-red-500"]:hover, [class~="hover:bg-red-400"]:hover) { color: var(--color-ink-900); }
+}
+html[data-theme="dark"] :is([class~="bg-ink-900"], [class~="bg-ink-800"], [class~="bg-ink-700"], [class~="bg-ink-600"], [class*="bg-black"], [class~="hover:bg-ink-900"]:hover, .group:hover [class~="group-hover:bg-ink-900"]) { background-color: var(--ink-block); }
+html[data-theme="dark"] .btn-primary { color: var(--color-ink-50); }
+html[data-theme="dark"] .btn-primary:hover:not(:disabled) { color: #253031; }
+html[data-theme="dark"] .btn-secondary:hover { color: var(--color-ink-50); }
+html[data-theme="dark"] ::highlight(user-hl) { color: #253031; }
+html[data-theme="dark"] mark.evidence.active { color: #253031; }

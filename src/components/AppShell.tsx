@@ -7,6 +7,7 @@ import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
 import { useProfile, useStore } from "@/lib/storage";
 import { useUser } from "@/lib/account";
+import { ThemeToggle } from "./ThemeToggle";
 
 export type Exam = "ielts" | "sat";
 
@@ -59,8 +60,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-ink-100">
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[28px] bg-ink-900 p-4 text-white lg:flex">
-        <div className="px-2 pb-5 pt-2">
+        <div className="flex items-center justify-between pb-5 pl-2 pt-1">
           <Logo href={home} invert />
+          <ThemeToggle onDark />
         </div>
         <ExamSwitch exam={exam} onSwitch={switchTo} dark />
         <nav className="mt-5 flex flex-col gap-1">
@@ -107,6 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Logo href={home} invert />
         <div className="flex items-center gap-2">
           <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+          <ThemeToggle onDark />
           <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">
             {name[0]}
           </Link>

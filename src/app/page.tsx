@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Flag, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Results } from "@/components/Results";
 import { HeroSlider } from "@/components/HeroSlider";
 import { BRAND } from "@/lib/brand";
@@ -90,7 +91,7 @@ export default function Landing() {
       <IntroFlight />
       <FlyingBanner />
       {/* ---------- Navigatsiya ---------- */}
-      <header className="sticky top-0 z-40 -mx-3 flex h-[72px] items-center justify-between bg-white px-3 sm:-mx-6 sm:px-6">
+      <header className="sticky top-0 z-40 -mx-3 flex h-[72px] items-center justify-between bg-[var(--page)] px-3 sm:-mx-6 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-8 text-[15px] font-semibold md:flex">
           <a href="#features" className="transition-colors hover:text-red-600">Imkoniyatlar</a>
@@ -99,9 +100,12 @@ export default function Landing() {
           <a href="#results" className="transition-colors hover:text-red-600">Natijalar</a>
           <a href="#pricing" className="transition-colors hover:text-red-600">Tariflar</a>
         </nav>
-        <Link href="/login" className="btn-primary px-6 py-3 text-[15px]">
-          Kirish
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Link href="/login" className="btn-primary px-6 py-3 text-[15px]">
+            Kirish
+          </Link>
+        </div>
       </header>
 
       {/* ---------- Hero: rangli slayder + uch blok ---------- */}

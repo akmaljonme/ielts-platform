@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 
 type Mode = "in" | "up" | "reset";
 
@@ -76,7 +77,10 @@ export function AuthForm() {
   return (
     <div className="mx-auto grid min-h-screen w-full min-w-0 max-w-[1320px] gap-3 p-3 sm:gap-4 sm:p-6 lg:grid-cols-2">
       <div className="flex flex-col justify-between gap-10 rounded-[28px] bg-amber-500 p-7 text-ink-900 sm:p-10">
-        <Logo href="/" />
+        <div className="flex items-center justify-between">
+          <Logo href="/" />
+          <ThemeToggle />
+        </div>
         <div>
           <h1 className="text-[clamp(3rem,9vw,7rem)] [overflow-wrap:anywhere]">{title}</h1>
           <ul className="mt-6 space-y-2.5">
