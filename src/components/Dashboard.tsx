@@ -2,7 +2,7 @@
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
 import { accuracyByType, doneToday, forExam } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
-import { QUESTION_TYPE_LABELS } from "./skills";
+import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
 import { useNow } from "./useNow";
 import { SimpleDash } from "./dash/Simple";
 import type { PlanTask } from "./dash/blocks";
@@ -48,16 +48,46 @@ export function Dashboard() {
       : { id: "speaking", title: "Shadowing: bitta klip", sub: "Tinglang, takrorlang, solishtiring", href: "/speaking" },
   ];
 
-  const status =
-    avg === null
-      ? "Darajangizni bilish uchun birinchi testni yeching."
-      : [`Hozirgi band ${formatBand(avg)}`, `maqsad ${formatBand(profile.target)}`, ...(daysLeft !== null && daysLeft >= 0 ? [`imtihongacha ${daysLeft} kun`] : [])].join(" · ");
+  const DOT = { reading: "bg-brand-500", listening: "bg-red-500", writing: "bg-amber-500", speaking: "bg-ink-900" } as const;
+  const HINT = {
+    reading: "Oxirgi Reading mock testingiz natijasi.",
+    listening: "Oxirgi Listening mock testingiz natijasi.",
+    writing: "AI oxirgi essengizga qo'ygan baho.",
+    speaking: "Ball qo'yilmaydi: shadowing qiling va javoblaringizni yozib oling.",
+  } as const;
+  const EMPTY = {
+    reading: "Hali mock yechilmagan. Bitta test yechsangiz, ball shu yerda chiqadi.",
+    listening: "Hali mock yechilmagan. Bitta test yechsangiz, ball shu yerda chiqadi.",
+    writing: "Hali esse yozilmagan. Yozsangiz, AI baholaydi.",
+    speaking: HINT.speaking,
+  } as const;
+  const gap = avg === null ? null : Math.max(profile.target - avg, 0);
 
   return (
     <SimpleDash
       exam="ielts"
       name={profile.name.trim()}
-      status={status}
+      score={avg === null ? null : formatBand(avg)}
+      scoreLabel="Hozirgi darajangiz"
+      scoreHelp={
+        avg === null
+          ? "Hali ball yo'q. Bitta test yechganingizdan so'ng darajangiz shu yerda ko'rinadi. IELTS'da ball (band) 1 dan 9 gacha bo'ladi."
+          : "Bu — oxirgi natijalaringizning o'rtachasi. IELTS'da ball (band) 1 dan 9 gacha bo'ladi, 9 eng yuqorisi."
+      }
+      progress={avg === null ? 0 : Math.min(avg / profile.target, 1)}
+      goal={[
+        `Maqsad: ${formatBand(profile.target)} band`,
+        ...(gap === null ? [] : [gap > 0 ? `Yana ${formatBand(gap)} band kerak` : "Maqsadga yetdingiz"]),
+        ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : ["Imtihon sanasi kiritilmagan"]),
+      ]}
+      items={(Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((k) => ({
+        href: SKILLS[k].href,
+        label: SKILLS[k].label,
+        value: bands[k] !== null ? formatBand(bands[k]!) : null,
+        hint: bands[k] !== null ? HINT[k] : EMPTY[k],
+        dot: DOT[k],
+      }))}
+      itemsHelp="IELTS to'rt bo'limdan iborat. Quyida har biridagi oxirgi natijangiz turibdi. Katakchani bossangiz, o'sha bo'lim mashqlariga o'tasiz."
       tasks={
         avg === null
           ? [{ id: "first", title: "Birinchi testni yeching", sub: "Reading mock — hozirgi darajangizni ko'rsatadi", href: "/reading/mock/rm-1" }, ...tasks.slice(0, 2)]

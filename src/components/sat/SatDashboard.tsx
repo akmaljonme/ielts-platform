@@ -45,17 +45,36 @@ export function SatDashboard() {
     { id: "vocab", title: due > 0 ? `${due} ta so'zni takrorlang` : "Lug'at: yangi so'zlar", sub: "Words in Context savollari uchun asos", href: "/vocab" },
   ];
 
-  const status = !lastMock?.satScore
-    ? "Darajangizni bilish uchun birinchi mock testni yeching."
-    : [`Oxirgi mock ${lastMock.satScore}`, `maqsad ${profile.target}`, ...(daysLeft !== null && daysLeft >= 0 ? [`imtihongacha ${daysLeft} kun`] : [])].join(" · ");
+  const lastRw = attempts.find((a) => a.satSections?.rw)?.satSections?.rw ?? null;
+  const lastMath = attempts.find((a) => a.satSections?.math)?.satSections?.math ?? null;
+  const total = lastMock?.satScore ?? null;
+  const gap = total === null ? null : Math.max(profile.target - total, 0);
 
   return (
     <SimpleDash
       exam="sat"
       name={ielts.name.trim()}
-      status={status}
+      score={total === null ? null : String(total)}
+      scoreLabel="Hozirgi darajangiz"
+      scoreHelp={
+        total === null
+          ? "Hali ball yo'q. To'liq mock test yechganingizdan so'ng darajangiz shu yerda ko'rinadi. SAT'da umumiy ball 400 dan 1600 gacha bo'ladi."
+          : "Bu — oxirgi to'liq mock testingiz natijasi. SAT'da umumiy ball 400 dan 1600 gacha bo'ladi: Reading & Writing va Math, har biri 200–800."
+      }
+      progress={total === null ? 0 : Math.min((total - 400) / Math.max(profile.target - 400, 1), 1)}
+      goal={[
+        `Maqsad: ${profile.target} ball`,
+        ...(gap === null ? [] : [gap > 0 ? `Yana ${gap} ball kerak` : "Maqsadga yetdingiz"]),
+        ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : ["Imtihon sanasi kiritilmagan"]),
+      ]}
+      items={[
+        { href: "/sat/rw", label: "Reading & Writing", value: lastRw ? String(lastRw) : null, hint: lastRw ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", dot: "bg-brand-500" },
+        { href: "/sat/math", label: "Math", value: lastMath ? String(lastMath) : null, hint: lastMath ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", dot: "bg-red-500" },
+        { href: "/sat/mock", label: "To'liq mock", value: total === null ? null : String(total), hint: total === null ? "Haqiqiy imtihondek to'liq test: 98 savol, 2 soat 14 daqiqa." : "Ikki bo'lim yig'indisi. Qayta yechib, o'sishni ko'ring.", dot: "bg-amber-500" },
+      ]}
+      itemsHelp="SAT ikki bo'limdan iborat: Reading & Writing va Math. Quyida har biridagi oxirgi natijangiz turibdi. Katakchani bossangiz, o'sha bo'lim mashqlariga o'tasiz."
       tasks={
-        !lastMock?.satScore
+        total === null
           ? [{ id: "first", title: "Birinchi mock testni yeching", sub: "To'liq mock — hozirgi darajangizni ko'rsatadi", href: "/sat/mock" }, ...tasks.slice(0, 2)]
           : tasks
       }
