@@ -138,7 +138,7 @@ export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: strin
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {eyebrow && <div className="eyebrow mb-2 text-red-600">{eyebrow}</div>}
-        <h1 className="text-5xl sm:text-6xl">{title}</h1>
+        <h1 className="text-4xl sm:text-5xl">{title}</h1>
         {desc && <p className="mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-ink-600">{desc}</p>}
       </div>
       {children}

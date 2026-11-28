@@ -55,7 +55,7 @@ export function SimpleDash({
     <Container>
       <div className="stagger">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-6 pt-2">
-          <h1 className="text-5xl sm:text-6xl">{name ? `Salom, ${name}!` : "Salom!"} <span aria-hidden>👋</span></h1>
+          <h1 className="text-4xl sm:text-6xl">{name ? `Salom, ${name}!` : "Salom!"}{"\u00a0"}<span aria-hidden>👋</span></h1>
           <p className="max-w-xs pb-2 text-[15px] font-semibold leading-snug text-ink-600">
             {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz. Barakalla! 🎉"}
           </p>
