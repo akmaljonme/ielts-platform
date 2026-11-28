@@ -1,20 +1,14 @@
-import { aiConfigured } from "@/lib/ai";
+import { aiClient } from "@/lib/ai";
 import { geminiKey } from "@/lib/gemini";
 import { connection } from "next/server";
 
-// Sozlamani tekshirish uchun: kalit QIYMATLARI hech qachon qaytarilmaydi,
-// faqat AI ga aloqador o'zgaruvchilarning nomlari va muhit turi.
+// Sozlamani tekshirish uchun: kalit QIYMATLARI hech qachon qaytarilmaydi.
 export async function GET() {
   // Build paytida emas, har so'rovda hisoblansin
   await connection();
-  const names = Object.keys(process.env).filter((n) => /gemini|google|anthropic|^ai_/i.test(n));
+  const provider = geminiKey() ? "gemini (server kaliti)" : aiClient() ? "anthropic" : "gemini (Supabase funksiyasi orqali)";
   return Response.json(
-    {
-      configured: aiConfigured(),
-      provider: geminiKey() ? "gemini" : aiConfigured() ? "anthropic" : null,
-      environment: process.env.VERCEL_ENV ?? "local",
-      variables: names.map((n) => ({ name: n, empty: !process.env[n]?.trim() })),
-    },
+    { provider, environment: process.env.VERCEL_ENV ?? "local" },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

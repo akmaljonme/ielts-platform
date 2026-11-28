@@ -21,18 +21,23 @@ export function aiClient() {
   return _client;
 }
 
-/** AI kaliti (istalgan provayder) sozlanganmi */
-export const aiConfigured = () => Boolean(geminiKey() || aiClient());
+/** Gemini ishlatiladimi: serverda Anthropic kaliti bo'lmasa — ha (o'z kaliti yoki Supabase orqali). */
+export const viaGemini = () => Boolean(geminiKey()) || !aiClient();
 
 export function noKeyResponse() {
   return Response.json(
-    { error: "AI hali sozlanmagan. Administrator GEMINI_API_KEY yoki ANTHROPIC_API_KEY qo'shishi kerak." },
+    { error: "AI hali sozlanmagan. Administrator AI kalitini qo'shishi kerak." },
     { status: 503 },
   );
 }
 
 export function errorResponse(e: unknown) {
   if (e instanceof GeminiError) {
+    if (e.message === "auth")
+      return Response.json({ error: "Sessiya muddati tugagan. Hisobingizga qayta kiring." }, { status: 401 });
+    if (e.message === "limit")
+      return Response.json({ error: "Bugungi AI limiti tugadi. Ertaga davom eting." }, { status: 429 });
+    if (e.message === "no_key") return noKeyResponse();
     if (e.status === 429 || e.status === 503)
       return Response.json({ error: "AI hozir band. Bir daqiqadan so'ng qayta urinib ko'ring." }, { status: 429 });
     if (e.status === 400 || e.status === 401 || e.status === 403)
@@ -64,7 +69,7 @@ export async function streamText(opts: {
 }): Promise<Response> {
   const enc = new TextEncoder();
 
-  if (geminiKey()) {
+  if (viaGemini()) {
     const ctrl = new AbortController();
     let chunks: AsyncGenerator<string>;
     try {
@@ -141,7 +146,7 @@ export async function generateJson<T extends z.ZodType>(opts: {
   maxTokens: number;
 }): Promise<z.infer<T> | null> {
   let raw: unknown;
-  if (geminiKey()) {
+  if (viaGemini()) {
     const { $schema: _drop, ...jsonSchema } = z.toJSONSchema(opts.schema) as Record<string, unknown>;
     void _drop;
     raw = await geminiJson({

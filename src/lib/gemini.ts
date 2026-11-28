@@ -1,14 +1,20 @@
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
-// Google Gemini (generativelanguage API). Kalit: GEMINI_API_KEY.
-// Model band bo'lsa (503/429), ro'yxatdagi keyingisiga o'tiladi.
+// Google Gemini. Ikki yo'l bor:
+// 1) serverda GEMINI_API_KEY bo'lsa — to'g'ridan-to'g'ri Google'ga;
+// 2) bo'lmasa — Supabase'dagi `ai` funksiyasi orqali (kalit o'sha yerda, Vault'da;
+//    kirish va kunlik limitni ham funksiya tekshiradi).
+// Model band yoki sekin bo'lsa, ro'yxatdagi keyingisiga o'tiladi.
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const MODELS = [
   ...(process.env.AI_MODEL?.startsWith("gemini") ? [process.env.AI_MODEL] : []),
+  "gemini-2.5-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-flash-lite-latest",
   "gemini-3.5-flash",
   "gemini-flash-latest",
-  "gemini-2.5-flash",
-  "gemini-flash-lite-latest",
 ];
 
 /**
@@ -23,6 +29,9 @@ export function geminiKey(): string {
   }
   return "";
 }
+
+/** Joriy so'rovdagi o'quvchi tokeni ("Bearer ...") — ai-guard o'rnatadi. */
+export const authStore = new AsyncLocalStorage<string>();
 
 export class GeminiError extends Error {
   constructor(
@@ -60,11 +69,27 @@ function body(o: Opts) {
   });
 }
 
+/** Supabase funksiyasi orqali: model tanlash va qayta urinish o'sha tomonda. */
+async function callRemote(o: Opts, stream: boolean, signal?: AbortSignal) {
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/ai`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: authStore.getStore() ?? "" },
+    body: JSON.stringify({ stream, body: JSON.parse(body(o)) }),
+    signal,
+  });
+  if (res.ok) return res;
+  const j = (await res.json().catch(() => ({}))) as { error?: string; status?: number; message?: string };
+  if (j.error === "upstream") throw new GeminiError(j.status ?? 502, j.message ?? "");
+  throw new GeminiError(res.status, j.error ?? "");
+}
+
 /** Birinchi ishlagan modelning javobini qaytaradi. */
 async function call(o: Opts, method: "generateContent" | "streamGenerateContent", signal?: AbortSignal) {
+  const stream = method === "streamGenerateContent";
+  if (!geminiKey()) return callRemote(o, stream, signal);
   let last: GeminiError | null = null;
   for (const model of [...new Set(MODELS)]) {
-    const res = await fetch(`${BASE}/${model}:${method}${method === "streamGenerateContent" ? "?alt=sse" : ""}`, {
+    const res = await fetch(`${BASE}/${model}:${method}${stream ? "?alt=sse" : ""}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey() },
       body: body(o),
