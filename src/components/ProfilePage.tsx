@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, Trash2 } from "lucide-react";
 import { clearRemote, signOut, supabase, useUser } from "@/lib/account";
 import Link from "next/link";
+import { PasswordInput } from "./PasswordInput";
 import { clearAll, useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
 import { Container, PageHeader } from "./AppShell";
@@ -39,7 +40,7 @@ export function ProfilePage() {
                     if (!error) setPw("");
                   }}
                 >
-                  <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} minLength={6} required placeholder="Yangi parol" autoComplete="new-password" className="input max-w-56 text-ink-900" />
+                  <div className="w-56"><PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} minLength={6} required placeholder="Yangi parol" autoComplete="new-password" className="text-ink-900" /></div>
                   <button className="btn btn-sm bg-white text-ink-900 hover:bg-amber-400">Parolni o&apos;zgartirish</button>
                 </form>
                 {pwMsg && <p className="mt-2 text-sm text-white/70">{pwMsg}</p>}

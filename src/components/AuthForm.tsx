@@ -6,6 +6,7 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { PasswordInput } from "./PasswordInput";
 
 type Mode = "in" | "up" | "reset";
 
@@ -45,19 +46,20 @@ export function AuthForm() {
     setSent(null);
     const auth = supabase().auth;
     const origin = window.location.origin;
+    const mail = email.trim().toLowerCase();
     if (mode === "in") {
-      const { error } = await auth.signInWithPassword({ email, password });
+      const { error } = await auth.signInWithPassword({ email: mail, password });
       if (error) setError(uz(error.message));
     } else if (mode === "up") {
       const { data, error } = await auth.signUp({
-        email,
+        email: mail,
         password,
         options: { data: { full_name: name.trim() }, emailRedirectTo: `${origin}/dashboard` },
       });
       if (error) setError(uz(error.message));
       else if (!data.session) setSent(`${email} manziliga tasdiqlash havolasi yuborildi. Uni bosing va shu yerdan kiring.`);
     } else {
-      const { error } = await auth.resetPasswordForEmail(email, { redirectTo: `${origin}/profile` });
+      const { error } = await auth.resetPasswordForEmail(mail, { redirectTo: `${origin}/profile` });
       if (error) setError(uz(error.message));
       else setSent(`${email} manziliga havola yuborildi. U orqali kirib, Profil sahifasida yangi parol o'rnating.`);
     }
@@ -122,17 +124,15 @@ export function AuthForm() {
             {mode === "up" && (
               <input value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="Ismingiz" autoComplete="name" className="input" />
             )}
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" className="input" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
             {mode !== "reset" && (
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === "up" ? "Parol (kamida 6 ta belgi)" : "Parol"}
                 autoComplete={mode === "up" ? "new-password" : "current-password"}
-                className="input"
               />
             )}
             {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}

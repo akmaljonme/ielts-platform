@@ -6,6 +6,7 @@ import { signOut, supabase, useUser } from "@/lib/account";
 import { ROLE_HOME, useRole } from "@/lib/admin";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
+import { PasswordInput } from "../PasswordInput";
 
 /** Admin kirish sahifasi: kirgach, hisob qaysi panelga tegishli bo'lsa, o'shanga yo'naltiradi. */
 export function AdminLogin() {
@@ -28,8 +29,8 @@ export function AdminLogin() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
-    if (error) setError("Email yoki parol noto'g'ri.");
+    const { error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.trim() });
+    if (error) setError(/banned/i.test(error.message) ? "Bu hisob bloklangan." : /fetch|network/i.test(error.message) ? "Internet bilan bog'lanib bo'lmadi. Qayta urinib ko'ring." : "Email yoki parol noto'g'ri. Parolda katta-kichik harf farq qiladi — ko'z belgisini bosib tekshiring.");
     setBusy(false);
   }
 
@@ -51,8 +52,8 @@ export function AdminLogin() {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-3">
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" autoComplete="username" className="input" />
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoComplete="current-password" className="input" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
+            <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoComplete="current-password" />
             {error && <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-200">{error}</p>}
             <button disabled={busy || !!user} className="btn w-full bg-amber-500 py-3.5 text-[15px] text-ink-900 hover:bg-amber-400">
               {busy || user ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
