@@ -1,0 +1,547 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { supabase } from "@/lib/account";
+import {
+  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
+  type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
+  type SatForm, type SatQForm, type WritingForm,
+} from "@/lib/custom";
+import { cn, fmtDate } from "@/lib/utils";
+import { SAT_DOMAIN_LABELS } from "../skills";
+
+const KIND_HINT: Record<CustomKind, string> = {
+  reading: "Matn va unga savollar: True/False, multiple choice, matching, completion va boshqalar.",
+  listening: "Audio (yoki skript) va unga savollar: form, note, table completion, multiple choice.",
+  writing: "Task 1 yoki Task 2 topshirig'i. O'quvchi yozadi, AI baholaydi.",
+  "sat-rw": "Qisqa matnli savollar to'plami, har birida 4 ta variant.",
+  "sat-math": "Matematik savollar: 4 variantli yoki javobi yoziladigan.",
+};
+
+export function TestsAdmin({ exam }: { exam: CustomExam }) {
+  const [rows, setRows] = useState<CustomRow[] | null>(null);
+  const [edit, setEdit] = useState<{ id: string | null; kind: CustomKind; title: string; published: boolean; form: unknown } | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase().from("custom_tests").select("*").eq("exam", exam).order("created_at", { ascending: false });
+    setRows((data as CustomRow[]) ?? []);
+  }, [exam]);
+
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("custom_tests")
+      .select("*")
+      .eq("exam", exam)
+      .order("created_at", { ascending: false })
+      .then(({ data }) => on && setRows((data as CustomRow[]) ?? []));
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  if (edit)
+    return (
+      <Editor
+        exam={exam}
+        initial={edit}
+        onClose={async (changed) => {
+          setEdit(null);
+          if (changed) await load();
+        }}
+      />
+    );
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-3xl">Yangi test qo&apos;shish</h2>
+        <p className="mt-2 text-sm text-ink-600">Test turini tanlang. Saqlaganingizdan so&apos;ng u o&apos;quvchilarga tegishli bo&apos;limda &quot;Qo&apos;shimcha testlar&quot; ostida ko&apos;rinadi.</p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {KINDS[exam].map((k) => (
+            <button
+              key={k}
+              onClick={() => setEdit({ id: null, kind: k, title: "", published: true, form: emptyForm(k) })}
+              className="rounded-3xl bg-ink-100 p-5 text-left transition-colors hover:bg-amber-500 hover:text-ink-900"
+            >
+              <div className="flex items-center gap-2 text-lg font-bold">
+                <Plus className="h-5 w-5" /> {KIND_LABEL[k]}
+              </div>
+              <div className="mt-2 text-xs leading-relaxed opacity-80">{KIND_HINT[k]}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-3xl">Qo&apos;shilgan testlar</h2>
+        {!rows ? (
+          <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-500" />
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali test qo&apos;shilmagan.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {rows.map((r) => (
+              <li key={r.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60")}>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold">{r.title}</div>
+                  <div className="text-xs text-ink-600">
+                    {KIND_LABEL[r.kind]} · {fmtDate(r.created_at, true)} · {r.published ? "o'quvchilarga ko'rinadi" : "yashirilgan"}
+                  </div>
+                </div>
+                <div className="flex shrink-0 gap-1">
+                  <Link href={`/custom?id=${r.id}`} target="_blank" title="O'quvchi ko'rinishida ochish" className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                  <button
+                    title={r.published ? "Yashirish" : "Ko'rsatish"}
+                    onClick={async () => {
+                      await supabase().from("custom_tests").update({ published: !r.published }).eq("id", r.id);
+                      await load();
+                    }}
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900"
+                  >
+                    {r.published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                  </button>
+                  <button title="Tahrirlash" onClick={() => setEdit({ id: r.id, kind: r.kind, title: r.title, published: r.published, form: r.form })} className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    title="O'chirish"
+                    onClick={async () => {
+                      if (!window.confirm(`"${r.title}" testi o'chirilsinmi?`)) return;
+                      await supabase().from("custom_tests").delete().eq("id", r.id);
+                      await load();
+                    }}
+                    className="grid h-9 w-9 place-items-center rounded-full text-red-600 transition-colors hover:bg-white"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Tahrirlagich ----------------
+
+/** `group` — ichida bir nechta tugma bo'lsa (label ichidagi tugmalar noto'g'ri ishlaydi) */
+function Field({ label, hint, group, children }: { label: string; hint?: string; group?: boolean; children: React.ReactNode }) {
+  const Tag = group ? "div" : "label";
+  return (
+    <Tag className="block">
+      <span className="text-xs font-bold text-ink-700">{label}</span>
+      {hint && <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">{hint}</span>}
+      <div className="mt-1.5">{children}</div>
+    </Tag>
+  );
+}
+
+function Editor({
+  exam, initial, onClose,
+}: {
+  exam: CustomExam;
+  initial: { id: string | null; kind: CustomKind; title: string; published: boolean; form: unknown };
+  onClose: (changed: boolean) => void;
+}) {
+  const { kind } = initial;
+  const [title, setTitle] = useState(initial.title);
+  const [published, setPublished] = useState(initial.published);
+  const [form, setForm] = useState<unknown>(initial.form);
+  const [errors, setErrors] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    const errs = validate(kind, title, form);
+    setErrors(errs);
+    if (errs.length) return;
+    setBusy(true);
+    const payload = { exam, kind, title: title.trim(), form, published, updated_at: new Date().toISOString() };
+    const { error } = initial.id
+      ? await supabase().from("custom_tests").update(payload).eq("id", initial.id)
+      : await supabase().from("custom_tests").insert(payload);
+    setBusy(false);
+    if (error) return setErrors(["Saqlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."]);
+    onClose(true);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="card flex flex-wrap items-center gap-3 p-4">
+        <button onClick={() => onClose(false)} className="btn-ghost btn-sm">
+          <ArrowLeft className="h-4 w-4" /> Orqaga
+        </button>
+        <span className="chip bg-ink-900 py-1 text-white">{KIND_LABEL[kind]}</span>
+        <span className="text-sm font-semibold text-ink-600">{initial.id ? "Testni tahrirlash" : "Yangi test"}</span>
+      </div>
+
+      <div className="card space-y-4 p-5 sm:p-6">
+        <Field label="Test nomi *" hint="O'quvchilar ro'yxatda shu nomni ko'radi.">
+          <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 140))} placeholder="Masalan: The History of Tea" className="input text-base" />
+        </Field>
+        {kind === "reading" && <ReadingFields f={form as ReadingForm} set={setForm} />}
+        {kind === "listening" && <ListeningFields exam={exam} f={form as ListeningForm} set={setForm} />}
+        {kind === "writing" && <WritingFields f={form as WritingForm} set={setForm} />}
+      </div>
+
+      {(kind === "reading" || kind === "listening") && (
+        <Groups skill={kind} groups={(form as ReadingForm).groups} set={(groups) => setForm({ ...(form as object), groups })} />
+      )}
+      {(kind === "sat-rw" || kind === "sat-math") && <SatFields kind={kind} f={form as SatForm} set={setForm} />}
+
+      <div className="card sticky bottom-3 space-y-3 p-4">
+        {errors.length > 0 && (
+          <ul className="space-y-1 rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">
+            {errors.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#253031]" />
+            O&apos;quvchilarga ko&apos;rsatilsin
+          </label>
+          <button onClick={() => void save()} disabled={busy} className="btn-primary px-8 py-3">
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Reading / Listening / Writing maydonlari ----------------
+
+function ReadingFields({ f, set }: { f: ReadingForm; set: (f: ReadingForm) => void }) {
+  return (
+    <>
+      <Field label="Matn (passage) *" hint="Abzaslar orasida bitta bo'sh qator qoldiring.">
+        <textarea value={f.text} onChange={(e) => set({ ...f, text: e.target.value })} rows={12} placeholder="Matnni shu yerga joylang..." className="input resize-y font-serif text-[15px] leading-relaxed" />
+      </Field>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={f.labeled} onChange={(e) => set({ ...f, labeled: e.target.checked })} className="h-4 w-4 accent-[#253031]" />
+          Abzaslarni A, B, C deb belgilash (matching savollari uchun)
+        </label>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          Qiyinlik
+          <select value={f.difficulty} onChange={(e) => set({ ...f, difficulty: e.target.value as ReadingForm["difficulty"] })} className="input w-auto py-1.5">
+            <option value="oson">Oson</option>
+            <option value="o'rta">O&apos;rta</option>
+            <option value="qiyin">Qiyin</option>
+          </select>
+        </label>
+      </div>
+    </>
+  );
+}
+
+function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm; set: (f: ListeningForm) => void }) {
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setUploading(true);
+    setErr(null);
+    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase().storage.from("media").upload(path, file, { contentType: file.type || "audio/mpeg" });
+    setUploading(false);
+    if (error) return setErr("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
+    set({ ...f, audioUrl: supabase().storage.from("media").getPublicUrl(path).data.publicUrl });
+  }
+
+  return (
+    <>
+      <Field label="Kontekst" hint="O'quvchi tinglashdan oldin ko'radigan bir gap.">
+        <input value={f.context} onChange={(e) => set({ ...f, context: e.target.value })} placeholder="You will hear a woman booking a hotel room." className="input" />
+      </Field>
+      <div>
+        <span className="text-xs font-bold text-ink-700">Audio</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">Fayl yuklang. Audio bo&apos;lmasa, quyidagi skriptni brauzerning sun&apos;iy ovozi o&apos;qiydi.</span>
+        {f.audioUrl ? (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <audio controls src={f.audioUrl} className="h-10 max-w-full" />
+            <button type="button" onClick={() => set({ ...f, audioUrl: "" })} className="btn-ghost btn-sm">
+              <Trash2 className="h-3.5 w-3.5" /> Olib tashlash
+            </button>
+          </div>
+        ) : (
+          <label className="btn-secondary btn-sm mt-2 cursor-pointer">
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Audio tanlash
+            <input
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void upload(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+        {err && <p className="mt-2 text-xs font-medium text-red-700">{err}</p>}
+      </div>
+      <Field label="Skript" hint={'Har bir gap yangi qatorda, "Kim: nima dedi" ko\'rinishida. Natijada o\'quvchiga ko\'rsatiladi.'}>
+        <textarea value={f.script} onChange={(e) => set({ ...f, script: e.target.value })} rows={8} placeholder={"Receptionist: Good morning, how can I help you?\nWoman: I'd like to book a room for two nights."} className="input resize-y text-sm leading-relaxed" />
+      </Field>
+      <label className="flex items-center gap-2 text-sm font-semibold">
+        Aksent
+        <select value={f.accent} onChange={(e) => set({ ...f, accent: e.target.value as ListeningForm["accent"] })} className="input w-auto py-1.5">
+          <option value="british">British</option>
+          <option value="american">American</option>
+          <option value="australian">Australian</option>
+        </select>
+      </label>
+    </>
+  );
+}
+
+const W1 = [["line-graph", "Line graph"], ["bar-chart", "Bar chart"], ["pie-chart", "Pie chart"], ["table", "Table"], ["process", "Process"], ["map", "Map"], ["mixed", "Mixed charts"]] as const;
+const W2 = [["opinion", "Opinion (Agree/Disagree)"], ["discussion", "Discussion (Both views)"], ["advantages-disadvantages", "Advantages & Disadvantages"], ["problem-solution", "Problem & Solution"], ["two-part", "Two-part question"]] as const;
+
+function WritingFields({ f, set }: { f: WritingForm; set: (f: WritingForm) => void }) {
+  const types = f.task === 1 ? W1 : W2;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div className="flex rounded-full bg-ink-100 p-1">
+          {([1, 2] as const).map((t) => (
+            <button key={t} type="button" onClick={() => set({ ...f, task: t, type: t === 1 ? "bar-chart" : "opinion" })} className={cn("rounded-full px-5 py-2 text-sm font-bold", f.task === t ? "bg-ink-900 text-white" : "text-ink-600")}>
+              Task {t}
+            </button>
+          ))}
+        </div>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          Turi
+          <select value={f.type} onChange={(e) => set({ ...f, type: e.target.value as WritingForm["type"] })} className="input w-auto py-1.5">
+            {types.map(([v, l]) => (
+              <option key={v} value={v}>{l}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Field label="Mavzu" hint="Qisqa nom: Education, Technology...">
+        <input value={f.topic} onChange={(e) => set({ ...f, topic: e.target.value })} placeholder="Education" className="input" />
+      </Field>
+      <Field label="Topshiriq matni *" hint="Imtihondagidek to'liq matn.">
+        <textarea value={f.prompt} onChange={(e) => set({ ...f, prompt: e.target.value })} rows={6} placeholder="Some people think that ... To what extent do you agree or disagree?" className="input resize-y leading-relaxed" />
+      </Field>
+      {f.task === 1 && (
+        <Field label="Grafik yoki jadvaldagi ma'lumot" hint="Rasm yuklab bo'lmaydi, shuning uchun ma'lumotni matn bilan yozing: har bir fakt yangi qatorda. O'quvchi ham, AI ham shuni ko'radi.">
+          <textarea value={f.visual} onChange={(e) => set({ ...f, visual: e.target.value })} rows={6} placeholder={"2010: cars 45%, buses 30%, trains 25%\n2020: cars 38%, buses 27%, trains 35%"} className="input resize-y text-sm leading-relaxed" />
+        </Field>
+      )}
+    </>
+  );
+}
+
+// ---------------- Savollar guruhlari (Reading / Listening) ----------------
+
+function Groups({ skill, groups, set }: { skill: "reading" | "listening"; groups: GroupForm[]; set: (g: GroupForm[]) => void }) {
+  const types = (Object.keys(TYPE_META) as GroupType[]).filter((t) => TYPE_META[t].skills.includes(skill));
+  const [add, setAdd] = useState<GroupType>(types[0]);
+  const upd = (i: number, g: GroupForm) => set(groups.map((x, k) => (k === i ? g : x)));
+  // Har bir guruhning birinchi savol raqami
+  const starts = groups.map((_, i) => 1 + groups.slice(0, i).reduce((a, x) => a + x.questions.length, 0));
+
+  return (
+    <div className="space-y-4">
+      {groups.map((g, gi) => {
+        return <GroupEditor key={gi} n={gi + 1} from={starts[gi]} g={g} set={(x) => upd(gi, x)} remove={groups.length > 1 ? () => set(groups.filter((_, k) => k !== gi)) : undefined} />;
+      })}
+      <div className="card flex flex-wrap items-center gap-3 p-4">
+        <span className="text-sm font-bold">Yana savollar guruhi:</span>
+        <select value={add} onChange={(e) => setAdd(e.target.value as GroupType)} className="input w-auto py-2">
+          {types.map((t) => (
+            <option key={t} value={t}>{TYPE_META[t].label}</option>
+          ))}
+        </select>
+        <button type="button" onClick={() => set([...groups, emptyGroup(add)])} className="btn-secondary btn-sm">
+          <Plus className="h-3.5 w-3.5" /> Guruh qo&apos;shish
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: GroupForm; set: (g: GroupForm) => void; remove?: () => void }) {
+  const meta = TYPE_META[g.type];
+  const shared = meta.mode === "shared" ? sharedOptions(g) : [];
+  const updQ = (i: number, q: QForm) => set({ ...g, questions: g.questions.map((x, k) => (k === i ? q : x)) });
+
+  return (
+    <div className="card space-y-4 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="eyebrow text-red-600">{n}-guruh</div>
+          <h3 className="plain-heading mt-1 text-xl">{meta.label}</h3>
+        </div>
+        {remove && (
+          <button type="button" onClick={remove} className="btn-ghost btn-sm text-red-600">
+            <Trash2 className="h-3.5 w-3.5" /> Guruhni o&apos;chirish
+          </button>
+        )}
+      </div>
+
+      <Field label="Ko'rsatma" hint="O'quvchi savollar ustida ko'radigan matn. Savol raqamlari o'zi qo'shiladi.">
+        <textarea value={g.instructions} onChange={(e) => set({ ...g, instructions: e.target.value })} rows={2} className="input resize-y text-sm" />
+      </Field>
+
+      {meta.mode === "shared" && (
+        <Field
+          label="Variantlar ro'yxati *"
+          hint={g.type === "matching-headings" ? "Har bir sarlavha yangi qatorda. Ular i, ii, iii... deb raqamlanadi." : "Har bir variant yangi qatorda. Ular A, B, C... deb belgilanadi (masalan: paragraf harflari yoki odamlar ismi)."}
+        >
+          <textarea value={g.options} onChange={(e) => set({ ...g, options: e.target.value })} rows={5} className="input resize-y text-sm" placeholder={g.type === "matching-headings" ? "The origins of tea\nHow tea reached Europe\nModern production" : "Paragraph A\nParagraph B\nParagraph C"} />
+        </Field>
+      )}
+
+      <div className="space-y-3">
+        {g.questions.map((q, qi) => (
+          <div key={qi} className="rounded-3xl bg-ink-100 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 text-sm font-bold text-white">{from + qi}</span>
+              {g.questions.length > 1 && (
+                <button type="button" onClick={() => set({ ...g, questions: g.questions.filter((_, k) => k !== qi) })} className="btn-ghost btn-sm">
+                  <Trash2 className="h-3.5 w-3.5" /> O&apos;chirish
+                </button>
+              )}
+            </div>
+            <div className="mt-3 space-y-3">
+              <Field label={meta.mode === "text" ? "Savol yoki gap *" : "Savol / tasdiq *"} hint={meta.mode === "text" ? "Bo'sh joyni ____ (to'rtta pastki chiziq) bilan belgilang." : undefined}>
+                <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
+              </Field>
+
+              {meta.mode === "mcq" && (
+                <Field label="Variantlar *" hint="Har bir variant yangi qatorda. Ular A, B, C, D deb belgilanadi.">
+                  <textarea value={q.options} onChange={(e) => updQ(qi, { ...q, options: e.target.value })} rows={4} className="input resize-y text-sm" />
+                </Field>
+              )}
+
+              {meta.mode === "text" ? (
+                <Field label="To'g'ri javob *" hint={'Bir nechta to\'g\'ri yozilish bo\'lsa, " / " bilan ajrating: colour / color'}>
+                  <input value={q.answer} onChange={(e) => updQ(qi, { ...q, answer: e.target.value })} className="input text-sm" />
+                </Field>
+              ) : (
+                <Field label="To'g'ri javob *" group>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(meta.mode === "fixed" ? meta.fixed!.map((v) => ({ value: v, label: v })) : meta.mode === "mcq" ? mcqOptions(q).map((o) => ({ value: o.value, label: o.value })) : shared.map((o) => ({ value: o.value, label: o.value }))).map((o) => (
+                      <button key={o.value} type="button" onClick={() => updQ(qi, { ...q, answer: o.value })} className={cn("rounded-full px-4 py-2 text-xs font-bold transition-colors", q.answer === o.value ? "bg-emerald-500 text-white" : "bg-white text-ink-700 hover:text-ink-900")}>
+                        {o.label}
+                      </button>
+                    ))}
+                    {meta.mode !== "fixed" && (meta.mode === "mcq" ? mcqOptions(q) : shared).length === 0 && <span className="text-xs text-ink-500">Avval variantlarni yozing.</span>}
+                  </div>
+                </Field>
+              )}
+
+              <Field label="Izoh" hint="Nega shu javob to'g'ri — o'quvchi tekshirgandan so'ng ko'radi (ixtiyoriy).">
+                <textarea value={q.explanation} onChange={(e) => updQ(qi, { ...q, explanation: e.target.value })} rows={2} className="input resize-y text-sm" />
+              </Field>
+              <Field label="Matndagi dalil" hint="Javob chiqqan gapni matndan aynan nusxalab qo'ying — natijada matnda sariq bilan belgilanadi (ixtiyoriy).">
+                <input value={q.evidence} onChange={(e) => updQ(qi, { ...q, evidence: e.target.value })} className="input text-sm" />
+              </Field>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={() => set({ ...g, questions: [...g.questions, emptyQ()] })} className="btn-secondary btn-sm">
+        <Plus className="h-3.5 w-3.5" /> Savol qo&apos;shish
+      </button>
+    </div>
+  );
+}
+
+// ---------------- SAT ----------------
+
+const RW_DOMAINS = ["information-ideas", "craft-structure", "expression-ideas", "conventions"];
+const MATH_DOMAINS = ["algebra", "advanced-math", "data-analysis", "geometry-trig"];
+
+function SatFields({ kind, f, set }: { kind: "sat-rw" | "sat-math"; f: SatForm; set: (f: SatForm) => void }) {
+  const math = kind === "sat-math";
+  const updQ = (i: number, q: SatQForm) => set({ ...f, questions: f.questions.map((x, k) => (k === i ? q : x)) });
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 sm:p-6">
+        <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+          Yo&apos;nalish
+          <select value={f.domain} onChange={(e) => set({ ...f, domain: e.target.value as SatForm["domain"] })} className="input w-auto py-1.5">
+            {(math ? MATH_DOMAINS : RW_DOMAINS).map((d) => (
+              <option key={d} value={d}>{SAT_DOMAIN_LABELS[d]}</option>
+            ))}
+          </select>
+        </label>
+        {math && <p className="mt-3 text-xs leading-relaxed text-ink-500">Formulalarni dollar belgilari orasida LaTeX bilan yozing: $x^2 - 7x + 10 = 0$, $\frac{"{3}{4}"}$.</p>}
+      </div>
+
+      {f.questions.map((q, qi) => (
+        <div key={qi} className="card space-y-3 p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 text-sm font-bold text-white">{qi + 1}</span>
+            {f.questions.length > 1 && (
+              <button type="button" onClick={() => set({ ...f, questions: f.questions.filter((_, k) => k !== qi) })} className="btn-ghost btn-sm">
+                <Trash2 className="h-3.5 w-3.5" /> O&apos;chirish
+              </button>
+            )}
+          </div>
+          <Field label={math ? "Masala sharti (ixtiyoriy)" : "Matn (ixtiyoriy)"} hint={math ? undefined : "Bo'sh joy uchun ______ (oltita pastki chiziq) yozing."}>
+            <textarea value={q.passage} onChange={(e) => updQ(qi, { ...q, passage: e.target.value })} rows={math ? 2 : 5} className="input resize-y text-sm leading-relaxed" />
+          </Field>
+          <Field label="Savol *">
+            <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
+          </Field>
+          {math && (
+            <div className="flex rounded-full bg-ink-100 p-1 text-xs font-bold">
+              {(["choice", "text"] as const).map((k) => (
+                <button key={k} type="button" onClick={() => updQ(qi, { ...q, kind: k, answer: k === "choice" ? "A" : "" })} className={cn("flex-1 rounded-full px-4 py-2", q.kind === k ? "bg-ink-900 text-white" : "text-ink-600")}>
+                  {k === "choice" ? "4 ta variant" : "Javob yoziladi"}
+                </button>
+              ))}
+            </div>
+          )}
+          {q.kind === "choice" ? (
+            <div>
+              <span className="text-xs font-bold text-ink-700">Variantlar * — to&apos;g&apos;risining harfini bosing</span>
+              <div className="mt-1.5 space-y-1.5">
+                {(["A", "B", "C", "D"] as const).map((l, k) => (
+                  <div key={l} className="flex items-center gap-2">
+                    <button type="button" onClick={() => updQ(qi, { ...q, answer: l })} title="To'g'ri javob" className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors", q.answer === l ? "bg-emerald-500 text-white" : "bg-ink-100 text-ink-700")}>
+                      {l}
+                    </button>
+                    <input value={q.options[k]} onChange={(e) => updQ(qi, { ...q, options: q.options.map((o, j) => (j === k ? e.target.value : o)) as SatQForm["options"] })} className="input text-sm" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <Field label="To'g'ri javob *" hint={'Bir nechta to\'g\'ri yozilish bo\'lsa, | belgisi bilan ajrating: 0.75 | 3/4'}>
+              <input value={q.answer} onChange={(e) => updQ(qi, { ...q, answer: e.target.value })} placeholder="12" className="input text-sm" />
+            </Field>
+          )}
+          <Field label="Yechim / izoh" hint="O'quvchi tekshirgandan so'ng ko'radi (ixtiyoriy).">
+            <textarea value={q.explanation} onChange={(e) => updQ(qi, { ...q, explanation: e.target.value })} rows={2} className="input resize-y text-sm" />
+          </Field>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Qiyinlik
+            <select value={q.difficulty} onChange={(e) => updQ(qi, { ...q, difficulty: Number(e.target.value) as 1 | 2 | 3 })} className="input w-auto py-1.5">
+              <option value={1}>Oson</option>
+              <option value={2}>O&apos;rta</option>
+              <option value={3}>Qiyin</option>
+            </select>
+          </label>
+        </div>
+      ))}
+      <button type="button" onClick={() => set({ ...f, questions: [...f.questions, emptySatQ()] })} className="btn-secondary">
+        <Plus className="h-4 w-4" /> Savol qo&apos;shish
+      </button>
+    </div>
+  );
+}

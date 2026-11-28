@@ -1,4 +1,5 @@
 "use client";
+import { CustomList } from "@/components/CustomList";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, FileText, PlayCircle } from "lucide-react";
@@ -87,6 +88,7 @@ export function WritingHub({ prompts }: { prompts: P[] }) {
         })}
       </div>
       <p className="mt-8 text-sm text-ink-500">Writing bo&apos;yicha video darslar tez orada qo&apos;shiladi.</p>
+      <CustomList kind="writing" className="mt-12" />
     </Container>
   );
 }

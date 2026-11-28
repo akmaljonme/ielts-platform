@@ -1,4 +1,5 @@
 "use client";
+import { CustomList } from "@/components/CustomList";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Clock, Layers, PlayCircle, Timer, Trophy } from "lucide-react";
 import type { SatHubData } from "@/content/sat";
@@ -120,6 +121,7 @@ export function SatHub({ section, data }: { section: "rw" | "math"; data: SatHub
           );
         })}
       </div>
+      <CustomList kind={section === "math" ? "sat-math" : "sat-rw"} className="mt-12" />
     </Container>
   );
 }

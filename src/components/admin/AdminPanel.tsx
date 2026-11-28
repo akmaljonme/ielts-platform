@@ -9,6 +9,7 @@ import { cn, fmtDate } from "@/lib/utils";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
+import { TestsAdmin } from "./TestsAdmin";
 
 type Exam = "ielts" | "sat";
 type Tab = "students" | "results" | "content";
@@ -117,7 +118,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       <main className="mt-4">
         {tab === "students" && <Students exam={exam} />}
         {tab === "results" && <ResultsAdmin exam={exam} />}
-        {tab === "content" && <ContentInfo exam={exam} />}
+        {tab === "content" && <TestsAdmin exam={exam} />}
       </main>
     </div>
   );
@@ -493,22 +494,6 @@ function ResultsAdmin({ exam }: { exam: Exam }) {
           </ul>
         )}
       </div>
-    </div>
-  );
-}
-
-// ---------------- Testlar (keyingi bosqich) ----------------
-
-function ContentInfo({ exam }: { exam: Exam }) {
-  return (
-    <div className="card max-w-2xl p-6 sm:p-8">
-      <div className="eyebrow text-red-600">Keyingi bosqich</div>
-      <h2 className="mt-2 text-4xl">Test qo&apos;shish</h2>
-      <p className="mt-4 text-sm leading-relaxed text-ink-700">
-        {LABEL[exam]} testlari hozircha sayt kodining ichida turadi, shuning uchun bu yerdan qo&apos;shib bo&apos;lmaydi. Panel orqali yangi test, audio va video qo&apos;shish
-        imkoniyati hali qurilmagan.
-      </p>
-      <p className="mt-3 text-sm leading-relaxed text-ink-700">Yangi test kerak bo&apos;lsa, matnini dasturchiga yuboring — u saytga qo&apos;shib beradi.</p>
     </div>
   );
 }

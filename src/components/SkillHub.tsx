@@ -1,4 +1,5 @@
 "use client";
+import { CustomList } from "@/components/CustomList";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Lock, GraduationCap, PlayCircle, MessageSquareText, Video, Layers, FileText, Trophy } from "lucide-react";
 import type { HubData } from "@/content";
@@ -196,6 +197,7 @@ export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data
           Yangi mock testlar tez orada qo&apos;shiladi
         </div>
       </div>
+      <CustomList kind={skill} className="mt-12" />
     </Container>
   );
 }
