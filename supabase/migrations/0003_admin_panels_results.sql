@@ -1,0 +1,9 @@
+-- Admin panellar (IELTS va SAT alohida), o'quvchilar ro'yxati va "Natijalarimiz" bo'limi.
+-- To'liq matn Supabase loyihasiga `admin_panels_results` nomi bilan qo'llangan:
+--   public.admins (user_id, exam)            — kim qaysi panel admini
+--   public.admin_exam()                      — joriy foydalanuvchining paneli
+--   public.admin_students()                  — o'quvchilar ro'yxati (faqat admin uchun)
+--   public.admin_student_attempts(student)   — bitta o'quvchining mashqlari
+--   public.results                           — bosh sahifadagi natijalar (RLS: hamma o'qiydi, admin yozadi)
+--   storage bucket `certificates`            — sertifikat rasmlari (admin o'z papkasiga yuklaydi)
+-- Admin hisoblari auth.users + public.admins ga alohida kiritiladi (parollar bu yerda saqlanmaydi).

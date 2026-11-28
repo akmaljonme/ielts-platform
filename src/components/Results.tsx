@@ -1,12 +1,17 @@
-import { results, resultStats, RESULTS_ARE_SAMPLE, type StudentResult } from "@/content/results";
+"use client";
+import { results as sample, resultStats, RESULTS_ARE_SAMPLE, type StudentResult } from "@/content/results";
+import { useLiveResults } from "@/lib/results-live";
 import { cn } from "@/lib/utils";
 import { Certificate } from "./Certificate";
 
 /**
  * "Natijalarimiz" — "lift": kartalar ustunlarda sekin yuqoriga va pastga yuradi,
- * kursor ustida to'xtaydi. Ma'lumot: src/content/results.ts
+ * kursor ustida to'xtaydi. Ma'lumot admin paneldan (baza) olinadi; baza bo'sh bo'lsa —
+ * src/content/results.ts dagi namuna ko'rsatiladi.
  */
 export function Results() {
+  const live = useLiveResults();
+  const results = live ?? sample;
   if (!results.length) return null;
   const cols = [0, 1, 2].map((c) => results.filter((_, i) => i % 3 === c));
   return (
@@ -20,7 +25,7 @@ export function Results() {
             <span className="text-amber-500">gapiradi.</span>
           </h2>
         </div>
-        {RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-900">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
+        {!live && RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-900">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
       </div>
 
       {resultStats.length > 0 && (
