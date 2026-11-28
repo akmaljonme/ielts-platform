@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
+import { aiFetch } from "@/lib/account";
 
 /** AI matn oqimini (stream) o'qish uchun hook. */
 export function useAIStream(endpoint: string) {
@@ -17,12 +18,7 @@ export function useAIStream(endpoint: string) {
       setError(null);
       setLoading(true);
       try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-          signal: c.signal,
-        });
+        const res = await aiFetch(endpoint, body, c.signal);
         if (!res.ok || !res.body) {
           const j = await res.json().catch(() => ({}));
           throw new Error(j.error || "AI bilan bog'lanib bo'lmadi.");

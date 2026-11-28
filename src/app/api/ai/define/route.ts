@@ -1,3 +1,4 @@
+import { aiGuard } from "@/lib/ai-guard";
 import { aiClient, errorResponse, FALLBACK, MODEL, noKeyResponse } from "@/lib/ai";
 import { DEFINE_SYSTEM } from "@/lib/prompts";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -13,6 +14,8 @@ const Definition = z.object({
 });
 
 export async function POST(req: Request) {
+  const denied = await aiGuard(req);
+  if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
   const client = aiClient();

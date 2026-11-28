@@ -10,6 +10,7 @@ import { cn, fmtDate, fmtTime, wordCount } from "@/lib/utils";
 import { Chart, chartToText } from "./Chart";
 import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
+import { aiFetch } from "@/lib/account";
 
 const CAT: Record<string, { label: string; cls: string }> = {
   grammar: { label: "Grammatika", cls: "bg-red-100 decoration-red-400" },
@@ -49,11 +50,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
     setError(null);
     setTimerOn(false);
     try {
-      const res = await fetch("/api/ai/writing/assess", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task: prompt.task, prompt: prompt.prompt, visual, essay }),
-      });
+      const res = await aiFetch("/api/ai/writing/assess", { task: prompt.task, prompt: prompt.prompt, visual, essay });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Xatolik");
       setFb(j);

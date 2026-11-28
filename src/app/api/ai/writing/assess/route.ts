@@ -1,3 +1,4 @@
+import { aiGuard } from "@/lib/ai-guard";
 import { aiClient, errorResponse, FALLBACK, MODEL, noKeyResponse } from "@/lib/ai";
 import { WRITING_ASSESS_SYSTEM } from "@/lib/prompts";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
@@ -36,6 +37,8 @@ export const Assessment = z.object({
 export type AssessmentT = z.infer<typeof Assessment>;
 
 export async function POST(req: Request) {
+  const denied = await aiGuard(req);
+  if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Esse juda qisqa yoki so'rov noto'g'ri." }, { status: 400 });
   const client = aiClient();

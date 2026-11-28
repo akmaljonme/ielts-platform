@@ -1,3 +1,4 @@
+import { aiGuard } from "@/lib/ai-guard";
 import { streamText } from "@/lib/ai";
 import { EXPLAIN_SAT_SYSTEM, EXPLAIN_SYSTEM } from "@/lib/prompts";
 import { z } from "zod";
@@ -14,6 +15,8 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  const denied = await aiGuard(req);
+  if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
   const b = parsed.data;

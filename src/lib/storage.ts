@@ -1,6 +1,6 @@
 "use client";
-// Brauzerdagi (localStorage) oddiy reaktiv saqlash.
-// MVP uchun. Keyingi bosqichda — server DB (Postgres) + foydalanuvchi akkaunti.
+// Brauzerdagi (localStorage) oddiy reaktiv saqlash. Hisobga kirilganda
+// lib/account.ts shu yozuvlarni bulut (Supabase) bilan sinxronlaydi.
 import { useCallback, useSyncExternalStore } from "react";
 
 const PREFIX = "bandup:";
@@ -20,12 +20,25 @@ function read<T>(key: string, fallback: T): T {
   }
 }
 
-export function writeStore<T>(key: string, value: T) {
+let writeHook: ((key: string, value: unknown) => void) | null = null;
+/** Har bir yozuvdan xabardor bo'lish (bulut bilan sinxronlash uchun). */
+export function setWriteHook(fn: typeof writeHook) {
+  writeHook = fn;
+}
+
+/** `silent` — bulutdan kelgan qiymat: qayta bulutga yuborilmaydi. */
+export function writeStore<T>(key: string, value: T, silent = false) {
   cache.set(key, value);
   try {
     window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
   } catch {}
   listeners.forEach((l) => l());
+  if (!silent) writeHook?.(key, value);
+}
+
+/** Brauzerda saqlangan barcha kalitlar (prefikssiz). */
+export function localKeys() {
+  return Object.keys(window.localStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
 }
 
 export function readStore<T>(key: string, fallback: T): T {

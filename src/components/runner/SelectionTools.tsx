@@ -1,4 +1,5 @@
 "use client";
+import { aiFetch } from "@/lib/account";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Highlighter, Languages, Loader2, X, Check, Eraser } from "lucide-react";
 import { saveWord } from "@/lib/storage";
@@ -134,7 +135,7 @@ export function WordLookup({ word, sentence, source, onClose }: { word: string; 
   useEffect(() => {
     if (local) return;
     let cancelled = false;
-    fetch("/api/ai/define", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ word, sentence }) })
+    aiFetch("/api/ai/define", { word, sentence })
       .then(async (r) => {
         const j = await r.json();
         if (cancelled) return;

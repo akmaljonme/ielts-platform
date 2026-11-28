@@ -99,7 +99,7 @@ export default function Landing() {
           <a href="#results" className="transition-colors hover:text-red-600">Natijalar</a>
           <a href="#pricing" className="transition-colors hover:text-red-600">Tariflar</a>
         </nav>
-        <Link href="/dashboard" className="btn-primary px-6 py-3 text-[15px]">
+        <Link href="/login" className="btn-primary px-6 py-3 text-[15px]">
           Kirish
         </Link>
       </header>

@@ -6,6 +6,7 @@ import { NAV, SAT_NAV } from "./skills";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
 import { useProfile, useStore } from "@/lib/storage";
+import { useUser } from "@/lib/account";
 
 export type Exam = "ielts" | "sat";
 
@@ -42,6 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [exam, setExam] = useExam();
   const [profile] = useProfile();
+  const user = useUser();
   const all = exam === "sat" ? SAT_NAV : NAV;
   const nav = all.filter((n) => n.href !== "/tutor");
   const active = (n: { href: string; exact?: boolean }) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
@@ -90,11 +92,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="block truncate text-xs font-medium opacity-70">Savolingizni so&apos;rang</span>
             </span>
           </Link>
-          <Link href="/profile" className={cn("flex items-center gap-3 rounded-full p-1.5 pr-4 transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
+          <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-3 rounded-full p-1.5 pr-4 transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">{name[0]}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm font-semibold">{name}</span>
-              <span className="block text-xs text-white/50">Profil</span>
+              <span className="block truncate text-xs text-white/50">{user === null ? "Kirish — natijalarni saqlash" : (user?.email ?? "Profil")}</span>
             </span>
           </Link>
         </div>
@@ -103,7 +105,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ---------- Yuqori panel (telefon) ---------- */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink-900 px-4 lg:hidden">
         <Logo href={home} invert />
-        <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+        <div className="flex items-center gap-2">
+          <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+          <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">
+            {name[0]}
+          </Link>
+        </div>
       </header>
 
       <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>

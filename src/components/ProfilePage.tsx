@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { AlertTriangle, Check, Trash2 } from "lucide-react";
+import { clearRemote, signOut, supabase, useUser } from "@/lib/account";
+import Link from "next/link";
 import { clearAll, useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
 import { Container, PageHeader } from "./AppShell";
@@ -12,12 +14,46 @@ export function ProfilePage() {
   const [words] = useSavedWords();
   const [confirm, setConfirm] = useState(false);
   const [cleared, setCleared] = useState(false);
+  const user = useUser();
+  const [pw, setPw] = useState("");
+  const [pwMsg, setPwMsg] = useState<string | null>(null);
 
   return (
     <Container className="max-w-4xl">
       <PageHeader eyebrow="Profil" title="Profil va sozlamalar" desc="Ismingiz, maqsadlaringiz va imtihon sanalari. Bu ma'lumotlar asosida bosh sahifa va kunlik reja moslashadi." />
 
       <div className="stagger grid gap-4 *:min-w-0 md:grid-cols-2">
+        <div className="rounded-[28px] bg-ink-900 p-6 text-white md:col-span-2">
+          <div className="eyebrow text-amber-400">Hisob</div>
+          {user ? (
+            <div className="mt-3 flex flex-wrap items-end gap-4">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-lg font-semibold">{user.email}</div>
+                <p className="mt-1 text-sm text-white/60">Natijalaringiz hisobingizda saqlanadi va boshqa qurilmada ham ko&apos;rinadi.</p>
+                <form
+                  className="mt-4 flex flex-wrap gap-2"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const { error } = await supabase().auth.updateUser({ password: pw });
+                    setPwMsg(error ? "Parol o'zgarmadi. Kamida 6 ta belgi kiriting." : "Parol yangilandi.");
+                    if (!error) setPw("");
+                  }}
+                >
+                  <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} minLength={6} required placeholder="Yangi parol" autoComplete="new-password" className="input max-w-56 text-ink-900" />
+                  <button className="btn btn-sm bg-white text-ink-900 hover:bg-amber-400">Parolni o&apos;zgartirish</button>
+                </form>
+                {pwMsg && <p className="mt-2 text-sm text-white/70">{pwMsg}</p>}
+              </div>
+              <button onClick={() => void signOut()} className="btn btn-sm bg-red-500 text-ink-900 hover:bg-red-400">Chiqish</button>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-wrap items-center gap-4">
+              <p className="min-w-0 flex-1 text-sm text-white/70">Hozir natijalar faqat shu brauzerda turadi. Hisob ochsangiz, ular saqlanib qoladi, boshqa qurilmada ham ko&apos;rinadi va AI ustoz ishlaydi.</p>
+              <Link href="/login" className="btn btn-sm bg-amber-500 text-ink-900 hover:bg-amber-400">Kirish yoki ro&apos;yxatdan o&apos;tish</Link>
+            </div>
+          )}
+        </div>
+
         <div className="card relative overflow-hidden p-6 md:col-span-2">
           <span className="orb -right-16 -top-20 h-56 w-56 bg-brand-500/50" />
           <div className="relative flex flex-wrap items-center gap-5">
@@ -79,8 +115,9 @@ export function ProfilePage() {
           <div className="eyebrow text-ink-500">Ma&apos;lumotlar</div>
           <h2 className="mt-1.5 text-2xl">Saqlash va tozalash</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
-            Hozircha barcha natijalar, lug&apos;at va ovoz yozuvlari faqat shu brauzerda saqlanadi. Boshqa qurilmada yoki brauzer tozalanganda ular ko&apos;rinmaydi. Akkaunt orqali
-            saqlash keyingi bosqichda qo&apos;shiladi.
+            {user
+              ? "Natijalar, lug'at va sozlamalar hisobingizda saqlanadi. Ovoz yozuvlari esa faqat shu brauzerda turadi."
+              : "Hisobga kirmaguningizcha barcha natijalar, lug'at va ovoz yozuvlari faqat shu brauzerda saqlanadi. Boshqa qurilmada yoki brauzer tozalanganda ular ko'rinmaydi."}
           </p>
           {cleared ? (
             <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-4 py-2 text-sm font-medium text-emerald-700">
@@ -89,10 +126,11 @@ export function ProfilePage() {
           ) : confirm ? (
             <div className="mt-5 flex flex-wrap items-center gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 p-4">
               <AlertTriangle className="h-5 w-5 shrink-0 text-red-600" />
-              <span className="flex-1 text-sm">Barcha natijalar, saqlangan so&apos;zlar va sozlamalar o&apos;chadi. Buni qaytarib bo&apos;lmaydi.</span>
+              <span className="flex-1 text-sm">Barcha natijalar, saqlangan so&apos;zlar va sozlamalar o&apos;chadi{user ? " — hisobingizdan ham" : ""}. Buni qaytarib bo&apos;lmaydi.</span>
               <button onClick={() => setConfirm(false)} className="btn-secondary btn-sm">Bekor qilish</button>
               <button
                 onClick={() => {
+                  void clearRemote();
                   clearAll();
                   setConfirm(false);
                   setCleared(true);

@@ -1,3 +1,4 @@
+import { aiGuard } from "@/lib/ai-guard";
 import { streamText } from "@/lib/ai";
 import { TUTOR_SYSTEM } from "@/lib/prompts";
 import { z } from "zod";
@@ -11,6 +12,8 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  const denied = await aiGuard(req);
+  if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success || parsed.data.messages[0].role !== "user")
     return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
