@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
@@ -13,27 +13,29 @@ export interface SimpleItem {
   value: string | null;
   /** Ball ostidagi bir qatorli izoh */
   hint: string;
-  /** Kichik rangli nuqta (Tailwind bg klassi) */
-  dot: string;
+  /** Blok rangi: fon va matn klasslari, masalan "bg-brand-500 text-white" */
+  block: string;
 }
 
 /**
- * Bosh sahifa: uchta blok, har birida nima ekani oddiy so'zlar bilan yozilgan.
- * 1) hozirgi daraja va maqsad, 2) bugungi vazifalar, 3) bo'limlar bo'yicha ballar.
+ * Kabinet bosh sahifasi — bosh sahifadagi plakat uslubida: yirik raqamlar va
+ * rang bloklari. Uch qism: daraja va maqsad, bugungi vazifalar, bo'limlar.
+ * Har bir blokda u nimani bildirishi oddiy so'zlar bilan yozilgan.
  */
 export function SimpleDash({
-  exam, name, score, scoreLabel, scoreHelp, progress, goal, items, itemsHelp, tasks, now,
+  exam, name, score, scoreHelp, target, gap, progress, daysLeft, items, itemsHelp, tasks, now,
 }: {
   exam: "ielts" | "sat";
   name: string;
   score: string | null;
-  scoreLabel: string;
   /** Ball nimani bildirishi (1–2 gap) */
   scoreHelp: string;
-  /** Maqsadgacha yo'l: 0..1 (ball yo'q bo'lsa 0) */
+  target: string;
+  /** "Yana 1.0 band kerak" yoki "Maqsadga yetdingiz"; ball yo'q bo'lsa null */
+  gap: string | null;
+  /** Maqsadgacha yo'l: 0..1 */
   progress: number;
-  /** Maqsad haqida qatorlar: "Maqsad: 7.5", "Yana 1.0 band kerak", "Imtihongacha 40 kun" */
-  goal: string[];
+  daysLeft: number | null;
   items: SimpleItem[];
   itemsHelp: string;
   tasks: PlanTask[];
@@ -46,123 +48,135 @@ export function SimpleDash({
   const toggle = (id: string) => setState({ date: today, done: manual.includes(id) ? manual.filter((x) => x !== id) : [...manual, id] });
   const count = tasks.filter(isDone).length;
   const next = tasks.find((t) => !isDone(t));
+  const pct = Math.round(Math.min(Math.max(progress, 0), 1) * 100);
 
   return (
     <Container>
-      <div className="stagger mx-auto max-w-4xl space-y-4">
-        <header className="pb-1 pt-2">
-          <h1 className="text-5xl sm:text-6xl">{name ? `Salom, ${name}.` : "Salom."}</h1>
-          <p className="mt-3 text-[17px] font-medium text-ink-600">
-            {next ? "Bugun nima qilish kerakligi quyida. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz. Ajoyib!"}
+      <div className="stagger">
+        <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-6 pt-2">
+          <h1 className="text-6xl sm:text-7xl lg:text-8xl">{name ? `Salom, ${name}.` : "Salom."}</h1>
+          <p className="max-w-xs pb-2 text-[15px] font-semibold leading-snug text-ink-600">
+            {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz."}
           </p>
         </header>
 
-        {/* ---------- 1. Daraja va maqsad ---------- */}
-        <section className="rounded-[28px] bg-ink-900 p-6 text-white sm:p-8">
-          <div className="grid gap-8 sm:grid-cols-2 sm:items-end">
-            <div>
-              <div className="eyebrow text-amber-400">{scoreLabel}</div>
-              <div className="num mt-3 text-[5.5rem] sm:text-[6.5rem]">{score ?? "—"}</div>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/70">{scoreHelp}</p>
-            </div>
-            <div>
-              <div className="eyebrow text-amber-400">Maqsadingiz</div>
-              <ul className="mt-3 space-y-1.5 text-[17px] font-semibold">
-                {goal.map((g) => (
-                  <li key={g}>{g}</li>
-                ))}
-              </ul>
-              <div className="mt-5 h-3 overflow-hidden rounded-full bg-white/15">
-                <div className="h-full rounded-full bg-amber-500 transition-all duration-700" style={{ width: `${Math.round(Math.min(Math.max(progress, 0), 1) * 100)}%` }} />
+        {/* ---------- Daraja · maqsad · sana ---------- */}
+        <section className="grid gap-3 lg:grid-cols-12">
+          <div className="flex min-h-[340px] flex-col justify-between rounded-[28px] bg-amber-500 p-6 text-ink-900 sm:p-8 lg:col-span-7">
+            <div className="eyebrow">Hozirgi darajangiz</div>
+            <div className="num py-4 text-[9rem] sm:text-[13rem]">{score ?? "—"}</div>
+            <p className="max-w-md text-[15px] font-semibold leading-snug">{scoreHelp}</p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1">
+            <Link href="/profile" className="group flex flex-col justify-between rounded-[28px] bg-brand-500 p-6 text-white sm:p-7">
+              <div className="flex items-start justify-between">
+                <div className="eyebrow">Maqsadingiz</div>
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
               </div>
-              <div className="mt-2 flex justify-between text-xs font-medium text-white/60">
-                <span>Boshlanish</span>
-                <span>Maqsad</span>
+              <div className="mt-4 flex items-end justify-between gap-4">
+                <div className="num text-7xl sm:text-8xl">{target}</div>
+                <div className="pb-1 text-right text-sm font-bold leading-snug">{gap ?? "Birinchi testdan so'ng hisoblanadi"}</div>
               </div>
-              <Link href="/profile" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition-colors hover:text-white">
-                Maqsad yoki sanani o&apos;zgartirish <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+              <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/25">
+                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: "#ffffff" }} />
+              </div>
+            </Link>
+
+            <Link href="/profile" className="group flex flex-col justify-between rounded-[28px] bg-ink-900 p-6 text-white sm:p-7">
+              <div className="flex items-start justify-between">
+                <div className="eyebrow text-amber-400">Imtihongacha</div>
+                <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
+              </div>
+              {daysLeft !== null && daysLeft >= 0 ? (
+                <div className="mt-4 flex items-end gap-3">
+                  <div className="num text-7xl sm:text-8xl">{daysLeft}</div>
+                  <div className="display pb-1 text-3xl">kun</div>
+                </div>
+              ) : (
+                <div className="mt-4">
+                  <div className="display text-4xl">Sana yo&apos;q</div>
+                  <div className="mt-2 text-sm font-semibold text-white/70">Imtihon kunini kiriting — qolgan kunlar sanaladi.</div>
+                </div>
+              )}
+            </Link>
           </div>
         </section>
 
-        {/* ---------- 2. Bugungi vazifalar ---------- */}
-        <section className="card p-6 sm:p-8">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="eyebrow text-red-600">Bugungi vazifalar</div>
-              <h2 className="mt-2 text-3xl sm:text-4xl">{next ? "Bugun nima qilasiz" : "Hammasi bajarildi"}</h2>
-            </div>
-            <div className="text-sm font-semibold text-ink-500">
-              {count} / {tasks.length} bajarildi
-            </div>
+        {/* ---------- Bugungi vazifalar ---------- */}
+        <section className="mt-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-5xl sm:text-6xl">
+              Bugun <span className="text-ink-400">{count}/{tasks.length}</span>
+            </h2>
+            <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">
+              Har kuni uchta qisqa vazifa. Tartib bilan bajaring, tugatgach &quot;Bajardim&quot; ni bosing.
+            </p>
           </div>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-600">
-            Har kuni uchta qisqa vazifa beriladi. Tartib bilan bajaring: &quot;Boshlash&quot; tugmasi sizni kerakli mashqqa olib boradi. Bajarganingizdan so&apos;ng doirachani belgilang.
-          </p>
 
-          <ol className="mt-6 space-y-2">
+          <ol className="mt-5 grid gap-3 md:grid-cols-3">
             {tasks.map((t, i) => {
               const done = isDone(t);
               const active = t === next;
               return (
-                <li key={t.id} className={cn("flex flex-wrap items-center gap-4 rounded-3xl p-4 sm:flex-nowrap sm:p-5", active ? "bg-amber-500 text-ink-900" : "bg-ink-100")}>
-                  <button
-                    type="button"
-                    onClick={() => !t.auto && toggle(t.id)}
-                    aria-label={done ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash"}
-                    title={done ? "Bajarilgan" : "Bajarildi deb belgilash"}
-                    className={cn(
-                      "grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 text-sm font-bold transition-colors",
-                      done ? "border-emerald-500 bg-emerald-500 text-white" : "border-ink-900/30 hover:border-ink-900",
-                    )}
-                  >
-                    {done ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
-                  </button>
-                  <Link href={t.href} className="min-w-0 flex-1">
-                    <div className={cn("text-[15px] font-bold", done && "line-through opacity-60")}>{t.title}</div>
-                    <div className={cn("mt-0.5 text-sm", active ? "text-ink-900/70" : "text-ink-600")}>{t.sub}</div>
-                  </Link>
-                  {active ? (
-                    <Link href={t.href} className="btn w-full shrink-0 bg-ink-900 text-white hover:bg-ink-800 sm:w-auto">
-                      Boshlash <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  ) : (
-                    !done && (
-                      <Link href={t.href} className="hidden shrink-0 text-sm font-semibold text-ink-600 transition-colors hover:text-ink-900 sm:block">
-                        Ochish
-                      </Link>
-                    )
+                <li
+                  key={t.id}
+                  className={cn(
+                    "flex min-h-[250px] flex-col rounded-[28px] p-6",
+                    done ? "bg-emerald-400 text-ink-900" : active ? "bg-red-500 text-ink-900" : "bg-white",
                   )}
+                >
+                  <div className="flex items-start justify-between">
+                    <div className={cn("num text-7xl", !done && !active && "text-ink-300")}>0{i + 1}</div>
+                    {done && (
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-ink-900 text-white">
+                        <Check className="h-5 w-5" strokeWidth={3} />
+                      </span>
+                    )}
+                  </div>
+                  <Link href={t.href} className="mt-5 block flex-1">
+                    <div className={cn("text-xl font-bold leading-tight", done && "line-through")}>{t.title}</div>
+                    <div className={cn("mt-2 text-sm font-medium leading-snug", done || active ? "text-ink-900/75" : "text-ink-600")}>{t.sub}</div>
+                  </Link>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    {!done && (
+                      <Link href={t.href} className={active ? "btn bg-ink-900 text-white hover:bg-white hover:text-ink-900" : "btn-secondary"}>
+                        {active ? "Boshlash" : "Ochish"} <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    )}
+                    {!t.auto && (
+                      <button type="button" onClick={() => toggle(t.id)} className="text-sm font-bold underline-offset-4 hover:underline">
+                        {done ? "Qaytarish" : "Bajardim"}
+                      </button>
+                    )}
+                  </div>
                 </li>
               );
             })}
           </ol>
         </section>
 
-        {/* ---------- 3. Bo'limlar bo'yicha ballar ---------- */}
-        <section className="card p-6 sm:p-8">
-          <div className="eyebrow text-red-600">Bo&apos;limlar</div>
-          <h2 className="mt-2 text-3xl sm:text-4xl">Ballaringiz</h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-600">{itemsHelp}</p>
+        {/* ---------- Bo'limlar ---------- */}
+        <section className="mt-14">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-5xl sm:text-6xl">Bo&apos;limlar</h2>
+            <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">{itemsHelp}</p>
+          </div>
 
-          <div className={cn("mt-6 grid grid-cols-2 gap-2", items.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
+          <div className={cn("mt-5 grid grid-cols-2 gap-3", items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
             {items.map((it) => (
-              <Link key={it.href} href={it.href} className="group flex flex-col rounded-3xl bg-ink-100 p-4 transition-colors hover:bg-ink-200 sm:p-5">
-                <div className="flex items-center gap-2 text-sm font-bold">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${it.dot}`} />
-                  {it.label}
+              <Link key={it.href} href={it.href} className={cn("group flex min-h-[230px] flex-col rounded-[28px] p-5 sm:p-6", it.block)}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="display text-2xl sm:text-3xl [overflow-wrap:anywhere]">{it.label}</div>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:rotate-45" />
                 </div>
-                <div className="num mt-4 text-5xl">{it.value ?? "—"}</div>
-                <div className="mt-3 flex-1 text-xs leading-relaxed text-ink-600">{it.hint}</div>
-                <div className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-ink-900">
-                  {it.value ? "Mashq qilish" : "Boshlash"} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </div>
+                <div className="num mt-auto pt-6 text-6xl sm:text-7xl">{it.value ?? "—"}</div>
+                <div className="mt-3 text-xs font-semibold leading-snug opacity-80 sm:text-[13px]">{it.hint}</div>
               </Link>
             ))}
           </div>
 
-          <Link href="/progress" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 transition-colors hover:text-ink-900">
+          <Link href="/progress" className="btn-secondary mt-6">
             O&apos;sish grafigi va batafsil tahlil <ArrowRight className="h-4 w-4" />
           </Link>
         </section>

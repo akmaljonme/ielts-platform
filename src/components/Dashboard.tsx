@@ -48,7 +48,7 @@ export function Dashboard() {
       : { id: "speaking", title: "Shadowing: bitta klip", sub: "Tinglang, takrorlang, solishtiring", href: "/speaking" },
   ];
 
-  const DOT = { reading: "bg-brand-500", listening: "bg-red-500", writing: "bg-amber-500", speaking: "bg-ink-900" } as const;
+  const BLOCK = { reading: "bg-brand-500 text-white", listening: "bg-red-500 text-ink-900", writing: "bg-amber-500 text-ink-900", speaking: "bg-ink-900 text-white" } as const;
   const HINT = {
     reading: "Oxirgi Reading mock testingiz natijasi.",
     listening: "Oxirgi Listening mock testingiz natijasi.",
@@ -68,26 +68,23 @@ export function Dashboard() {
       exam="ielts"
       name={profile.name.trim()}
       score={avg === null ? null : formatBand(avg)}
-      scoreLabel="Hozirgi darajangiz"
       scoreHelp={
         avg === null
-          ? "Hali ball yo'q. Bitta test yechganingizdan so'ng darajangiz shu yerda ko'rinadi. IELTS'da ball (band) 1 dan 9 gacha bo'ladi."
-          : "Bu — oxirgi natijalaringizning o'rtachasi. IELTS'da ball (band) 1 dan 9 gacha bo'ladi, 9 eng yuqorisi."
+          ? "Hali ball yo'q. Bitta test yechsangiz, darajangiz shu yerda chiqadi. IELTS'da ball (band) 1 dan 9 gacha."
+          : "Oxirgi natijalaringizning o'rtachasi. IELTS'da ball (band) 1 dan 9 gacha, 9 — eng yuqorisi."
       }
+      target={formatBand(profile.target)}
+      gap={gap === null ? null : gap > 0 ? `Yana ${formatBand(gap)} band kerak` : "Maqsadga yetdingiz"}
       progress={avg === null ? 0 : Math.min(avg / profile.target, 1)}
-      goal={[
-        `Maqsad: ${formatBand(profile.target)} band`,
-        ...(gap === null ? [] : [gap > 0 ? `Yana ${formatBand(gap)} band kerak` : "Maqsadga yetdingiz"]),
-        ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : ["Imtihon sanasi kiritilmagan"]),
-      ]}
+      daysLeft={daysLeft}
       items={(Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((k) => ({
         href: SKILLS[k].href,
         label: SKILLS[k].label,
         value: bands[k] !== null ? formatBand(bands[k]!) : null,
         hint: bands[k] !== null ? HINT[k] : EMPTY[k],
-        dot: DOT[k],
+        block: BLOCK[k],
       }))}
-      itemsHelp="IELTS to'rt bo'limdan iborat. Quyida har biridagi oxirgi natijangiz turibdi. Katakchani bossangiz, o'sha bo'lim mashqlariga o'tasiz."
+      itemsHelp="IELTS to'rt bo'limdan iborat. Raqam — o'sha bo'limdagi oxirgi natijangiz. Blokni bossangiz, mashqlarga o'tasiz."
       tasks={
         avg === null
           ? [{ id: "first", title: "Birinchi testni yeching", sub: "Reading mock — hozirgi darajangizni ko'rsatadi", href: "/reading/mock/rm-1" }, ...tasks.slice(0, 2)]
