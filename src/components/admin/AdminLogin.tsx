@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { signOut, supabase, useUser } from "@/lib/account";
+import { ROLE_HOME, useRole } from "@/lib/admin";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 
@@ -14,30 +15,19 @@ export function AdminLogin() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notAdmin, setNotAdmin] = useState(false);
+
+  const role = useRole();
+  const home = role ? ROLE_HOME[role] : null;
+  const notAdmin = !!user && role !== undefined && !home;
 
   useEffect(() => {
-    if (!user) return;
-    let on = true;
-    void supabase()
-      .from("admins")
-      .select("exam")
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!on) return;
-        if (data?.exam) router.replace(`/admin/${data.exam}`);
-        else setNotAdmin(true);
-      });
-    return () => {
-      on = false;
-    };
-  }, [user, router]);
+    if (home) router.replace(home);
+  }, [home, router]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    setNotAdmin(false);
     const { error } = await supabase().auth.signInWithPassword({ email: email.trim(), password });
     if (error) setError("Email yoki parol noto'g'ri.");
     setBusy(false);
@@ -52,11 +42,11 @@ export function AdminLogin() {
       <div className="rounded-[28px] bg-ink-900 p-7 text-white sm:p-9">
         <div className="eyebrow text-amber-400">Boshqaruv</div>
         <h1 className="mt-3 text-5xl">Admin panel</h1>
-        <p className="mt-3 text-sm text-white/70">IELTS va SAT panellari alohida. Qaysi hisob bilan kirsangiz, o&apos;sha panel ochiladi.</p>
+        <p className="mt-3 text-sm text-white/70">Super Admin, SAT va IELTS panellari alohida. Qaysi hisob bilan kirsangiz, o&apos;sha panel ochiladi.</p>
 
         {notAdmin && user ? (
           <div className="mt-6 space-y-4">
-            <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-200">{user.email} hisobida admin huquqi yo&apos;q.</p>
+            <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-200">{user.email} hisobi uchun boshqaruv paneli yo&apos;q.</p>
             <button onClick={() => void signOut()} className="btn w-full bg-white text-ink-900 hover:bg-amber-400">Boshqa hisob bilan kirish</button>
           </div>
         ) : (

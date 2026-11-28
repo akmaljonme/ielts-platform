@@ -10,6 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 type Mode = "in" | "up" | "reset";
 
 const ERRORS: [RegExp, string][] = [
+  [/banned/i, "Hisobingiz bloklangan. Administratorga murojaat qiling."],
   [/invalid login credentials/i, "Email yoki parol noto'g'ri."],
   [/already registered|already been registered/i, "Bu email bilan hisob allaqachon bor. \"Kirish\" bo'limidan kiring."],
   [/email not confirmed/i, "Email hali tasdiqlanmagan. Pochtangizdagi havolani bosing."],

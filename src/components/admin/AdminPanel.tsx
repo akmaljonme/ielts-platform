@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Eye, EyeOff, Loader2, LogOut, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { signOut, supabase, useUser } from "@/lib/account";
+import { ROLE_HOME, ROLE_LABEL, useRole } from "@/lib/admin";
 import type { ResultRow } from "@/lib/results-live";
 import { cn, fmtDate } from "@/lib/utils";
 import { Logo } from "../Logo";
@@ -48,22 +49,12 @@ const fmtScore = (exam: Exam, v: number | null) => (v === null ? "—" : exam ==
 export function AdminPanel({ exam }: { exam: Exam }) {
   const router = useRouter();
   const user = useUser();
-  /** undefined = tekshirilmoqda, null = admin emas */
-  const [role, setRole] = useState<Exam | null | undefined>(undefined);
+  const role = useRole();
   const [tab, setTab] = useState<Tab>("students");
+  const allowed = role === "super_admin" || role === `${exam}_admin`;
 
   useEffect(() => {
     if (user === null) router.replace("/admin");
-    if (!user) return;
-    let on = true;
-    void supabase()
-      .from("admins")
-      .select("exam")
-      .maybeSingle()
-      .then(({ data }) => on && setRole((data?.exam as Exam | undefined) ?? null));
-    return () => {
-      on = false;
-    };
   }, [user, router]);
 
   if (!user || role === undefined)
@@ -73,17 +64,17 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       </div>
     );
 
-  if (role !== exam)
+  if (!allowed)
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-4">
         <div className="card p-8">
           <h1 className="text-4xl">Ruxsat yo&apos;q</h1>
           <p className="mt-3 text-sm text-ink-600">
             {user.email} hisobi {LABEL[exam]} paneliga kira olmaydi.
-            {role ? ` Bu hisob ${LABEL[role]} paneliga tegishli.` : " Bu hisobda admin huquqi yo'q."}
+            {role ? ` Bu hisobning roli: ${ROLE_LABEL[role]}.` : " Bu hisobda boshqaruv huquqi yo'q."}
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
-            {role && <Link href={`/admin/${role}`} className="btn-primary">{LABEL[role]} paneliga o&apos;tish</Link>}
+            {role && ROLE_HOME[role] && <Link href={ROLE_HOME[role]!} className="btn-primary">O&apos;z panelimga o&apos;tish</Link>}
             <button onClick={() => void signOut()} className="btn-secondary">Chiqish</button>
           </div>
         </div>
@@ -99,6 +90,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
           <span className={cn("chip py-1", exam === "ielts" ? "bg-brand-500 text-white" : "bg-red-500 text-ink-900")}>Admin · {LABEL[exam]}</span>
         </div>
         <div className="flex items-center gap-2">
+          {role === "super_admin" && <Link href="/admin/super" className="btn btn-sm bg-white/10 text-white hover:bg-white/20">Super Admin</Link>}
           <span className="hidden text-sm text-white/60 sm:block">{user.email}</span>
           <ThemeToggle onDark />
           <button onClick={() => void signOut()} className="btn btn-sm bg-white/10 text-white hover:bg-white/20">
@@ -136,7 +128,7 @@ function Students({ exam }: { exam: Exam }) {
   useEffect(() => {
     let on = true;
     void supabase()
-      .rpc("admin_students")
+      .rpc("admin_students", { p_exam: exam })
       .then(({ data, error }) => {
         if (!on) return;
         if (error) setError("Ro'yxatni yuklab bo'lmadi.");
@@ -145,7 +137,7 @@ function Students({ exam }: { exam: Exam }) {
     return () => {
       on = false;
     };
-  }, []);
+  }, [exam]);
 
   if (error) return <p className="card p-6 text-sm font-medium text-red-700">{error}</p>;
   if (!rows) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
@@ -218,12 +210,12 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
     if (!open || attempts) return;
     let on = true;
     void supabase()
-      .rpc("admin_student_attempts", { student: r.id })
+      .rpc("admin_student_attempts", { student: r.id, p_exam: exam })
       .then(({ data }) => on && setAttempts((data as AttemptRow[]) ?? []));
     return () => {
       on = false;
     };
-  }, [open, attempts, r.id]);
+  }, [open, attempts, r.id, exam]);
 
   return (
     <>

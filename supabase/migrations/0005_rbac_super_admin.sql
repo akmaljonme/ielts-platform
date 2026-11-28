@@ -1,0 +1,13 @@
+-- 1-bosqich: rollar, ruxsatlar, audit jurnali va Super Admin funksiyalari.
+-- To'liq matn Supabase loyihasiga quyidagi nomlar bilan qo'llangan:
+--   rbac_roles_permissions_audit, super_admin_functions, fix_audit_row_trigger
+--
+-- Jadvallar:
+--   roles, permissions, role_permissions  — rollar va ularning ruxsatlari (ma'lumotnoma)
+--   user_roles (user_id, role)            — kimga qaysi rol berilgan; yozish faqat sa_set_role() orqali
+--   audit_logs                            — adminlar amallari jurnali (faqat super admin o'qiydi, triggerlar yozadi)
+-- Funksiyalar:
+--   my_role(), is_super(), admin_exam(), can_admin(exam) — RLS siyosatlarida ishlatiladi
+--   admin_students(p_exam), admin_student_attempts(student, p_exam)
+--   sa_overview(), sa_users(), sa_set_role(target, new_role), sa_set_banned(target, banned)
+-- Eski `admins` jadvali user_roles ga ko'chirilib, o'chirilgan.
