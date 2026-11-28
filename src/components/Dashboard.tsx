@@ -2,7 +2,7 @@
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
 import { accuracyByType, doneToday, forExam } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
-import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
+import { QUESTION_TYPE_LABELS } from "./skills";
 import { useNow } from "./useNow";
 import { SimpleDash } from "./dash/Simple";
 import type { PlanTask } from "./dash/blocks";
@@ -48,25 +48,21 @@ export function Dashboard() {
       : { id: "speaking", title: "Shadowing: bitta klip", sub: "Tinglang, takrorlang, solishtiring", href: "/speaking" },
   ];
 
-  const first = tasks.find((t) => !t.auto) ?? tasks[0];
-  const DOT = { reading: "bg-brand-500", listening: "bg-red-500", writing: "bg-amber-500", speaking: "bg-ink-900" } as const;
+  const status =
+    avg === null
+      ? "Darajangizni bilish uchun birinchi testni yeching."
+      : [`Hozirgi band ${formatBand(avg)}`, `maqsad ${formatBand(profile.target)}`, ...(daysLeft !== null && daysLeft >= 0 ? [`imtihongacha ${daysLeft} kun`] : [])].join(" · ");
 
   return (
     <SimpleDash
       exam="ielts"
-      eyebrow="IELTS Academic"
       name={profile.name.trim()}
-      score={avg === null ? null : formatBand(avg)}
-      scoreLabel="Hozirgi band"
-      facts={[`Maqsad ${formatBand(profile.target)}`, ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : [])]}
-      cta={avg === null ? { href: "/reading/mock/rm-1", label: "Birinchi testni boshlash" } : { href: first.href, label: "Davom etish" }}
-      items={(Object.keys(SKILLS) as (keyof typeof SKILLS)[]).map((k) => ({
-        href: SKILLS[k].href,
-        label: SKILLS[k].label,
-        value: bands[k] !== null ? formatBand(bands[k]!) : "—",
-        dot: DOT[k],
-      }))}
-      tasks={tasks}
+      status={status}
+      tasks={
+        avg === null
+          ? [{ id: "first", title: "Birinchi testni yeching", sub: "Reading mock — hozirgi darajangizni ko'rsatadi", href: "/reading/mock/rm-1" }, ...tasks.slice(0, 2)]
+          : tasks
+      }
       now={now}
     />
   );

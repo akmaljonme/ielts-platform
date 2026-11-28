@@ -1,5 +1,5 @@
 "use client";
-import { useAttempts, useSatProfile, useSavedWords } from "@/lib/storage";
+import { useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
 import { accuracyByType, doneToday, forExam } from "@/lib/progress";
 import { SAT_DOMAIN_LABELS } from "../skills";
 import { useNow } from "../useNow";
@@ -10,13 +10,12 @@ const MATH_DOMAINS = new Set(["algebra", "advanced-math", "data-analysis", "geom
 
 export function SatDashboard() {
   const [profile] = useSatProfile();
+  const [ielts] = useProfile();
   const [all] = useAttempts();
   const [words] = useSavedWords();
   const now = useNow();
   const attempts = forExam(all, "sat");
   const lastMock = attempts.find((a) => a.kind === "sat-mock" && a.satScore);
-  const lastRw = attempts.find((a) => a.satSections?.rw)?.satSections?.rw ?? null;
-  const lastMath = attempts.find((a) => a.satSections?.math)?.satSections?.math ?? null;
   const daysLeft = profile.examDate && now ? Math.ceil((new Date(profile.examDate).getTime() - now) / 86400000) : null;
   const weak = accuracyByType(attempts).filter((w) => w.total >= 3);
   const due = now ? words.filter((w) => w.level < 5 && w.nextReview <= now).length : 0;
@@ -46,23 +45,20 @@ export function SatDashboard() {
     { id: "vocab", title: due > 0 ? `${due} ta so'zni takrorlang` : "Lug'at: yangi so'zlar", sub: "Words in Context savollari uchun asos", href: "/vocab" },
   ];
 
-  const first = tasks.find((t) => !t.auto) ?? tasks[0];
+  const status = !lastMock?.satScore
+    ? "Darajangizni bilish uchun birinchi mock testni yeching."
+    : [`Oxirgi mock ${lastMock.satScore}`, `maqsad ${profile.target}`, ...(daysLeft !== null && daysLeft >= 0 ? [`imtihongacha ${daysLeft} kun`] : [])].join(" · ");
 
   return (
     <SimpleDash
       exam="sat"
-      eyebrow="Digital SAT"
-      name=""
-      score={lastMock?.satScore ? String(lastMock.satScore) : null}
-      scoreLabel="Oxirgi mock"
-      facts={[`Maqsad ${profile.target}`, ...(daysLeft !== null && daysLeft >= 0 ? [`Imtihongacha ${daysLeft} kun`] : [])]}
-      cta={lastMock ? { href: first.href, label: "Davom etish" } : { href: "/sat/mock", label: "Mock testni boshlash" }}
-      items={[
-        { href: "/sat/rw", label: "Reading & Writing", value: lastRw ? String(lastRw) : "—", dot: "bg-brand-500" },
-        { href: "/sat/math", label: "Math", value: lastMath ? String(lastMath) : "—", dot: "bg-red-500" },
-        { href: "/sat/mock", label: "To'liq mock", value: lastMock?.satScore ? String(lastMock.satScore) : "—", dot: "bg-amber-500" },
-      ]}
-      tasks={tasks}
+      name={ielts.name.trim()}
+      status={status}
+      tasks={
+        !lastMock?.satScore
+          ? [{ id: "first", title: "Birinchi mock testni yeching", sub: "To'liq mock — hozirgi darajangizni ko'rsatadi", href: "/sat/mock" }, ...tasks.slice(0, 2)]
+          : tasks
+      }
       now={now}
     />
   );
