@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Eye, EyeOff, Loader2, LogOut, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
+import {
+  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, LayoutDashboard, Loader2, LogOut, Menu, Pencil, Plus,
+  ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
+} from "lucide-react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { signOut, supabase, useUser } from "@/lib/account";
 import { ROLE_HOME, ROLE_LABEL, useRole } from "@/lib/admin";
 import type { ResultRow } from "@/lib/results-live";
@@ -11,9 +15,22 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
+import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "students" | "results" | "content";
+type Tab = "dashboard" | "students" | "attempts" | "content" | "results" | "ai" | "roles" | "audit";
+const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
+  { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
+  { key: "students", label: "O'quvchilar", icon: Users },
+  { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
+  { key: "content", label: "Testlar", icon: FileText },
+  { key: "results", label: "Natijalarimiz", icon: Trophy },
+  { key: "ai", label: "AI nazorati", icon: Bot },
+  { key: "roles", label: "Rollar va ruxsatlar", icon: ShieldCheck },
+  { key: "audit", label: "Audit jurnali", icon: ScrollText },
+];
+/** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
+const THEME = { sat: { side: "#0b1f3a", accent: "#1783e0" }, ielts: { side: "#0a3b2c", accent: "#1fa272" } } as const;
 
 interface Student {
   id: string;
@@ -50,7 +67,9 @@ export function AdminPanel({ exam }: { exam: Exam }) {
   const router = useRouter();
   const user = useUser();
   const role = useRole();
-  const [tab, setTab] = useState<Tab>("students");
+  const [tab, setTab] = useState<Tab>("dashboard");
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileNav, setMobileNav] = useState(false);
   const allowed = role === "super_admin" || role === `${exam}_admin`;
 
   useEffect(() => {
@@ -81,37 +100,342 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       </div>
     );
 
-  const tabs: [Tab, string][] = [["students", "O'quvchilar"], ["results", "Natijalarimiz"], ["content", "Testlar"]];
-  return (
-    <div className="mx-auto w-full max-w-6xl p-3 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-[28px] bg-ink-900 p-4 pl-6 text-white">
-        <div className="flex items-center gap-4">
-          <Logo href="/" invert />
-          <span className={cn("chip py-1", exam === "ielts" ? "bg-brand-500 text-white" : "bg-red-500 text-ink-900")}>Admin · {LABEL[exam]}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {role === "super_admin" && <Link href="/admin/super" className="btn btn-sm bg-white/10 text-white hover:bg-white/20">Super Admin</Link>}
-          <span className="hidden text-sm text-white/60 sm:block">{user.email}</span>
-          <ThemeToggle onDark />
-          <button onClick={() => void signOut()} className="btn btn-sm bg-white/10 text-white hover:bg-white/20">
-            <LogOut className="h-3.5 w-3.5" /> Chiqish
-          </button>
-        </div>
-      </header>
-
-      <nav className="mt-4 flex flex-wrap gap-2">
-        {tabs.map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)} className={cn("rounded-full px-5 py-2.5 text-sm font-bold transition-colors", tab === k ? "bg-amber-500 text-ink-900" : "bg-white text-ink-700 hover:text-ink-900")}>
-            {label}
+  const t = THEME[exam];
+  const title = NAV.find((n) => n.key === tab)!.label;
+  const nav = (
+    <>
+      <nav className="flex-1 space-y-1 overflow-y-auto">
+        {NAV.map((n) => (
+          <button
+            key={n.key}
+            onClick={() => {
+              setTab(n.key);
+              setMobileNav(false);
+            }}
+            title={n.label}
+            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", tab === n.key ? "text-white" : "text-white/70 hover:bg-white/10 hover:text-white")}
+            style={tab === n.key ? { backgroundColor: t.accent } : undefined}
+          >
+            <n.icon className="h-[18px] w-[18px] shrink-0" />
+            {!collapsed && <span className="truncate">{n.label}</span>}
           </button>
         ))}
+        {role === "super_admin" && (
+          <Link href="/admin/super" title="Super Admin" className="mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+            <ArrowLeft className="h-[18px] w-[18px] shrink-0" />
+            {!collapsed && "Super Admin"}
+          </Link>
+        )}
       </nav>
+      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+        <LogOut className="h-[18px] w-[18px] shrink-0" />
+        {!collapsed && "Chiqish"}
+      </button>
+    </>
+  );
 
-      <main className="mt-4">
+  return (
+    <div className="min-h-screen">
+      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] bg-ink-900 p-3 text-white transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-64")} style={{ backgroundColor: t.side }}>
+        <div className={cn("flex items-center pb-3 pt-2", collapsed ? "justify-center" : "justify-between pl-3")}>
+          {!collapsed && <Logo href="/" invert />}
+          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+        </div>
+        {!collapsed && <div className="mb-3 px-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{LABEL[exam]} boshqaruvi</div>}
+        {nav}
+      </aside>
+
+      {mobileNav && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setMobileNav(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink-900 p-4 text-white" style={{ backgroundColor: t.side }}>
+            <div className="flex items-center justify-between pb-4">
+              <Logo href="/" invert />
+              <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {nav}
+          </aside>
+        </div>
+      )}
+
+      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[292px]")}>
+        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setMobileNav(true)} className="grid h-10 w-10 place-items-center rounded-full bg-white lg:hidden">
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <div className="eyebrow" style={{ color: t.accent }}>{LABEL[exam]} Admin</div>
+              <h1 className="mt-1 text-4xl sm:text-5xl">{title}</h1>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm font-medium text-ink-600 sm:block">{user.email}</span>
+            <ThemeToggle />
+          </div>
+        </header>
+
+        {tab === "dashboard" && <ExamDashboard exam={exam} />}
         {tab === "students" && <Students exam={exam} />}
-        {tab === "results" && <ResultsAdmin exam={exam} />}
+        {tab === "attempts" && <Attempts exam={exam} />}
         {tab === "content" && <TestsAdmin exam={exam} />}
-      </main>
+        {tab === "results" && <ResultsAdmin exam={exam} />}
+        {tab === "ai" && <ExamAi exam={exam} />}
+        {tab === "roles" && <RolesSection only={[`${exam}_admin`, `${exam}_teacher`]} />}
+        {tab === "audit" && <AuditSection exam={exam} />}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Boshqaruv paneli ----------------
+
+interface Daily { day: string; attempts: number; active: number; signups: number; ai: number }
+
+function useExamData(exam: Exam) {
+  const [students, setStudents] = useState<Student[] | null>(null);
+  const [daily, setDaily] = useState<(Daily & { label: string })[] | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    let on = true;
+    const db = supabase();
+    void Promise.all([db.rpc("admin_students", { p_exam: exam }), db.rpc("admin_daily", { p_exam: exam })]).then(([s, d]) => {
+      if (!on) return;
+      if (s.error || d.error) return setError(true);
+      setStudents((s.data as Student[]) ?? []);
+      setDaily(((d.data as Daily[]) ?? []).map((x) => ({ ...x, label: shortDay(x.day) })));
+    });
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+  return { students, daily, error };
+}
+
+function ExamDashboard({ exam }: { exam: Exam }) {
+  const now = useNow();
+  const { students, daily, error } = useExamData(exam);
+  const t = THEME[exam];
+  if (error) return <ErrorBox text="Ma'lumotni yuklab bo'lmadi." />;
+  if (!students || !daily) return <Spinner />;
+
+  const week = now - 7 * 86400000;
+  const active = students.filter((r) => r.last_active && new Date(r.last_active).getTime() >= week).length;
+  const started = students.filter((r) => r.attempts > 0).length;
+  const withScore = students.filter((r) => r.last_score !== null);
+  const avg = withScore.length ? withScore.reduce((a, r) => a + Number(r.last_score), 0) / withScore.length : null;
+  const top = [...withScore].sort((a, b) => Number(b.best ?? 0) - Number(a.best ?? 0)).slice(0, 5);
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat value={students.length} label="Jami o'quvchi" hint={`Shundan ${started} tasi ${LABEL[exam]} mashqi yechgan`} />
+        <Stat value={active} label="Faol, 7 kunda" hint={`Oxirgi hafta ${LABEL[exam]} mashqi yechganlar`} />
+        <Stat value={students.reduce((a, r) => a + r.attempts, 0)} label="Yechilgan mashqlar" hint={`${LABEL[exam]} bo'yicha jami`} />
+        <Stat value={fmtScore(exam, avg)} label={exam === "sat" ? "O'rtacha ball" : "O'rtacha band"} hint="O'quvchilarning oxirgi natijasi bo'yicha" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="card p-5 sm:p-6">
+          <h2 className="text-2xl">Yechilgan mashqlar</h2>
+          <p className="mt-1 text-xs text-ink-500">Oxirgi 30 kun, {LABEL[exam]} bo&apos;yicha</p>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={daily} margin={{ left: -20, right: 8, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-ink-200)" />
+                <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
+                <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
+                <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
+                <Bar dataKey="attempts" name="Mashqlar" fill={t.accent} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="card p-5 sm:p-6">
+          <h2 className="text-2xl">Faol o&apos;quvchilar</h2>
+          <p className="mt-1 text-xs text-ink-500">Oxirgi 30 kun, kuniga nechta o&apos;quvchi mashq yechgan</p>
+          <div className="mt-4 h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={daily} margin={{ left: -20, right: 8, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-ink-200)" />
+                <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
+                <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
+                <Tooltip {...TIP} />
+                <Area type="monotone" dataKey="active" name="Faol o'quvchilar" stroke={t.accent} fill={t.accent} fillOpacity={0.18} strokeWidth={2.5} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </div>
+
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-2xl">Eng yuqori natijalar</h2>
+        {top.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-600">Hali ball olgan o&apos;quvchi yo&apos;q.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {top.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-4 rounded-2xl bg-ink-100 px-4 py-3 text-sm">
+                <span className="min-w-0 truncate">
+                  <span className="font-bold">{r.name?.trim() || "Ismsiz"}</span> <span className="text-ink-500">{r.email}</span>
+                </span>
+                <span className="num text-xl">{fmtScore(exam, r.best)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- Urinishlar ----------------
+
+interface AttemptAll { user_id: string; email: string | null; name: string | null; attempt_id: string; kind: string; title: string; mode: string | null; score: number | null; total: number | null; band: number | null; sat_score: number | null; at: string }
+const ATT_PAGE = 15;
+
+function Attempts({ exam }: { exam: Exam }) {
+  const [rows, setRows] = useState<AttemptAll[] | null>(null);
+  const [error, setError] = useState(false);
+  const [q, setQ] = useState("");
+  const [kind, setKind] = useState("all");
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .rpc("admin_attempts", { p_exam: exam })
+      .then(({ data, error }) => {
+        if (!on) return;
+        if (error) setError(true);
+        else setRows((data as AttemptAll[]) ?? []);
+      });
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  if (error) return <ErrorBox text="Urinishlarni yuklab bo'lmadi." />;
+  if (!rows) return <Spinner />;
+  const kinds = [...new Set(rows.map((r) => r.kind))];
+  const s = q.trim().toLowerCase();
+  const shown = rows.filter((r) => (kind === "all" || r.kind === kind) && (!s || `${r.name ?? ""} ${r.email ?? ""} ${r.title}`.toLowerCase().includes(s)));
+  const pages = Math.max(1, Math.ceil(shown.length / ATT_PAGE));
+  const cur = Math.min(page, pages - 1);
+
+  return (
+    <div className="card p-4 sm:p-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-56 flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} placeholder="O'quvchi yoki test nomi bo'yicha qidirish" className="input pl-11" />
+        </div>
+        <select value={kind} onChange={(e) => { setKind(e.target.value); setPage(0); }} className="input w-auto">
+          <option value="all">Barcha turlar</option>
+          {kinds.map((k) => (
+            <option key={k} value={k}>{KIND[k] ?? k}</option>
+          ))}
+        </select>
+        <span className="text-sm font-semibold text-ink-500">{shown.length} ta</span>
+      </div>
+      {rows.length === 0 ? (
+        <p className="mt-6 text-sm text-ink-600">Hali hech kim {LABEL[exam]} mashqi yechmagan. Hisobga kirgan o&apos;quvchilar mashq yechganda shu yerda ko&apos;rinadi.</p>
+      ) : (
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="text-xs font-bold uppercase tracking-wider text-ink-500">
+              <tr>
+                <th className="px-3 py-2">Sana</th>
+                <th className="px-3 py-2">O&apos;quvchi</th>
+                <th className="px-3 py-2">Test</th>
+                <th className="px-3 py-2">Turi</th>
+                <th className="px-3 py-2 text-right">Natija</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.slice(cur * ATT_PAGE, cur * ATT_PAGE + ATT_PAGE).map((a) => (
+                <tr key={`${a.user_id}-${a.attempt_id}`} className="border-t-2 border-ink-100">
+                  <td className="whitespace-nowrap px-3 py-2.5 text-ink-600">{fmtDate(a.at, true)}</td>
+                  <td className="px-3 py-2.5">
+                    <div className="font-bold">{a.name?.trim() || "Ismsiz"}</div>
+                    <div className="text-xs text-ink-500">{a.email}</div>
+                  </td>
+                  <td className="px-3 py-2.5">{a.title}</td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-ink-600">
+                    {KIND[a.kind] ?? a.kind}
+                    {a.mode === "exam" ? " · imtihon" : ""}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-right font-bold">
+                    {a.sat_score !== null ? Math.round(a.sat_score) : a.band !== null ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length === 0 && <p className="px-3 py-6 text-sm text-ink-600">Hech narsa topilmadi.</p>}
+        </div>
+      )}
+      <Pager page={cur} pages={pages} onPage={setPage} />
+    </div>
+  );
+}
+
+// ---------------- AI nazorati ----------------
+
+function ExamAi({ exam }: { exam: Exam }) {
+  const { students, daily, error } = useExamData(exam);
+  if (error) return <ErrorBox text="Ma'lumotni yuklab bo'lmadi." />;
+  if (!students || !daily) return <Spinner />;
+  const today = daily[daily.length - 1]?.ai ?? 0;
+  const week = daily.slice(-7).reduce((a, x) => a + x.ai, 0);
+  const month = daily.reduce((a, x) => a + x.ai, 0);
+  const top = students.filter((u) => u.ai_requests > 0).sort((a, b) => b.ai_requests - a.ai_requests).slice(0, 10);
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm text-ink-600">AI so&apos;rovlari imtihon bo&apos;yicha ajratilmaydi: bu yerda barcha o&apos;quvchilarning umumiy sarfi ko&apos;rsatilgan.</p>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat value={today} label="Bugun" hint="AI ga yuborilgan so'rovlar" />
+        <Stat value={week} label="7 kunda" hint="Oxirgi hafta" />
+        <Stat value={month} label="30 kunda" hint="Oxirgi oy" />
+        <Stat value={60} label="Kunlik limit" hint="Bir o'quvchiga, kuniga" />
+      </div>
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-2xl">AI so&apos;rovlari</h2>
+        <p className="mt-1 text-xs text-ink-500">Oxirgi 30 kun, kuniga</p>
+        <div className="mt-4 h-64">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={daily} margin={{ left: -20, right: 8, top: 8 }}>
+              <CartesianGrid vertical={false} stroke="var(--color-ink-200)" />
+              <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
+              <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
+              <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#f2bb05" radius={[6, 6, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-2xl">Eng ko&apos;p foydalanganlar</h2>
+        {top.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-600">Hali hech kim AI dan foydalanmagan.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {top.map((u) => (
+              <li key={u.id} className="flex items-center justify-between gap-4 rounded-2xl bg-ink-100 px-4 py-3 text-sm">
+                <span className="min-w-0 truncate">
+                  <span className="font-bold">{u.name?.trim() || "Ismsiz"}</span> <span className="text-ink-500">{u.email}</span>
+                </span>
+                <span className="num text-xl">{u.ai_requests}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

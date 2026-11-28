@@ -156,17 +156,17 @@ export function SuperAdmin() {
 
 // ---------------- Umumiy bo'laklar ----------------
 
-function Spinner() {
+export function Spinner() {
   return (
     <div className="card grid h-40 place-items-center">
       <Loader2 className="h-5 w-5 animate-spin text-ink-500" />
     </div>
   );
 }
-function ErrorBox({ text }: { text: string }) {
+export function ErrorBox({ text }: { text: string }) {
   return <p className="card p-6 text-sm font-medium text-red-700">{text}</p>;
 }
-function Stat({ value, label, hint }: { value: string | number; label: string; hint: string }) {
+export function Stat({ value, label, hint }: { value: string | number; label: string; hint: string }) {
   return (
     <div className="card p-5">
       <div className="num text-5xl">{value}</div>
@@ -175,7 +175,7 @@ function Stat({ value, label, hint }: { value: string | number; label: string; h
     </div>
   );
 }
-function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
+export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (p: number) => void }) {
   if (pages <= 1) return null;
   return (
     <div className="mt-4 flex items-center justify-end gap-2 text-sm font-semibold">
@@ -205,9 +205,9 @@ function Confirm({ title, text, action, danger, onYes, onNo }: { title: string; 
     </div>
   );
 }
-const shortDay = (d: string) => `${Number(d.slice(8))}.${d.slice(5, 7)}`;
-const AXIS = { fontSize: 11, fill: "var(--color-ink-500)" };
-const TIP = { contentStyle: { background: "var(--surface)", border: "none", borderRadius: 14, fontSize: 12, color: "var(--color-ink-900)" }, labelStyle: { fontWeight: 700 } };
+export const shortDay = (d: string) => `${Number(d.slice(8))}.${d.slice(5, 7)}`;
+export const AXIS = { fontSize: 11, fill: "var(--color-ink-500)" };
+export const TIP = { contentStyle: { background: "var(--surface)", border: "none", borderRadius: 14, fontSize: 12, color: "var(--color-ink-900)" }, labelStyle: { fontWeight: 700 } };
 
 function useOverview() {
   const [data, setData] = useState<Overview | null>(null);
@@ -447,7 +447,8 @@ function UsersSection() {
 
 // ---------------- Rollar va ruxsatlar ----------------
 
-function RolesSection() {
+/** `only` — faqat shu rollarni ko'rsatish (imtihon admini uchun); bunda kishi soni ko'rsatilmaydi. */
+export function RolesSection({ only }: { only?: string[] } = {}) {
   const [data, setData] = useState<{ roles: { key: Role; name: string; description: string }[]; perms: { key: string; area: string; description: string }[]; map: Set<string>; counts: Record<string, number> } | null>(null);
   const [error, setError] = useState(false);
 
@@ -465,8 +466,8 @@ function RolesSection() {
       const counts: Record<string, number> = {};
       for (const x of ur.data ?? []) counts[x.role as string] = (counts[x.role as string] ?? 0) + 1;
       setData({
-        roles: (r.data ?? []) as { key: Role; name: string; description: string }[],
-        perms: (p.data ?? []) as { key: string; area: string; description: string }[],
+        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => !only || only.includes(x.key)),
+        perms: ((p.data ?? []) as { key: string; area: string; description: string }[]).filter((x) => !only || (rp.data ?? []).some((y) => y.permission === x.key && only.includes(y.role as string))),
         map: new Set((rp.data ?? []).map((x) => `${x.role}:${x.permission}`)),
         counts,
       });
@@ -474,6 +475,7 @@ function RolesSection() {
     return () => {
       on = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (error) return <ErrorBox text="Rollarni yuklab bo'lmadi." />;
@@ -486,7 +488,7 @@ function RolesSection() {
           <div key={r.key} className="card p-5">
             <div className="flex items-start justify-between gap-3">
               <h2 className="plain-heading text-lg">{r.name}</h2>
-              <span className="chip bg-ink-100 py-1 text-ink-700">{data.counts[r.key] ?? 0} kishi</span>
+              {!only && <span className="chip bg-ink-100 py-1 text-ink-700">{data.counts[r.key] ?? 0} kishi</span>}
             </div>
             <p className="mt-2 text-sm leading-relaxed text-ink-600">{r.description}</p>
           </div>
@@ -495,7 +497,7 @@ function RolesSection() {
 
       <div className="card p-4 sm:p-6">
         <h2 className="text-2xl">Ruxsatlar jadvali</h2>
-        <p className="mt-1 text-xs text-ink-500">Qaysi rol nima qila oladi. Bu qoidalar bazaning o&apos;zida (RLS) tekshiriladi. Rol berish — &quot;Foydalanuvchilar&quot; bo&apos;limida.</p>
+        <p className="mt-1 text-xs text-ink-500">Qaysi rol nima qila oladi. Bu qoidalar bazaning o&apos;zida (RLS) tekshiriladi. {!only && <>Rol berish — &quot;Foydalanuvchilar&quot; bo&apos;limida.</>}</p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="text-xs font-bold uppercase tracking-wider text-ink-500">
@@ -601,7 +603,8 @@ const ACTION: Record<string, string> = { insert: "Qo'shdi", update: "O'zgartirdi
 const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija", user_roles: "Rol", user: "Foydalanuvchi" };
 const AUDIT_PAGE = 20;
 
-function AuditSection() {
+/** `exam` berilsa — faqat shu imtihonga tegishli yozuvlar. */
+export function AuditSection({ exam }: { exam?: "ielts" | "sat" } = {}) {
   const [rows, setRows] = useState<AuditRow[] | null>(null);
   const [count, setCount] = useState(0);
   const [entity, setEntity] = useState("all");
@@ -612,6 +615,7 @@ function AuditSection() {
     let on = true;
     let query = supabase().from("audit_logs").select("id,actor_email,action,entity,summary,created_at", { count: "exact" }).order("id", { ascending: false });
     if (entity !== "all") query = query.eq("entity", entity);
+    if (exam) query = query.eq("exam", exam);
     void query.range(page * AUDIT_PAGE, page * AUDIT_PAGE + AUDIT_PAGE - 1).then(({ data, count, error }) => {
       if (!on) return;
       if (error) return setError(true);
@@ -621,7 +625,7 @@ function AuditSection() {
     return () => {
       on = false;
     };
-  }, [entity, page]);
+  }, [entity, page, exam]);
 
   if (error) return <ErrorBox text="Jurnalni yuklab bo'lmadi." />;
   return (
@@ -630,7 +634,7 @@ function AuditSection() {
         <p className="max-w-xl text-sm text-ink-600">Adminlarning har bir amali shu yerga o&apos;zi yoziladi: kim, qachon, nima qildi. Yozuvlarni o&apos;zgartirib yoki o&apos;chirib bo&apos;lmaydi.</p>
         <select value={entity} onChange={(e) => { setEntity(e.target.value); setPage(0); }} className="input w-auto">
           <option value="all">Barcha amallar</option>
-          {Object.entries(ENTITY).map(([k, v]) => (
+          {Object.entries(ENTITY).filter(([k]) => !exam || k !== "user").map(([k, v]) => (
             <option key={k} value={k}>{v}</option>
           ))}
         </select>

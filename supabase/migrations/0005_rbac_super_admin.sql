@@ -11,3 +11,7 @@
 --   admin_students(p_exam), admin_student_attempts(student, p_exam)
 --   sa_overview(), sa_users(), sa_set_role(target, new_role), sa_set_banned(target, banned)
 -- Eski `admins` jadvali user_roles ga ko'chirilib, o'chirilgan.
+
+-- Keyin qo'shilgan (`exam_admin_scoped_dashboard_audit`):
+--   admin_attempts(p_exam), admin_daily(p_exam) — imtihon admini paneli uchun
+--   audit_logs.exam — yozuv qaysi imtihonga tegishli; imtihon admini faqat o'zinikini o'qiydi
