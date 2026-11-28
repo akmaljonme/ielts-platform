@@ -55,9 +55,9 @@ export function SimpleDash({
     <Container>
       <div className="stagger">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-6 pt-2">
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl">{name ? `Salom, ${name}.` : "Salom."}</h1>
+          <h1 className="text-5xl sm:text-6xl">{name ? `Salom, ${name}!` : "Salom!"} <span aria-hidden>👋</span></h1>
           <p className="max-w-xs pb-2 text-[15px] font-semibold leading-snug text-ink-600">
-            {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz."}
+            {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz. Barakalla! 🎉"}
           </p>
         </header>
 
@@ -67,7 +67,7 @@ export function SimpleDash({
         <section className="grid gap-3 lg:grid-cols-12">
           <div className="flex min-h-[340px] flex-col justify-between rounded-[28px] bg-amber-500 p-6 text-ink-900 sm:p-8 lg:col-span-7">
             <div className="eyebrow">Hozirgi darajangiz</div>
-            <div className="num py-4 text-[9rem] sm:text-[13rem]">{score ?? "—"}</div>
+            <div className="num py-4 text-[8rem] sm:text-[11rem]">{score ?? "—"}</div>
             <p className="max-w-md text-[15px] font-semibold leading-snug">{scoreHelp}</p>
           </div>
 
@@ -109,7 +109,7 @@ export function SimpleDash({
         {/* ---------- Bugungi vazifalar ---------- */}
         <section className="mt-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-5xl sm:text-6xl">
+            <h2 className="text-4xl sm:text-5xl">
               Bugun <span className="text-ink-400">{count}/{tasks.length}</span>
             </h2>
             <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">
@@ -162,7 +162,7 @@ export function SimpleDash({
         {/* ---------- Bo'limlar ---------- */}
         <section className="mt-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-5xl sm:text-6xl">Bo&apos;limlar</h2>
+            <h2 className="text-4xl sm:text-5xl">Bo&apos;limlar</h2>
             <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">{itemsHelp}</p>
           </div>
 

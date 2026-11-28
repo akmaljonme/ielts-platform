@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Archivo, Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Nunito, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
-// Archivo: kenglik o'qi (wdth) bilan — sarlavhalar siqilgan va eng qalin, matn oddiy kenglikda
-const body = Archivo({ variable: "--font-body", subsets: ["latin", "latin-ext"], axes: ["wdth"] });
+// Nunito: yumaloq, do'stona shrift — matn ham, sarlavhalar ham shu oilada
+const body = Nunito({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 

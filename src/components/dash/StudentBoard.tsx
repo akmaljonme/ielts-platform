@@ -94,7 +94,7 @@ export function BoardMaterials({ exam }: { exam: Exam }) {
   return (
     <section className="mt-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-5xl sm:text-6xl">Materiallar</h2>
+        <h2 className="text-4xl sm:text-5xl">Materiallar</h2>
         <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">Ustozlaringiz qo&apos;shgan qo&apos;llanmalar, videolar va havolalar.</p>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
