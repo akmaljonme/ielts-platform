@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, GraduationCap, LayoutDashboard, Library, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
   ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
+  PlayCircle,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { signOut, supabase, useUser } from "@/lib/account";
@@ -15,11 +16,12 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
+import { VideosAdmin } from "./VideosAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "videos" | "announcements" | "results" | "ai" | "roles" | "audit";
 const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "students", label: "O'quvchilar", icon: Users },
@@ -28,6 +30,7 @@ const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "content", label: "Testlar", icon: FileText },
   { key: "builtin", label: "Tayyor testlar", icon: Library },
   { key: "assignments", label: "Topshiriqlar", icon: ListChecks },
+  { key: "videos", label: "Video darslar", icon: PlayCircle },
   { key: "materials", label: "Materiallar", icon: FolderOpen },
   { key: "announcements", label: "E'lonlar", icon: Megaphone },
   { key: "results", label: "Natijalarimiz", icon: Trophy },
@@ -48,6 +51,7 @@ interface Student {
   best: number | null;
   last_score: number | null;
   ai_requests: number;
+  premium: boolean;
 }
 interface AttemptRow {
   id: string;
@@ -192,6 +196,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "content" && <TestsAdmin exam={exam} />}
         {tab === "builtin" && <BuiltInTests exam={exam} />}
         {tab === "assignments" && <AssignmentsTab exam={exam} />}
+        {tab === "videos" && <VideosAdmin exam={exam} />}
         {tab === "materials" && <MaterialsAdmin exam={exam} />}
         {tab === "announcements" && <AnnouncementsAdmin exam={exam} />}
         {tab === "results" && <ResultsAdmin exam={exam} />}
@@ -550,12 +555,13 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
                   <th className="px-3 py-2 text-right">Oxirgi ball</th>
                   <th className="px-3 py-2 text-right">Eng yuqori</th>
                   <th className="px-3 py-2 text-right">AI so&apos;rov</th>
+                  {!teacher && <th className="px-3 py-2">Premium</th>}
                   <th className="w-8" />
                 </tr>
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <StudentRow key={r.id} r={r} exam={exam} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} />
+                  <StudentRow key={r.id} r={r} exam={exam} teacher={teacher} open={open === r.id} onToggle={() => setOpen(open === r.id ? null : r.id)} />
                 ))}
               </tbody>
             </table>
@@ -567,7 +573,15 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
   );
 }
 
-function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open: boolean; onToggle: () => void }) {
+function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Exam; teacher?: boolean; open: boolean; onToggle: () => void }) {
+  const [premium, setPremium] = useState(r.premium);
+  const [saving, setSaving] = useState(false);
+  async function togglePremium() {
+    setSaving(true);
+    const { error } = await supabase().rpc("admin_set_premium", { target: r.id, make: !premium });
+    setSaving(false);
+    if (!error) setPremium(!premium);
+  }
   const [attempts, setAttempts] = useState<AttemptRow[] | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
@@ -595,6 +609,13 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
         <td className="px-3 py-3 text-right font-semibold">{fmtScore(exam, r.last_score)}</td>
         <td className="px-3 py-3 text-right font-semibold">{fmtScore(exam, r.best)}</td>
         <td className="px-3 py-3 text-right text-ink-600">{r.ai_requests}</td>
+        {!teacher && (
+          <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => void togglePremium()} disabled={saving} title={premium ? "Premiumni o'chirish" : "Premium berish"} className={cn("chip font-bold", premium ? "bg-amber-500/25 text-amber-800" : "bg-ink-100 text-ink-600")}>
+              {premium ? "Premium" : "Oddiy"}
+            </button>
+          </td>
+        )}
         <td className="px-1 py-3 text-ink-500">
           <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
         </td>
@@ -602,7 +623,7 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
       {detail && <AttemptDetail student={r.id} attempt={detail} exam={exam} name={r.name?.trim() || r.email || "O'quvchi"} onClose={() => setDetail(null)} />}
       {open && (
         <tr>
-          <td colSpan={8} className="px-3 pb-4">
+          <td colSpan={9} className="px-3 pb-4">
             <div className="rounded-2xl bg-ink-100 p-4">
               {!attempts ? (
                 <Loader2 className="h-4 w-4 animate-spin text-ink-500" />
@@ -681,7 +702,7 @@ function AttemptDetail({ student, attempt, exam, name, onClose }: { student: str
   const f = d?.feedback;
   return (
     <tr>
-      <td colSpan={8} className="p-0">
+      <td colSpan={9} className="p-0">
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={onClose}>
           <div className="card flex max-h-full w-full max-w-3xl flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 border-b-2 border-ink-200 p-5">

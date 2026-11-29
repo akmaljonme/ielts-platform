@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut } from "lucide-react";
@@ -8,12 +8,15 @@ import { ROLE_HOME, ROLE_LABEL, useRole } from "@/lib/admin";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { Students } from "./AdminPanel";
+import { VideosAdmin } from "./VideosAdmin";
+import { cn } from "@/lib/utils";
 
 /** O'qituvchi paneli: faqat o'ziga biriktirilgan o'quvchilar, ularning natijalari va ishlari. */
 export function TeacherPanel() {
   const router = useRouter();
   const user = useUser();
   const role = useRole();
+  const [tab, setTab] = useState<"students" | "videos">("students");
 
   useEffect(() => {
     if (user === null) router.replace("/admin");
@@ -48,7 +51,7 @@ export function TeacherPanel() {
           <Logo href="/" />
           <div>
             <div className="eyebrow text-ink-500">{ROLE_LABEL[role!]}</div>
-            <h1 className="mt-0.5 text-4xl">O&apos;quvchilarim</h1>
+            <h1 className="mt-0.5 text-4xl">O&apos;qituvchi paneli</h1>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -59,7 +62,14 @@ export function TeacherPanel() {
           </button>
         </div>
       </header>
-      <Students exam={exam} teacher />
+      <div className="mb-4 flex gap-2">
+        {([["students", "O'quvchilarim"], ["videos", "Video darslar"]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)} className={cn("rounded-full px-4 py-2 text-sm font-bold", tab === k ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-700")}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {tab === "students" ? <Students exam={exam} teacher /> : <VideosAdmin exam={exam} />}
     </div>
   );
 }

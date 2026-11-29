@@ -1,0 +1,209 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { Eye, EyeOff, Loader2, Lock, PlayCircle, Trash2, Unlock, Upload } from "lucide-react";
+import { supabase } from "@/lib/account";
+import { cn } from "@/lib/utils";
+import { SECTION_LABEL, SECTIONS, TOPICS, topicLabel, type VideoExam, type VideoRow, type VideoSection } from "@/lib/videos";
+import { VideoPlayer } from "../VideoPlayer";
+
+const MAX_MB = 50;
+
+/** Video darslarni boshqarish: admin va o'qituvchi yuklaydi, bo'lim va nomini yozadi. */
+export function VideosAdmin({ exam }: { exam: VideoExam }) {
+  const sections = SECTIONS[exam];
+  const [rows, setRows] = useState<VideoRow[] | null>(null);
+  const [kind, setKind] = useState<"file" | "link">("file");
+  const [section, setSection] = useState<VideoSection>(sections[0]);
+  const [topic, setTopic] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [url, setUrl] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [free, setFree] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [play, setPlay] = useState<VideoRow | null>(null);
+
+  const fetchRows = useCallback(
+    () => supabase().from("videos").select("*").eq("exam", exam).order("section").order("position").order("created_at"),
+    [exam],
+  );
+  useEffect(() => {
+    let on = true;
+    void fetchRows().then(({ data }) => on && setRows((data as VideoRow[]) ?? []));
+    return () => {
+      on = false;
+    };
+  }, [fetchRows]);
+  const reload = async () => setRows(((await fetchRows()).data as VideoRow[]) ?? []);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    if (!title.trim()) return setMsg("Video nomini yozing.");
+    if (kind === "file") {
+      if (!file) return setMsg("Video faylni tanlang.");
+      if (file.size > MAX_MB * 1024 * 1024) return setMsg(`Fayl ${MAX_MB} MB dan katta. Kattaroq videoni YouTube'ga yuklab, havolasini qo'ying.`);
+    } else if (!/^https?:\/\//i.test(url.trim())) return setMsg("Havola https:// bilan boshlansin.");
+
+    setBusy(true);
+    let path: string | null = null;
+    if (kind === "file" && file) {
+      const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+      path = `${exam}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase().storage.from("videos").upload(path, file, { contentType: file.type });
+      if (error) {
+        setBusy(false);
+        return setMsg(`Video yuklanmadi. MP4, WebM yoki MOV, ${MAX_MB} MB gacha bo'lsin.`);
+      }
+    }
+    const position = (rows ?? []).filter((r) => r.section === section).reduce((m, r) => Math.max(m, r.position), 0) + 1;
+    const { data, error } = await supabase()
+      .from("videos")
+      .insert({ exam, section, topic: topic || null, title: title.trim(), description: description.trim() || null, position, is_free: free, kind })
+      .select("id")
+      .single();
+    const failed = error || !data || (await supabase().from("video_sources").insert({ video_id: data.id, url: path ? null : url.trim(), path })).error;
+    if (failed) {
+      if (data) await supabase().from("videos").delete().eq("id", data.id);
+      if (path) await supabase().storage.from("videos").remove([path]);
+      setBusy(false);
+      return setMsg("Saqlab bo'lmadi. Qayta urinib ko'ring.");
+    }
+    setBusy(false);
+    setTitle("");
+    setDescription("");
+    setUrl("");
+    setFile(null);
+    setMsg("Video dars qo'shildi. O'quvchilar \"Video darslar\" bo'limida ko'radi.");
+    await reload();
+  }
+
+  async function patch(v: VideoRow, change: Partial<VideoRow>) {
+    await supabase().from("videos").update(change).eq("id", v.id);
+    await reload();
+  }
+  async function remove(v: VideoRow) {
+    if (!confirm(`"${v.title}" o'chirilsinmi? Buni qaytarib bo'lmaydi.`)) return;
+    const { data } = await supabase().from("video_sources").select("path").eq("video_id", v.id).maybeSingle();
+    await supabase().from("videos").delete().eq("id", v.id);
+    if (data?.path) await supabase().storage.from("videos").remove([data.path as string]);
+    await reload();
+  }
+  /** Bo'lim ichida tartibni almashtirish */
+  async function move(v: VideoRow, dir: -1 | 1) {
+    const list = (rows ?? []).filter((r) => r.section === v.section);
+    const other = list[list.indexOf(v) + dir];
+    if (!other) return;
+    await supabase().from("videos").update({ position: other.position }).eq("id", v.id);
+    await supabase().from("videos").update({ position: v.position === other.position ? v.position + dir : v.position }).eq("id", other.id);
+    await reload();
+  }
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-5">
+      <form onSubmit={add} className="card space-y-3 p-5 sm:p-6 lg:col-span-2">
+        <h2 className="text-3xl">Video dars qo&apos;shish</h2>
+        <p className="text-xs leading-relaxed text-ink-600">Videoni yuklang, qaysi bo&apos;lim uchun ekanini tanlang va nomini yozing.</p>
+        <div className="flex rounded-full bg-ink-100 p-1 text-xs font-bold">
+          {(["file", "link"] as const).map((k) => (
+            <button key={k} type="button" onClick={() => { setKind(k); setMsg(null); }} className={cn("flex-1 rounded-full px-3 py-2", kind === k ? "bg-ink-900 text-white" : "text-ink-600")}>
+              {k === "file" ? "Fayl yuklash" : "Havola (YouTube)"}
+            </button>
+          ))}
+        </div>
+        {kind === "file" ? (
+          <div>
+            <label className="btn-secondary btn-sm cursor-pointer">
+              <Upload className="h-3.5 w-3.5" /> {file ? "Boshqa fayl" : "Video tanlash"}
+              <input
+                type="file"
+                accept="video/mp4,video/webm,video/quicktime"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  setFile(f);
+                  if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, ""));
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            <div className="mt-1.5 text-xs text-ink-500">{file ? `${file.name} · ${(file.size / 1048576).toFixed(1)} MB` : `MP4, WebM yoki MOV, ${MAX_MB} MB gacha. Kattaroq bo'lsa — havola orqali.`}</div>
+          </div>
+        ) : (
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="input" />
+        )}
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs font-bold text-ink-600">
+            Bo&apos;lim
+            <select value={section} onChange={(e) => { setSection(e.target.value as VideoSection); setTopic(""); }} className="input mt-1">
+              {sections.map((s) => <option key={s} value={s}>{SECTION_LABEL[s]}</option>)}
+            </select>
+          </label>
+          <label className="text-xs font-bold text-ink-600">
+            Savol turi
+            <select value={topic} onChange={(e) => setTopic(e.target.value)} className="input mt-1">
+              <option value="">Umumiy</option>
+              {Object.entries(TOPICS[section]).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </label>
+        </div>
+        <p className="text-xs leading-relaxed text-ink-500">Savol turi tanlansa, shu turda ko&apos;p xato qilgan o&apos;quvchiga aynan shu video tavsiya qilinadi.</p>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Video nomi" className="input" maxLength={140} />
+        <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Qisqa izoh (ixtiyoriy)" rows={2} className="input" maxLength={400} />
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4" /> Tekin (hamma ko&apos;ra oladi)
+        </label>
+        <button disabled={busy} className="btn-primary w-full">
+          {busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Yuklanmoqda…</> : "Qo'shish"}
+        </button>
+        {msg && <p className="text-sm font-medium text-ink-700">{msg}</p>}
+      </form>
+
+      <div className="card p-5 sm:p-6 lg:col-span-3">
+        <h2 className="text-3xl">Video darslar</h2>
+        {!rows ? (
+          <div className="mt-6 grid h-24 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
+        ) : rows.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali video dars yo&apos;q. Chapdagi forma orqali birinchisini qo&apos;shing.</p>
+        ) : (
+          sections.map((s) => {
+            const list = rows.filter((r) => r.section === s);
+            if (!list.length) return null;
+            return (
+              <div key={s} className="mt-5">
+                <div className="eyebrow text-ink-500">{SECTION_LABEL[s]} · {list.length}</div>
+                <ul className="mt-2 divide-y divide-ink-100">
+                  {list.map((v, i) => (
+                    <li key={v.id} className={cn("flex items-center gap-3 py-2.5", !v.published && "opacity-50")}>
+                      <span className="num w-6 shrink-0 text-sm text-ink-500">{i + 1}</span>
+                      <button onClick={() => setPlay(v)} title="Ko'rish" className="shrink-0 text-ink-600 hover:text-ink-900"><PlayCircle className="h-5 w-5" /></button>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-bold">{v.title}</div>
+                        <div className="text-xs text-ink-500">
+                          {v.is_free ? "Tekin" : "Premium"} · {v.kind === "file" ? "Fayl" : "Havola"}{v.topic ? ` · ${topicLabel(v.section, v.topic)}` : ""}{!v.published ? " · yashirilgan" : ""}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center">
+                        <button onClick={() => void move(v, -1)} disabled={i === 0} title="Yuqoriga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↑</button>
+                        <button onClick={() => void move(v, 1)} disabled={i === list.length - 1} title="Pastga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↓</button>
+                        <button onClick={() => void patch(v, { is_free: !v.is_free })} title={v.is_free ? "Premium qilish" : "Tekin qilish"} className="btn-ghost btn-sm px-2">
+                          {v.is_free ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+                        </button>
+                        <button onClick={() => void patch(v, { published: !v.published })} title={v.published ? "Yashirish" : "Ko'rsatish"} className="btn-ghost btn-sm px-2">
+                          {v.published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                        </button>
+                        <button onClick={() => void remove(v)} title="O'chirish" className="btn-ghost btn-sm px-2 text-red-600"><Trash2 className="h-4 w-4" /></button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
+        )}
+      </div>
+      {play && <VideoPlayer video={play} onClose={() => setPlay(null)} />}
+    </div>
+  );
+}

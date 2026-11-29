@@ -15,7 +15,7 @@ export type Exam = "ielts" | "sat";
 export function useExam(): [Exam, (e: Exam) => void] {
   const path = usePathname();
   const [stored, setStored] = useStore<Exam>("exam", "ielts");
-  const shared = ["/vocab", "/tutor", "/progress", "/profile"].some((p) => path.startsWith(p));
+  const shared = ["/videos", "/vocab", "/tutor", "/progress", "/profile"].some((p) => path.startsWith(p));
   const exam: Exam = path.startsWith("/sat") ? "sat" : shared ? stored : "ielts";
   return [exam, setStored];
 }

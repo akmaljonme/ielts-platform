@@ -1,4 +1,5 @@
 "use client";
+import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -869,6 +870,7 @@ function Summary({
               </div>
             ))}
         </div>
+        <VideoAdvice topics={Object.entries(result.byType).map(([d, v]) => ({ d, pct: v.correct / v.total })).filter((w) => w.pct < 0.7).sort((a, b) => a.pct - b.pct).slice(0, 2).map((w) => w.d)} />
         {violations > 0 && <div className="mt-4 rounded-2xl bg-red-500/10 p-3 text-sm text-red-700">Imtihon vaqtida {violations} marta boshqa oynaga o&apos;tildi yoki to&apos;liq ekrandan chiqildi.</div>}
         <button onClick={onClose} className="btn-primary mt-6 w-full py-3">Javoblar va izohlarni ko&apos;rish</button>
       </div>

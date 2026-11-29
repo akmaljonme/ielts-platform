@@ -1,0 +1,5 @@
+-- Video darslar va premium (haqiqiy DDL MCP orqali qo'llangan: video_lessons_and_premium)
+-- premium_users, is_premium(), can_manage_videos(exam), admin_set_premium(target, make)
+-- videos (exam, section, topic, title, description, position, is_free, kind, published)
+-- video_sources (video_id, url, path) — faqat tekin video, premium o'quvchi yoki boshqaruvchi o'qiy oladi
+-- storage: yopiq "videos" bucket (50 MB; mp4/webm/mov)

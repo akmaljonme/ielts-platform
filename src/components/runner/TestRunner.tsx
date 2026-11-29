@@ -1,4 +1,5 @@
 "use client";
+import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -695,6 +696,7 @@ function Summary({
           Tavsiya: <b>{QUESTION_TYPE_LABELS[weakest[0].t]}</b> savollarini &quot;Savol turlari&quot; bo&apos;limida alohida mashq qiling.
         </div>
       )}
+      <VideoAdvice topics={weakest.filter((w) => w.pct < 0.7).slice(0, 2).map((w) => w.t)} />
       {violations > 0 && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           Imtihon vaqtida {violations} marta boshqa oynaga o&apos;tildi yoki to&apos;liq ekrandan chiqildi.
