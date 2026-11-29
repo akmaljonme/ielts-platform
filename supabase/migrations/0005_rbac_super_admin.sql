@@ -15,3 +15,9 @@
 -- Keyin qo'shilgan (`exam_admin_scoped_dashboard_audit`):
 --   admin_attempts(p_exam), admin_daily(p_exam) — imtihon admini paneli uchun
 --   audit_logs.exam — yozuv qaysi imtihonga tegishli; imtihon admini faqat o'zinikini o'qiydi
+
+-- Keyin qo'shilgan (`teachers_and_assigned_students`):
+--   public.teacher_students — o'qituvchiga biriktirilgan o'quvchilar
+--   is_teacher(exam), can_view_student(exam, student) — o'qituvchi faqat o'z o'quvchilarini ko'radi
+--   admin_teachers(exam), admin_set_teacher(target, exam, make), admin_set_teacher_students(teacher, exam, students)
+--   admin_students / admin_student_attempts / admin_attempt_detail endi o'qituvchi uchun ham ishlaydi (faqat biriktirilganlar)

@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, Video } from "lucide-react";
+import { Download, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
 import { supabase } from "@/lib/account";
 import { cn, fmtDate } from "@/lib/utils";
 import { listeningDrills, listeningMocks, listeningSections, readingDrills, readingMocks, readingPassages, writingPrompts } from "@/content";
@@ -601,5 +601,163 @@ export function AiLimitEditor({ limit, onSaved }: { limit: number; onSaved: (n: 
         {msg && <span className="text-sm font-semibold text-ink-600">{msg}</span>}
       </div>
     </form>
+  );
+}
+
+// ---------------- O'qituvchilar ----------------
+
+interface Teacher { id: string; email: string | null; name: string | null; students: string[] }
+interface Person { id: string; email: string | null; name: string | null }
+const who = (p: Person) => p.name?.trim() || p.email || "Ismsiz";
+
+export function TeachersAdmin({ exam }: { exam: Exam }) {
+  const [teachers, setTeachers] = useState<Teacher[] | null>(null);
+  const [students, setStudents] = useState<Person[]>([]);
+  const [pick, setPick] = useState("");
+  const [edit, setEdit] = useState<Teacher | null>(null);
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const db = supabase();
+    const [t, s] = await Promise.all([db.rpc("admin_teachers", { p_exam: exam }), db.rpc("admin_students", { p_exam: exam })]);
+    setTeachers((t.data as Teacher[]) ?? []);
+    setStudents((s.data as Person[]) ?? []);
+  }, [exam]);
+  useEffect(() => {
+    let on = true;
+    const db = supabase();
+    void Promise.all([db.rpc("admin_teachers", { p_exam: exam }), db.rpc("admin_students", { p_exam: exam })]).then(([t, s]) => {
+      if (!on) return;
+      setTeachers((t.data as Teacher[]) ?? []);
+      setStudents((s.data as Person[]) ?? []);
+    });
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  async function setTeacher(target: string, make: boolean) {
+    setBusy(true);
+    setMsg(null);
+    const { error } = await supabase().rpc("admin_set_teacher", { target, p_exam: exam, make });
+    setBusy(false);
+    if (error) return setMsg("Bajarib bo'lmadi. Bu hisobda boshqa rol bo'lishi mumkin.");
+    setPick("");
+    await load();
+  }
+  async function saveStudents() {
+    if (!edit) return;
+    setBusy(true);
+    const { error } = await supabase().rpc("admin_set_teacher_students", { teacher: edit.id, p_exam: exam, students: [...sel] });
+    setBusy(false);
+    if (error) return setMsg("Saqlab bo'lmadi.");
+    setEdit(null);
+    setMsg("O'quvchilar biriktirildi.");
+    await load();
+  }
+
+  if (!teachers) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
+  const s = q.trim().toLowerCase();
+  const list = students.filter((p) => !s || `${p.name ?? ""} ${p.email ?? ""}`.toLowerCase().includes(s));
+
+  return (
+    <div className="space-y-4">
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-3xl">O&apos;qituvchi tayinlash</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink-600">
+          Ro&apos;yxatdan o&apos;tgan hisobni {LABEL[exam]} o&apos;qituvchisi qiling. O&apos;qituvchi <b>/admin</b> orqali kiradi va faqat o&apos;ziga biriktirilgan o&apos;quvchilarning natijalari va ishlarini ko&apos;radi.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <select value={pick} onChange={(e) => setPick(e.target.value)} className="input max-w-sm">
+            <option value="">Hisobni tanlang...</option>
+            {students.map((p) => (
+              <option key={p.id} value={p.id}>{who(p)}{p.name && p.email ? ` — ${p.email}` : ""}</option>
+            ))}
+          </select>
+          <button disabled={!pick || busy} onClick={() => void setTeacher(pick, true)} className="btn-primary">
+            <Plus className="h-4 w-4" /> O&apos;qituvchi qilish
+          </button>
+        </div>
+        {msg && <p className="mt-3 text-sm font-semibold text-ink-600">{msg}</p>}
+      </div>
+
+      <div className="card p-5 sm:p-6">
+        <h2 className="text-3xl">{LABEL[exam]} o&apos;qituvchilari</h2>
+        {teachers.length === 0 ? (
+          <p className="mt-4 text-sm text-ink-600">Hali o&apos;qituvchi yo&apos;q.</p>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {teachers.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-bold">{who(t)}</div>
+                  <div className="truncate text-xs text-ink-600">{t.email} · {t.students.length} ta o&apos;quvchi biriktirilgan</div>
+                </div>
+                <button onClick={() => { setEdit(t); setSel(new Set(t.students)); setQ(""); }} className="btn-secondary btn-sm">
+                  <Users className="h-3.5 w-3.5" /> O&apos;quvchilarni biriktirish
+                </button>
+                <button
+                  title="O'qituvchilikdan olish"
+                  onClick={() => {
+                    if (window.confirm(`${who(t)} o'qituvchilikdan olinsinmi? U oddiy o'quvchi hisobiga qaytadi.`)) void setTeacher(t.id, false);
+                  }}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-red-600 transition-colors hover:bg-white"
+                >
+                  <UserMinus className="h-4 w-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {edit && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={() => setEdit(null)}>
+          <div className="card flex max-h-full w-full max-w-lg flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="border-b-2 border-ink-200 p-5">
+              <h3 className="plain-heading text-xl">{who(edit)} — o&apos;quvchilari</h3>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Qidirish" className="input mt-3" />
+            </div>
+            <div className="space-y-1.5 overflow-y-auto p-5">
+              {list.length === 0 && <p className="text-sm text-ink-600">O&apos;quvchi topilmadi.</p>}
+              {list.map((p) => {
+                const on = sel.has(p.id);
+                return (
+                  <label key={p.id} className={cn("flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-sm", on ? "border-brand-500 bg-brand-500/10" : "border-ink-200")}>
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => {
+                        const next = new Set(sel);
+                        if (on) next.delete(p.id);
+                        else next.add(p.id);
+                        setSel(next);
+                      }}
+                      className="h-4 w-4 accent-[#1098f7]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate font-bold">{who(p)}</span>
+                      <span className="block truncate text-xs text-ink-500">{p.email}</span>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex items-center justify-between gap-3 border-t-2 border-ink-200 p-4">
+              <span className="text-sm font-semibold text-ink-600">{sel.size} ta tanlandi</span>
+              <div className="flex gap-2">
+                <button onClick={() => setEdit(null)} className="btn-secondary">Bekor qilish</button>
+                <button disabled={busy} onClick={() => void saveStudents()} className="btn-primary">
+                  {busy && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

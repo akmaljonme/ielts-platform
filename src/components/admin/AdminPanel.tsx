@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, LayoutDashboard, Library, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
+  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, GraduationCap, LayoutDashboard, Library, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
   ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -15,14 +15,15 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
-import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
+import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
 const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "students", label: "O'quvchilar", icon: Users },
+  { key: "teachers", label: "O'qituvchilar", icon: GraduationCap },
   { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
   { key: "content", label: "Testlar", icon: FileText },
   { key: "builtin", label: "Tayyor testlar", icon: Library },
@@ -118,21 +119,21 @@ export function AdminPanel({ exam }: { exam: Exam }) {
               setMobileNav(false);
             }}
             title={n.label}
-            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", tab === n.key ? "text-white" : "text-white/70 hover:bg-white/10 hover:text-white")}
-            style={tab === n.key ? { backgroundColor: t.accent } : undefined}
+            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", tab === n.key ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
+            style={tab === n.key ? { backgroundColor: t.accent, color: "#ffffff" } : undefined}
           >
             <n.icon className="h-[18px] w-[18px] shrink-0" />
             {!collapsed && <span className="truncate">{n.label}</span>}
           </button>
         ))}
         {role === "super_admin" && (
-          <Link href="/admin/super" title="Super Admin" className="mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+          <Link href="/admin/super" title="Super Admin" className="mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
             <ArrowLeft className="h-[18px] w-[18px] shrink-0" />
             {!collapsed && "Super Admin"}
           </Link>
         )}
       </nav>
-      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
         <LogOut className="h-[18px] w-[18px] shrink-0" />
         {!collapsed && "Chiqish"}
       </button>
@@ -141,24 +142,24 @@ export function AdminPanel({ exam }: { exam: Exam }) {
 
   return (
     <div className="min-h-screen">
-      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] bg-ink-900 p-3 text-white transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-64")} style={{ backgroundColor: t.side }}>
+      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] border border-ink-200 bg-white p-3 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-60")}>
         <div className={cn("flex items-center pb-3 pt-2", collapsed ? "justify-center" : "justify-between pl-3")}>
-          {!collapsed && <Logo href="/" invert />}
-          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+          {!collapsed && <Logo href="/" />}
+          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200">
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
-        {!collapsed && <div className="mb-3 px-3 text-[11px] font-bold uppercase tracking-widest text-white/50">{LABEL[exam]} boshqaruvi</div>}
+        {!collapsed && <div className="mb-3 px-3 text-[11px] font-bold uppercase tracking-widest" style={{ color: t.accent }}>{LABEL[exam]} boshqaruvi</div>}
         {nav}
       </aside>
 
       {mobileNav && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileNav(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink-900 p-4 text-white" style={{ backgroundColor: t.side }}>
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white p-4 text-ink-900">
             <div className="flex items-center justify-between pb-4">
-              <Logo href="/" invert />
-              <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+              <Logo href="/" />
+              <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -167,7 +168,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         </div>
       )}
 
-      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[292px]")}>
+      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[276px]")}>
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileNav(true)} className="grid h-10 w-10 place-items-center rounded-full bg-white lg:hidden">
@@ -186,6 +187,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
 
         {tab === "dashboard" && <ExamDashboard exam={exam} />}
         {tab === "students" && <Students exam={exam} />}
+        {tab === "teachers" && <TeachersAdmin exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
         {tab === "content" && <TestsAdmin exam={exam} />}
         {tab === "builtin" && <BuiltInTests exam={exam} />}
@@ -473,7 +475,8 @@ function ExamAi({ exam }: { exam: Exam }) {
 
 // ---------------- O'quvchilar va statistika ----------------
 
-function Students({ exam }: { exam: Exam }) {
+/** `teacher` — o'qituvchi ko'rinishi: faqat biriktirilgan o'quvchilar (buni baza hal qiladi), matnlar shunga mos. */
+export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
   const now = useNow();
   const [rows, setRows] = useState<Student[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -502,7 +505,7 @@ function Students({ exam }: { exam: Exam }) {
   const withScore = rows.filter((r) => r.last_score !== null);
   const avg = withScore.length ? withScore.reduce((a, r) => a + Number(r.last_score), 0) / withScore.length : null;
   const stats: [string, string, string][] = [
-    [String(rows.length), "Jami o'quvchi", "Ro'yxatdan o'tganlar"],
+    [String(rows.length), teacher ? "O'quvchilarim" : "Jami o'quvchi", teacher ? "Sizga biriktirilganlar" : "Ro'yxatdan o'tganlar"],
     [String(active), "Shu hafta faol", `Oxirgi 7 kunda ${LABEL[exam]} mashqi yechganlar`],
     [String(rows.reduce((a, r) => a + r.attempts, 0)), "Yechilgan mashqlar", `${LABEL[exam]} bo'yicha jami`],
     [fmtScore(exam, avg), "O'rtacha ball", "O'quvchilarning oxirgi natijasi bo'yicha"],
@@ -534,7 +537,7 @@ function Students({ exam }: { exam: Exam }) {
         </div>
 
         {rows.length === 0 ? (
-          <p className="mt-6 text-sm text-ink-600">Hali hech kim ro&apos;yxatdan o&apos;tmagan.</p>
+          <p className="mt-6 text-sm text-ink-600">{teacher ? "Sizga hali o'quvchi biriktirilmagan. Buni admin qiladi." : "Hali hech kim ro'yxatdan o'tmagan."}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">

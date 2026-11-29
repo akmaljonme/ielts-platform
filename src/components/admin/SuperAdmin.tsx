@@ -79,21 +79,21 @@ export function SuperAdmin() {
               setMobileNav(false);
             }}
             title={n.label}
-            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", section === n.key ? "bg-white text-ink-900" : "text-white/70 hover:bg-white/10 hover:text-white")}
+            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", section === n.key ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
           >
             <n.icon className="h-[18px] w-[18px] shrink-0" />
             {!collapsed && <span className="truncate">{n.label}</span>}
           </button>
         ))}
-        <div className={cn("pt-4 text-[11px] font-bold uppercase tracking-widest text-white/40", collapsed ? "text-center" : "px-3")}>{collapsed ? "·" : "Panellar"}</div>
+        <div className={cn("pt-4 text-[11px] font-bold uppercase tracking-widest text-ink-400", collapsed ? "text-center" : "px-3")}>{collapsed ? "·" : "Panellar"}</div>
         {(["sat", "ielts"] as const).map((e) => (
-          <Link key={e} href={`/admin/${e}`} title={`${e.toUpperCase()} boshqaruvi`} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+          <Link key={e} href={`/admin/${e}`} title={`${e.toUpperCase()} boshqaruvi`} className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
             <ExternalLink className="h-[18px] w-[18px] shrink-0" />
             {!collapsed && <span>{e.toUpperCase()} boshqaruvi</span>}
           </Link>
         ))}
       </nav>
-      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white">
+      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
         <LogOut className="h-[18px] w-[18px] shrink-0" />
         {!collapsed && "Chiqish"}
       </button>
@@ -103,10 +103,10 @@ export function SuperAdmin() {
   return (
     <div className="min-h-screen">
       {/* Yon panel (kompyuter) */}
-      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] bg-ink-900 p-3 text-white transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-64")}>
+      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] border border-ink-200 bg-white p-3 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-60")}>
         <div className={cn("flex items-center pb-4 pt-2", collapsed ? "justify-center" : "justify-between pl-3")}>
-          {!collapsed && <Logo href="/" invert />}
-          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+          {!collapsed && <Logo href="/" />}
+          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200">
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
@@ -117,10 +117,10 @@ export function SuperAdmin() {
       {mobileNav && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileNav(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-ink-900 p-4 text-white">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white p-4 text-ink-900">
             <div className="flex items-center justify-between pb-4">
-              <Logo href="/" invert />
-              <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
+              <Logo href="/" />
+              <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -129,7 +129,7 @@ export function SuperAdmin() {
         </div>
       )}
 
-      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[292px]")}>
+      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[276px]")}>
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileNav(true)} className="grid h-10 w-10 place-items-center rounded-full bg-white lg:hidden">

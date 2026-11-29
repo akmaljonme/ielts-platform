@@ -404,6 +404,35 @@ html[data-intro="seen"] .fly-rig { animation-delay: 0.5s; }
 }
 
 /* =====================================================================
+   Boshqaruv panellari: minimal uslub. Sayt o'quvchilar uchun do'stona va yirik,
+   panellar esa ish quroli — kichik sarlavhalar, ingichka chiziqlar, soyasiz tugmalar.
+   ===================================================================== */
+.admin-ui { background: var(--admin-page, #fafaf9); font-size: 14px; }
+html[data-theme="dark"] .admin-ui { --admin-page: #111617; }
+.admin-ui h1 { font-size: 1.5rem !important; font-weight: 800 !important; letter-spacing: -0.01em; line-height: 1.25; }
+.admin-ui h2 { font-size: 1.0625rem !important; font-weight: 800 !important; letter-spacing: 0; line-height: 1.3; }
+.admin-ui h3 { font-size: 0.9375rem !important; font-weight: 800 !important; letter-spacing: 0; }
+.admin-ui .num { font-size: 1.75rem !important; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.admin-ui .eyebrow { font-size: 0.6875rem; letter-spacing: 0.08em; }
+.admin-ui .card, .admin-ui .glass { border-width: 1px; border-radius: 12px; }
+.admin-ui a.card:hover, .admin-ui button.card:hover { transform: none; }
+.admin-ui .btn, .admin-ui .btn-primary, .admin-ui .btn-secondary, .admin-ui .btn-ghost {
+  border-radius: 9px; box-shadow: none; font-weight: 700; padding-top: 0.5rem; padding-bottom: 0.5rem;
+}
+.admin-ui .btn:active:not(:disabled), .admin-ui .btn-primary:active:not(:disabled), .admin-ui .btn-secondary:active:not(:disabled) { transform: none; box-shadow: none; }
+.admin-ui .btn-secondary { border-width: 1px; }
+.admin-ui .btn-primary { background-color: var(--color-ink-900); color: var(--color-ink-50); }
+.admin-ui .btn-primary:hover { background-color: var(--color-ink-700); }
+.admin-ui .input { border-width: 1px; border-radius: 9px; font-weight: 500; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.admin-ui .input:focus { border-color: var(--color-ink-900); }
+.admin-ui [class*="rounded-2xl"], .admin-ui [class*="rounded-3xl"], .admin-ui [class*="rounded-[2"] { border-radius: 10px; }
+.admin-ui aside[class*="rounded-[2"] { border-radius: 14px; }
+.admin-ui table thead { font-size: 0.6875rem; }
+.admin-ui table td, .admin-ui table th { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+.admin-ui [class*="border-t-2"] { border-top-width: 1px; }
+.admin-ui [class*="border-b-2"] { border-bottom-width: 1px; }
+
+/* =====================================================================
    Tungi rejim. Ranglar o'zgaruvchilar orqali almashadi, uch xil muhit bor:
    - neytral (sahifa, oq va kulrang bloklar): siyoh shkalasi teskari, "oq" = to'q sirt;
    - siyoh bloklar: fon to'q, matn och, "oq" haqiqiy oq bo'lib qoladi;
