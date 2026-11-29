@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, LayoutDashboard, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
+  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, LayoutDashboard, Library, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
   ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -15,16 +15,17 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
-import { AnnouncementsAdmin, AssignmentsAdmin, CsvButton, downloadCsv, MaterialsAdmin } from "./AdminExtras";
+import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "attempts" | "content" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "announcements" | "results" | "ai" | "roles" | "audit";
 const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "students", label: "O'quvchilar", icon: Users },
   { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
   { key: "content", label: "Testlar", icon: FileText },
+  { key: "builtin", label: "Tayyor testlar", icon: Library },
   { key: "assignments", label: "Topshiriqlar", icon: ListChecks },
   { key: "materials", label: "Materiallar", icon: FolderOpen },
   { key: "announcements", label: "E'lonlar", icon: Megaphone },
@@ -187,6 +188,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "students" && <Students exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
         {tab === "content" && <TestsAdmin exam={exam} />}
+        {tab === "builtin" && <BuiltInTests exam={exam} />}
         {tab === "assignments" && <AssignmentsTab exam={exam} />}
         {tab === "materials" && <MaterialsAdmin exam={exam} />}
         {tab === "announcements" && <AnnouncementsAdmin exam={exam} />}
@@ -416,6 +418,7 @@ function Attempts({ exam }: { exam: Exam }) {
 
 function ExamAi({ exam }: { exam: Exam }) {
   const { students, daily, error } = useExamData(exam);
+  const [limit] = useAiLimit();
   if (error) return <ErrorBox text="Ma'lumotni yuklab bo'lmadi." />;
   if (!students || !daily) return <Spinner />;
   const today = daily[daily.length - 1]?.ai ?? 0;
@@ -430,7 +433,7 @@ function ExamAi({ exam }: { exam: Exam }) {
         <Stat value={today} label="Bugun" hint="AI ga yuborilgan so'rovlar" />
         <Stat value={week} label="7 kunda" hint="Oxirgi hafta" />
         <Stat value={month} label="30 kunda" hint="Oxirgi oy" />
-        <Stat value={60} label="Kunlik limit" hint="Bir o'quvchiga, kuniga" />
+        <Stat value={limit ?? "…"} label="Kunlik limit" hint="Bir o'quvchiga; Super Admin o'zgartiradi" />
       </div>
       <div className="card p-5 sm:p-6">
         <h2 className="text-2xl">AI so&apos;rovlari</h2>
@@ -563,6 +566,7 @@ function Students({ exam }: { exam: Exam }) {
 
 function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open: boolean; onToggle: () => void }) {
   const [attempts, setAttempts] = useState<AttemptRow[] | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || attempts) return;
@@ -592,6 +596,7 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
           <ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
         </td>
       </tr>
+      {detail && <AttemptDetail student={r.id} attempt={detail} exam={exam} name={r.name?.trim() || r.email || "O'quvchi"} onClose={() => setDetail(null)} />}
       {open && (
         <tr>
           <td colSpan={8} className="px-3 pb-4">
@@ -612,6 +617,11 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
                         </span>
                       </span>
                       <span className="whitespace-nowrap text-ink-600">
+                        {(a.kind === "writing" || a.kind === "speaking") && (
+                          <button type="button" onClick={() => setDetail(a.id)} className="mr-3 text-xs font-bold text-brand-600 underline-offset-4 hover:underline">
+                            Ishni ko&apos;rish
+                          </button>
+                        )}
                         <span className="font-bold text-ink-900">
                           {a.satScore ?? (a.band !== undefined ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—")}
                         </span>
@@ -627,6 +637,117 @@ function StudentRow({ r, exam, open, onToggle }: { r: Student; exam: Exam; open:
         </tr>
       )}
     </>
+  );
+}
+
+// ---------------- O'quvchi ishi: esse yoki Speaking javoblari ----------------
+
+interface Detail {
+  kind: string;
+  title: string;
+  band?: number;
+  at: number;
+  essay?: string;
+  feedback?: {
+    overall?: number;
+    summary?: string;
+    criteria?: Record<string, { band: number; comment: string }>;
+    strengths?: string[];
+    improvements?: string[];
+    answers?: { transcript: string; comment: string }[];
+  };
+}
+const CRIT: Record<string, string> = {
+  task: "Task Achievement / Response", coherence: "Coherence & Cohesion", lexical: "Lexical Resource", grammar: "Grammar",
+  fluency: "Fluency & Coherence", pronunciation: "Pronunciation",
+};
+
+function AttemptDetail({ student, attempt, exam, name, onClose }: { student: string; attempt: string; exam: Exam; name: string; onClose: () => void }) {
+  /** undefined = yuklanmoqda, null = topilmadi */
+  const [d, setD] = useState<Detail | null | undefined>(undefined);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .rpc("admin_attempt_detail", { student, attempt, p_exam: exam })
+      .then(({ data }) => on && setD((data as Detail | null) ?? null));
+    return () => {
+      on = false;
+    };
+  }, [student, attempt, exam]);
+
+  const f = d?.feedback;
+  return (
+    <tr>
+      <td colSpan={8} className="p-0">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={onClose}>
+          <div className="card flex max-h-full w-full max-w-3xl flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4 border-b-2 border-ink-200 p-5">
+              <div className="min-w-0">
+                <div className="eyebrow text-ink-500">{name}</div>
+                <h3 className="plain-heading mt-1 truncate text-xl">{d?.title ?? "Yuklanmoqda..."}</h3>
+                {d && <div className="mt-1 text-xs text-ink-500">{fmtDate(d.at, true)}{typeof d.band === "number" ? ` · AI bahosi: Band ${Number(d.band).toFixed(1)}` : ""}</div>}
+              </div>
+              <button onClick={onClose} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-100 hover:bg-ink-200">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-4 overflow-y-auto p-5">
+              {d === undefined && <Loader2 className="h-5 w-5 animate-spin text-ink-500" />}
+              {d === null && <p className="text-sm text-ink-600">Bu ish topilmadi.</p>}
+              {d?.essay && (
+                <div>
+                  <div className="text-sm font-bold">O&apos;quvchi yozgan matn</div>
+                  <p className="mt-2 whitespace-pre-line rounded-2xl bg-ink-100 p-4 font-serif text-[15px] leading-relaxed">{d.essay}</p>
+                </div>
+              )}
+              {f?.answers && f.answers.length > 0 && (
+                <div>
+                  <div className="text-sm font-bold">Speaking javoblari (AI matnga aylantirgan)</div>
+                  <ul className="mt-2 space-y-2">
+                    {f.answers.map((a, i) => (
+                      <li key={i} className="rounded-2xl bg-ink-100 p-4 text-sm leading-relaxed">
+                        <p className="font-serif italic">{a.transcript ? `“${a.transcript}”` : "(nutq eshitilmadi)"}</p>
+                        {a.comment && <p className="mt-1 text-ink-600">{a.comment}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {f?.summary && (
+                <div>
+                  <div className="text-sm font-bold">AI xulosasi</div>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-700">{f.summary}</p>
+                </div>
+              )}
+              {f?.criteria && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {Object.entries(f.criteria).map(([k, c]) => (
+                    <div key={k} className="rounded-2xl bg-ink-100 p-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-sm font-bold">{CRIT[k] ?? k}</span>
+                        <span className="num text-2xl">{Number(c.band).toFixed(1)}</span>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-700">{c.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {f?.improvements && f.improvements.length > 0 && (
+                <div>
+                  <div className="text-sm font-bold">AI tavsiyalari</div>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-700">
+                    {f.improvements.map((t) => (
+                      <li key={t}>{t.replace(/\*\*/g, "")}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {d && !d.essay && !f && <p className="text-sm text-ink-600">Bu urinish uchun matn yoki AI bahosi saqlanmagan.</p>}
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
   );
 }
 

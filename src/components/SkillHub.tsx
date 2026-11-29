@@ -1,5 +1,6 @@
 "use client";
 import { CustomList } from "@/components/CustomList";
+import { useHidden } from "@/lib/hidden";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Lock, GraduationCap, PlayCircle, MessageSquareText, Video, Layers, FileText, Trophy } from "lucide-react";
 import type { HubData } from "@/content";
@@ -17,7 +18,10 @@ function best(attempts: Attempt[], refId: string) {
   return mine.reduce((b, a) => ((a.score ?? 0) / (a.total ?? 1) > (b.score ?? 0) / (b.total ?? 1) ? a : b));
 }
 
-export function SkillHub({ skill, data }: { skill: "reading" | "listening"; data: HubData }) {
+export function SkillHub({ skill, data: all }: { skill: "reading" | "listening"; data: HubData }) {
+  const hidden = useHidden();
+  // Admin yashirgan testlar ko'rsatilmaydi
+  const data = { ...all, drills: all.drills.filter((d) => !hidden.has(d.id)), units: all.units.filter((u) => !hidden.has(u.id)), mocks: all.mocks.filter((m) => !hidden.has(m.id)) };
   const [attempts] = useAttempts();
   const isReading = skill === "reading";
   const unitName = isReading ? "Passage" : "Part";

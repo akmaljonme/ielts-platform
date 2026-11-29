@@ -6,3 +6,8 @@
 --   admin_assignment_progress(p_exam) — topshiriqni nechta o'quvchi bajargani
 --   storage bucket `materials` (25 MB gacha), audit triggerlari
 -- RLS: e'lon qilinganini hamma o'qiydi; yozish faqat o'sha imtihon admini yoki super admin.
+
+-- Keyin qo'shilgan (`hidden_tests_settings_attempt_detail`):
+--   public.hidden_tests  — admin yashirgan tayyor testlar
+--   public.app_settings  — platforma sozlamalari (ai_daily_limit); faqat super admin o'zgartiradi
+--   admin_attempt_detail(student, attempt, p_exam) — o'quvchi ishining to'liq ma'lumoti

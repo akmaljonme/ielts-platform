@@ -45,7 +45,7 @@ function RowActions({ published, onToggle, onDelete }: { published: boolean; onT
 interface Assignment { id: string; title: string; note: string | null; href: string; ref_id: string; due_date: string | null; published: boolean; created_at: string }
 interface TestOption { label: string; href: string; ref: string; group: string }
 
-function builtInTests(exam: Exam): TestOption[] {
+export function builtInTests(exam: Exam): TestOption[] {
   if (exam === "sat")
     return [
       ...satMocks.map((m) => ({ group: "To'liq mock", label: m.title, href: `/sat/test/${m.id}`, ref: m.id })),
@@ -466,5 +466,140 @@ export function AnnouncementsAdmin({ exam }: { exam?: Exam }) {
         )}
       </div>
     </div>
+  );
+}
+
+// ---------------- Tayyor testlar: yashirish / ko'rsatish ----------------
+
+export function BuiltInTests({ exam }: { exam: Exam }) {
+  const all = useMemo(() => builtInTests(exam), [exam]);
+  const [hidden, setHidden] = useState<Set<string> | null>(null);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState<string | null>(null);
+
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("hidden_tests")
+      .select("ref_id")
+      .eq("exam", exam)
+      .then(({ data }) => on && setHidden(new Set(((data as { ref_id: string }[]) ?? []).map((r) => r.ref_id))));
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+
+  async function toggle(t: TestOption) {
+    if (!hidden) return;
+    setBusy(t.ref);
+    const isHidden = hidden.has(t.ref);
+    const { error } = isHidden
+      ? await supabase().from("hidden_tests").delete().eq("exam", exam).eq("ref_id", t.ref)
+      : await supabase().from("hidden_tests").insert({ exam, ref_id: t.ref, title: `${t.group}: ${t.label}`.slice(0, 200) });
+    setBusy(null);
+    if (error) return;
+    const next = new Set(hidden);
+    if (isHidden) next.delete(t.ref);
+    else next.add(t.ref);
+    setHidden(next);
+  }
+
+  if (!hidden) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
+  const s = q.trim().toLowerCase();
+  const shown = all.filter((t) => !s || `${t.group} ${t.label}`.toLowerCase().includes(s));
+  const groups = [...new Set(shown.map((t) => t.group))];
+
+  return (
+    <div className="card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-3xl">Tayyor testlar</h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-600">
+            Saytda avvaldan bor {LABEL[exam]} testlari. Ko&apos;z belgisini bossangiz, test o&apos;quvchilar ro&apos;yxatidan yashiriladi; yana bossangiz, qaytadi. Matnini o&apos;zgartirib bo&apos;lmaydi.
+          </p>
+        </div>
+        <div className="text-sm font-semibold text-ink-500">
+          {all.length - hidden.size} ko&apos;rinmoqda · {hidden.size} yashirilgan
+        </div>
+      </div>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Test nomi bo'yicha qidirish" className="input mt-4 max-w-sm" />
+      <div className="mt-5 space-y-6">
+        {groups.map((g) => (
+          <div key={g}>
+            <div className="eyebrow text-ink-500">{g}</div>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {shown.filter((t) => t.group === g).map((t) => {
+                const off = hidden.has(t.ref);
+                return (
+                  <li key={t.ref} className={cn("flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4", off && "opacity-55")}>
+                    <span className={cn("min-w-0 flex-1 truncate text-sm font-semibold", off && "line-through")}>{t.label}</span>
+                    <a href={t.href} target="_blank" rel="noreferrer" title="Ochib ko'rish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                    <button onClick={() => void toggle(t)} disabled={busy === t.ref} title={off ? "O'quvchilarga ko'rsatish" : "O'quvchilardan yashirish"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                      {busy === t.ref ? <Loader2 className="h-4 w-4 animate-spin" /> : off ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+        {shown.length === 0 && <p className="text-sm text-ink-600">Hech narsa topilmadi.</p>}
+      </div>
+    </div>
+  );
+}
+
+// ---------------- AI kunlik limiti ----------------
+
+/** Joriy kunlik AI limiti (app_settings.ai_daily_limit). Yuklanmaguncha null. */
+export function useAiLimit(): [number | null, (n: number) => void] {
+  const [limit, setLimit] = useState<number | null>(null);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("app_settings")
+      .select("value")
+      .eq("key", "ai_daily_limit")
+      .maybeSingle()
+      .then(({ data }) => on && setLimit(Number(data?.value) > 0 ? Number(data?.value) : 60));
+    return () => {
+      on = false;
+    };
+  }, []);
+  return [limit, setLimit];
+}
+
+/** Super Admin: kunlik AI limitini o'zgartirish */
+export function AiLimitEditor({ limit, onSaved }: { limit: number; onSaved: (n: number) => void }) {
+  const [value, setValue] = useState(String(limit));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const n = Math.round(Number(value));
+    if (!(n >= 1 && n <= 1000)) return setMsg("1 dan 1000 gacha son kiriting.");
+    setBusy(true);
+    const { error } = await supabase().from("app_settings").update({ value: n, updated_at: new Date().toISOString() }).eq("key", "ai_daily_limit");
+    setBusy(false);
+    if (error) return setMsg("Saqlab bo'lmadi.");
+    onSaved(n);
+    setMsg("Saqlandi. Yangi limit darhol kuchga kiradi.");
+  }
+
+  return (
+    <form onSubmit={save} className="card p-5 sm:p-6">
+      <h2 className="text-2xl">Kunlik limit</h2>
+      <p className="mt-1 max-w-xl text-sm text-ink-600">Bitta o&apos;quvchi bir kunda nechta AI so&apos;rov yubora oladi. Izoh, esse tekshiruvi, Speaking bahosi va AI Ustoz savoli — har biri bitta so&apos;rov.</p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <input type="number" min={1} max={1000} value={value} onChange={(e) => setValue(e.target.value)} className="input w-32 text-base" />
+        <button disabled={busy} className="btn-primary">
+          {busy && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash
+        </button>
+        {msg && <span className="text-sm font-semibold text-ink-600">{msg}</span>}
+      </div>
+    </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, doneToday, forExam } from "@/lib/progress";
+import { accuracyByType, doneToday, forExam, streak } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
 import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
 import { useNow } from "./useNow";
@@ -91,6 +91,7 @@ export function Dashboard() {
           : tasks
       }
       now={now}
+      streakDays={now ? streak(all, now) : 0}
     />
   );
 }

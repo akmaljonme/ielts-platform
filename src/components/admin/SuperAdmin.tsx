@@ -11,7 +11,7 @@ import { ROLE_HOME, ROLE_LABEL, useRole, type Role } from "@/lib/admin";
 import { cn, fmtDate } from "@/lib/utils";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
-import { AnnouncementsAdmin, CsvButton, downloadCsv } from "./AdminExtras";
+import { AiLimitEditor, AnnouncementsAdmin, CsvButton, downloadCsv, useAiLimit } from "./AdminExtras";
 
 type Section = "dashboard" | "users" | "announcements" | "roles" | "ai" | "audit";
 const NAV: { key: Section; label: string; icon: typeof Users }[] = [
@@ -543,6 +543,7 @@ export function RolesSection({ only }: { only?: string[] } = {}) {
 
 function AiSection() {
   const { data: d, error } = useOverview();
+  const [limit, setLimit] = useAiLimit();
   const [users, setUsers] = useState<UserRow[] | null>(null);
   useEffect(() => {
     let on = true;
@@ -565,8 +566,9 @@ function AiSection() {
         <Stat value={d.ai_today} label="Bugun" hint="AI ga yuborilgan so'rovlar" />
         <Stat value={d.ai_7d} label="7 kunda" hint="Oxirgi hafta" />
         <Stat value={total30} label="30 kunda" hint="Oxirgi oy" />
-        <Stat value={60} label="Kunlik limit" hint="Bir o'quvchiga, kuniga" />
+        <Stat value={limit ?? "…"} label="Kunlik limit" hint="Bir o'quvchiga, kuniga" />
       </div>
+      {limit !== null && <AiLimitEditor limit={limit} onSaved={setLimit} />}
       <div className="card p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-2xl"><Activity className="h-5 w-5" /> AI so&apos;rovlari</h2>
         <p className="mt-1 text-xs text-ink-500">Oxirgi 30 kun, kuniga</p>
@@ -609,7 +611,7 @@ function AiSection() {
 
 interface AuditRow { id: number; actor_email: string | null; action: string; entity: string; summary: string | null; created_at: string }
 const ACTION: Record<string, string> = { insert: "Qo'shdi", update: "O'zgartirdi", delete: "O'chirdi", block: "Blokladi", unblock: "Blokdan chiqardi" };
-const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija", assignments: "Topshiriq", materials: "Material", announcements: "E'lon", user_roles: "Rol", user: "Foydalanuvchi" };
+const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija", assignments: "Topshiriq", materials: "Material", announcements: "E'lon", hidden_tests: "Tayyor test", app_settings: "Sozlama", user_roles: "Rol", user: "Foydalanuvchi" };
 const AUDIT_PAGE = 20;
 
 /** `exam` berilsa — faqat shu imtihonga tegishli yozuvlar. */
@@ -671,7 +673,7 @@ export function AuditSection({ exam }: { exam?: "ielts" | "sat" } = {}) {
                   </td>
                   <td className="px-3 py-2.5">{r.actor_email ?? "Tizim"}</td>
                   <td className="whitespace-nowrap px-3 py-2.5 font-semibold">
-                    {ACTION[r.action] ?? r.action} · {ENTITY[r.entity] ?? r.entity}
+                    {r.entity === "hidden_tests" ? (r.action === "insert" ? "Yashirdi" : "Qayta ko'rsatdi") : (ACTION[r.action] ?? r.action)} · {ENTITY[r.entity] ?? r.entity}
                   </td>
                   <td className="px-3 py-2.5 text-ink-700">{r.summary}</td>
                 </tr>

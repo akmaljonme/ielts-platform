@@ -3,10 +3,13 @@ import Link from "next/link";
 import { ArrowRight, Clock, Coffee } from "lucide-react";
 import type { SatHubData } from "@/content/sat";
 import { useAttempts } from "@/lib/storage";
+import { useHidden } from "@/lib/hidden";
 import { Container, PageHeader } from "../AppShell";
 
-export function SatMockList({ data }: { data: SatHubData }) {
+export function SatMockList({ data: all }: { data: SatHubData }) {
   const [attempts] = useAttempts();
+  const hidden = useHidden();
+  const data = { ...all, mocks: all.mocks.filter((m) => !hidden.has(m.id)) };
   return (
     <Container className="max-w-5xl">
       <PageHeader eyebrow="Digital SAT" title="To'liq mock testlar" desc="Haqiqiy imtihon tartibida: ikki Reading & Writing moduli, 10 daqiqa tanaffus, ikki Math moduli. Oxirida taxminiy 400–1600 ball va yo'nalishlar bo'yicha tahlil." />

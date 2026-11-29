@@ -1,5 +1,6 @@
 "use client";
 import { CustomList } from "@/components/CustomList";
+import { useHidden } from "@/lib/hidden";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Clock, Layers, PlayCircle, Timer, Trophy } from "lucide-react";
 import type { SatHubData } from "@/content/sat";
@@ -14,7 +15,9 @@ const bestOf = (attempts: Attempt[], refId: string) => {
   return mine.length ? Math.max(...mine.map((a) => (a.score ?? 0) / (a.total ?? 1))) : null;
 };
 
-export function SatHub({ section, data }: { section: "rw" | "math"; data: SatHubData }) {
+export function SatHub({ section, data: all }: { section: "rw" | "math"; data: SatHubData }) {
+  const hidden = useHidden();
+  const data = { ...all, drills: all.drills.filter((d) => !hidden.has(d.id)), modules: all.modules.filter((m) => !hidden.has(m.id)) };
   const [attempts] = useAttempts();
   const drills = data.drills.filter((d) => d.section === section);
   const modules = data.modules.filter((m) => m.section === section);

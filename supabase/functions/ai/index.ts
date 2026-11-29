@@ -8,7 +8,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 // Tartib tezlik bo'yicha: birinchisi javob bermasa yoki band bo'lsa, keyingisiga o'tiladi.
 const MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
-const DAILY_LIMIT = 60;
+const DEFAULT_DAILY_LIMIT = 60;
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -22,12 +22,16 @@ Deno.serve(async (req: Request) => {
   const anon = Deno.env.get("SUPABASE_ANON_KEY")!;
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
+  const admin = createClient(url, service, { auth: { persistSession: false } });
+  // Kunlik limit Super Admin panelidan o'zgartiriladi (app_settings.ai_daily_limit)
+  const { data: setting } = await admin.from("app_settings").select("value").eq("key", "ai_daily_limit").maybeSingle();
+  const limit = Number(setting?.value) > 0 ? Number(setting?.value) : DEFAULT_DAILY_LIMIT;
+
   const asUser = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
   const { data: used, error: usageError } = await asUser.rpc("bump_ai_usage");
   if (usageError) return json({ error: "auth" }, 401);
-  if ((used as number) > DAILY_LIMIT) return json({ error: "limit", limit: DAILY_LIMIT }, 429);
+  if ((used as number) > limit) return json({ error: "limit", limit }, 429);
 
-  const admin = createClient(url, service, { auth: { persistSession: false } });
   const { data: key } = await admin.rpc("ai_provider_key");
   if (!key) return json({ error: "no_key" }, 503);
 

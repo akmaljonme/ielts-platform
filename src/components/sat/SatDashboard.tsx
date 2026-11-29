@@ -1,6 +1,6 @@
 "use client";
 import { useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, doneToday, forExam } from "@/lib/progress";
+import { accuracyByType, doneToday, forExam, streak } from "@/lib/progress";
 import { SAT_DOMAIN_LABELS } from "../skills";
 import { useNow } from "../useNow";
 import { SimpleDash } from "../dash/Simple";
@@ -76,6 +76,7 @@ export function SatDashboard() {
           : tasks
       }
       now={now}
+      streakDays={now ? streak(all, now) : 0}
     />
   );
 }

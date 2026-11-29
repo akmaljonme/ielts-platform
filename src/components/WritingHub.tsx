@@ -1,5 +1,6 @@
 "use client";
 import { CustomList } from "@/components/CustomList";
+import { useHidden } from "@/lib/hidden";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, FileText, PlayCircle } from "lucide-react";
@@ -16,7 +17,9 @@ const TYPE_LABELS: Record<string, string> = {
 
 type P = { id: string; task: 1 | 2; type: string; topic: string; prompt: string };
 
-export function WritingHub({ prompts }: { prompts: P[] }) {
+export function WritingHub({ prompts: all }: { prompts: P[] }) {
+  const hidden = useHidden();
+  const prompts = all.filter((p) => !hidden.has(p.id));
   const [task, setTask] = useState<1 | 2>(2);
   const [type, setType] = useState<string>("all");
   const [attempts] = useAttempts();
