@@ -119,9 +119,9 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
           ))}
           <button onClick={() => setImporting(true)} className="rounded-3xl border-2 border-dashed border-ink-200 p-5 text-left transition-colors hover:border-ink-900">
             <div className="flex items-center gap-2 text-lg font-bold">
-              <Sparkles className="h-5 w-5" /> PDF&apos;dan AI bilan
+              <Sparkles className="h-5 w-5" /> PDF yoki HTML&apos;dan AI bilan
             </div>
-            <div className="mt-2 text-xs leading-relaxed opacity-80">Test yoki to&apos;liq mock PDF faylini yuklang — AI savollarni o&apos;zi ajratib, tahrirlanadigan testga aylantiradi.</div>
+            <div className="mt-2 text-xs leading-relaxed opacity-80">Test yoki to&apos;liq mock faylini (PDF yoki .html) yuklang — AI savollarni o&apos;zi ajratib, tahrirlanadigan testga aylantiradi.</div>
           </button>
         </div>
       </div>

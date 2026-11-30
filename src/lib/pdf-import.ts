@@ -21,11 +21,11 @@ export const SCHEMAS = {
   }),
 };
 
-const COMMON = `You extract exam material from the attached PDF into structured JSON for a test-prep platform.
+const COMMON = `You extract exam material from the supplied document into structured JSON for a test-prep platform. The document is either an attached PDF or the HTML source of a test page given in the message (ignore its markup and styling; the answer key may be inside its JavaScript data).
 Rules:
 - Copy the exam's English text faithfully and completely. Do not shorten, summarise or invent passages or questions.
-- If the requested part is not in the PDF, return found=false with empty fields.
-- If the PDF contains an answer key, use it and set answersFromKey=true. Otherwise work out the correct answers yourself carefully and set answersFromKey=false.
+- If the requested part is not in the document, return found=false with empty fields.
+- If the document contains an answer key, use it and set answersFromKey=true. Otherwise work out the correct answers yourself carefully and set answersFromKey=false.
 - "explanation": 1–2 sentences in Uzbek (Latin script) saying why the answer is correct.
 - Do not include question numbers or option letters inside prompt/option texts.`;
 

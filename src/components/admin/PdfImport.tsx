@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 type Scope = "mock" | "reading" | "listening" | "writing" | "speaking" | "sat-mock" | "sat-rw" | "sat-math";
 const SCOPES: Record<CustomExam, [Scope, string, string][]> = {
   ielts: [
-    ["mock", "To'liq mock", "PDF'dagi hamma bo'limlar olinadi va bitta imtihonga yig'iladi"],
+    ["mock", "To'liq mock", "Fayldagi hamma bo'limlar olinadi va bitta imtihonga yig'iladi"],
     ["reading", "Faqat Reading", "1–3 ta passage va savollari"],
     ["listening", "Faqat Listening", "1–4 qism savollari"],
     ["writing", "Faqat Writing", "Task 1 va/yoki Task 2"],
@@ -21,6 +21,21 @@ const SCOPES: Record<CustomExam, [Scope, string, string][]> = {
   ],
 };
 const MAX_MB = 15;
+const MAX_HTML = 600_000;
+const isHtml = (f: File) => /\.html?$/i.test(f.name) || f.type === "text/html";
+/** HTML'dan AI'ga keraksiz og'ir qismlarni olib tashlaydi (uslublar, rasmlar). Skriptlar qoladi — javoblar kaliti ko'pincha o'sha yerda. */
+function slimHtml(src: string) {
+  return src
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<script[^>]*\ssrc=[^>]*>\s*<\/script>/gi, "")
+    .replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, "")
+    .replace(/\s(?:style|class)="[^"]*"/gi, "")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n")
+    .trim();
+}
 /** SAT savollari bo'laklab olinadi — har bir AI javobi qisqa va tez bo'lishi uchun */
 const CHUNKS = { rw: [[1, 9], [10, 18], [19, 27], [28, 36]], math: [[1, 11], [12, 22], [23, 33]] } as const;
 
@@ -39,20 +54,23 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
   const [error, setError] = useState<string | null>(null);
 
   async function run() {
-    if (!file) return setError("PDF faylni tanlang.");
-    if (file.size > MAX_MB * 1024 * 1024) return setError(`Fayl ${MAX_MB} MB dan katta. PDF'ni bo'limlarga ajratib, alohida yuklang.`);
+    if (!file) return setError("PDF yoki HTML faylni tanlang.");
+    if (file.size > MAX_MB * 1024 * 1024) return setError(`Fayl ${MAX_MB} MB dan katta. Uni bo'limlarga ajratib, alohida yuklang.`);
+    const html = isHtml(file) ? slimHtml(await file.text()) : null;
+    if (html !== null && html.length < 50) return setError("HTML fayl bo'sh ko'rinadi.");
+    if (html !== null && html.length > MAX_HTML) return setError("HTML fayl juda katta. Uni bo'limlarga ajratib, alohida yuklang.");
     setError(null);
     setMade(null);
     setLog([]);
     setBusy(true);
     const say = (s: string) => setLog((l) => [...l, s]);
-    const base = name.trim() || file.name.replace(/\.pdf$/i, "");
+    const base = name.trim() || file.name.replace(/\.(pdf|html?)$/i, "");
     const out: Made[] = [];
     const path = `${exam}/${crypto.randomUUID()}.pdf`;
 
     async function ask(body: Record<string, unknown>): Promise<{ found: boolean; pieces?: Piece[]; questions?: SatQForm[]; fromKey?: boolean }> {
       for (let attempt = 0; ; attempt++) {
-        const res = await aiFetch("/api/ai/import", { path, ...body });
+        const res = await aiFetch("/api/ai/import", { ...(html !== null ? { html } : { path }), ...body });
         if (res.ok) return res.json();
         const msg = ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "AI javob bermadi.";
         // AI band bo'lsa, bir marta qayta urinamiz
@@ -65,7 +83,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     }
     async function save(kind: CustomKind, title: string, form: unknown, fromKey: boolean) {
       const warn = validate(kind, title, form);
-      if (!fromKey) warn.unshift("PDF'da javoblar kaliti topilmadi — javoblarni AI o'zi yechdi. Tekshirib chiqing.");
+      if (!fromKey) warn.unshift("Faylda javoblar kaliti topilmadi — javoblarni AI o'zi yechdi. Tekshirib chiqing.");
       if (kind === "listening" && !(form as ListeningForm).script.trim()) warn.unshift("Audio yuklanmagan: testni ochib, audio faylni qo'shing.");
       const { data, error } = await supabase().from("custom_tests").insert({ exam, kind, title: title.slice(0, 140), form, published: publish && warn.length === 0 }).select("id").single();
       if (error || !data) throw new Error("Testni saqlab bo'lmadi.");
@@ -75,8 +93,10 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     }
 
     try {
-      const up = await supabase().storage.from("imports").upload(path, file, { contentType: "application/pdf" });
-      if (up.error) throw new Error("PDF yuklanmadi. Fayl PDF ekanini va hajmini tekshiring.");
+      if (html === null) {
+        const up = await supabase().storage.from("imports").upload(path, file, { contentType: "application/pdf" });
+        if (up.error) throw new Error("Fayl yuklanmadi. U PDF yoki HTML ekanini va hajmini tekshiring.");
+      }
       const want = (s: Scope) => scope === s || scope === "mock" || (scope === "sat-mock" && s.startsWith("sat-"));
 
       if (exam === "ielts") {
@@ -140,12 +160,12 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
           await save("sat-mock", base, mock, true);
         }
       }
-      if (!out.length) setError("PDF'dan mos test topilmadi. Boshqa tur tanlab ko'ring yoki fayl matni o'qiladigan ekanini tekshiring.");
+      if (!out.length) setError("Fayldan mos test topilmadi. Boshqa tur tanlab ko'ring yoki fayl matni o'qiladigan ekanini tekshiring.");
       say("Tayyor.");
     } catch (e) {
       setError(`${e instanceof Error ? e.message : "Xatolik yuz berdi."}${out.length ? " Shu paytgacha olingan qismlar saqlandi." : ""}`);
     } finally {
-      await supabase().storage.from("imports").remove([path]);
+      if (html === null) await supabase().storage.from("imports").remove([path]);
       setBusy(false);
     }
   }
@@ -156,33 +176,33 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
         <button onClick={() => onClose(Boolean(made?.length))} disabled={busy} className="btn-ghost btn-sm">
           <X className="h-4 w-4" /> Yopish
         </button>
-        <span className="text-sm font-semibold text-ink-600">PDF&apos;dan AI bilan qo&apos;shish</span>
+        <span className="text-sm font-semibold text-ink-600">PDF yoki HTML&apos;dan AI bilan qo&apos;shish</span>
       </div>
 
       <div className="card space-y-4 p-5 sm:p-6">
         <div>
-          <h2 className="text-3xl">PDF&apos;dan test qo&apos;shish</h2>
+          <h2 className="text-3xl">Fayldan test qo&apos;shish</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-600">
-            Test PDF faylini yuklang — AI undagi matn, savol va javoblarni ajratib, tahrirlanadigan testga aylantiradi. Natija avval tekshirish uchun saqlanadi; ko&apos;rib chiqib, keyin o&apos;quvchilarga oching.
+            Test faylini (PDF yoki .html) yuklang — AI undagi matn, savol va javoblarni ajratib, tahrirlanadigan testga aylantiradi. Natija avval tekshirish uchun saqlanadi; ko&apos;rib chiqib, keyin o&apos;quvchilarga oching.
           </p>
         </div>
         <label className={cn("flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-ink-200 p-4 text-sm", busy && "pointer-events-none opacity-60")}>
           <FileUp className="h-5 w-5 shrink-0 text-ink-500" />
-          <span className="min-w-0 flex-1 truncate font-semibold">{file ? `${file.name} · ${(file.size / 1048576).toFixed(1)} MB` : `PDF fayl tanlash (${MAX_MB} MB gacha)`}</span>
+          <span className="min-w-0 flex-1 truncate font-semibold">{file ? `${file.name} · ${(file.size / 1048576).toFixed(1)} MB` : `PDF yoki HTML fayl tanlash (${MAX_MB} MB gacha)`}</span>
           <input
             type="file"
-            accept="application/pdf"
+            accept="application/pdf,text/html,.html,.htm"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0] ?? null;
               setFile(f);
-              if (f && !name) setName(f.name.replace(/\.pdf$/i, "").slice(0, 100));
+              if (f && !name) setName(f.name.replace(/\.(pdf|html?)$/i, "").slice(0, 100));
               e.target.value = "";
             }}
           />
         </label>
         <div>
-          <div className="text-xs font-bold text-ink-700">PDF&apos;da nima bor?</div>
+          <div className="text-xs font-bold text-ink-700">Faylda nima bor?</div>
           <div className="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {SCOPES[exam].map(([k, label, hint]) => (
               <button key={k} type="button" disabled={busy} onClick={() => setScope(k)} className={cn("rounded-2xl border-2 p-3 text-left", scope === k ? "border-ink-900 bg-ink-100" : "border-ink-100")}>
@@ -209,8 +229,8 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
         {busy && <p className="text-xs text-ink-500">Bu bir necha daqiqa olishi mumkin. Sahifani yopmang. {log[log.length - 1]}</p>}
         {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
         <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink-500">
-          <li>PDF&apos;dagi rasm, grafik va xaritalar ko&apos;chirilmaydi: Writing Task 1 grafigi matnli tavsifga aylanadi, xarita/diagramma savollari tashlab ketiladi.</li>
-          <li>Listening audiosi PDF&apos;da bo&apos;lmaydi — uni keyin testni ochib yuklaysiz.</li>
+          <li>Fayldagi rasm, grafik va xaritalar ko&apos;chirilmaydi: Writing Task 1 grafigi matnli tavsifga aylanadi, xarita/diagramma savollari tashlab ketiladi.</li>
+          <li>Listening audiosi faylda bo&apos;lmaydi — uni keyin testni ochib yuklaysiz.</li>
           <li>Har bir qism bitta AI so&apos;rovi hisoblanadi (to&apos;liq mock — taxminan 10–12 ta) va kunlik AI limitingizdan ayriladi.</li>
         </ul>
       </div>

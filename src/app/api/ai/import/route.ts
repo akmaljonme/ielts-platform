@@ -5,13 +5,16 @@ import { errorResponse, generateJson } from "@/lib/ai";
 import { PROMPTS, SCHEMAS, toListening, toReading, toSatQuestions, toSpeaking, toWriting } from "@/lib/pdf-import";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
-// PDF'dan testning bitta bo'lagini ajratib beradi (faqat adminlar uchun).
+// PDF yoki HTML fayldan testning bitta bo'lagini ajratib beradi (faqat adminlar uchun).
 // PDF brauzerdan to'g'ridan-to'g'ri yopiq "imports" saqlash joyiga yuklanadi;
 // bu yerda admin tokeni bilan o'qiladi va AI'ga beriladi.
 export const maxDuration = 300;
 
 const Body = z.object({
-  path: z.string().regex(/^[a-z]+\/[0-9a-f-]{36}\.pdf$/),
+  /** PDF: "imports" saqlash joyidagi yo'l */
+  path: z.string().regex(/^[a-z]+\/[0-9a-f-]{36}\.pdf$/).optional(),
+  /** HTML: sahifaning manba matni (brauzerda tozalab yuboriladi) */
+  html: z.string().min(50).max(600_000).optional(),
   what: z.enum(["reading", "listening", "writing", "speaking", "sat-rw", "sat-math"]),
   /** reading: passage raqami; listening: qism raqami; sat: modul raqami */
   index: z.number().int().min(1).max(4).default(1),
@@ -30,12 +33,17 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
-  const { path, what, index, from, to } = parsed.data;
+  const { path, html, what, index, from, to } = parsed.data;
+  if (!path === !html) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
 
-  const file = await db.storage.from("imports").download(path);
-  if (file.error || !file.data) return Response.json({ error: "PDF faylni o'qib bo'lmadi. Qayta yuklab ko'ring." }, { status: 400 });
-  const media = [{ mime: "application/pdf", data: Buffer.from(await file.data.arrayBuffer()).toString("base64") }];
-  const ask = <T extends z.ZodType>(p: { system: string; user: string }, schema: T) => generateJson({ ...p, schema, effort: "low", maxTokens: 24000, media });
+  let media: { mime: string; data: string }[] | undefined;
+  if (path) {
+    const file = await db.storage.from("imports").download(path);
+    if (file.error || !file.data) return Response.json({ error: "PDF faylni o'qib bo'lmadi. Qayta yuklab ko'ring." }, { status: 400 });
+    media = [{ mime: "application/pdf", data: Buffer.from(await file.data.arrayBuffer()).toString("base64") }];
+  }
+  const ask = <T extends z.ZodType>(p: { system: string; user: string }, schema: T) =>
+    generateJson({ system: p.system, user: html ? `${p.user}\n\nHTML source of the test page:\n<document>\n${html}\n</document>` : p.user, schema, effort: "low", maxTokens: 24000, media });
 
   try {
     if (what === "reading") {
