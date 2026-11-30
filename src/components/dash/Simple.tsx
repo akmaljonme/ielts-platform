@@ -164,9 +164,9 @@ export function SimpleDash({
                 <div className="eyebrow">Maqsadingiz</div>
                 <ArrowUpRight className="h-5 w-5 transition-transform group-hover:rotate-45" />
               </div>
-              <div className="mt-4 flex items-end justify-between gap-4">
-                <div className="num text-7xl sm:text-8xl">{target}</div>
-                <div className="pb-1 text-right text-sm font-bold leading-snug">{gap ?? "Birinchi testdan so'ng hisoblanadi"}</div>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+                <div className="num text-6xl sm:text-7xl 2xl:text-8xl">{target}</div>
+                <div className="min-w-0 pb-1 text-sm font-bold leading-snug sm:text-right">{gap ?? "Birinchi testdan so'ng hisoblanadi"}</div>
               </div>
               <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-white/25">
                 <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, backgroundColor: "#ffffff" }} />
@@ -212,17 +212,17 @@ export function SimpleDash({
             <p className="max-w-sm pb-1 text-sm font-semibold leading-snug text-ink-600">{itemsHelp}</p>
           </div>
 
-          <div className={cn("mt-5 grid grid-cols-2 gap-3", items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+          <div className={cn("mt-5 grid grid-cols-2 gap-3", items.length === 3 ? "lg:grid-cols-3" : "xl:grid-cols-4")}>
             {items.map((it) => (
               <Link key={it.href} href={it.href} className={cn("group flex min-h-[230px] flex-col rounded-[28px] p-5 sm:p-6", it.block)}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="display text-2xl sm:text-3xl [overflow-wrap:anywhere]">{it.label}</div>
                   <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:rotate-45" />
                 </div>
-                <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-                  <div className="num text-6xl sm:text-7xl">{it.value ?? "—"}</div>
+                <div className="mt-auto flex items-end justify-between gap-2 pt-6">
+                  <div className="num min-w-0 text-5xl sm:text-7xl">{it.value ?? "—"}</div>
                   {it.image && (
-                    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl p-2 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-24 sm:w-24" style={{ backgroundColor: "#ffffff" }}>
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl p-1.5 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-20 sm:w-20 sm:rounded-3xl sm:p-2" style={{ backgroundColor: "#ffffff" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={it.image} alt="" loading="lazy" className="h-full w-full object-contain" />
                     </span>

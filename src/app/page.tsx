@@ -441,13 +441,13 @@ function Slide({
 
 function ExamBlock({ name, sub, href, className, rule, items }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][] }) {
   return (
-    <Link href={href} className={`group block rounded-[32px] p-8 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
-      <div className="flex items-start justify-between">
-        <div>
-          <div className="num text-[7rem] sm:text-[9rem]">{name}</div>
+    <Link href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="num text-[clamp(4rem,22vw,7rem)] sm:text-[9rem]">{name}</div>
           <div className="eyebrow mt-3">{sub}</div>
         </div>
-        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-ink-900 text-white transition-transform group-hover:rotate-45">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-white transition-transform group-hover:rotate-45 sm:h-14 sm:w-14">
           <ArrowUpRight className="h-6 w-6" />
         </span>
       </div>

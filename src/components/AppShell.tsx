@@ -2,7 +2,10 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MessageSquareText } from "lucide-react";
+import { LayoutGrid, MessageSquareText, X } from "lucide-react";
+
+/** Pastki qatordagi qisqa nomlar */
+const SHORT: Record<string, string> = { "/dashboard": "Bosh sahifa", "/sat": "Bosh sahifa", "/mocks": "Mock", "/sat/mock": "Mock", "/videos": "Video", "/tutor": "AI Ustoz" };
 import { NAV, SAT_NAV } from "./skills";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
@@ -67,6 +70,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const home = exam === "sat" ? "/sat" : "/dashboard";
   const name = profile.name.trim() || "O'quvchi";
   const onTutor = path.startsWith("/tutor");
+  const [menu, setMenu] = useState(false);
+  // Telefonning pastki qatorida turadigan asosiy bo'limlar
+  const quick = (exam === "sat" ? ["/sat", "/sat/mock", "/videos", "/tutor"] : ["/dashboard", "/mocks", "/videos", "/tutor"]).flatMap((h) => all.filter((n) => n.href === h));
 
   return (
     <div className="min-h-screen bg-ink-100">
@@ -139,17 +145,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>
 
-      {/* ---------- Pastki navigatsiya (telefon) ---------- */}
-      <nav className="fixed inset-x-2 bottom-2 z-30 flex gap-1 overflow-x-auto rounded-full bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] [scrollbar-width:none] lg:hidden">
-        {all.map((n) => {
-          const on = active(n);
+      {/* ---------- Pastki navigatsiya (telefon): 4 ta asosiy bo'lim + to'liq menyu ---------- */}
+      <nav className="fixed inset-x-2 bottom-2 z-30 flex rounded-[22px] bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+        {quick.map((n) => {
+          const on = active(n) && !menu;
           return (
-            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-10 min-w-11 flex-1 place-items-center rounded-full transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/60")}>
+            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/65")}>
               <n.icon className="h-5 w-5" />
+              <span className="max-w-full truncate px-0.5 text-[10px] font-bold leading-none">{SHORT[n.href] ?? n.label}</span>
             </Link>
           );
         })}
+        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", menu ? "bg-white text-ink-900" : "text-white/65")}>
+          {menu ? <X className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
+          <span className="text-[10px] font-bold leading-none">Menyu</span>
+        </button>
       </nav>
+
+      {/* To'liq menyu (telefon): hamma bo'limlar nomi bilan */}
+      {menu && (
+        <div className="fixed inset-0 z-20 overflow-y-auto bg-ink-900 px-4 pb-28 pt-[4.5rem] text-white lg:hidden">
+          <div className="grid grid-cols-2 gap-2">
+            {all.map((n) => (
+              <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900" : "bg-white/10")}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: n.color, color: "#ffffff" }}>
+                  <n.icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
+                </span>
+                <span className="min-w-0 leading-tight">{n.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
