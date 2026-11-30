@@ -82,15 +82,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             const on = active(n);
             return (
               <Fragment key={n.href}>
-                {n.group && n.group !== nav[i - 1]?.group && <div className="px-4 pb-1 pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
+                {n.group && n.group !== nav[i - 1]?.group && <div className="px-3 pb-1.5 pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
+                {!n.group && nav[i - 1]?.group && <div className="mx-3 my-2.5 border-t border-white/10" />}
                 <Link
                   href={n.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-                    on ? "bg-white text-ink-900" : "text-white/70 hover:bg-white/10 hover:text-white",
+                    "flex items-center gap-3 rounded-2xl p-1.5 pr-4 text-sm font-bold transition-colors",
+                    on ? "bg-white text-ink-900" : "text-white/75 hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  <n.icon className="h-[18px] w-[18px]" />
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: n.color, color: "#ffffff" }}>
+                    <n.icon className="h-[17px] w-[17px]" strokeWidth={2.4} />
+                  </span>
                   {n.label}
                 </Link>
               </Fragment>
