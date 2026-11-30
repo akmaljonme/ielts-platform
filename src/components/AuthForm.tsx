@@ -35,9 +35,24 @@ export function AuthForm() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
 
+  /** Kirgach qaytiladigan sahifa (?next=...). Faqat sayt ichidagi yo'l qabul qilinadi. */
+  const nextPath = () => {
+    const n = new URLSearchParams(window.location.search).get("next") ?? "";
+    return n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : "/dashboard";
+  };
   useEffect(() => {
-    if (user) router.replace("/dashboard");
+    if (user) router.replace(nextPath());
   }, [user, router]);
+  // Landingdan yoki yopiq sahifadan kelgan yangi odamga ro'yxatdan o'tish ko'rsatiladi
+  useEffect(() => {
+    let on = true;
+    void Promise.resolve().then(() => {
+      if (on && new URLSearchParams(window.location.search).get("new")) setMode("up");
+    });
+    return () => {
+      on = false;
+    };
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -70,7 +85,7 @@ export function AuthForm() {
     setError(null);
     const { error } = await supabase().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/dashboard` },
+      options: { redirectTo: `${window.location.origin}${nextPath()}` },
     });
     if (error) setError(uz(error.message));
   }

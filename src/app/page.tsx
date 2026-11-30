@@ -114,8 +114,8 @@ export default function Landing() {
           <HeroSlider
             className="h-full"
             slides={[
-              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-white" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/dashboard" cta="Bepul boshlash" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-ink-900" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/dashboard" cta="IELTS bo'limi" dark /> },
+              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-white" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-ink-900" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark /> },
               { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondagidek" b="modullar." bClass="text-white" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" /> },
               { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-amber-500" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
             ]}
@@ -134,14 +134,14 @@ export default function Landing() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1 lg:gap-4">
-          <Link href="/dashboard" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors hover:bg-ink-900">
+          <Link href="/login?new=1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors hover:bg-ink-900">
             <div>
               <div className="eyebrow">Academic · band 1–9</div>
               <div className="num mt-2 text-7xl xl:text-8xl">IELTS</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors hover:bg-ink-900 hover:text-white">
+          <Link href="/login?new=1&next=/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors hover:bg-ink-900 hover:text-white">
             <div>
               <div className="eyebrow">Digital · 400–1600</div>
               <div className="num mt-2 text-7xl xl:text-8xl">SAT</div>
@@ -213,7 +213,7 @@ export default function Landing() {
           <ExamBlock
             name="IELTS"
             sub="Academic · band 1–9"
-            href="/dashboard"
+            href="/login?new=1"
             className="bg-brand-500 text-white"
             rule="border-white/30"
             items={[["Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"], ["Listening", "4 bo'lim, skript va har bir javobning joyi"], ["Writing", "AI bahosi, xatolar va Band 8 namunasi"], ["Speaking", "Shadowing va Part 1–3 mock"]]}
@@ -286,7 +286,7 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <Link href="/dashboard" className="btn-secondary mt-auto w-full py-3.5 text-[15px] max-md:mt-8 md:mt-10">
+            <Link href="/login?new=1" className="btn-secondary mt-auto w-full py-3.5 text-[15px] max-md:mt-8 md:mt-10">
               Boshlash
             </Link>
           </div>
@@ -373,7 +373,7 @@ export default function Landing() {
 
       {/* Telefonda pastda doim turadigan tugma */}
       <div className="fixed inset-x-3 bottom-3 z-40 md:hidden">
-        <Link href="/dashboard" className="btn w-full bg-ink-900 py-4 text-base text-white shadow-xl">
+        <Link href="/login?new=1" className="btn w-full bg-ink-900 py-4 text-base text-white shadow-xl">
           Bepul boshlash <ArrowRight className="h-5 w-5" />
         </Link>
       </div>
