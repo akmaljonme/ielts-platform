@@ -91,10 +91,10 @@ export default function Landing() {
       <IntroFlight />
       <FlyingBanner />
       {/* ---------- Navigatsiya ---------- */}
-      <header className="sticky top-0 z-40 -mx-3 flex h-[72px] items-center justify-between bg-[var(--page)] px-3 sm:-mx-6 sm:px-6">
+      <header className="glass-panel sticky top-3 z-40 mb-4 flex h-16 items-center justify-between rounded-full pl-6 pr-2.5">
         <Logo />
         <nav className="hidden items-center gap-8 text-[15px] font-semibold md:flex">
-          <a href="#features" className="transition-colors hover:text-red-600">Imkoniyatlar</a>
+          <a href="#features" className="transition-colors hover:text-brand-600">Imkoniyatlar</a>
           <a href="#exams" className="transition-colors hover:text-red-600">Imtihonlar</a>
           <a href="#method" className="transition-colors hover:text-red-600">Metodika</a>
           <a href="#results" className="transition-colors hover:text-red-600">Natijalar</a>

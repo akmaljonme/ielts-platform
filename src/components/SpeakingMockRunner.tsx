@@ -325,7 +325,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       <div className="card p-5 sm:p-8">
         {/* Imtihonchi */}
         <div className="flex items-center gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #f5b800" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
+          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #a78bfa" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/sections/speaking.png" alt="" className="h-full w-full object-contain" />
           </span>

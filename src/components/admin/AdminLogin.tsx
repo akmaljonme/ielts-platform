@@ -40,10 +40,10 @@ export function AdminLogin() {
         <Logo href="/" />
         <ThemeToggle />
       </div>
-      <div className="rounded-[28px] bg-ink-900 p-7 text-white sm:p-9">
-        <div className="eyebrow text-amber-400">Boshqaruv</div>
+      <div className="card p-7 sm:p-9">
+        <div className="eyebrow text-brand-600">Boshqaruv</div>
         <h1 className="mt-3 text-5xl">Admin panel</h1>
-        <p className="mt-3 text-sm text-white/70">Super Admin, SAT va IELTS panellari alohida. Qaysi hisob bilan kirsangiz, o&apos;sha panel ochiladi.</p>
+        <p className="mt-3 text-sm text-ink-600">Super Admin, SAT va IELTS panellari alohida. Qaysi hisob bilan kirsangiz, o&apos;sha panel ochiladi.</p>
 
         {notAdmin && user ? (
           <div className="mt-6 space-y-4">

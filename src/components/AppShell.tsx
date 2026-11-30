@@ -35,7 +35,7 @@ function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) 
   const [pending, setPending] = useState<Exam | null>(null);
   const shown = pending && pending !== exam ? pending : exam;
   return (
-    <div className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-ink-100")}>
+    <div className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-white/60")}>
       {(["ielts", "sat"] as const).map((e) => (
         <Link
           key={e}
@@ -48,7 +48,7 @@ function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) 
           aria-current={shown === e ? "page" : undefined}
           className={cn(
             "rounded-full px-4 py-1.5 text-center uppercase tracking-wide transition-colors",
-            shown === e ? "bg-amber-500 text-ink-900" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
+            shown === e ? "bg-brand-500 text-white" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
           )}
         >
           {e}
@@ -79,26 +79,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}
-      <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[28px] bg-ink-900 p-4 text-[clamp(9px,1.66vh,14px)] text-white lg:flex">
+      <aside className="glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-[clamp(9px,1.66vh,14px)] text-ink-900 lg:flex">
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
-          <Logo href={home} invert />
+          <Logo href={home} />
           <ThemeToggle onDark />
         </div>
         <div className="shrink-0">
-          <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+          <ExamSwitch exam={exam} onSwitch={switchTo} />
         </div>
         <nav className="mt-[0.9em] flex min-h-0 flex-1 flex-col gap-[0.1em] overflow-y-auto [scrollbar-width:none]">
           {nav.map((n, i) => {
             const on = active(n);
             return (
               <Fragment key={n.href}>
-                {n.group && n.group !== nav[i - 1]?.group && <div className="px-[0.9em] pb-[0.4em] pt-[1em] text-[0.72em] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
-                {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-white/10" />}
+                {n.group && n.group !== nav[i - 1]?.group && <div className="px-[0.9em] pb-[0.4em] pt-[1em] text-[0.72em] font-semibold uppercase tracking-[0.14em] text-ink-400">{n.group}</div>}
+                {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-ink-200" />}
                 <Link
                   href={n.href}
                   className={cn(
                     "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] p-[0.35em] pr-[1em] text-[1em] font-bold transition-colors",
-                    on ? "bg-white text-ink-900" : "text-white/75 hover:bg-white/10 hover:text-white",
+                    on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
                   )}
                 >
                   <span className="grid h-[2.2em] w-[2.2em] shrink-0 place-items-center rounded-[0.8em]" style={{ backgroundColor: n.color, color: "#ffffff" }}>
@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="mt-[0.8em] flex shrink-0 flex-col gap-[0.5em]">
-          <Link href="/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900" : "bg-amber-500 text-ink-900 hover:bg-amber-400")}>
+          <Link href="/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900 shadow-md" : "bg-amber-500 text-ink-900")}>
             <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-ink-900 text-white">
               <MessageSquareText className="h-[1.25em] w-[1.25em]" />
             </span>
@@ -121,21 +121,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="block truncate text-[0.85em] font-medium opacity-70">Savolingizni so&apos;rang</span>
             </span>
           </Link>
-          <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-[0.8em] rounded-full p-[0.35em] pr-[1em] transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
+          <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-[0.8em] rounded-full p-[0.35em] pr-[1em] transition-colors hover:bg-white/60", path.startsWith("/profile") && "bg-white/70")}>
             <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-red-500 text-[1em] font-bold uppercase text-ink-900">{name[0]}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[1em] font-semibold">{name}</span>
-              <span className="block truncate text-[0.85em] text-white/50">{user === null ? "Kirish" : (user?.email ?? "Profil")}</span>
+              <span className="block truncate text-[0.85em] text-ink-500">{user === null ? "Kirish" : (user?.email ?? "Profil")}</span>
             </span>
           </Link>
         </div>
       </aside>
 
       {/* ---------- Yuqori panel (telefon) ---------- */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-ink-900 px-4 lg:hidden">
-        <Logo href={home} invert />
+      <header className="glass-panel sticky top-2 z-30 mx-2 flex h-14 items-center justify-between rounded-full px-4 lg:hidden">
+        <Logo href={home} />
         <div className="flex items-center gap-2">
-          <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+          <ExamSwitch exam={exam} onSwitch={switchTo} />
           <ThemeToggle onDark />
           <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">
             {name[0]}
@@ -146,17 +146,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>
 
       {/* ---------- Pastki navigatsiya (telefon): 4 ta asosiy bo'lim + to'liq menyu ---------- */}
-      <nav className="fixed inset-x-2 bottom-2 z-30 flex rounded-[22px] bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+      <nav className="glass-panel fixed inset-x-2 bottom-2 z-30 flex rounded-[26px] p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
         {quick.map((n) => {
           const on = active(n) && !menu;
           return (
-            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/65")}>
+            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", on ? "bg-brand-500 text-white" : "text-ink-500")}>
               <n.icon className="h-5 w-5" />
               <span className="max-w-full truncate px-0.5 text-[10px] font-bold leading-none">{SHORT[n.href] ?? n.label}</span>
             </Link>
           );
         })}
-        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", menu ? "bg-white text-ink-900" : "text-white/65")}>
+        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", menu ? "bg-brand-500 text-white" : "text-ink-500")}>
           {menu ? <X className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
           <span className="text-[10px] font-bold leading-none">Menyu</span>
         </button>
@@ -164,10 +164,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* To'liq menyu (telefon): hamma bo'limlar nomi bilan */}
       {menu && (
-        <div className="fixed inset-0 z-20 overflow-y-auto bg-ink-900 px-4 pb-28 pt-[4.5rem] text-white lg:hidden">
+        <div className="fixed inset-0 z-20 overflow-y-auto px-4 pb-28 pt-[5rem] text-ink-900 lg:hidden" style={{ background: "rgba(238,243,250,0.82)", backdropFilter: "blur(30px) saturate(170%)", WebkitBackdropFilter: "blur(30px) saturate(170%)" }}>
           <div className="grid grid-cols-2 gap-2">
             {all.map((n) => (
-              <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900" : "bg-white/10")}>
+              <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900 shadow-md" : "bg-white/55")}>
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: n.color, color: "#ffffff" }}>
                   <n.icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
                 </span>

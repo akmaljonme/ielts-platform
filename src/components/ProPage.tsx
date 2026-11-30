@@ -20,14 +20,14 @@ export function PlanCards({ plans, onPick }: { plans: ProPlan[]; onPick?: (p: Pr
             onClick={() => onPick?.(p)}
             className={cn("relative flex h-full flex-col rounded-[28px] border-2 bg-white p-6 text-left transition-colors hover:border-ink-900", p.popular ? "border-amber-500" : "border-ink-200", !onPick && "cursor-default")}
           >
-            {p.popular && <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-xs font-extrabold" style={{ backgroundColor: "#f5b800", color: "#22292b" }}>Eng ko&apos;p tanlanadi</span>}
+            {p.popular && <span className="absolute -top-3 left-6 rounded-full px-3 py-1 text-xs font-extrabold" style={{ backgroundColor: "#a78bfa", color: "#ffffff" }}>Eng ko&apos;p tanlanadi</span>}
             <div className="text-sm font-extrabold uppercase tracking-wider text-ink-500">{p.title}</div>
             <div className="num mt-2 text-4xl sm:text-5xl">{priced ? p.price : "--"}</div>
             <div className="mt-1 min-h-5 text-sm font-semibold text-ink-600">{priced ? p.note : "Narx tez orada e'lon qilinadi"}</div>
             <ul className="mt-5 flex-1 space-y-2.5">
               {p.perks.map((x) => (
                 <li key={x} className="flex gap-2.5 text-[15px] font-semibold leading-snug">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#10b981", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#17b584", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
                   {x}
                 </li>
               ))}

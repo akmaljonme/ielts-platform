@@ -41,7 +41,7 @@ const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "Sozlamalar", icon: ShieldCheck, tabs: ["plans", "ai", "roles", "audit"] },
 ];
 /** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
-const THEME = { sat: { side: "#0b1f3a", accent: "#1783e0" }, ielts: { side: "#0a3b2c", accent: "#1fa272" } } as const;
+const THEME = { sat: { side: "#172033", accent: "#7c5ce6" }, ielts: { side: "#172033", accent: "#477bfa" } } as const;
 
 interface Student {
   id: string;
@@ -158,7 +158,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
 
   return (
     <div className="min-h-screen">
-      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-2xl border border-ink-200 bg-white p-2.5 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[58px]" : "w-52")}>
+      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col glass-panel rounded-2xl p-2.5 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[58px]" : "w-52")}>
         <div className={cn("flex items-center pb-2 pt-1 [&_a]:!text-xl", collapsed ? "justify-center" : "justify-between pl-2")}>
           {!collapsed && <Logo href="/" />}
           <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-7 w-7 place-items-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200">
@@ -172,7 +172,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       {mobileNav && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileNav(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white p-4 text-ink-900">
+          <aside className="glass-panel absolute inset-y-0 left-0 flex w-72 flex-col p-4 text-ink-900">
             <div className="flex items-center justify-between pb-4">
               <Logo href="/" />
               <button onClick={() => setMobileNav(false)} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100">
@@ -556,7 +556,7 @@ function ExamAi({ exam }: { exam: Exam }) {
               <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
               <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
               <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
-              <Bar dataKey="ai" name="So'rovlar" fill="#f2bb05" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#a78bfa" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1035,7 +1035,7 @@ function ResultsAdmin({ exam }: { exam: Exam }) {
         </div>
 
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4 accent-[#253031]" />
+          <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4 accent-[#172033]" />
           Bosh sahifada ko&apos;rsatilsin
         </label>
 
