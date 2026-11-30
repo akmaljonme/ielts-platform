@@ -20,6 +20,8 @@ interface Step {
   cue?: { cue: string; points: string[] };
   maxSec: number;
   prepSec?: number;
+  /** Savoldan oldin imtihonchi aytadigan gap (qismga kirish) */
+  lead?: string;
 }
 
 const toBase64 = (blob: Blob) =>
@@ -52,6 +54,8 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
+  const [showText, setShowText] = useState(false);
+  const [notes, setNotes] = useState("");
   const rec = useRecorder();
   const voice = useRef<SpeechSynthesisVoice | undefined>(undefined);
   const step = steps[idx];
@@ -67,8 +71,10 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
     let cancelled = false;
     (async () => {
       setAsking(true);
-      const intro = step.cue ? "Now I'm going to give you a topic. You have one minute to prepare. " : "";
-      await speak(intro + step.question, { voice: voice.current, lang: "en-GB", rate: 0.95 });
+      setShowText(false);
+      if (step.lead) await speak(step.lead, { voice: voice.current, lang: "en-GB", rate: 0.95 });
+      if (cancelled) return;
+      await speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.95 });
       if (cancelled) return;
       setAsking(false);
       if (step.prepSec) {
@@ -79,7 +85,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
         }
         setPrep(null);
         if (cancelled) return;
-        await speak("Please start speaking now.", { voice: voice.current, lang: "en-GB" });
+        await speak("All right? Remember, you have one to two minutes for this, so don't worry if I stop you. I'll tell you when the time is up. Can you start speaking now, please?", { voice: voice.current, lang: "en-GB", rate: 0.95 });
       }
       if (!cancelled) await rec.start();
     })();
@@ -136,6 +142,17 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
     }
   }
 
+  // Imtihon tugadi: imtihonchi xayrlashadi va AI darhol baholashni boshlaydi
+  const finished = idx >= steps.length && idx !== -1;
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!finished || autoRan.current) return;
+    autoRan.current = true;
+    void speak("Thank you. That is the end of the speaking test.", { voice: voice.current, lang: "en-GB", rate: 0.95 });
+    if (done.some((d) => d.sec >= 1)) void Promise.resolve().then(() => assess());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+
   if (idx === -1)
     return (
       <Shell backHref={backHref}>
@@ -146,9 +163,10 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             <li>• <b>Part 1</b> — tanishuv savollari ({mock.part1.reduce((n, t) => n + t.questions.length, 0)} ta savol)</li>
             <li>• <b>Part 2</b> — cue card: 1 daqiqa tayyorgarlik, 2 daqiqagacha gapirish</li>
             <li>• <b>Part 3</b> — muhokama savollari ({mock.part3.questions.length} ta)</li>
-            <li>• Imtihonchi savolni ovoz chiqarib o&apos;qiydi, so&apos;ng yozuv avtomatik boshlanadi.</li>
-            <li>• Barcha javoblaringiz &quot;Yozuvlarim&quot; bo&apos;limida saqlanadi.</li>
-            <li>• Oxirida AI javoblaringizni tinglab, taxminiy band va maslahat beradi.</li>
+            <li>• <b>Haqiqiy imtihondagidek:</b> imtihonchi savolni faqat ovoz bilan beradi — matni ko&apos;rinmaydi (kerak bo&apos;lsa, qayta eshitishingiz yoki matnini ochishingiz mumkin).</li>
+            <li>• Savoldan so&apos;ng yozuv o&apos;zi boshlanadi. Ortga qaytib bo&apos;lmaydi, vaqt tugasa keyingi savolga o&apos;tiladi.</li>
+            <li>• Tinch xona tanlang, mikrofonni yaqin tuting. Imtihon taxminan 11–14 daqiqa.</li>
+            <li>• Tugagach, AI javoblaringizni tinglab, IELTS&apos;ning 4 mezoni bo&apos;yicha band qo&apos;yadi.</li>
           </ul>
           {rec.error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{rec.error}</div>}
           <button
@@ -208,14 +226,14 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             </div>
           ) : (
             <div className="mt-6 rounded-3xl bg-ink-100 p-5">
-              <div className="font-bold">AI javoblaringizni baholasinmi?</div>
+              <div className="font-bold">{aiBusy ? "AI javoblaringizni tinglamoqda…" : "AI bahosi"}</div>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
-                AI yozuvlarni tinglaydi, aytganlaringizni matnga aylantiradi va to&apos;rt mezon bo&apos;yicha taxminiy band qo&apos;yadi. Bu 1–2 daqiqa olishi mumkin. Hisobga kirgan bo&apos;lishingiz kerak.
+                AI yozuvlarni tinglaydi, aytganlaringizni matnga aylantiradi va IELTS&apos;ning to&apos;rt mezoni bo&apos;yicha band qo&apos;yadi. Bu 1–2 daqiqa olishi mumkin — sahifani yopmang.
               </p>
               {aiError && <div className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm font-medium text-red-700">{aiError}</div>}
               <button onClick={() => void assess()} disabled={aiBusy || done.length === 0} className="btn-primary mt-4">
                 {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                {aiBusy ? "AI tinglayapti..." : "AI baholasin"}
+                {aiBusy ? "AI tinglayapti..." : "Qayta baholash"}
               </button>
             </div>
           )}
@@ -273,7 +291,31 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             </ul>
           </div>
         ) : (
-          <p className="mt-4 font-serif text-2xl leading-snug text-ink-900">{step.question}</p>
+          <div className="mt-4 rounded-3xl bg-ink-900 p-6 text-white">
+            <div className="flex items-center gap-4">
+              <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-full bg-amber-500 text-lg font-extrabold text-ink-900", asking && "animate-pulse")}>S</span>
+              <div className="min-w-0">
+                <div className="text-sm font-extrabold">Examiner</div>
+                <div className="text-sm text-white/65">{asking ? "Savol bermoqda — tinglang" : "Javobingizni kutmoqda"}</div>
+              </div>
+            </div>
+            {showText ? (
+              <p className="mt-4 font-serif text-xl leading-snug">{step.question}</p>
+            ) : (
+              <p className="mt-4 text-sm text-white/55">Savol matni yashirilgan — haqiqiy imtihonda ham faqat eshitasiz.</p>
+            )}
+            {!asking && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button onClick={() => void speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.9 })} className="rounded-full bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/20">
+                  <Volume2 className="mr-1.5 inline h-3.5 w-3.5" /> Qayta eshitish
+                </button>
+                <button onClick={() => setShowText(!showText)} className="rounded-full bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/20">{showText ? "Matnni yashirish" : "Matnini ko'rsatish"}</button>
+              </div>
+            )}
+          </div>
+        )}
+        {step.cue && (prep !== null || rec.recording) && (
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Qoralama: kalit so'zlarni yozib oling (imtihonda qog'oz va qalam beriladi)" className="input mt-3 resize-y text-sm leading-relaxed" />
         )}
 
         <div className="mt-8 flex flex-col items-center gap-3">
@@ -285,7 +327,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
           {prep !== null && (
             <div className="text-center">
               <div className="text-5xl font-semibold tabular-nums text-amber-500">{prep}</div>
-              <div className="text-sm text-ink-500">Tayyorgarlik vaqti — qoralama qiling</div>
+              <div className="text-sm text-ink-500">Tayyorgarlik vaqti — yuqoridagi maydonga qoralama yozing</div>
               <button onClick={() => setPrep(0)} className="btn-ghost btn-sm mt-2 hidden">O&apos;tkazib yuborish</button>
             </div>
           )}

@@ -32,6 +32,8 @@ export interface RunnerConfig {
   backHref: string;
   /** Savol turi bo'yicha mashq uchun strategiya */
   strategy?: string[];
+  /** Listening mock: barcha qismlar uchun bitta umumiy audio (bo'lsa, qismlarning o'z audiosi ishlatilmaydi) */
+  commonAudioUrl?: string;
   /** Ixtiyoriy: avvaldan tanlangan rejim */
   defaultMode?: "exam" | "practice";
 }

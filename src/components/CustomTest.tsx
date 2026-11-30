@@ -186,7 +186,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
         <div>
           <div className="eyebrow text-amber-400">Umumiy band</div>
           <p className="mt-1 text-sm font-semibold text-white/75">
-            {overall !== null ? "Barcha bo'limlar o'rtachasi, 0.5 gacha yaxlitlangan. Bu taxminiy baho." : `${doneCount} / ${sections.length} bo'lim topshirildi. Qolganlarini tugatsangiz, umumiy band chiqadi.`}
+            {overall !== null ? "IELTS qoidasi bo'yicha: to'rt bo'lim (Listening, Reading, Writing, Speaking) bandlarining o'rtachasi, eng yaqin 0.5 ga yaxlitlangan. Writing va Speaking'ni AI baholagani uchun bu taxminiy natija." : `${doneCount} / ${sections.length} bo'lim topshirildi. Qolganlarini tugatsangiz, umumiy band chiqadi.`}
           </p>
         </div>
       </div>

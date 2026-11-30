@@ -127,6 +127,8 @@ export interface SpeakingForm {
 /** To'liq IELTS mock: admin qo'shgan testlardan yig'iladi (id lar) */
 export interface MockForm {
   listening: string[];
+  /** Listening uchun bitta umumiy audio (ixtiyoriy). Bo'lsa, qismlarning o'z audiosi o'rniga shu eshittiriladi. */
+  listeningAudio?: string;
   reading: string[];
   writing1: string;
   writing2: string;
@@ -276,6 +278,7 @@ export function compileMockSkill(mock: CustomRow, skill: "reading" | "listening"
     skill, kind: skill === "reading" ? "reading-mock" : "listening-mock", refId: mockPartRef(mock.id, skill),
     title: `${mock.title} — ${skill === "reading" ? "Reading" : "Listening"}`, parts, isMock: true,
     examTimeSec: skill === "reading" ? 60 * 60 : undefined, backHref: `/custom?id=${mock.id}`,
+    commonAudioUrl: skill === "listening" ? (mock.form as MockForm).listeningAudio || undefined : undefined,
   };
 }
 /** Mock qismining natijasi qaysi nom bilan saqlanadi */
@@ -333,7 +336,7 @@ export function validate(kind: CustomKind, title: string, form: unknown): string
   }
   const f = form as ReadingForm & ListeningForm;
   if (kind === "reading" && f.text.trim().length < 100) e.push("Matn (passage) juda qisqa yoki yozilmagan.");
-  if (kind === "listening" && !f.audioUrl && f.script.trim().length < 50) e.push("Audio yuklang yoki skriptni yozing (audio bo'lmasa, skriptni brauzer o'qiydi).");
+
   if (!f.groups.length) e.push("Kamida bitta savollar guruhini qo'shing.");
   let n = 0;
   f.groups.forEach((g, gi) => {

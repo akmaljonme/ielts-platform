@@ -330,6 +330,7 @@ export function TestRunner(cfg: RunnerConfig) {
                   current={current}
                   onPartChange={setCurrent}
                   onFinished={onAudioFinished}
+                  commonAudio={cfg.commonAudioUrl}
                 />
                 {mode === "practice" && !partRevealed && (
                   <button onClick={() => setShowScript((s) => !s)} className="mt-2 flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
@@ -379,7 +380,7 @@ export function TestRunner(cfg: RunnerConfig) {
             const qs = partQuestions(p);
             const done = qs.filter((q) => answers[q.id]?.trim()).length;
             const isCur = i === current;
-            const canSwitch = !(isListening && exam); // listening exam: audio bo'limni boshqaradi, lekin ko'rish mumkin
+            const canSwitch = !(isListening && exam) || Boolean(cfg.commonAudioUrl); // listening exam: audio bo'limni boshqaradi (umumiy audioda o'quvchi o'zi o'tadi)
             return (
               <div key={p.id} className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1", isCur ? "bg-ink-900/[0.06]" : "")}>
                 <button

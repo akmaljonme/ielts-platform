@@ -256,7 +256,7 @@ function Editor({
         {kind === "listening" && <ListeningFields exam={exam} f={form as ListeningForm} set={setForm} />}
         {kind === "writing" && <WritingFields exam={exam} f={form as WritingForm} set={setForm} />}
         {kind === "speaking" && <SpeakingFields f={form as SpeakingForm} set={setForm} />}
-        {kind === "mock" && <MockFields f={form as MockForm} set={setForm} />}
+        {kind === "mock" && <MockFields exam={exam} f={form as MockForm} set={setForm} />}
         {kind === "sat-mock" && <SatMockFields f={form as SatMockForm} set={setForm} />}
       </div>
 
@@ -335,7 +335,7 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
       </Field>
       <div>
         <span className="text-xs font-bold text-ink-700">Audio</span>
-        <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">Fayl yuklang. Audio bo&apos;lmasa, quyidagi skriptni brauzerning sun&apos;iy ovozi o&apos;qiydi.</span>
+        <span className="mt-0.5 block text-xs leading-relaxed text-ink-500">Shu qismning o&apos;z audiosi. Audio bo&apos;lmasa, quyidagi skriptni brauzerning sun&apos;iy ovozi o&apos;qiydi. Butun Listening uchun bitta umumiy audiongiz bo&apos;lsa, bu yerni bo&apos;sh qoldirib, uni &quot;To&apos;liq mock&quot; yaratishda yuklang.</span>
         {f.audioUrl ? (
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <audio controls src={f.audioUrl} className="h-10 max-w-full" />
@@ -552,8 +552,20 @@ function PickOne({ label, hint, options, value, onChange }: { label: string; hin
   );
 }
 
-function MockFields({ f, set }: { f: MockForm; set: (f: MockForm) => void }) {
+function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: MockForm) => void }) {
   const tests = useMyTests();
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function upload(file: File) {
+    setUploading(true);
+    setErr(null);
+    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase().storage.from("media").upload(path, file, { contentType: file.type || "audio/mpeg" });
+    setUploading(false);
+    if (error) return setErr("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
+    set({ ...f, listeningAudio: supabase().storage.from("media").getPublicUrl(path).data.publicUrl });
+  }
   if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
   const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
   return (
@@ -562,6 +574,29 @@ function MockFields({ f, set }: { f: MockForm; set: (f: MockForm) => void }) {
         To&apos;liq mock siz qo&apos;shgan testlardan yig&apos;iladi. O&apos;quvchi bo&apos;limlarni birma-bir topshiradi: Listening va Reading avtomatik tekshiriladi, Writing va Speaking&apos;ni AI baholaydi, oxirida umumiy band chiqadi.
       </p>
       <PickMany label="Listening qismlari" hint="Haqiqiy imtihonda 4 ta. Bosilgan tartibda Part 1, 2, 3, 4 bo'ladi." options={of("listening")} value={f.listening} onChange={(listening) => set({ ...f, listening })} max={4} />
+      <Field label="Listening audiosi" hint="Ikki usul bor. 1) Har bir qismning o'z audiosi — uni Listening testining o'zida yuklaysiz. 2) Butun Listening uchun bitta umumiy audio — shu yerga yuklang (masalan, Cambridge testining 30 daqiqalik to'liq yozuvi). Umumiy audio yuklansa, qismlarning o'z audiosi o'rniga shu eshittiriladi." group>
+        {f.listeningAudio ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <audio controls src={f.listeningAudio} className="h-10 max-w-full" />
+            <button type="button" onClick={() => set({ ...f, listeningAudio: "" })} className="btn-ghost btn-sm">Olib tashlash (har qism o&apos;z audiosi bilan)</button>
+          </div>
+        ) : (
+          <label className="btn-secondary btn-sm cursor-pointer">
+            {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Umumiy audio yuklash
+            <input
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void upload(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        )}
+        {err && <p className="mt-2 text-sm font-medium text-red-700">{err}</p>}
+      </Field>
       <PickMany label="Reading matnlari" hint="Haqiqiy imtihonda 3 ta, jami 60 daqiqa. Bosilgan tartibda Passage 1, 2, 3 bo'ladi." options={of("reading")} value={f.reading} onChange={(reading) => set({ ...f, reading })} max={3} />
       <PickOne label="Writing Task 1" options={of("writing")} value={f.writing1} onChange={(writing1) => set({ ...f, writing1 })} />
       <PickOne label="Writing Task 2" options={of("writing")} value={f.writing2} onChange={(writing2) => set({ ...f, writing2 })} />

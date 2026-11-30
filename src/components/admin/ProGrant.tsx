@@ -13,7 +13,7 @@ export function ProGrant({ onChanged }: { onChanged?: () => void }) {
   const [found, setFound] = useState<Found | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const plans = usePlans();
+  const plans = usePlans(true);
 
   async function find(e: React.FormEvent) {
     e.preventDefault();

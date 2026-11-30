@@ -25,8 +25,10 @@ export const ListeningPlayer = forwardRef<
     onPartChange: (i: number) => void;
     onFinished: () => void;
     onLine?: (partIdx: number, line: number) => void;
+    /** Barcha qismlar uchun bitta umumiy audio */
+    commonAudio?: string;
   }
->(function ListeningPlayer({ parts, mode, current, onPartChange, onFinished, onLine }, ref) {
+>(function ListeningPlayer({ parts, mode, current, onPartChange, onFinished, onLine, commonAudio }, ref) {
   const token = useRef(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -97,6 +99,30 @@ export const ListeningPlayer = forwardRef<
     stopAll();
     const my = token.current;
     setPlaying(true);
+    if (commonAudio) {
+      // Umumiy audio: yozuvning o'zida ko'rsatmalar va pauzalar bor — boshidan oxirigacha bir marta eshittiriladi
+      setStatus("Audio eshittirilmoqda — qismlar orasida o'zingiz o'ting");
+      const a = audioRef.current ?? new Audio();
+      audioRef.current = a;
+      a.src = commonAudio;
+      await a.play().catch(() => {});
+      await new Promise<void>((res) => {
+        a.onended = () => res();
+        a.onerror = () => res();
+        const iv = setInterval(() => {
+          if (my !== token.current) {
+            clearInterval(iv);
+            res();
+          }
+        }, 300);
+      });
+      if (my !== token.current) return;
+      setPlaying(false);
+      setExamDone(true);
+      setStatus("Audio tugadi");
+      onFinished();
+      return;
+    }
     for (let i = 0; i < parts.length; i++) {
       if (my !== token.current) return;
       onPartChange(i);
@@ -122,17 +148,17 @@ export const ListeningPlayer = forwardRef<
     setStatus("Audio tugadi");
     await speak("That is the end of the listening test. You now have two minutes to check your answers.", { lang: "en-GB", rate: 0.95 });
     onFinished();
-  }, [parts, playPart, onPartChange, onFinished, stopAll]);
+  }, [parts, playPart, onPartChange, onFinished, stopAll, commonAudio]);
 
   useImperativeHandle(ref, () => ({ startExam }), [startExam]);
 
   // Practice: bo'lim almashsa — to'xtatamiz
   useEffect(() => {
-    if (mode === "practice") {
+    if (mode === "practice" && !commonAudio) {
       stopAll();
       setLine(0);
     }
-  }, [current, mode, stopAll]);
+  }, [current, mode, stopAll, commonAudio]);
 
   const practicePlay = async (from: number) => {
     stopAll();
@@ -154,6 +180,15 @@ export const ListeningPlayer = forwardRef<
           {prep !== null ? `Savollarni o'qish vaqti: ${prep} s` : status || "Audio tayyor"}
         </div>
         {!examDone && <div className="ml-auto text-xs text-violet-600">Audio faqat bir marta eshittiriladi</div>}
+      </div>
+    );
+
+  // Mashq rejimi, umumiy audio: oddiy pleyer — istalgan joyga surish mumkin
+  if (commonAudio)
+    return (
+      <div className="rounded-xl border border-violet-200 bg-violet-50 px-3 py-2">
+        <audio controls src={commonAudio} className="w-full" />
+        <div className="mt-1 text-[11px] text-violet-700">Barcha qismlar bitta audioda. Kerakli joyga surib tinglang.</div>
       </div>
     );
 
