@@ -2,3 +2,4 @@
 -- video_sources.notes — dars konspekti (manba bilan birga himoyalangan)
 -- teacher_feedback (student, attempt_id, exam, title, band, comment, teacher, teacher_name)
 --   o'quvchi faqat o'zinikini o'qiydi; ustoz/admin can_view_student(exam, student) bo'lsa yozadi.
+-- video_thumbnails: videos.thumb — muqova rasmi (YouTube'dan yoki fayldan olingan kadr)

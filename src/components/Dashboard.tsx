@@ -83,6 +83,7 @@ export function Dashboard() {
         value: bands[k] !== null ? formatBand(bands[k]!) : null,
         hint: bands[k] !== null ? HINT[k] : EMPTY[k],
         block: BLOCK[k],
+        image: `/brand/sections/${k}.png`,
       }))}
       itemsHelp="IELTS to'rt bo'limdan iborat. Raqam — o'sha bo'limdagi oxirgi natijangiz. Blokni bossangiz, mashqlarga o'tasiz."
       tasks={

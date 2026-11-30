@@ -16,6 +16,8 @@ export interface VideoRow {
   kind: "file" | "link";
   published: boolean;
   created_at: string;
+  /** Muqova rasmi (YouTube'dan yoki fayldan olingan kadr) */
+  thumb: string | null;
 }
 
 export const SECTIONS: Record<VideoExam, VideoSection[]> = { ielts: ["reading", "listening", "writing", "speaking"], sat: ["sat-rw", "sat-math"] };
@@ -34,3 +36,9 @@ export const TOPICS: Record<VideoSection, Record<string, string>> = {
   "sat-math": pick(["algebra", "advanced-math", "data-analysis", "geometry-trig"], SAT_DOMAIN_LABELS),
 };
 export const topicLabel = (section: VideoSection, topic: string | null) => (topic ? (TOPICS[section][topic] ?? topic) : null);
+
+/** YouTube havolasidan video identifikatori va muqova rasmi */
+export function youtubeThumb(url: string): string | null {
+  const m = url.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg` : null;
+}

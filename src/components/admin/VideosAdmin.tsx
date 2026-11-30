@@ -3,10 +3,41 @@ import { useCallback, useEffect, useState } from "react";
 import { Eye, EyeOff, Loader2, Lock, PlayCircle, Trash2, Unlock, Upload } from "lucide-react";
 import { supabase } from "@/lib/account";
 import { cn } from "@/lib/utils";
-import { SECTION_LABEL, SECTIONS, TOPICS, topicLabel, type VideoExam, type VideoRow, type VideoSection } from "@/lib/videos";
+import { SECTION_LABEL, SECTIONS, TOPICS, topicLabel, youtubeThumb, type VideoExam, type VideoRow, type VideoSection } from "@/lib/videos";
 import { VideoPlayer } from "../VideoPlayer";
 
 const MAX_MB = 50;
+
+/** Video fayldan muqova uchun bitta kadr oladi (1-soniyadan). Olib bo'lmasa null. */
+function grabFrame(file: File): Promise<Blob | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    const done = (b: Blob | null) => {
+      URL.revokeObjectURL(url);
+      resolve(b);
+    };
+    const timer = setTimeout(() => done(null), 8000);
+    v.muted = true;
+    v.preload = "auto";
+    v.src = url;
+    v.onloadeddata = () => {
+      v.currentTime = Math.min(1, (v.duration || 2) / 2);
+    };
+    v.onseeked = () => {
+      clearTimeout(timer);
+      const c = document.createElement("canvas");
+      c.width = 640;
+      c.height = Math.round((640 * v.videoHeight) / Math.max(v.videoWidth, 1)) || 360;
+      c.getContext("2d")?.drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob((b) => done(b), "image/jpeg", 0.8);
+    };
+    v.onerror = () => {
+      clearTimeout(timer);
+      done(null);
+    };
+  });
+}
 
 /** Video darslarni boshqarish: admin va o'qituvchi yuklaydi, bo'lim va nomini yozadi. */
 export function VideosAdmin({ exam }: { exam: VideoExam }) {
@@ -58,10 +89,19 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
         return setMsg(`Video yuklanmadi. MP4, WebM yoki MOV, ${MAX_MB} MB gacha bo'lsin.`);
       }
     }
+    let thumb: string | null = kind === "link" ? youtubeThumb(url) : null;
+    if (kind === "file" && file) {
+      const frame = await grabFrame(file);
+      if (frame) {
+        const tp = `${exam}/thumb-${crypto.randomUUID()}.jpg`;
+        const up = await supabase().storage.from("materials").upload(tp, frame, { contentType: "image/jpeg" });
+        if (!up.error) thumb = supabase().storage.from("materials").getPublicUrl(tp).data.publicUrl;
+      }
+    }
     const position = (rows ?? []).filter((r) => r.section === section).reduce((m, r) => Math.max(m, r.position), 0) + 1;
     const { data, error } = await supabase()
       .from("videos")
-      .insert({ exam, section, topic: topic || null, title: title.trim(), description: description.trim() || null, position, is_free: free, kind })
+      .insert({ exam, section, topic: topic || null, title: title.trim(), description: description.trim() || null, position, is_free: free, kind, thumb })
       .select("id")
       .single();
     const failed = error || !data || (await supabase().from("video_sources").insert({ video_id: data.id, url: path ? null : url.trim(), path, notes: notes.trim() || null })).error;

@@ -46,34 +46,36 @@ export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () =
   }, [video.id, user]);
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 p-3 sm:p-6" onClick={onClose}>
-      <div className="mx-auto w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-3 flex items-center justify-between gap-4 text-white">
-          <h3 className="plain-heading min-w-0 truncate text-lg">{video.title}</h3>
-          <button onClick={onClose} aria-label="Yopish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-2 sm:p-5 lg:items-center" onClick={onClose}>
+      <div className="w-full max-w-7xl overflow-hidden rounded-3xl bg-white" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between gap-4 border-b-2 border-ink-100 py-2.5 pl-5 pr-2.5">
+          <h3 className="plain-heading min-w-0 truncate text-base font-extrabold sm:text-lg">{video.title}</h3>
+          <button onClick={onClose} aria-label="Yopish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-100 hover:bg-ink-200">
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid gap-3 lg:grid-cols-5">
-          <div className="grid aspect-video place-items-center self-start overflow-hidden rounded-3xl bg-black lg:col-span-3">
-            {src === undefined ? (
-              <Loader2 className="h-7 w-7 animate-spin text-white/70" />
-            ) : src === null ? (
-              <div className="max-w-sm p-6 text-center text-white">
-                <Lock className="mx-auto h-8 w-8 text-amber-400" />
-                <div className="mt-3 text-lg font-extrabold">Bu dars Premium uchun</div>
-                <p className="mt-2 text-sm text-white/70">
-                  {user ? "Premium obuna yoqilgach, bu video ochiladi. Yoqish uchun ustozingizga yoki administratorga murojaat qiling." : "Avval hisobingizga kiring. Premium obunangiz bo'lsa, video ochiladi."}
-                </p>
-                {!user && <Link href="/login" className="btn-primary mt-4">Kirish</Link>}
-              </div>
-            ) : src.file ? (
-              <video src={src.url} controls autoPlay controlsList="nodownload" className="h-full w-full" />
-            ) : (
-              <iframe src={src.url} title={video.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full" />
-            )}
+        <div className="grid lg:h-[min(80vh,680px)] lg:grid-cols-[minmax(0,1.65fr)_minmax(340px,1fr)]">
+          <div className="grid place-items-center bg-black">
+            <div className="grid aspect-video w-full place-items-center">
+              {src === undefined ? (
+                <Loader2 className="h-7 w-7 animate-spin" style={{ color: "#ffffff" }} />
+              ) : src === null ? (
+                <div className="max-w-sm p-6 text-center" style={{ color: "#ffffff" }}>
+                  <Lock className="mx-auto h-8 w-8 text-amber-400" />
+                  <div className="mt-3 text-lg font-extrabold">Bu dars Premium uchun</div>
+                  <p className="mt-2 text-sm opacity-70">
+                    {user ? "Premium obuna yoqilgach, bu video ochiladi. Yoqish uchun ustozingizga yoki administratorga murojaat qiling." : "Avval hisobingizga kiring. Premium obunangiz bo'lsa, video ochiladi."}
+                  </p>
+                  {!user && <Link href="/login" className="btn-primary mt-4">Kirish</Link>}
+                </div>
+              ) : src.file ? (
+                <video src={src.url} controls autoPlay controlsList="nodownload" className="h-full w-full" />
+              ) : (
+                <iframe src={src.url} title={video.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full" />
+              )}
+            </div>
           </div>
-          {src && <VideoTeacher video={video} teacherNotes={src.notes} signedIn={Boolean(user)} />}
+          {src ? <VideoTeacher video={video} teacherNotes={src.notes} signedIn={Boolean(user)} /> : <div className="hidden lg:block" />}
         </div>
       </div>
     </div>
@@ -137,7 +139,7 @@ function VideoTeacher({ video, teacherNotes, signedIn }: { video: VideoRow; teac
   );
 
   return (
-    <div className="flex max-h-[80vh] min-h-[420px] flex-col overflow-hidden rounded-3xl bg-white lg:col-span-2">
+    <div className="flex h-[70vh] min-h-0 flex-col overflow-hidden border-ink-100 lg:h-full lg:border-l-2">
       <div className="flex shrink-0 gap-1 border-b-2 border-ink-100 p-2">
         {TABS.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={cn("flex-1 rounded-full px-2 py-2 text-xs font-extrabold sm:text-sm", tab === k ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100")}>

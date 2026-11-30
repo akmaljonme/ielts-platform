@@ -19,6 +19,8 @@ export interface SimpleItem {
   hint: string;
   /** Blok rangi: fon va matn klasslari, masalan "bg-brand-500 text-white" */
   block: string;
+  /** Bo'lim rasmi (ixtiyoriy) */
+  image?: string;
 }
 
 /**
@@ -217,7 +219,15 @@ export function SimpleDash({
                   <div className="display text-2xl sm:text-3xl [overflow-wrap:anywhere]">{it.label}</div>
                   <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform group-hover:rotate-45" />
                 </div>
-                <div className="num mt-auto pt-6 text-6xl sm:text-7xl">{it.value ?? "—"}</div>
+                <div className="mt-auto flex items-end justify-between gap-3 pt-6">
+                  <div className="num text-6xl sm:text-7xl">{it.value ?? "—"}</div>
+                  {it.image && (
+                    <span className="grid h-20 w-20 shrink-0 place-items-center rounded-3xl p-2 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-24 sm:w-24" style={{ backgroundColor: "#ffffff" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={it.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+                    </span>
+                  )}
+                </div>
                 <div className="mt-3 text-xs font-semibold leading-snug opacity-80 sm:text-[13px]">{it.hint}</div>
               </Link>
             ))}

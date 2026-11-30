@@ -108,9 +108,15 @@ export function VideoLessons() {
             return (
               <li key={v.id}>
                 <button onClick={() => setPlay(v)} className="card group flex h-full w-full flex-col p-0 text-left">
-                  <div className={cn("relative grid aspect-video place-items-center rounded-t-[20px]", TILE[v.section], !can && "opacity-60")}>
-                    <span className="num absolute left-4 top-3 text-3xl opacity-50">{String(i + 1).padStart(2, "0")}</span>
-                    {can ? <PlayCircle className="h-12 w-12 transition-transform group-hover:scale-110" /> : <Lock className="h-9 w-9" />}
+                  <div className={cn("relative grid aspect-video place-items-center overflow-hidden rounded-t-[20px]", TILE[v.section])}>
+                    {v.thumb && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={v.thumb} alt="" loading="lazy" className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105", !can && "blur-[2px] brightness-50")} />
+                    )}
+                    <span className="num absolute left-3 top-2.5 rounded-lg bg-black/55 px-2 py-0.5 text-sm" style={{ color: "#ffffff" }}>{String(i + 1).padStart(2, "0")}</span>
+                    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-black/55 transition-transform group-hover:scale-110" style={{ color: "#ffffff" }}>
+                      {can ? <PlayCircle className="h-8 w-8" /> : <Lock className="h-6 w-6" />}
+                    </span>
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <div className="flex flex-wrap gap-1.5">
