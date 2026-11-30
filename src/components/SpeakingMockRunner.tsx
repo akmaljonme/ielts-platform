@@ -54,7 +54,10 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
-  const [showText, setShowText] = useState(false);
+  const [showText, setShowText] = useState(true);
+  /** Qat'iy rejim: savol matni ko'rsatilmaydi (haqiqiy imtihondagidek) */
+  const [strict, setStrict] = useState(false);
+  const skipPrep = useRef(false);
   const [notes, setNotes] = useState("");
   const rec = useRecorder();
   const voice = useRef<SpeechSynthesisVoice | undefined>(undefined);
@@ -71,7 +74,8 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
     let cancelled = false;
     (async () => {
       setAsking(true);
-      setShowText(false);
+      setShowText(!strict);
+      skipPrep.current = false;
       if (step.lead) await speak(step.lead, { voice: voice.current, lang: "en-GB", rate: 0.95 });
       if (cancelled) return;
       await speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.95 });
@@ -80,6 +84,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       if (step.prepSec) {
         for (let s = step.prepSec; s > 0; s--) {
           if (cancelled) return;
+          if (skipPrep.current) break;
           setPrep(s);
           await new Promise((r) => setTimeout(r, 1000));
         }
@@ -163,11 +168,18 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             <li>• <b>Part 1</b> — tanishuv savollari ({mock.part1.reduce((n, t) => n + t.questions.length, 0)} ta savol)</li>
             <li>• <b>Part 2</b> — cue card: 1 daqiqa tayyorgarlik, 2 daqiqagacha gapirish</li>
             <li>• <b>Part 3</b> — muhokama savollari ({mock.part3.questions.length} ta)</li>
-            <li>• <b>Haqiqiy imtihondagidek:</b> imtihonchi savolni faqat ovoz bilan beradi — matni ko&apos;rinmaydi (kerak bo&apos;lsa, qayta eshitishingiz yoki matnini ochishingiz mumkin).</li>
-            <li>• Savoldan so&apos;ng yozuv o&apos;zi boshlanadi. Ortga qaytib bo&apos;lmaydi, vaqt tugasa keyingi savolga o&apos;tiladi.</li>
+            <li>• Imtihonchi savolni ovoz chiqarib beradi, so&apos;ng yozuv o&apos;zi boshlanadi. Savolni qayta eshitishingiz mumkin.</li>
+            <li>• Javobingiz tugagach &quot;keyingi savol&quot;ni bosasiz; vaqt tugasa o&apos;zi o&apos;tadi.</li>
             <li>• Tinch xona tanlang, mikrofonni yaqin tuting. Imtihon taxminan 11–14 daqiqa.</li>
             <li>• Tugagach, AI javoblaringizni tinglab, IELTS&apos;ning 4 mezoni bo&apos;yicha band qo&apos;yadi.</li>
           </ul>
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl bg-ink-100 p-4 text-sm">
+            <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} className="mt-0.5 h-4 w-4" />
+            <span>
+              <b>Qat&apos;iy imtihon rejimi</b>
+              <span className="block text-ink-600">Savol matni ko&apos;rsatilmaydi — haqiqiy imtihondagidek faqat eshitasiz. Belgilamasangiz, savol ekranda ham yozilib turadi.</span>
+            </span>
+          </label>
           {rec.error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{rec.error}</div>}
           <button
             onClick={() => {
@@ -268,98 +280,120 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       </Shell>
     );
 
+  const part = step.part;
+  const left = Math.max(step.maxSec - rec.seconds, 0);
+  const TIP = { 1: "Qisqa va tabiiy javob bering: 2–3 gap yetarli.", 2: "1–2 daqiqa to'xtamay gapiring. Kartadagi bandlarni ketma-ket yoriting.", 3: "Fikringizni ayting, sababini tushuntiring va bitta misol keltiring." } as const;
+
   return (
-    <Shell backHref={backHref}>
-      <div className="mb-4 flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-ink-200">
-          <div className="h-full bg-teal-500 transition-all" style={{ width: `${(idx / steps.length) * 100}%` }} />
-        </div>
-        <span className="text-xs font-semibold text-ink-500">
-          {idx + 1}/{steps.length}
-        </span>
+    <Shell backHref={backHref} wide>
+      {/* Qismlar va jarayon */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {([1, 2, 3] as const).map((n) => (
+          <span key={n} className={cn("flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-extrabold", n === part ? "bg-ink-900 text-white" : n < part ? "bg-emerald-500/15 text-emerald-700" : "bg-white text-ink-500")}>
+            {n < part && <CheckCircle2 className="h-4 w-4" />} Part {n}
+          </span>
+        ))}
+        <span className="ml-auto text-sm font-bold text-ink-500">Savol {idx + 1} / {steps.length}</span>
       </div>
-      <div className="card p-6 sm:p-8">
-        <div className="chip bg-teal-50 text-teal-700">{step.label}</div>
+      <div className="mb-4 h-2 overflow-hidden rounded-full bg-ink-200">
+        <div className="h-full rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `${((idx + (rec.recording ? 0.5 : 0)) / steps.length) * 100}%` }} />
+      </div>
+
+      <div className="card p-5 sm:p-8">
+        {/* Imtihonchi */}
+        <div className="flex items-center gap-4">
+          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #f5b800" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/sections/speaking.png" alt="" className="h-full w-full object-contain" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-bold uppercase tracking-wider text-ink-500">{step.label.split(" · ").slice(0, 2).join(" · ")}</div>
+            <div className="text-lg font-extrabold">{asking ? "Imtihonchi savol bermoqda" : prep !== null ? "Tayyorlanish vaqti" : rec.recording ? "Sizning navbatingiz — gapiring" : "Tayyorlanmoqda…"}</div>
+          </div>
+          {asking && (
+            <span className="flex h-8 items-end gap-1" aria-hidden>
+              {[0, 1, 2, 3].map((k) => (
+                <span key={k} className="w-1.5 animate-pulse rounded-full bg-amber-500" style={{ height: `${[60, 100, 75, 45][k]}%`, animationDelay: `${k * 140}ms` }} />
+              ))}
+            </span>
+          )}
+        </div>
+
+        {/* Savol */}
         {step.cue ? (
-          <div className="mt-4 rounded-3xl border border-amber-500/40 bg-amber-400/20 p-6">
-            <div className="font-serif text-lg font-semibold">{step.cue.cue}</div>
-            <div className="mt-2 text-sm text-ink-600">You should say:</div>
-            <ul className="mt-1 list-disc space-y-1 pl-5 font-serif">
+          <div className="mt-5 rounded-3xl border-2 border-amber-500/50 bg-amber-500/15 p-5 sm:p-6">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-ink-600">Cue card</div>
+            <div className="mt-1 font-serif text-xl font-semibold leading-snug sm:text-2xl">{step.cue.cue}</div>
+            <div className="mt-3 text-sm font-bold text-ink-600">You should say:</div>
+            <ul className="mt-1 list-disc space-y-1 pl-5 font-serif text-[17px]">
               {step.cue.points.map((p) => (
                 <li key={p}>{p}</li>
               ))}
             </ul>
           </div>
+        ) : showText ? (
+          <p className="mt-5 rounded-3xl bg-ink-100 p-5 font-serif text-2xl leading-snug sm:p-6 sm:text-3xl">{step.question}</p>
         ) : (
-          <div className="mt-4 rounded-3xl bg-ink-900 p-6 text-white">
-            <div className="flex items-center gap-4">
-              <span className={cn("grid h-14 w-14 shrink-0 place-items-center rounded-full bg-amber-500 text-lg font-extrabold text-ink-900", asking && "animate-pulse")}>S</span>
-              <div className="min-w-0">
-                <div className="text-sm font-extrabold">Examiner</div>
-                <div className="text-sm text-white/65">{asking ? "Savol bermoqda — tinglang" : "Javobingizni kutmoqda"}</div>
-              </div>
-            </div>
-            {showText ? (
-              <p className="mt-4 font-serif text-xl leading-snug">{step.question}</p>
-            ) : (
-              <p className="mt-4 text-sm text-white/55">Savol matni yashirilgan — haqiqiy imtihonda ham faqat eshitasiz.</p>
-            )}
-            {!asking && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button onClick={() => void speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.9 })} className="rounded-full bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/20">
-                  <Volume2 className="mr-1.5 inline h-3.5 w-3.5" /> Qayta eshitish
-                </button>
-                <button onClick={() => setShowText(!showText)} className="rounded-full bg-white/10 px-4 py-2 text-xs font-bold hover:bg-white/20">{showText ? "Matnni yashirish" : "Matnini ko'rsatish"}</button>
-              </div>
-            )}
+          <div className="mt-5 rounded-3xl bg-ink-100 p-5 text-center sm:p-6">
+            <div className="text-[15px] font-semibold text-ink-600">Savolni tinglang. Eshitmay qolsangiz, qayta eshiting yoki matnini oching.</div>
           </div>
         )}
-        {step.cue && (prep !== null || rec.recording) && (
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} placeholder="Qoralama: kalit so'zlarni yozib oling (imtihonda qog'oz va qalam beriladi)" className="input mt-3 resize-y text-sm leading-relaxed" />
+        {!step.cue && !asking && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => void speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.9 })} className="btn-secondary btn-sm"><Volume2 className="h-3.5 w-3.5" /> Savolni qayta eshitish</button>
+            <button onClick={() => setShowText(!showText)} className="btn-ghost btn-sm">{showText ? "Matnni yashirish" : "Matnini ko'rsatish"}</button>
+          </div>
         )}
 
-        <div className="mt-8 flex flex-col items-center gap-3">
-          {asking && (
-            <div className="flex items-center gap-2 text-sm text-ink-500">
-              <Volume2 className="h-4 w-4 animate-pulse" /> Imtihonchi savol bermoqda...
-            </div>
-          )}
+        {/* Part 2: qoralama */}
+        {step.cue && (prep !== null || rec.recording) && (
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Qoralama: kalit so'zlarni yozib oling" className="input mt-3 resize-y text-sm leading-relaxed" />
+        )}
+
+        {/* Harakat zonasi */}
+        <div className="mt-6 flex flex-col items-center gap-4 rounded-3xl bg-ink-100 p-6 text-center">
+          {asking && <div className="flex items-center gap-2 text-[15px] font-bold text-ink-600"><Volume2 className="h-5 w-5 animate-pulse" /> Tinglang… savol tugagach, yozuv o&apos;zi boshlanadi</div>}
           {prep !== null && (
-            <div className="text-center">
-              <div className="text-5xl font-semibold tabular-nums text-amber-500">{prep}</div>
-              <div className="text-sm text-ink-500">Tayyorgarlik vaqti — yuqoridagi maydonga qoralama yozing</div>
-              <button onClick={() => setPrep(0)} className="btn-ghost btn-sm mt-2 hidden">O&apos;tkazib yuborish</button>
-            </div>
+            <>
+              <div className="num text-6xl text-amber-600">{fmtTime(prep)}</div>
+              <div className="text-sm font-semibold text-ink-600">O&apos;ylab oling va qoralama yozing. Tayyor bo&apos;lsangiz, kutmasdan boshlashingiz mumkin.</div>
+              <button onClick={() => (skipPrep.current = true)} className="btn-primary">Tayyorman — gapirishni boshlash <ArrowRight className="h-4 w-4" /></button>
+            </>
           )}
           {rec.recording && (
             <>
-              <div className="rec-pulse grid h-20 w-20 place-items-center rounded-full bg-red-500 text-white">
-                <Mic className="h-8 w-8" />
+              <div className="rec-pulse grid h-24 w-24 place-items-center rounded-full bg-red-500 text-white">
+                <Mic className="h-10 w-10" />
               </div>
-              <div className={cn("font-mono text-lg font-semibold tabular-nums", step.maxSec - rec.seconds <= 10 ? "text-red-600" : "text-ink-800")}>
-                {fmtTime(rec.seconds)} / {fmtTime(step.maxSec)}
+              <div className="w-full max-w-sm">
+                <div className={cn("num text-3xl", left <= 10 ? "text-red-600" : "text-ink-900")}>{fmtTime(left)}</div>
+                <div className="text-xs font-bold text-ink-500">vaqt qoldi · yozib olinmoqda</div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-200">
+                  <div className={cn("h-full rounded-full transition-all", left <= 10 ? "bg-red-500" : "bg-emerald-500")} style={{ width: `${(rec.seconds / step.maxSec) * 100}%` }} />
+                </div>
               </div>
-              <button onClick={next} className="btn-primary">
-                {idx === steps.length - 1 ? <Square className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
-                {idx === steps.length - 1 ? "Yakunlash" : "Javob tugadi — keyingi savol"}
+              <button onClick={next} className="btn-primary px-7 py-3 text-base">
+                {idx === steps.length - 1 ? "Imtihonni yakunlash" : "Javobim tugadi — keyingi savol"} {idx === steps.length - 1 ? <Square className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
               </button>
             </>
           )}
+          {!asking && prep === null && !rec.recording && !rec.error && <Loader2 className="h-6 w-6 animate-spin text-ink-500" />}
           {rec.error && (
-            <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-xl bg-red-500/15 p-3 text-sm font-medium text-red-700">
               {rec.error}
               <button onClick={() => rec.start()} className="ml-2 underline">Qayta urinish</button>
             </div>
           )}
         </div>
+        <p className="mt-4 text-center text-sm font-semibold text-ink-500">💡 {TIP[part]}</p>
       </div>
     </Shell>
   );
 }
 
-function Shell({ children, backHref = "/speaking" }: { children: React.ReactNode; backHref?: string }) {
+function Shell({ children, backHref = "/speaking", wide }: { children: React.ReactNode; backHref?: string; wide?: boolean }) {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
+    <div className={cn("mx-auto px-4 py-6 sm:py-8", wide ? "max-w-3xl" : "max-w-2xl")}>
       <div className="mb-4 flex items-center justify-between">
         <Link href={backHref} className="btn-ghost btn-sm -ml-2">
           <ArrowLeft className="h-4 w-4" /> Orqaga
