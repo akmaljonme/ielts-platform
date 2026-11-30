@@ -71,28 +71,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-ink-100">
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
-      <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[28px] bg-ink-900 p-4 text-white lg:flex">
-        <div className="flex items-center justify-between pb-5 pl-2 pt-1">
+      {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
+          kichrayadi va surilmasdan to'liq sig'adi. */}
+      <aside className="fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[28px] bg-ink-900 p-4 text-[clamp(9px,1.66vh,14px)] text-white lg:flex">
+        <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} invert />
           <ThemeToggle onDark />
         </div>
-        <ExamSwitch exam={exam} onSwitch={switchTo} dark />
-        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
+        <div className="shrink-0">
+          <ExamSwitch exam={exam} onSwitch={switchTo} dark />
+        </div>
+        <nav className="mt-[0.9em] flex min-h-0 flex-1 flex-col gap-[0.1em] overflow-y-auto [scrollbar-width:none]">
           {nav.map((n, i) => {
             const on = active(n);
             return (
               <Fragment key={n.href}>
-                {n.group && n.group !== nav[i - 1]?.group && <div className="px-3 pb-1.5 pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
-                {!n.group && nav[i - 1]?.group && <div className="mx-3 my-2.5 border-t border-white/10" />}
+                {n.group && n.group !== nav[i - 1]?.group && <div className="px-[0.9em] pb-[0.4em] pt-[1em] text-[0.72em] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
+                {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-white/10" />}
                 <Link
                   href={n.href}
                   className={cn(
-                    "flex items-center gap-3 rounded-2xl p-1.5 pr-4 text-sm font-bold transition-colors",
+                    "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] p-[0.35em] pr-[1em] text-[1em] font-bold transition-colors",
                     on ? "bg-white text-ink-900" : "text-white/75 hover:bg-white/10 hover:text-white",
                   )}
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: n.color, color: "#ffffff" }}>
-                    <n.icon className="h-[17px] w-[17px]" strokeWidth={2.4} />
+                  <span className="grid h-[2.2em] w-[2.2em] shrink-0 place-items-center rounded-[0.8em]" style={{ backgroundColor: n.color, color: "#ffffff" }}>
+                    <n.icon className="h-[1.2em] w-[1.2em]" strokeWidth={2.4} />
                   </span>
                   {n.label}
                 </Link>
@@ -101,21 +105,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="mt-3 shrink-0 space-y-2">
-          <Link href="/tutor" className={cn("flex items-center gap-3 rounded-[20px] p-3 transition-colors", onTutor ? "bg-white text-ink-900" : "bg-amber-500 text-ink-900 hover:bg-amber-400")}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
-              <MessageSquareText className="h-[18px] w-[18px]" />
+        <div className="mt-[0.8em] flex shrink-0 flex-col gap-[0.5em]">
+          <Link href="/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900" : "bg-amber-500 text-ink-900 hover:bg-amber-400")}>
+            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-ink-900 text-white">
+              <MessageSquareText className="h-[1.25em] w-[1.25em]" />
             </span>
             <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-bold">AI Ustoz</span>
-              <span className="block truncate text-xs font-medium opacity-70">Savolingizni so&apos;rang</span>
+              <span className="block text-[1em] font-bold">AI Ustoz</span>
+              <span className="block truncate text-[0.85em] font-medium opacity-70">Savolingizni so&apos;rang</span>
             </span>
           </Link>
-          <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-3 rounded-full p-1.5 pr-4 transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">{name[0]}</span>
+          <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-[0.8em] rounded-full p-[0.35em] pr-[1em] transition-colors hover:bg-white/10", path.startsWith("/profile") && "bg-white/10")}>
+            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-red-500 text-[1em] font-bold uppercase text-ink-900">{name[0]}</span>
             <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-semibold">{name}</span>
-              <span className="block truncate text-xs text-white/50">{user === null ? "Kirish — natijalarni saqlash" : (user?.email ?? "Profil")}</span>
+              <span className="block truncate text-[1em] font-semibold">{name}</span>
+              <span className="block truncate text-[0.85em] text-white/50">{user === null ? "Kirish" : (user?.email ?? "Profil")}</span>
             </span>
           </Link>
         </div>
