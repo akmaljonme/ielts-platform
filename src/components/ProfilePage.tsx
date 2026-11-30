@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, Trash2 } from "lucide-react";
 import { clearRemote, signOut, supabase, useUser } from "@/lib/account";
 import Link from "next/link";
+import { useProStatus } from "@/lib/pro";
 import { PasswordInput } from "./PasswordInput";
 import { clearAll, useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
@@ -16,6 +17,7 @@ export function ProfilePage() {
   const [confirm, setConfirm] = useState(false);
   const [cleared, setCleared] = useState(false);
   const user = useUser();
+  const pro = useProStatus();
   const [pw, setPw] = useState("");
   const [pwMsg, setPwMsg] = useState<string | null>(null);
 
@@ -30,6 +32,10 @@ export function ProfilePage() {
             <div className="mt-3 flex flex-wrap items-end gap-4">
               <div className="min-w-0 flex-1">
                 <div className="truncate text-lg font-semibold">{user.email}</div>
+                <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="rounded-full bg-white/10 px-3 py-1 font-bold">ID: {pro.no ?? "…"}</span>
+                  {pro.pro ? <span className="rounded-full bg-amber-500 px-3 py-1 font-bold text-ink-900">Pro</span> : <Link href="/pro" className="font-bold text-amber-400 underline underline-offset-4">Pro olish</Link>}
+                </div>
                 <p className="mt-1 text-sm text-white/60">Natijalaringiz hisobingizda saqlanadi va boshqa qurilmada ham ko&apos;rinadi.</p>
                 <form
                   className="mt-4 flex flex-wrap gap-2"

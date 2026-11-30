@@ -292,19 +292,19 @@ export default function Landing() {
           </div>
           <div className="flex flex-col rounded-[32px] bg-red-500 p-8 sm:p-10">
             <div className="flex items-center justify-between">
-              <div className="eyebrow">Premium</div>
+              <div className="eyebrow">Pro</div>
               <span className="chip bg-ink-900 py-1 uppercase text-white">Tavsiya</span>
             </div>
-            <div className="num mt-3 text-7xl sm:text-8xl">Tez orada</div>
+            <div className="display mt-3 text-5xl sm:text-6xl">Hammasi ochiq</div>
             <ul className="mt-8 space-y-3 text-[15px] font-semibold">
-              {["Barcha mock testlar, passage va modullar", "Cheksiz AI ustoz va izohlar", "Writing tekshiruvi va Band 8 namunasi", "Video tushuntirishlar", "Speaking mock va shadowing to'liq"].map((x) => (
+              {["Barcha video darslar — boshidan oxirigacha", "Video yonida AI ustoz: konspekt va savol-javob", "Har darsdan keyin mini-test", "Yangi Pro darslar avtomatik ochiladi"].map((x) => (
                 <li key={x} className="flex gap-3">
                   <Check className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={3} /> {x}
                 </li>
               ))}
             </ul>
-            <Link href="/dashboard" className="btn mt-10 w-full bg-ink-900 py-3.5 text-[15px] text-white hover:bg-white hover:text-ink-900">
-              Sinab ko&apos;rish
+            <Link href="/pro" className="btn mt-10 w-full bg-ink-900 py-3.5 text-[15px] text-white hover:bg-white hover:text-ink-900">
+              Pro olish
             </Link>
           </div>
         </div>

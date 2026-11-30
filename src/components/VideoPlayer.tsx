@@ -62,11 +62,9 @@ export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () =
               ) : src === null ? (
                 <div className="max-w-sm p-6 text-center" style={{ color: "#ffffff" }}>
                   <Lock className="mx-auto h-8 w-8 text-amber-400" />
-                  <div className="mt-3 text-lg font-extrabold">Bu dars Premium uchun</div>
-                  <p className="mt-2 text-sm opacity-70">
-                    {user ? "Premium obuna yoqilgach, bu video ochiladi. Yoqish uchun ustozingizga yoki administratorga murojaat qiling." : "Avval hisobingizga kiring. Premium obunangiz bo'lsa, video ochiladi."}
-                  </p>
-                  {!user && <Link href="/login" className="btn-primary mt-4">Kirish</Link>}
+                  <div className="mt-3 text-lg font-extrabold">Bu dars Pro obunada</div>
+                  <p className="mt-2 text-sm opacity-70">Pro yoqilgach, barcha video darslar ochiladi. Yoqish uchun Telegram orqali adminga yoziladi — bir daqiqalik ish.</p>
+                  <Link href="/pro" className="btn-primary mt-4">Pro olish</Link>
                 </div>
               ) : src.file ? (
                 <video src={src.url} controls autoPlay controlsList="nodownload" className="h-full w-full" />

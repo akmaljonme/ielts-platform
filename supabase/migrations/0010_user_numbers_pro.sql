@@ -1,0 +1,4 @@
+-- Haqiqiy DDL MCP orqali qo'llangan: user_numbers_and_pro_lookup
+-- user_numbers (user_id, no) — har bir foydalanuvchining qisqa ID raqami (100001 dan); o'zi o'qiydi, o'zgartira olmaydi
+-- my_user_no() — o'z raqami; admin_find_user(p_no) — admin ID bo'yicha topadi
+-- admin_students() endi `no` ustunini ham qaytaradi

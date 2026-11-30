@@ -1,4 +1,4 @@
-import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer, TrendingUp, PlayCircle } from "lucide-react";
+import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, Sigma, Timer, TrendingUp, PlayCircle, Crown } from "lucide-react";
 
 export const SKILLS = {
   reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-white", bg: "bg-brand-500", ring: "ring-sky-200", href: "/reading" },
@@ -18,6 +18,7 @@ export const NAV: { href: string; label: string; icon: typeof BookOpen; color: s
   { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#ec4899" },
   { href: "/vocab", label: "Lug'at", icon: Library, color: "#14b8a6" },
   { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#0ea5e9" },
+  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#f59e0b" },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#f5b800" },
 ];
 
@@ -29,6 +30,7 @@ export const SAT_NAV: typeof NAV = [
   { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#ec4899" },
   { href: "/vocab", label: "Lug'at", icon: Library, color: "#14b8a6" },
   { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#0ea5e9" },
+  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#f59e0b" },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#f5b800" },
 ];
 

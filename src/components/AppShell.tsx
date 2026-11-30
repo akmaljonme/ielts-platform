@@ -12,7 +12,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export type Exam = "ielts" | "sat";
 
-const SHARED = ["/videos", "/vocab", "/tutor", "/progress", "/profile"];
+const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/profile"];
 
 /** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
 export function useExam(): [Exam, (e: Exam) => void] {

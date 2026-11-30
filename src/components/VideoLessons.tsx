@@ -63,7 +63,7 @@ export function VideoLessons() {
 
   return (
     <Container>
-      <PageHeader eyebrow="Video darslar" title="Video darslar" desc="Har bir bo'lim va savol turi bo'yicha ustozlarning tushuntirishlari. Boshidagi darslar tekin, davomi Premium obunada ochiladi." />
+      <PageHeader eyebrow="Video darslar" title="Video darslar" desc="Har bir bo'lim va savol turi bo'yicha ustozlarning tushuntirishlari. Boshidagi darslar tekin, davomi Pro obunada ochiladi." />
 
       {advice.length > 0 && (
         <section className="mb-6 rounded-[24px] bg-ink-900 p-5 text-white sm:p-6">
@@ -120,7 +120,7 @@ export function VideoLessons() {
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <div className="flex flex-wrap gap-1.5">
-                      <span className={cn("chip", v.is_free ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/20 text-amber-800")}>{v.is_free ? "Tekin" : "Premium"}</span>
+                      <span className={cn("chip", v.is_free ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/20 text-amber-800")}>{v.is_free ? "Tekin" : "Pro"}</span>
                       {v.topic && <span className="chip bg-ink-100 text-ink-700">{topicLabel(v.section, v.topic)}</span>}
                     </div>
                     <div className="mt-2 font-extrabold leading-snug">{v.title}</div>

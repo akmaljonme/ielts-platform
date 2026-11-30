@@ -18,6 +18,7 @@ import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
 import { VideosAdmin } from "./VideosAdmin";
 import { TeacherNote } from "./TeacherNote";
+import { ProGrant } from "./ProGrant";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
@@ -52,6 +53,8 @@ interface Student {
   last_score: number | null;
   ai_requests: number;
   premium: boolean;
+  /** Qisqa ID raqam (Pro berishda ishlatiladi) */
+  no: number | null;
 }
 interface AttemptRow {
   id: string;
@@ -213,7 +216,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         )}
 
         {tab === "dashboard" && <ExamDashboard exam={exam} />}
-        {tab === "students" && <Students exam={exam} />}
+        {tab === "students" && <StudentsWithPro exam={exam} />}
         {tab === "teachers" && <TeachersAdmin exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
         {tab === "essays" && <Essays exam={exam} />}
@@ -579,6 +582,17 @@ function ExamAi({ exam }: { exam: Exam }) {
 
 // ---------------- O'quvchilar va statistika ----------------
 
+/** Admin ko'rinishi: tepada ID bo'yicha Pro berish, pastda ro'yxat (Pro o'zgarsa, ro'yxat yangilanadi) */
+function StudentsWithPro({ exam }: { exam: Exam }) {
+  const [tick, setTick] = useState(0);
+  return (
+    <div className="space-y-4">
+      <ProGrant onChanged={() => setTick((t) => t + 1)} />
+      <Students key={tick} exam={exam} />
+    </div>
+  );
+}
+
 /** `teacher` — o'qituvchi ko'rinishi: faqat biriktirilgan o'quvchilar (buni baza hal qiladi), matnlar shunga mos. */
 export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
   const now = useNow();
@@ -614,7 +628,7 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
     [String(rows.reduce((a, r) => a + r.attempts, 0)), "Yechilgan mashqlar", `${LABEL[exam]} bo'yicha jami`],
     [fmtScore(exam, avg), "O'rtacha ball", "O'quvchilarning oxirgi natijasi bo'yicha"],
   ];
-  const shown = rows.filter((r) => !q.trim() || `${r.name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = rows.filter((r) => !q.trim() || `${r.name ?? ""} ${r.email ?? ""} ${r.no ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
     <div className="space-y-4">
@@ -637,7 +651,7 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
                 shown.map((r) => [r.name, r.email, r.created_at.slice(0, 10), r.last_active?.slice(0, 10), r.attempts, r.last_score, r.best, r.ai_requests]))
             }
           />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism yoki email bo'yicha qidirish" className="input max-w-xs" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, email yoki ID bo'yicha qidirish" className="input max-w-xs" />
         </div>
 
         {rows.length === 0 ? (
@@ -654,7 +668,7 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
                   <th className="px-3 py-2 text-right">Oxirgi ball</th>
                   <th className="px-3 py-2 text-right">Eng yuqori</th>
                   <th className="px-3 py-2 text-right">AI so&apos;rov</th>
-                  {!teacher && <th className="px-3 py-2">Premium</th>}
+                  {!teacher && <th className="px-3 py-2">Pro</th>}
                   <th className="w-8" />
                 </tr>
               </thead>
@@ -700,7 +714,7 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
       <tr onClick={onToggle} className="cursor-pointer border-t-2 border-ink-100 transition-colors hover:bg-ink-100">
         <td className="px-3 py-3">
           <div className="font-bold">{r.name?.trim() || "Ismsiz"}</div>
-          <div className="text-xs text-ink-500">{r.email}</div>
+          <div className="text-xs text-ink-500">{r.email}{r.no ? ` · ID ${r.no}` : ""}</div>
         </td>
         <td className="whitespace-nowrap px-3 py-3 text-ink-600">{fmtDate(r.created_at, true)}</td>
         <td className="whitespace-nowrap px-3 py-3 text-ink-600">{r.last_active ? fmtDate(r.last_active, true) : "—"}</td>
@@ -710,8 +724,8 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
         <td className="px-3 py-3 text-right text-ink-600">{r.ai_requests}</td>
         {!teacher && (
           <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => void togglePremium()} disabled={saving} title={premium ? "Premiumni o'chirish" : "Premium berish"} className={cn("chip font-bold", premium ? "bg-amber-500/25 text-amber-800" : "bg-ink-100 text-ink-600")}>
-              {premium ? "Premium" : "Oddiy"}
+            <button onClick={() => void togglePremium()} disabled={saving} title={premium ? "Pro'ni o'chirish" : "Pro berish"} className={cn("chip font-bold", premium ? "bg-amber-500/25 text-amber-800" : "bg-ink-100 text-ink-600")}>
+              {premium ? "Pro" : "Oddiy"}
             </button>
           </td>
         )}

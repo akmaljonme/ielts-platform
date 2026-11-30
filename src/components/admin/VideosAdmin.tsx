@@ -227,13 +227,13 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm font-bold">{v.title}</div>
                         <div className="text-xs text-ink-500">
-                          {v.is_free ? "Tekin" : "Premium"} · {v.kind === "file" ? "Fayl" : "Havola"}{v.topic ? ` · ${topicLabel(v.section, v.topic)}` : ""}{!v.published ? " · yashirilgan" : ""}
+                          {v.is_free ? "Tekin" : "Pro"} · {v.kind === "file" ? "Fayl" : "Havola"}{v.topic ? ` · ${topicLabel(v.section, v.topic)}` : ""}{!v.published ? " · yashirilgan" : ""}
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center">
                         <button onClick={() => void move(v, -1)} disabled={i === 0} title="Yuqoriga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↑</button>
                         <button onClick={() => void move(v, 1)} disabled={i === list.length - 1} title="Pastga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↓</button>
-                        <button onClick={() => void patch(v, { is_free: !v.is_free })} title={v.is_free ? "Premium qilish" : "Tekin qilish"} className="btn-ghost btn-sm px-2">
+                        <button onClick={() => void patch(v, { is_free: !v.is_free })} title={v.is_free ? "Pro qilish" : "Tekin qilish"} className="btn-ghost btn-sm px-2">
                           {v.is_free ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                         </button>
                         <button onClick={() => void patch(v, { published: !v.published })} title={v.published ? "Yashirish" : "Ko'rsatish"} className="btn-ghost btn-sm px-2">
