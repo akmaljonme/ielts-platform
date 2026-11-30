@@ -19,15 +19,16 @@ import { TestsAdmin } from "./TestsAdmin";
 import { VideosAdmin } from "./VideosAdmin";
 import { TeacherNote } from "./TeacherNote";
 import { ProGrant } from "./ProGrant";
+import { PlansAdmin } from "./PlansAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit";
 const TAB_LABEL: Record<Tab, string> = {
   dashboard: "Boshqaruv paneli", students: "O'quvchilar", teachers: "O'qituvchilar", attempts: "Hamma urinishlar", essays: "Insho va Speaking",
   content: "Mening testlarim", builtin: "Tayyor testlar", assignments: "Topshiriqlar", videos: "Video darslar", materials: "Materiallar",
-  announcements: "E'lonlar", results: "Natijalarimiz", ai: "AI nazorati", roles: "Rollar va ruxsatlar", audit: "Audit jurnali",
+  announcements: "E'lonlar", results: "Natijalarimiz", plans: "Pro tariflari", ai: "AI nazorati", roles: "Rollar va ruxsatlar", audit: "Audit jurnali",
 };
 /** Yon menyu: yaqin bo'limlar bitta guruhga yig'ilgan, ichidagilari sahifa tepasidagi yorliqlar bilan almashtiriladi */
 const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
@@ -37,7 +38,7 @@ const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "Testlar", icon: FileText, tabs: ["content", "builtin", "assignments"] },
   { label: "Darslar", icon: PlayCircle, tabs: ["videos", "materials"] },
   { label: "E'lonlar va sayt", icon: Megaphone, tabs: ["announcements", "results"] },
-  { label: "Sozlamalar", icon: ShieldCheck, tabs: ["ai", "roles", "audit"] },
+  { label: "Sozlamalar", icon: ShieldCheck, tabs: ["plans", "ai", "roles", "audit"] },
 ];
 /** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
 const THEME = { sat: { side: "#0b1f3a", accent: "#1783e0" }, ielts: { side: "#0a3b2c", accent: "#1fa272" } } as const;
@@ -133,23 +134,23 @@ export function AdminPanel({ exam }: { exam: Exam }) {
                 setMobileNav(false);
               }}
               title={n.label}
-              className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors", on ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
+              className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors", on ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
               style={on ? { backgroundColor: t.accent, color: "#ffffff" } : undefined}
             >
-              <n.icon className="h-[18px] w-[18px] shrink-0" />
+              <n.icon className="h-4 w-4 shrink-0" />
               {!collapsed && <span className="truncate">{n.label}</span>}
             </button>
           );
         })}
         {role === "super_admin" && (
-          <Link href="/admin/super" title="Super Admin" className="mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
-            <ArrowLeft className="h-[18px] w-[18px] shrink-0" />
+          <Link href="/admin/super" title="Super Admin" className="mt-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
+            <ArrowLeft className="h-4 w-4 shrink-0" />
             {!collapsed && "Super Admin"}
           </Link>
         )}
       </nav>
-      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
-        <LogOut className="h-[18px] w-[18px] shrink-0" />
+      <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
+        <LogOut className="h-4 w-4 shrink-0" />
         {!collapsed && "Chiqish"}
       </button>
     </>
@@ -157,14 +158,14 @@ export function AdminPanel({ exam }: { exam: Exam }) {
 
   return (
     <div className="min-h-screen">
-      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-[28px] border border-ink-200 bg-white p-3 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[68px]" : "w-60")}>
-        <div className={cn("flex items-center pb-3 pt-2", collapsed ? "justify-center" : "justify-between pl-3")}>
+      <aside className={cn("fixed inset-y-3 left-3 z-30 hidden flex-col rounded-2xl border border-ink-200 bg-white p-2.5 text-ink-900 transition-[width] duration-200 lg:flex", collapsed ? "w-[58px]" : "w-52")}>
+        <div className={cn("flex items-center pb-2 pt-1 [&_a]:!text-xl", collapsed ? "justify-center" : "justify-between pl-2")}>
           {!collapsed && <Logo href="/" />}
-          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-9 w-9 place-items-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200">
+          <button onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Yoyish" : "Yig'ish"} className="grid h-7 w-7 place-items-center rounded-full bg-ink-100 text-ink-700 hover:bg-ink-200">
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
-        {!collapsed && <div className="mb-3 px-3 text-[11px] font-bold uppercase tracking-widest" style={{ color: t.accent }}>{LABEL[exam]} boshqaruvi</div>}
+        {!collapsed && <div className="mb-2 px-2.5 text-[10px] font-bold uppercase tracking-widest" style={{ color: t.accent }}>{LABEL[exam]} boshqaruvi</div>}
         {nav}
       </aside>
 
@@ -183,7 +184,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         </div>
       )}
 
-      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[276px]")}>
+      <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[90px]" : "lg:pl-[240px]")}>
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileNav(true)} className="grid h-10 w-10 place-items-center rounded-full bg-white lg:hidden">
@@ -191,7 +192,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
             </button>
             <div>
               <div className="eyebrow" style={{ color: t.accent }}>{LABEL[exam]} Admin</div>
-              <h1 className="mt-1 text-4xl sm:text-5xl">{title}</h1>
+              <h1 className="mt-1 text-3xl sm:text-4xl">{title}</h1>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -201,12 +202,12 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         </header>
 
         {subTabs.length > 1 && (
-          <div className="mb-5 flex flex-wrap gap-1 border-b border-ink-200">
+          <div className="mb-5 flex gap-1 overflow-x-auto border-b border-ink-200 [scrollbar-width:none]">
             {subTabs.map((k) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
-                className={cn("-mb-px border-b-2 px-4 py-2.5 text-sm font-bold transition-colors", tab === k ? "text-ink-900" : "border-transparent text-ink-500 hover:text-ink-900")}
+                className={cn("-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-bold transition-colors sm:px-4", tab === k ? "text-ink-900" : "border-transparent text-ink-500 hover:text-ink-900")}
                 style={tab === k ? { borderColor: t.accent } : undefined}
               >
                 {TAB_LABEL[k]}
@@ -227,6 +228,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "materials" && <MaterialsAdmin exam={exam} />}
         {tab === "announcements" && <AnnouncementsAdmin exam={exam} />}
         {tab === "results" && <ResultsAdmin exam={exam} />}
+        {tab === "plans" && <PlansAdmin />}
         {tab === "ai" && <ExamAi exam={exam} />}
         {tab === "roles" && <RolesSection only={[`${exam}_admin`, `${exam}_teacher`]} />}
         {tab === "audit" && <AuditSection exam={exam} />}
@@ -687,14 +689,6 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
 }
 
 function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Exam; teacher?: boolean; open: boolean; onToggle: () => void }) {
-  const [premium, setPremium] = useState(r.premium);
-  const [saving, setSaving] = useState(false);
-  async function togglePremium() {
-    setSaving(true);
-    const { error } = await supabase().rpc("admin_set_premium", { target: r.id, make: !premium });
-    setSaving(false);
-    if (!error) setPremium(!premium);
-  }
   const [attempts, setAttempts] = useState<AttemptRow[] | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
 
@@ -724,9 +718,7 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
         <td className="px-3 py-3 text-right text-ink-600">{r.ai_requests}</td>
         {!teacher && (
           <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => void togglePremium()} disabled={saving} title={premium ? "Pro'ni o'chirish" : "Pro berish"} className={cn("chip font-bold", premium ? "bg-amber-500/25 text-amber-800" : "bg-ink-100 text-ink-600")}>
-              {premium ? "Pro" : "Oddiy"}
-            </button>
+<span className={cn("chip font-bold", r.premium ? "bg-amber-500/25 text-amber-800" : "bg-ink-100 text-ink-600")}>{r.premium ? "Pro" : "Oddiy"}</span>
           </td>
         )}
         <td className="px-1 py-3 text-ink-500">

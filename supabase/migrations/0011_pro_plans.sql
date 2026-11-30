@@ -1,0 +1,4 @@
+-- Haqiqiy DDL MCP orqali qo'llangan: pro_plans_and_expiry
+-- pro_plans (id m1/m3/y1, months, title, price, note, perks, popular) — hamma o'qiydi, adminlar o'zgartiradi
+-- premium_users.expires_at, plan; is_premium() muddatni tekshiradi
+-- admin_grant_pro(target, p_plan) — tarif bo'yicha Pro beradi / uzaytiradi

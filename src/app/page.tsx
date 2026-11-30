@@ -296,6 +296,7 @@ export default function Landing() {
               <span className="chip bg-ink-900 py-1 uppercase text-white">Tavsiya</span>
             </div>
             <div className="display mt-3 text-5xl sm:text-6xl">Hammasi ochiq</div>
+            <div className="mt-3 text-sm font-bold">Tariflar: 1 oylik · 3 oylik · 1 yillik</div>
             <ul className="mt-8 space-y-3 text-[15px] font-semibold">
               {["Barcha video darslar — boshidan oxirigacha", "Video yonida AI ustoz: konspekt va savol-javob", "Har darsdan keyin mini-test", "Yangi Pro darslar avtomatik ochiladi"].map((x) => (
                 <li key={x} className="flex gap-3">
