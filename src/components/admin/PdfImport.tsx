@@ -40,7 +40,8 @@ function slimHtml(src: string) {
 const CHUNKS = { rw: [[1, 9], [10, 18], [19, 27], [28, 36]], math: [[1, 11], [12, 22], [23, 33]] } as const;
 
 interface Piece { title: string; form: unknown; fromKey: boolean }
-interface Made { id: string; kind: CustomKind; title: string; warn: string[] }
+interface Made { id: string; kind: CustomKind; title: string; warn: string[]; form: unknown; audio?: string }
+const NO_AUDIO = "Audio yuklanmagan — shu yerdan yuklang (pastda umumiy audio ham qo'shish mumkin).";
 
 /** PDF'dan AI yordamida test yoki to'liq mock qo'shish. Natija avval qoralama bo'lib saqlanadi. */
 export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (changed: boolean) => void }) {
@@ -65,6 +66,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     setBusy(true);
     const say = (s: string) => setLog((l) => [...l, s]);
     const base = name.trim() || file.name.replace(/\.(pdf|html?)$/i, "");
+    setBaseName(base);
     const out: Made[] = [];
     const path = `${exam}/${crypto.randomUUID()}.pdf`;
 
@@ -84,10 +86,10 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     async function save(kind: CustomKind, title: string, form: unknown, fromKey: boolean) {
       const warn = validate(kind, title, form);
       if (!fromKey) warn.unshift("Faylda javoblar kaliti topilmadi — javoblarni AI o'zi yechdi. Tekshirib chiqing.");
-      if (kind === "listening" && !(form as ListeningForm).script.trim()) warn.unshift("Audio yuklanmagan: testni ochib, audio faylni qo'shing.");
+      if (kind === "listening" && !(form as ListeningForm).script.trim()) warn.unshift(NO_AUDIO);
       const { data, error } = await supabase().from("custom_tests").insert({ exam, kind, title: title.slice(0, 140), form, published: publish && warn.length === 0 }).select("id").single();
       if (error || !data) throw new Error("Testni saqlab bo'lmadi.");
-      out.push({ id: data.id as string, kind, title, warn });
+      out.push({ id: data.id as string, kind, title, warn, form });
       setMade([...out]);
       return data.id as string;
     }
@@ -170,6 +172,75 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     }
   }
 
+  // ---------- Import tugagach: Listening audiosini shu yerning o'zida yuklash ----------
+  const [upBusy, setUpBusy] = useState<string | null>(null);
+  const [upMsg, setUpMsg] = useState<string | null>(null);
+  const [baseName, setBaseName] = useState("");
+  const listeningParts = (made ?? []).filter((m) => m.kind === "listening");
+  const mockRow = (made ?? []).find((m) => m.kind === "mock");
+  const commonAudio = mockRow ? (mockRow.form as MockForm).listeningAudio : undefined;
+
+  async function putAudio(f: File): Promise<string | null> {
+    const ext = (f.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase().storage.from("media").upload(path, f, { contentType: f.type || "audio/mpeg" });
+    if (error) {
+      setUpMsg("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
+      return null;
+    }
+    return supabase().storage.from("media").getPublicUrl(path).data.publicUrl;
+  }
+  /** Bitta qismning o'z audiosi */
+  async function partAudio(m: Made, f: File) {
+    setUpBusy(m.id);
+    setUpMsg(null);
+    const url = await putAudio(f);
+    if (url) {
+      const form = { ...(m.form as ListeningForm), audioUrl: url };
+      const { error } = await supabase().from("custom_tests").update({ form }).eq("id", m.id);
+      if (error) setUpMsg("Audio yuklandi, lekin testga biriktirib bo'lmadi.");
+      else setMade((list) => (list ?? []).map((x) => (x.id === m.id ? { ...x, form, audio: url, warn: x.warn.filter((w) => w !== NO_AUDIO) } : x)));
+    }
+    setUpBusy(null);
+  }
+  /** Hamma qismlar uchun bitta umumiy audio: mockka biriktiriladi (mock bo'lmasa, Listening mock yaratiladi) */
+  async function allAudio(f: File) {
+    setUpBusy("common");
+    setUpMsg(null);
+    const url = await putAudio(f);
+    if (url) {
+      const db = supabase();
+      if (mockRow) {
+        const form = { ...(mockRow.form as MockForm), listeningAudio: url };
+        const { error } = await db.from("custom_tests").update({ form }).eq("id", mockRow.id);
+        if (error) setUpMsg("Audio yuklandi, lekin mockka biriktirib bo'lmadi.");
+        else setMade((list) => (list ?? []).map((x) => (x.id === mockRow.id ? { ...x, form } : x.kind === "listening" ? { ...x, warn: x.warn.filter((w) => w !== NO_AUDIO) } : x)));
+      } else {
+        const title = `${baseName || "Listening"} — Listening mock`;
+        const form: MockForm = { listening: listeningParts.map((x) => x.id), listeningAudio: url, reading: [], writing1: "", writing2: "", speaking: "" };
+        const { data, error } = await db.from("custom_tests").insert({ exam, kind: "mock", title: title.slice(0, 140), form, published: false }).select("id").single();
+        if (error || !data) setUpMsg("Audio yuklandi, lekin mock yaratib bo'lmadi.");
+        else setMade((list) => [...(list ?? []).map((x) => (x.kind === "listening" ? { ...x, warn: x.warn.filter((w) => w !== NO_AUDIO) } : x)), { id: data.id as string, kind: "mock" as CustomKind, title, warn: [], form }]);
+      }
+    }
+    setUpBusy(null);
+  }
+  const pickAudio = (onFile: (f: File) => void, label: string, busyKey: string) => (
+    <label className={cn("btn-secondary btn-sm cursor-pointer", upBusy && "pointer-events-none opacity-60")}>
+      {upBusy === busyKey ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileUp className="h-3.5 w-3.5" />} {label}
+      <input
+        type="file"
+        accept="audio/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f);
+          e.target.value = "";
+        }}
+      />
+    </label>
+  );
+
   return (
     <div className="space-y-4">
       <div className="card flex flex-wrap items-center gap-3 p-4">
@@ -230,7 +301,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
         {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
         <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink-500">
           <li>Fayldagi rasm, grafik va xaritalar ko&apos;chirilmaydi: Writing Task 1 grafigi matnli tavsifga aylanadi, xarita/diagramma savollari tashlab ketiladi.</li>
-          <li>Listening audiosi faylda bo&apos;lmaydi — uni keyin testni ochib yuklaysiz.</li>
+          <li>Listening audiosi faylda bo&apos;lmaydi — import tugagach, shu sahifaning o&apos;zida yuklaysiz (har qismga alohida yoki bitta umumiy).</li>
           <li>Har bir qism bitta AI so&apos;rovi hisoblanadi (to&apos;liq mock — taxminan 10–12 ta) va kunlik AI limitingizdan ayriladi.</li>
         </ul>
       </div>
@@ -240,7 +311,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
           <h2 className="text-3xl">Qo&apos;shilgan qismlar</h2>
           <ul className="mt-3 divide-y divide-ink-100">
             {made.map((m) => (
-              <li key={m.id} className="flex items-start gap-3 py-2.5">
+              <li key={m.id} className="flex flex-wrap items-start gap-3 py-2.5">
                 {m.warn.length ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />}
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-bold">{m.title}</div>
@@ -248,10 +319,25 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
                   {m.warn.map((w) => (
                     <div key={w} className="text-xs text-amber-700">{w}</div>
                   ))}
+                  {m.audio && <audio controls src={m.audio} className="mt-2 h-9 max-w-full" />}
                 </div>
+                {m.kind === "listening" && !busy && pickAudio((f) => void partAudio(m, f), m.audio ? "Audioni almashtirish" : "Audio yuklash", m.id)}
               </li>
             ))}
           </ul>
+          {listeningParts.length > 0 && !busy && (
+            <div className="mt-4 rounded-2xl bg-ink-100 p-4">
+              <div className="text-sm font-bold">Hamma qismlar uchun bitta umumiy audio</div>
+              <p className="mt-1 text-xs leading-relaxed text-ink-600">
+                Audiongiz bitta faylda bo&apos;lsa (masalan, 30 daqiqalik to&apos;liq Listening), shu yerga yuklang. {mockRow ? "U to'liq mockka biriktiriladi." : "Shu qismlardan Listening mock yaratiladi va audio unga biriktiriladi."} Qismlarga alohida audio yuklash shart bo&apos;lmaydi.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {pickAudio((f) => void allAudio(f), commonAudio ? "Umumiy audioni almashtirish" : "Umumiy audio yuklash", "common")}
+                {commonAudio && <audio controls src={commonAudio} className="h-9 max-w-full" />}
+              </div>
+            </div>
+          )}
+          {upMsg && <p className="mt-3 text-sm font-medium text-red-700">{upMsg}</p>}
           {!busy && <p className="mt-3 text-sm text-ink-600">&quot;Yopish&quot;ni bosing — testlar ro&apos;yxatda paydo bo&apos;ladi. Har birini qalam belgisi bilan ochib tekshiring.</p>}
         </div>
       )}
