@@ -1,10 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Crown, Loader2, Send } from "lucide-react";
-import { PRO_TELEGRAM, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
+import { Check, Copy, Crown, Download, Loader2, Send } from "lucide-react";
+import { hasPrice, PRO_TELEGRAM, proCard, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
+import { useProfile } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
-import { Container, PageHeader } from "./AppShell";
+import { Container, PageHeader, useExam } from "./AppShell";
 
 /** Tarif kartalari. `picked` berilsa — tanlash mumkin (Pro sahifasida). */
 export function PlanCards({ plans, picked, onPick }: { plans: ProPlan[]; picked?: string; onPick?: (id: string) => void }) {
@@ -12,7 +13,7 @@ export function PlanCards({ plans, picked, onPick }: { plans: ProPlan[]; picked?
     <div className="grid gap-3 md:grid-cols-3">
       {plans.map((p) => {
         const on = picked === p.id;
-        const priced = p.price.trim() && p.price.trim() !== "--";
+        const priced = hasPrice(p);
         return (
           <button
             key={p.id}
@@ -53,6 +54,60 @@ export function ProPage() {
       setTimeout(() => setCopied(null), 1800);
     });
   };
+  const [profile] = useProfile();
+  const [exam] = useExam();
+  const [coursePick, setCoursePick] = useState<"IELTS" | "SAT" | null>(null);
+  const course = coursePick ?? (exam === "sat" ? "SAT" : "IELTS");
+  const message = proMessage({ no, plan: chosen, course, name: profile.name, email: user?.email });
+
+  // So'rov kartasi (rasm) — tarif yoki ID o'zgarsa, qayta chiziladi
+  const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
+  const cardKey = chosen && no ? `${chosen.id}|${chosen.price}|${no}|${profile.name}|${course}` : "";
+  useEffect(() => {
+    if (!chosen || !no) return;
+    let on = true;
+    let url = "";
+    void proCard({ no, plan: chosen, course, name: profile.name }).then((blob) => {
+      if (!on || !blob) return;
+      url = URL.createObjectURL(blob);
+      setCard({ blob, url });
+    });
+    return () => {
+      on = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardKey]);
+
+  const fileName = `bandup-pro-${no ?? "id"}.png`;
+  function download() {
+    if (!card) return;
+    const a = document.createElement("a");
+    a.href = card.url;
+    a.download = fileName;
+    a.click();
+  }
+  /** Telefonda: rasm va matn birga ulashiladi (Telegram tanlanadi). Kompyuterda: rasm yuklab olinadi va Telegram matn bilan ochiladi. */
+  async function send() {
+    setHint(null);
+    if (card) {
+      const file = new File([card.blob], fileName, { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.clipboard?.writeText(message).catch(() => {});
+          await navigator.share({ files: [file], text: message });
+          setHint(`Ulashish oynasida Telegram'ni, keyin @${PRO_TELEGRAM} ni tanlang. Matn nusxalab ham qo'yildi — rasm ostida ko'rinmasa, qo'yib yuboring.`);
+          return;
+        } catch {
+          // foydalanuvchi bekor qildi yoki ulashib bo'lmadi — pastdagi usulga o'tamiz
+        }
+      }
+      download();
+    }
+    window.open(proLink(message), "_blank", "noopener");
+    setHint("Telegram matn bilan ochildi. Rasm qurilmangizga yuklab olindi — uni shu chatga biriktirib yuboring.");
+  }
 
   return (
     <Container>
@@ -68,6 +123,15 @@ export function ProPage() {
           <Link href="/videos" className="btn mt-5 bg-ink-900 text-white">Video darslarga o&apos;tish</Link>
         </div>
       )}
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <span className="text-sm font-extrabold">Qaysi kurs uchun?</span>
+        <div className="flex rounded-full bg-white p-1">
+          {(["IELTS", "SAT"] as const).map((c) => (
+            <button key={c} onClick={() => setCoursePick(c)} className={cn("rounded-full px-6 py-2 text-sm font-extrabold transition-colors", course === c ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>{c}</button>
+          ))}
+        </div>
+      </div>
 
       {!plans ? (
         <div className="card grid h-48 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
@@ -100,16 +164,24 @@ export function ProPage() {
                 </div>
               </li>
               <li className="lg:col-span-2">
-                <div className="text-sm font-bold"><span className="num mr-2 text-ink-400">2</span>Adminga shu xabarni yuboring</div>
-                <div className="mt-2 whitespace-pre-line rounded-2xl bg-ink-100 p-4 text-sm leading-relaxed">{proMessage(no, chosen)}</div>
+                <div className="text-sm font-bold"><span className="num mr-2 text-ink-400">2</span>Adminga shu rasm va xabarni yuboring</div>
+                <div className="mt-2 grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+                  <div className="grid aspect-square place-items-center overflow-hidden rounded-2xl bg-ink-100">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {card ? <img src={card.url} alt="Pro so'rovi kartasi" className="h-full w-full object-cover" /> : <Loader2 className="h-5 w-5 animate-spin text-ink-500" />}
+                  </div>
+                  <div className="whitespace-pre-line rounded-2xl bg-ink-100 p-4 text-sm leading-relaxed">{message}</div>
+                </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <a href={proLink(no, chosen)} target="_blank" rel="noreferrer" className="btn-primary">
-                    <Send className="h-4 w-4" /> Telegramda yozish (@{PRO_TELEGRAM})
-                  </a>
-                  <button onClick={() => copy("msg", proMessage(no, chosen))} className="btn-secondary">
+                  <button onClick={() => void send()} disabled={!card} className="btn-primary">
+                    <Send className="h-4 w-4" /> Telegramga yuborish (@{PRO_TELEGRAM})
+                  </button>
+                  <button onClick={download} disabled={!card} className="btn-secondary"><Download className="h-4 w-4" /> Rasmni yuklab olish</button>
+                  <button onClick={() => copy("msg", message)} className="btn-secondary">
                     {copied === "msg" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied === "msg" ? "Nusxalandi" : "Matnni nusxalash"}
                   </button>
                 </div>
+                {hint && <p className="mt-3 rounded-2xl bg-amber-500/15 px-4 py-3 text-sm font-semibold">{hint}</p>}
                 <p className="mt-4 text-sm text-ink-600"><span className="num mr-2 text-ink-400">3</span>To&apos;lovdan so&apos;ng admin ID raqamingiz bo&apos;yicha Pro&apos;ni yoqadi. Shu sahifani yangilasangiz, muddati bilan ko&apos;rinadi.</p>
               </li>
             </ol>
