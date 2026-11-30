@@ -7,27 +7,28 @@ export const SKILLS = {
   speaking: { label: "Speaking", uz: "Gapirish", icon: Mic, color: "text-white", bg: "bg-ink-900", ring: "ring-emerald-200", href: "/speaking" },
 } as const;
 
-export const NAV = [
+/** `group` — yon menyuda shu nom ostida guruhlanadi */
+export const NAV: { href: string; label: string; icon: typeof BookOpen; exact?: boolean; group?: string }[] = [
   { href: "/dashboard", label: "Bosh sahifa", icon: LayoutDashboard },
-  { href: "/reading", label: "Reading", icon: BookOpen },
-  { href: "/listening", label: "Listening", icon: Headphones },
-  { href: "/writing", label: "Writing", icon: PenLine },
-  { href: "/speaking", label: "Speaking", icon: Mic },
-  { href: "/mocks", label: "Mock testlar", icon: Timer },
-  { href: "/videos", label: "Video darslar", icon: PlayCircle },
-  { href: "/vocab", label: "Lug'at", icon: Library },
-  { href: "/progress", label: "Natijalar", icon: TrendingUp },
+  { href: "/reading", label: "Reading", icon: BookOpen, group: "Bo'limlar" },
+  { href: "/listening", label: "Listening", icon: Headphones, group: "Bo'limlar" },
+  { href: "/writing", label: "Writing", icon: PenLine, group: "Bo'limlar" },
+  { href: "/speaking", label: "Speaking", icon: Mic, group: "Bo'limlar" },
+  { href: "/mocks", label: "Mock testlar", icon: Timer, group: "O'rganish" },
+  { href: "/videos", label: "Video darslar", icon: PlayCircle, group: "O'rganish" },
+  { href: "/vocab", label: "Lug'at", icon: Library, group: "O'rganish" },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp, group: "O'rganish" },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
 ];
 
-export const SAT_NAV = [
+export const SAT_NAV: typeof NAV = [
   { href: "/sat", label: "Bosh sahifa", icon: LayoutDashboard, exact: true },
-  { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen },
-  { href: "/sat/math", label: "Math", icon: Sigma },
-  { href: "/sat/mock", label: "Mock test", icon: Timer },
-  { href: "/videos", label: "Video darslar", icon: PlayCircle },
-  { href: "/vocab", label: "Lug'at", icon: Library },
-  { href: "/progress", label: "Natijalar", icon: TrendingUp },
+  { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, group: "Bo'limlar" },
+  { href: "/sat/math", label: "Math", icon: Sigma, group: "Bo'limlar" },
+  { href: "/sat/mock", label: "Mock test", icon: Timer, group: "Bo'limlar" },
+  { href: "/videos", label: "Video darslar", icon: PlayCircle, group: "O'rganish" },
+  { href: "/vocab", label: "Lug'at", icon: Library, group: "O'rganish" },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp, group: "O'rganish" },
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText },
 ];
 

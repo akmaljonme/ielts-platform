@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
@@ -77,26 +77,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle onDark />
         </div>
         <ExamSwitch exam={exam} onSwitch={switchTo} dark />
-        <nav className="mt-5 flex flex-col gap-1">
-          {nav.map((n) => {
+        <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none]">
+          {nav.map((n, i) => {
             const on = active(n);
             return (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors",
-                  on ? "bg-white text-ink-900" : "text-white/70 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <n.icon className="h-[18px] w-[18px]" />
-                {n.label}
-              </Link>
+              <Fragment key={n.href}>
+                {n.group && n.group !== nav[i - 1]?.group && <div className="px-4 pb-1 pt-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/35">{n.group}</div>}
+                <Link
+                  href={n.href}
+                  className={cn(
+                    "flex items-center gap-3 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
+                    on ? "bg-white text-ink-900" : "text-white/70 hover:bg-white/10 hover:text-white",
+                  )}
+                >
+                  <n.icon className="h-[18px] w-[18px]" />
+                  {n.label}
+                </Link>
+              </Fragment>
             );
           })}
         </nav>
 
-        <div className="mt-auto space-y-2">
+        <div className="mt-3 shrink-0 space-y-2">
           <Link href="/tutor" className={cn("flex items-center gap-3 rounded-[20px] p-3 transition-colors", onTutor ? "bg-white text-ink-900" : "bg-amber-500 text-ink-900 hover:bg-amber-400")}>
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
               <MessageSquareText className="h-[18px] w-[18px]" />
@@ -131,11 +133,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>
 
       {/* ---------- Pastki navigatsiya (telefon) ---------- */}
-      <nav className="fixed inset-x-2 bottom-2 z-30 flex rounded-full bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">
+      <nav className="fixed inset-x-2 bottom-2 z-30 flex gap-1 overflow-x-auto rounded-full bg-ink-900 p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] [scrollbar-width:none] lg:hidden">
         {all.map((n) => {
           const on = active(n);
           return (
-            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-10 flex-1 place-items-center rounded-full transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/60")}>
+            <Link key={n.href} href={n.href} aria-label={n.label} className={cn("grid h-10 min-w-11 flex-1 place-items-center rounded-full transition-colors", on ? "bg-amber-500 text-ink-900" : "text-white/60")}>
               <n.icon className="h-5 w-5" />
             </Link>
           );

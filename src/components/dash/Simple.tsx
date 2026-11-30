@@ -66,13 +66,10 @@ export function SimpleDash({
       <div className="stagger">
         <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 pb-6 pt-2">
           <h1 className="text-4xl sm:text-6xl">{name ? `Salom, ${name}!` : "Salom!"}{"\u00a0"}<span aria-hidden>👋</span></h1>
-          <div className="flex flex-col items-start gap-3 sm:items-end">
+          <div className="flex flex-col items-start gap-3 pb-2 sm:items-end">
             <span className={cn("chip py-1.5 pl-2.5 pr-3.5 text-sm", streakDays > 0 ? "bg-red-500 text-ink-900" : "bg-white text-ink-600")} title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi">
               <span aria-hidden>🔥</span> {streakDays > 0 ? `${streakDays} kun ketma-ket` : "Bugun boshlang"}
             </span>
-          <p className="max-w-xs pb-2 text-[15px] font-semibold leading-snug text-ink-600">
-            {next ? "Bugun nima qilish kerakligi pastda. Birinchi vazifadan boshlang." : "Bugungi vazifalarni bajardingiz. Barakalla! 🎉"}
-          </p>
           </div>
         </header>
 

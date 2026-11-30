@@ -109,7 +109,7 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
             <button
               key={k}
               onClick={() => setEdit({ id: null, kind: k, title: "", published: true, form: emptyForm(k) })}
-              className="rounded-3xl bg-ink-100 p-5 text-left transition-colors hover:bg-amber-500 hover:text-ink-900"
+              className="flex h-full flex-col justify-start rounded-3xl bg-ink-100 p-5 text-left transition-colors hover:bg-ink-200"
             >
               <div className="flex items-center gap-2 text-lg font-bold">
                 <Plus className="h-5 w-5" /> {KIND_LABEL[k]}
@@ -117,7 +117,7 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
               <div className="mt-2 text-xs leading-relaxed opacity-80">{KIND_HINT[k]}</div>
             </button>
           ))}
-          <button onClick={() => setImporting(true)} className="rounded-3xl border-2 border-dashed border-ink-200 p-5 text-left transition-colors hover:border-ink-900">
+          <button onClick={() => setImporting(true)} className="flex h-full flex-col justify-start rounded-3xl border-2 border-dashed border-ink-200 p-5 text-left transition-colors hover:border-ink-900">
             <div className="flex items-center gap-2 text-lg font-bold">
               <Sparkles className="h-5 w-5" /> PDF yoki HTML&apos;dan AI bilan
             </div>

@@ -3,8 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, Bot, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, FolderOpen, GraduationCap, LayoutDashboard, Library, ListChecks, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
-  ScrollText, Search, ShieldCheck, Trash2, Trophy, Upload, Users, X,
+  ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
+  Search, ShieldCheck, Trash2, Upload, Users, X,
   PlayCircle,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -23,22 +23,20 @@ import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, S
 
 type Exam = "ielts" | "sat";
 type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "ai" | "roles" | "audit";
-const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
-  { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
-  { key: "students", label: "O'quvchilar", icon: Users },
-  { key: "teachers", label: "O'qituvchilar", icon: GraduationCap },
-  { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
-  { key: "essays", label: "Insho va Speaking", icon: Pencil },
-  { key: "content", label: "Testlar", icon: FileText },
-  { key: "builtin", label: "Tayyor testlar", icon: Library },
-  { key: "assignments", label: "Topshiriqlar", icon: ListChecks },
-  { key: "videos", label: "Video darslar", icon: PlayCircle },
-  { key: "materials", label: "Materiallar", icon: FolderOpen },
-  { key: "announcements", label: "E'lonlar", icon: Megaphone },
-  { key: "results", label: "Natijalarimiz", icon: Trophy },
-  { key: "ai", label: "AI nazorati", icon: Bot },
-  { key: "roles", label: "Rollar va ruxsatlar", icon: ShieldCheck },
-  { key: "audit", label: "Audit jurnali", icon: ScrollText },
+const TAB_LABEL: Record<Tab, string> = {
+  dashboard: "Boshqaruv paneli", students: "O'quvchilar", teachers: "O'qituvchilar", attempts: "Hamma urinishlar", essays: "Insho va Speaking",
+  content: "Mening testlarim", builtin: "Tayyor testlar", assignments: "Topshiriqlar", videos: "Video darslar", materials: "Materiallar",
+  announcements: "E'lonlar", results: "Natijalarimiz", ai: "AI nazorati", roles: "Rollar va ruxsatlar", audit: "Audit jurnali",
+};
+/** Yon menyu: yaqin bo'limlar bitta guruhga yig'ilgan, ichidagilari sahifa tepasidagi yorliqlar bilan almashtiriladi */
+const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
+  { label: "Boshqaruv paneli", icon: LayoutDashboard, tabs: ["dashboard"] },
+  { label: "O'quvchilar", icon: Users, tabs: ["students", "teachers"] },
+  { label: "Natijalar va ishlar", icon: ClipboardList, tabs: ["attempts", "essays"] },
+  { label: "Testlar", icon: FileText, tabs: ["content", "builtin", "assignments"] },
+  { label: "Darslar", icon: PlayCircle, tabs: ["videos", "materials"] },
+  { label: "E'lonlar va sayt", icon: Megaphone, tabs: ["announcements", "results"] },
+  { label: "Sozlamalar", icon: ShieldCheck, tabs: ["ai", "roles", "audit"] },
 ];
 /** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
 const THEME = { sat: { side: "#0b1f3a", accent: "#1783e0" }, ielts: { side: "#0a3b2c", accent: "#1fa272" } } as const;
@@ -115,25 +113,31 @@ export function AdminPanel({ exam }: { exam: Exam }) {
     );
 
   const t = THEME[exam];
-  const title = NAV.find((n) => n.key === tab)!.label;
+  const hasTab = (k: Tab) => exam === "ielts" || k !== "essays";
+  const group = NAV.find((n) => n.tabs.includes(tab))!;
+  const subTabs = group.tabs.filter(hasTab);
+  const title = group.label;
   const nav = (
     <>
-      <nav className="flex-1 space-y-1 overflow-y-auto">
-        {NAV.filter((n) => exam === "ielts" || n.key !== "essays").map((n) => (
-          <button
-            key={n.key}
-            onClick={() => {
-              setTab(n.key);
-              setMobileNav(false);
-            }}
-            title={n.label}
-            className={cn("flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors", tab === n.key ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
-            style={tab === n.key ? { backgroundColor: t.accent, color: "#ffffff" } : undefined}
-          >
-            <n.icon className="h-[18px] w-[18px] shrink-0" />
-            {!collapsed && <span className="truncate">{n.label}</span>}
-          </button>
-        ))}
+      <nav className="flex-1 space-y-1 overflow-y-auto [scrollbar-width:none]">
+        {NAV.map((n) => {
+          const on = n === group;
+          return (
+            <button
+              key={n.label}
+              onClick={() => {
+                if (!on) setTab(n.tabs[0]);
+                setMobileNav(false);
+              }}
+              title={n.label}
+              className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors", on ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
+              style={on ? { backgroundColor: t.accent, color: "#ffffff" } : undefined}
+            >
+              <n.icon className="h-[18px] w-[18px] shrink-0" />
+              {!collapsed && <span className="truncate">{n.label}</span>}
+            </button>
+          );
+        })}
         {role === "super_admin" && (
           <Link href="/admin/super" title="Super Admin" className="mt-3 flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
             <ArrowLeft className="h-[18px] w-[18px] shrink-0" />
@@ -177,7 +181,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
       )}
 
       <div className={cn("p-3 transition-[padding] duration-200 sm:p-6", collapsed ? "lg:pl-[104px]" : "lg:pl-[276px]")}>
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button onClick={() => setMobileNav(true)} className="grid h-10 w-10 place-items-center rounded-full bg-white lg:hidden">
               <Menu className="h-5 w-5" />
@@ -192,6 +196,21 @@ export function AdminPanel({ exam }: { exam: Exam }) {
             <ThemeToggle />
           </div>
         </header>
+
+        {subTabs.length > 1 && (
+          <div className="mb-5 flex flex-wrap gap-1 border-b border-ink-200">
+            {subTabs.map((k) => (
+              <button
+                key={k}
+                onClick={() => setTab(k)}
+                className={cn("-mb-px border-b-2 px-4 py-2.5 text-sm font-bold transition-colors", tab === k ? "text-ink-900" : "border-transparent text-ink-500 hover:text-ink-900")}
+                style={tab === k ? { borderColor: t.accent } : undefined}
+              >
+                {TAB_LABEL[k]}
+              </button>
+            ))}
+          </div>
+        )}
 
         {tab === "dashboard" && <ExamDashboard exam={exam} />}
         {tab === "students" && <Students exam={exam} />}

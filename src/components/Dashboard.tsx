@@ -87,7 +87,7 @@ export function Dashboard() {
       itemsHelp="IELTS to'rt bo'limdan iborat. Raqam — o'sha bo'limdagi oxirgi natijangiz. Blokni bossangiz, mashqlarga o'tasiz."
       tasks={
         avg === null
-          ? [{ id: "first", title: "Birinchi testni yeching", sub: "Reading mock — hozirgi darajangizni ko'rsatadi", href: "/reading/mock/rm-1" }, ...tasks.slice(0, 2)]
+          ? [{ id: "first", title: "Birinchi testni yeching", sub: "Mock test — hozirgi darajangizni ko'rsatadi", href: "/mocks" }, ...tasks.slice(0, 2)]
           : tasks
       }
       now={now}
