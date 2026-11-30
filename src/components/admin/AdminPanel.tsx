@@ -78,6 +78,8 @@ export function AdminPanel({ exam }: { exam: Exam }) {
   const user = useUser();
   const role = useRole();
   const [tab, setTab] = useState<Tab>("dashboard");
+  const [openTest, setOpenTest] = useState<string | null>(null);
+  const clearOpenTest = useCallback(() => setOpenTest(null), []);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
   const allowed = role === "super_admin" || role === `${exam}_admin`;
@@ -193,8 +195,8 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "students" && <Students exam={exam} />}
         {tab === "teachers" && <TeachersAdmin exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
-        {tab === "content" && <TestsAdmin exam={exam} />}
-        {tab === "builtin" && <BuiltInTests exam={exam} />}
+        {tab === "content" && <TestsAdmin exam={exam} openId={openTest} onOpened={clearOpenTest} />}
+        {tab === "builtin" && <BuiltInTests exam={exam} onEdit={(id) => { setOpenTest(id); setTab("content"); }} />}
         {tab === "assignments" && <AssignmentsTab exam={exam} />}
         {tab === "videos" && <VideosAdmin exam={exam} />}
         {tab === "materials" && <MaterialsAdmin exam={exam} />}

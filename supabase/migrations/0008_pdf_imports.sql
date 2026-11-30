@@ -1,0 +1,3 @@
+-- PDF'dan test import qilish (haqiqiy DDL MCP orqali qo'llangan: pdf_imports_bucket)
+-- storage: yopiq "imports" bucket (15 MB, faqat PDF); faqat adminlar yozadi/o'qiydi/o'chiradi.
+-- Fayl import tugagach o'chiriladi.

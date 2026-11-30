@@ -100,6 +100,8 @@ export interface SatQForm {
   answer: string;
   explanation: string;
   difficulty: 1 | 2 | 3;
+  /** Savolning o'z yo'nalishi (aralash modullarda). Bo'lmasa testning umumiy yo'nalishi olinadi. */
+  domain?: SatDomain;
 }
 export interface SatForm {
   domain: SatDomain;
@@ -149,8 +151,8 @@ export function emptyForm(kind: CustomKind): unknown {
 // ---------------- Forma -> test ----------------
 
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"];
+export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export const ROMAN = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii", "xiii", "xiv", "xv"];
 
 /** Guruhning umumiy variantlari (matching turlari uchun) */
 export function sharedOptions(g: GroupForm): Option[] {
@@ -230,7 +232,7 @@ export function compileSat(row: CustomRow): SatDrill {
   const f = row.form as SatForm;
   const section = row.kind === "sat-math" ? "math" : "rw";
   const questions: SatQuestion[] = f.questions.map((q, i) => ({
-    id: `custom:${row.id}:${i + 1}`, section, domain: f.domain, skill: "custom", difficulty: q.difficulty,
+    id: `custom:${row.id}:${i + 1}`, section, domain: q.domain ?? f.domain, skill: "custom", difficulty: q.difficulty,
     passage: q.passage.trim() || undefined, prompt: q.prompt.trim(), kind: q.kind,
     options: q.kind === "choice" ? (["A", "B", "C", "D"] as const).map((value, k) => ({ value, label: q.options[k].trim() })) : undefined,
     answer: q.kind === "choice" ? [q.answer] : q.answer.split("|").map((a) => a.trim()).filter(Boolean),

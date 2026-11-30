@@ -1,6 +1,7 @@
 "use client";
+import { copyBuiltIn } from "@/lib/decompile";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, ExternalLink, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
+import { Download, ExternalLink, Pencil, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
 import { supabase } from "@/lib/account";
 import { cn, fmtDate } from "@/lib/utils";
 import { listeningDrills, listeningMocks, listeningSections, readingDrills, readingMocks, readingPassages, writingPrompts } from "@/content";
@@ -471,7 +472,9 @@ export function AnnouncementsAdmin({ exam }: { exam?: Exam }) {
 
 // ---------------- Tayyor testlar: yashirish / ko'rsatish ----------------
 
-export function BuiltInTests({ exam }: { exam: Exam }) {
+/** `onEdit` — tayyor testdan tahrirlanadigan nusxa olingach chaqiriladi (yangi testning id si bilan) */
+export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: string) => void }) {
+  const [note, setNote] = useState<string | null>(null);
   const all = useMemo(() => builtInTests(exam), [exam]);
   const [hidden, setHidden] = useState<Set<string> | null>(null);
   const [q, setQ] = useState("");
@@ -504,6 +507,39 @@ export function BuiltInTests({ exam }: { exam: Exam }) {
     setHidden(next);
   }
 
+  /** Tayyor test kod ichida turadi: tahrirlash uchun nusxasi bazaga yoziladi, asl nusxa yashiriladi */
+  async function edit(t: TestOption) {
+    if (!hidden) return;
+    const copy = copyBuiltIn(t.ref);
+    if (!copy) return setNote("Bu testni tahrirlab bo'lmaydi.");
+    if (!window.confirm(`"${t.label}" testidan tahrirlanadigan nusxa olinadi. Asl nusxa o'quvchilardan yashiriladi, o'rniga siz tahrirlagan nusxa ko'rinadi. Davom etilsinmi?`)) return;
+    setBusy(t.ref);
+    setNote(null);
+    const db = supabase();
+    const ids: string[] = [];
+    for (const p of copy.parts) {
+      const { data, error } = await db.from("custom_tests").insert({ exam, kind: p.kind, title: p.title.slice(0, 140), form: p.form, published: true }).select("id").single();
+      if (error || !data) {
+        if (ids.length) await db.from("custom_tests").delete().in("id", ids);
+        setBusy(null);
+        return setNote("Nusxa olib bo'lmadi. Qayta urinib ko'ring.");
+      }
+      ids.push(data.id as string);
+    }
+    let open = ids[0];
+    if (copy.mock) {
+      const { data } = await db.from("custom_tests").insert({ exam, kind: copy.mock.kind, title: copy.mock.title, form: copy.mock.build(ids), published: true }).select("id").single();
+      if (data) open = data.id as string;
+    }
+    if (!hidden.has(t.ref)) {
+      await db.from("hidden_tests").insert({ exam, ref_id: t.ref, title: `${t.group}: ${t.label}`.slice(0, 200) });
+      setHidden(new Set([...hidden, t.ref]));
+    }
+    setBusy(null);
+    if (copy.mock) setNote(`"${t.label}" ${ids.length} ta qismga ajratildi. Har bir qismni "Testlar" bo'limida alohida tahrirlaysiz.`);
+    onEdit?.(open);
+  }
+
   if (!hidden) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
   const s = q.trim().toLowerCase();
   const shown = all.filter((t) => !s || `${t.group} ${t.label}`.toLowerCase().includes(s));
@@ -515,7 +551,7 @@ export function BuiltInTests({ exam }: { exam: Exam }) {
         <div>
           <h2 className="text-3xl">Tayyor testlar</h2>
           <p className="mt-2 max-w-xl text-sm text-ink-600">
-            Saytda avvaldan bor {LABEL[exam]} testlari. Ko&apos;z belgisini bossangiz, test o&apos;quvchilar ro&apos;yxatidan yashiriladi; yana bossangiz, qaytadi. Matnini o&apos;zgartirib bo&apos;lmaydi.
+            Saytda avvaldan bor {LABEL[exam]} testlari. Ko&apos;z belgisini bossangiz, test o&apos;quvchilar ro&apos;yxatidan yashiriladi; yana bossangiz, qaytadi. Qalam belgisi testdan tahrirlanadigan nusxa oladi va asl nusxani yashiradi.
           </p>
         </div>
         <div className="text-sm font-semibold text-ink-500">
@@ -523,6 +559,7 @@ export function BuiltInTests({ exam }: { exam: Exam }) {
         </div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Test nomi bo'yicha qidirish" className="input mt-4 max-w-sm" />
+      {note && <p className="mt-3 text-sm font-medium text-ink-700">{note}</p>}
       <div className="mt-5 space-y-6">
         {groups.map((g) => (
           <div key={g}>
@@ -536,6 +573,9 @@ export function BuiltInTests({ exam }: { exam: Exam }) {
                     <a href={t.href} target="_blank" rel="noreferrer" title="Ochib ko'rish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
                       <ExternalLink className="h-4 w-4" />
                     </a>
+                    <button onClick={() => void edit(t)} disabled={busy === t.ref} title="Tahrirlash (nusxa olib)" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                      <Pencil className="h-4 w-4" />
+                    </button>
                     <button onClick={() => void toggle(t)} disabled={busy === t.ref} title={off ? "O'quvchilarga ko'rsatish" : "O'quvchilardan yashirish"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
                       {busy === t.ref ? <Loader2 className="h-4 w-4 animate-spin" /> : off ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>

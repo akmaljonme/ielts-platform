@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
+import { PdfImport } from "./PdfImport";
 import { supabase } from "@/lib/account";
 import {
   emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
@@ -22,8 +23,12 @@ const KIND_HINT: Record<CustomKind, string> = {
   "sat-math": "Matematik savollar: 4 variantli yoki javobi yoziladigan.",
 };
 
-export function TestsAdmin({ exam }: { exam: CustomExam }) {
+/** `openId` — shu testni darhol tahrirlash uchun ochish (tayyor testdan nusxa olinganda) */
+export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openId?: string | null; onOpened?: () => void }) {
   const [rows, setRows] = useState<CustomRow[] | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [filter, setFilter] = useState<CustomKind | "all">("all");
+  const [q, setQ] = useState("");
   const [edit, setEdit] = useState<{ id: string | null; kind: CustomKind; title: string; published: boolean; form: unknown } | null>(null);
 
   const load = useCallback(async () => {
@@ -43,6 +48,44 @@ export function TestsAdmin({ exam }: { exam: CustomExam }) {
       on = false;
     };
   }, [exam]);
+
+  // Tayyor testdan olingan nusxani ro'yxat yuklangach ochamiz
+  const pending = !edit && openId ? rows?.find((r) => r.id === openId) : undefined;
+  useEffect(() => {
+    if (!pending) return;
+    let on = true;
+    void Promise.resolve().then(() => {
+      if (!on) return;
+      setEdit({ id: pending.id, kind: pending.kind, title: pending.title, published: pending.published, form: pending.form });
+      onOpened?.();
+    });
+    return () => {
+      on = false;
+    };
+  }, [pending, onOpened]);
+
+  /** Mock ochilganda uning qismlari ham ochiladi — aks holda o'quvchi ularni ko'ra olmaydi */
+  async function togglePublished(r: CustomRow) {
+    const next = !r.published;
+    await supabase().from("custom_tests").update({ published: next }).eq("id", r.id);
+    if (next && (r.kind === "mock" || r.kind === "sat-mock")) {
+      const f = r.form as Partial<MockForm & SatMockForm>;
+      const ids = [...(f.listening ?? []), ...(f.reading ?? []), f.writing1, f.writing2, f.speaking, ...(f.rw ?? []), ...(f.math ?? [])].filter(Boolean) as string[];
+      if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+    }
+    await load();
+  }
+
+  if (importing)
+    return (
+      <PdfImport
+        exam={exam}
+        onClose={async (changed) => {
+          setImporting(false);
+          if (changed) await load();
+        }}
+      />
+    );
 
   if (edit)
     return (
@@ -74,18 +117,33 @@ export function TestsAdmin({ exam }: { exam: CustomExam }) {
               <div className="mt-2 text-xs leading-relaxed opacity-80">{KIND_HINT[k]}</div>
             </button>
           ))}
+          <button onClick={() => setImporting(true)} className="rounded-3xl border-2 border-dashed border-ink-200 p-5 text-left transition-colors hover:border-ink-900">
+            <div className="flex items-center gap-2 text-lg font-bold">
+              <Sparkles className="h-5 w-5" /> PDF&apos;dan AI bilan
+            </div>
+            <div className="mt-2 text-xs leading-relaxed opacity-80">Test yoki to&apos;liq mock PDF faylini yuklang — AI savollarni o&apos;zi ajratib, tahrirlanadigan testga aylantiradi.</div>
+          </button>
         </div>
       </div>
 
       <div className="card p-5 sm:p-6">
-        <h2 className="text-3xl">Qo&apos;shilgan testlar</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-3xl">Qo&apos;shilgan testlar</h2>
+          <div className="flex flex-wrap gap-2">
+            <select value={filter} onChange={(e) => setFilter(e.target.value as CustomKind | "all")} className="input w-auto">
+              <option value="all">Hamma turlar</option>
+              {KINDS[exam].map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+            </select>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nomi bo'yicha qidirish" className="input w-56" />
+          </div>
+        </div>
         {!rows ? (
           <Loader2 className="mt-6 h-5 w-5 animate-spin text-ink-500" />
         ) : rows.length === 0 ? (
           <p className="mt-4 text-sm text-ink-600">Hali test qo&apos;shilmagan.</p>
         ) : (
           <ul className="mt-4 space-y-2">
-            {rows.map((r) => (
+            {rows.filter((r) => (filter === "all" || r.kind === filter) && (!q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase()))).map((r) => (
               <li key={r.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60")}>
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-bold">{r.title}</div>
@@ -99,16 +157,23 @@ export function TestsAdmin({ exam }: { exam: CustomExam }) {
                   </Link>
                   <button
                     title={r.published ? "Yashirish" : "Ko'rsatish"}
-                    onClick={async () => {
-                      await supabase().from("custom_tests").update({ published: !r.published }).eq("id", r.id);
-                      await load();
-                    }}
+                    onClick={() => void togglePublished(r)}
                     className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900"
                   >
                     {r.published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                   <button title="Tahrirlash" onClick={() => setEdit({ id: r.id, kind: r.kind, title: r.title, published: r.published, form: r.form })} className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
                     <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    title="Nusxa olish"
+                    onClick={async () => {
+                      await supabase().from("custom_tests").insert({ exam, kind: r.kind, title: `${r.title} (nusxa)`.slice(0, 140), form: r.form, published: false });
+                      await load();
+                    }}
+                    className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900"
+                  >
+                    <Copy className="h-4 w-4" />
                   </button>
                   <button
                     title="O'chirish"
