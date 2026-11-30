@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, Loader2, Lock, PlayCircle, Send, Sparkles, X } from "lucide-react";
-import { LessonPlayer, type LessonSlide } from "./LessonPlayer";
+import { Check, Loader2, Lock, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { aiFetch, supabase, useUser } from "@/lib/account";
 import { useStore } from "@/lib/storage";
@@ -12,8 +11,8 @@ import { useAIStream } from "./useAIStream";
 
 type Msg = { role: "user" | "assistant"; content: string };
 interface QuizQ { q: string; options: string[]; answer: number; why: string }
-interface Saved { notes?: string; quiz?: QuizQ[]; chat?: Msg[]; lesson?: LessonSlide[] }
-const TABS = [["lesson", "AI dars"], ["notes", "Konspekt"], ["chat", "Ustozdan so'rash"], ["quiz", "Mini-test"]] as const;
+interface Saved { notes?: string; quiz?: QuizQ[]; chat?: Msg[] }
+const TABS = [["notes", "Konspekt"], ["chat", "Ustozdan so'rash"], ["quiz", "Mini-test"]] as const;
 type Tab = (typeof TABS)[number][0];
 
 /**
@@ -100,25 +99,9 @@ export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () =
 }
 
 /** Video yonidagi AI ustoz. Konspekt va mini-test bir marta olinadi va shu qurilmada saqlanadi. */
-/** `page` — to'liq sahifadagi keng ko'rinish (o'quvchilar uchun): katta yozuv, balandlik cheklanmagan, "AI dars" yorlig'i bor. */
+/** `page` — to'liq sahifadagi keng ko'rinish (o'quvchilar uchun): katta yozuv, balandlik cheklanmagan. */
 export function VideoTeacher({ video, teacherNotes, signedIn, page }: { video: VideoRow; teacherNotes: string | null; signedIn: boolean; page?: boolean }) {
-  const [tab, setTab] = useState<Tab>(page ? "lesson" : "notes");
-  const [lessonBusy, setLessonBusy] = useState(false);
-  const [lessonError, setLessonError] = useState<string | null>(null);
-  async function makeLesson() {
-    setLessonBusy(true);
-    setLessonError(null);
-    try {
-      const res = await aiFetch("/api/ai/video", { videoId: video.id, mode: "lesson" });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(j.error || "AI bilan bog'lanib bo'lmadi.");
-      setSaved({ ...saved, lesson: j.slides as LessonSlide[] });
-    } catch (e) {
-      setLessonError((e as Error).message);
-    } finally {
-      setLessonBusy(false);
-    }
-  }
+  const [tab, setTab] = useState<Tab>("notes");
   const [saved, setSaved] = useStore<Saved>(`video-ai:${video.id}`, {});
   const notesAi = useAIStream("/api/ai/video");
   const chatAi = useAIStream("/api/ai/video");
@@ -175,31 +158,14 @@ export function VideoTeacher({ video, teacherNotes, signedIn, page }: { video: V
   return (
     <div className={page ? "card flex flex-col overflow-hidden p-0" : "flex h-[70vh] min-h-0 flex-col overflow-hidden border-ink-100 lg:h-full lg:border-l-2"}>
       <div className={cn("flex shrink-0 gap-1 border-b-2 border-ink-100", page ? "overflow-x-auto p-2.5 sm:p-3" : "p-2")}>
-        {TABS.filter(([k]) => page || k !== "lesson").map(([k, l]) => (
+        {TABS.map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={cn("flex-1 whitespace-nowrap rounded-full font-extrabold", page ? "px-4 py-3 text-sm sm:text-base" : "px-2 py-2 text-xs sm:text-sm", tab === k ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100")}>
             {l}
           </button>
         ))}
       </div>
 
-      <div className={page ? cn("min-h-[380px] [&_.md]:text-[17px] [&_.md]:leading-[1.7]", tab === "lesson" && saved.lesson?.length ? "p-3 sm:p-4" : "p-5 sm:p-8") : "min-h-0 flex-1 overflow-y-auto p-4"}>
-        {tab === "lesson" &&
-          (saved.lesson?.length ? (
-            <LessonPlayer slides={saved.lesson} onRedo={() => void makeLesson()} busy={lessonBusy} />
-          ) : !signedIn ? (
-            login
-          ) : (
-            <div className="mx-auto max-w-md py-10 text-center">
-              <Sparkles className="mx-auto h-9 w-9 text-amber-500" />
-              <div className="mt-3 text-xl font-extrabold">AI ustoz darsni tushuntirib beradi</div>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink-600">Mavzu qadam-baqadam, misollar bilan, katta ekranda ko&apos;rsatiladi — o&apos;zi ketadi, xohlasangiz to&apos;xtatib, orqaga qaytarasiz.</p>
-              <button onClick={() => void makeLesson()} disabled={lessonBusy} className="btn-primary mt-5 px-7 py-3 text-base">
-                {lessonBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlayCircle className="h-5 w-5" />} {lessonBusy ? "Dars tayyorlanmoqda…" : "Darsni boshlash"}
-              </button>
-              {lessonError && <p className="mt-3 text-sm font-medium text-red-700">{lessonError}</p>}
-            </div>
-          ))}
-
+      <div className={page ? "min-h-[380px] p-5 sm:p-8 [&_.md]:text-[17px] [&_.md]:leading-[1.7]" : "min-h-0 flex-1 overflow-y-auto p-4"}>
         {tab === "notes" &&
           (notes ? (
             <>

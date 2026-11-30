@@ -67,7 +67,7 @@ export function VideoWatch() {
           {src ? (
             <VideoTeacher key={video.id} video={video} teacherNotes={src.notes} signedIn={Boolean(user)} page />
           ) : src === null ? (
-            <div className="card p-6 text-sm text-ink-600">AI ustoz (dars, konspekt, savol-javob, mini-test) Pro yoqilgach shu yerda ochiladi.</div>
+            <div className="card p-6 text-sm text-ink-600">AI ustoz (konspekt, savol-javob, mini-test) Pro yoqilgach shu yerda ochiladi.</div>
           ) : null}
           {next && (
             <Link href={`/videos/watch?id=${next.id}`} className="card group flex items-center justify-between gap-4 p-5">
