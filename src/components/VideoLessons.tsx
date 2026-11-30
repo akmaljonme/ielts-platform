@@ -1,20 +1,40 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Lock, PlayCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Crown, Lock, PlayCircle, Sparkles } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
 import { accuracyByType, forExam } from "@/lib/progress";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL, SECTIONS, topicLabel, type VideoRow, type VideoSection } from "@/lib/videos";
 import { Container, PageHeader, useExam } from "./AppShell";
-import { VideoPlayer } from "./VideoPlayer";
 
 const TILE: Record<VideoSection, string> = {
-  reading: "bg-brand-500 text-white", listening: "bg-red-500 text-ink-900", writing: "bg-amber-500 text-ink-900", speaking: "bg-ink-900 text-white",
-  "sat-rw": "bg-brand-500 text-white", "sat-math": "bg-red-500 text-ink-900",
+  reading: "#1296f8", listening: "#ff5d47", writing: "#f59e0b", speaking: "#10b981", "sat-rw": "#1296f8", "sat-math": "#ff5d47",
 };
+const watch = (v: VideoRow) => `/videos/watch?id=${v.id}`;
 
-/** O'quvchi uchun "Video darslar" bo'limi. */
+/** Muqova: rasm bo'lsa — rasm, bo'lmasa bo'lim rangidagi katak. Ustida tartib raqami va ijro belgisi. */
+function Cover({ v, n, locked, big }: { v: VideoRow; n: number; locked: boolean; big?: boolean }) {
+  return (
+    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[20px]" style={{ backgroundColor: TILE[v.section] }}>
+      {v.thumb && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={v.thumb} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", locked && "brightness-50")} />
+      )}
+      <span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent)" }} />
+      <span className="num absolute left-3 top-3 rounded-lg px-2 py-0.5 text-sm" style={{ backgroundColor: "rgba(0,0,0,0.6)", color: "#ffffff" }}>{String(n).padStart(2, "0")}</span>
+      <span className={cn("absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-extrabold")} style={v.is_free ? { backgroundColor: "#10b981", color: "#ffffff" } : { backgroundColor: "#f5b800", color: "#22292b" }}>
+        {v.is_free ? "Tekin" : "Pro"}
+      </span>
+      <span className={cn("relative grid place-items-center rounded-full transition-transform group-hover:scale-110", big ? "h-20 w-20" : "h-14 w-14")} style={{ backgroundColor: "rgba(255,255,255,0.95)", color: "#22292b" }}>
+        {locked ? <Lock className={big ? "h-8 w-8" : "h-6 w-6"} /> : <PlayCircle className={big ? "h-11 w-11" : "h-8 w-8"} />}
+      </span>
+    </div>
+  );
+}
+
+/** O'quvchi uchun "Video darslar" bo'limi: bo'limlar, birinchi dars katta, qolganlari kartalar. */
 export function VideoLessons() {
   const [exam] = useExam();
   const user = useUser();
@@ -22,9 +42,8 @@ export function VideoLessons() {
   const [videos, setVideos] = useState<VideoRow[] | null>(null);
   const [premium, setPremium] = useState(false);
   const [section, setSection] = useState<VideoSection | null>(null);
-  const [play, setPlay] = useState<VideoRow | null>(null);
   const sections = SECTIONS[exam];
-  const cur = section && sections.includes(section) ? section : sections[0];
+  const cur = section && sections.includes(section) ? section : (sections.find((s) => (videos ?? []).some((v) => v.section === s)) ?? sections[0]);
 
   useEffect(() => {
     let on = true;
@@ -59,81 +78,100 @@ export function VideoLessons() {
   }, [videos, attempts, exam]);
 
   const list = (videos ?? []).filter((v) => v.section === cur);
-  const open = (v: VideoRow) => v.is_free || (user && premium);
+  const locked = (v: VideoRow) => !v.is_free && !premium;
+  const [first, ...rest] = list;
+  const proCount = (videos ?? []).filter((v) => !v.is_free).length;
 
   return (
     <Container>
-      <PageHeader eyebrow="Video darslar" title="Video darslar" desc="Har bir bo'lim va savol turi bo'yicha ustozlarning tushuntirishlari. Boshidagi darslar tekin, davomi Pro obunada ochiladi." />
+      <PageHeader eyebrow="Video darslar" title="Video darslar" desc="Ustozlarning tushuntirishlari — bo'lim va savol turi bo'yicha. Har bir dars yonida AI ustoz: mavzuni qayta tushuntiradi, konspekt yozadi va tushunganingizni tekshiradi." />
+
+      {!premium && proCount > 0 && (
+        <Link href="/pro" className="group mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-amber-500 px-5 py-4 text-ink-900 sm:px-6">
+          <span className="flex items-center gap-3 text-[15px] font-bold"><Crown className="h-5 w-5 shrink-0" /> Boshidagi darslar tekin. Pro bilan qolgan {proCount} ta dars ham ochiladi.</span>
+          <span className="flex items-center gap-1.5 text-sm font-extrabold">Pro olish <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+        </Link>
+      )}
 
       {advice.length > 0 && (
         <section className="mb-6 rounded-[24px] bg-ink-900 p-5 text-white sm:p-6">
           <div className="flex items-center gap-2 text-sm font-extrabold text-amber-400">
             <Sparkles className="h-4 w-4" /> Sizga tavsiya
           </div>
-          <p className="mt-1 text-sm text-white/70">Test natijalaringiz bo&apos;yicha shu savol turlarida ko&apos;proq xato qilyapsiz. Avval shu darslarni qayta ko&apos;rib chiqing.</p>
+          <p className="mt-1 text-sm text-white/70">Test natijalaringiz bo&apos;yicha shu savol turlarida ko&apos;proq xato qilyapsiz. Avval shu darslarni ko&apos;rib chiqing.</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             {advice.map(({ v, pct }) => (
-              <button key={v.id} onClick={() => setPlay(v)} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-left transition-colors hover:bg-white/20">
-                {open(v) ? <PlayCircle className="h-6 w-6 shrink-0 text-amber-400" /> : <Lock className="h-5 w-5 shrink-0 text-white/60" />}
+              <Link key={v.id} href={watch(v)} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 transition-colors hover:bg-white/20">
+                {locked(v) ? <Lock className="h-5 w-5 shrink-0 text-white/60" /> : <PlayCircle className="h-6 w-6 shrink-0 text-amber-400" />}
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-bold">{v.title}</span>
                   <span className="block text-xs text-white/60">{topicLabel(v.section, v.topic)} · aniqligingiz {pct}%</span>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
       )}
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {sections.map((s) => (
-          <button key={s} onClick={() => setSection(s)} className={cn("rounded-full px-5 py-2.5 text-sm font-extrabold transition-colors", cur === s ? "bg-ink-900 text-white" : "bg-white text-ink-700 hover:text-ink-900")}>
-            {SECTION_LABEL[s]}
-            <span className="ml-2 opacity-60">{(videos ?? []).filter((v) => v.section === s).length}</span>
-          </button>
-        ))}
+      {/* Bo'limlar */}
+      <div className={cn("mb-6 grid gap-2", sections.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2")}>
+        {sections.map((s) => {
+          const count = (videos ?? []).filter((v) => v.section === s).length;
+          const on = cur === s;
+          return (
+            <button key={s} onClick={() => setSection(s)} className={cn("flex items-center gap-3 rounded-[20px] border-2 p-3 text-left transition-colors", on ? "border-ink-900 bg-white" : "border-transparent bg-white/60 hover:bg-white")}>
+              <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ backgroundColor: exam === "ielts" ? "#ffffff" : TILE[s] }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {exam === "ielts" ? <img src={`/brand/sections/${s}.png`} alt="" className="h-full w-full object-contain p-1" /> : <PlayCircle className="h-5 w-5" style={{ color: "#ffffff" }} />}
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-extrabold">{SECTION_LABEL[s]}</span>
+                <span className="block text-xs font-semibold text-ink-500">{count} ta dars</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {!videos ? (
-        <div className="card h-40 animate-pulse" />
-      ) : list.length === 0 ? (
-        <div className="card p-8 text-center">
+        <div className="card h-64 animate-pulse" />
+      ) : !first ? (
+        <div className="card p-10 text-center">
           <div className="text-lg font-extrabold">Bu bo&apos;limda hali video dars yo&apos;q</div>
           <p className="mt-2 text-sm text-ink-600">Ustozlar dars qo&apos;shishi bilan shu yerda ko&apos;rinadi.</p>
         </div>
       ) : (
-        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((v, i) => {
-            const can = open(v);
-            return (
-              <li key={v.id}>
-                <button onClick={() => setPlay(v)} className="card group flex h-full w-full flex-col p-0 text-left">
-                  <div className={cn("relative grid aspect-video place-items-center overflow-hidden rounded-t-[20px]", TILE[v.section])}>
-                    {v.thumb && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={v.thumb} alt="" loading="lazy" className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105", !can && "blur-[2px] brightness-50")} />
-                    )}
-                    <span className="num absolute left-3 top-2.5 rounded-lg bg-black/55 px-2 py-0.5 text-sm" style={{ color: "#ffffff" }}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className="relative grid h-14 w-14 place-items-center rounded-full bg-black/55 transition-transform group-hover:scale-110" style={{ color: "#ffffff" }}>
-                      {can ? <PlayCircle className="h-8 w-8" /> : <Lock className="h-6 w-6" />}
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className={cn("chip", v.is_free ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/20 text-amber-800")}>{v.is_free ? "Tekin" : "Pro"}</span>
-                      {v.topic && <span className="chip bg-ink-100 text-ink-700">{topicLabel(v.section, v.topic)}</span>}
-                    </div>
-                    <div className="mt-2 font-extrabold leading-snug">{v.title}</div>
-                    {v.description && <p className="mt-1 text-sm leading-relaxed text-ink-600">{v.description}</p>}
-                  </div>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
+        <>
+          {/* Birinchi dars — katta */}
+          <Link href={watch(first)} className="card group grid gap-5 p-4 md:grid-cols-5 md:items-center md:p-5">
+            <div className="md:col-span-3"><Cover v={first} n={1} locked={locked(first)} big /></div>
+            <div className="p-1 md:col-span-2 md:p-2">
+              <div className="eyebrow text-red-600">{rest.length ? "Shundan boshlang" : SECTION_LABEL[cur]}</div>
+              <h2 className="mt-2 text-2xl leading-tight sm:text-3xl">{first.title}</h2>
+              {first.topic && <div className="mt-2 text-sm font-bold text-ink-500">{topicLabel(first.section, first.topic)}</div>}
+              {first.description && <p className="mt-2 text-[15px] leading-relaxed text-ink-600">{first.description}</p>}
+              <span className="btn-primary mt-5">{locked(first) ? "Pro bilan ochish" : "Darsni ko'rish"} <ArrowRight className="h-4 w-4" /></span>
+            </div>
+          </Link>
 
-      {play && <VideoPlayer video={play} onClose={() => setPlay(null)} />}
+          {rest.length > 0 && (
+            <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {rest.map((v, i) => (
+                <li key={v.id}>
+                  <Link href={watch(v)} className="card group block h-full p-3">
+                    <Cover v={v} n={i + 2} locked={locked(v)} />
+                    <div className="p-2 pt-3">
+                      {v.topic && <div className="text-xs font-bold uppercase tracking-wide text-ink-500">{topicLabel(v.section, v.topic)}</div>}
+                      <div className="mt-1 text-lg font-extrabold leading-snug">{v.title}</div>
+                      {v.description && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-ink-600">{v.description}</p>}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
     </Container>
   );
 }
@@ -142,7 +180,6 @@ export function VideoLessons() {
 export function VideoAdvice({ topics }: { topics: string[] }) {
   const key = topics.join(",");
   const [videos, setVideos] = useState<VideoRow[]>([]);
-  const [play, setPlay] = useState<VideoRow | null>(null);
   useEffect(() => {
     let on = true;
     if (!key) return;
@@ -163,15 +200,14 @@ export function VideoAdvice({ topics }: { topics: string[] }) {
   if (!shown.length) return null;
   return (
     <div className="mt-3 rounded-xl bg-amber-500/15 p-3 text-sm">
-      <div className="font-bold">Shu mavzudagi video darsni qayta ko&apos;ring:</div>
+      <div className="font-bold">Shu mavzudagi video darsni ko&apos;ring:</div>
       <div className="mt-2 flex flex-wrap gap-2">
         {shown.map((v) => (
-          <button key={v.id} onClick={() => setPlay(v)} className="btn-secondary btn-sm">
+          <Link key={v.id} href={watch(v)} target="_blank" className="btn-secondary btn-sm">
             {v.is_free ? <PlayCircle className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />} {v.title}
-          </button>
+          </Link>
         ))}
       </div>
-      {play && <VideoPlayer video={play} onClose={() => setPlay(null)} />}
     </div>
   );
 }

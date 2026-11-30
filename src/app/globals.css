@@ -662,3 +662,9 @@ html[data-theme="dark"] :is([class~="bg-red-300"], [class~="bg-red-400"], [class
 html[data-theme="dark"] :is([class~="bg-ink-900"], [class~="bg-ink-800"], [class~="bg-ink-700"], [class~="bg-ink-600"], [class*="bg-black"], [class~="hover:bg-ink-900"]:hover, .group:hover [class~="group-hover:bg-ink-900"]) { background-color: var(--ink-block); }
 html[data-theme="dark"] ::highlight(user-hl) { color: #253031; }
 html[data-theme="dark"] mark.evidence.active { color: #253031; }
+
+/* AI dars slaydlari: bandlar ketma-ket paydo bo'ladi */
+@keyframes lesson-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.lesson-in { animation: lesson-in 0.5s ease-out both; }
+:fullscreen { border-radius: 0 !important; aspect-ratio: auto !important; }
+@media (prefers-reduced-motion: reduce) { .lesson-in { animation: none; } }
