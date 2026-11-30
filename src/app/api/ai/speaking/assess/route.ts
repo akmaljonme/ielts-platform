@@ -11,7 +11,7 @@ const Body = z.object({
   answers: z
     .array(z.object({ label: z.string().max(200), question: z.string().max(1500), mime: z.string().max(60), audio: z.string().min(100).max(1_500_000) }))
     .min(1)
-    .max(14),
+    .max(20),
 });
 
 const Criterion = z.object({ band: z.number(), comment: z.string() });

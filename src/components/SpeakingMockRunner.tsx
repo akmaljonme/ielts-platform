@@ -39,10 +39,30 @@ const CRITERIA: [keyof SpeakingAssessmentT["criteria"], string][] = [
 export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mock: SpeakingMock; refId?: string; backHref?: string }) {
   const steps = useMemo<Step[]>(() => {
     const s: Step[] = [];
-    mock.part1.forEach((t) => t.questions.forEach((q, i) => s.push({ part: 1, label: `Part 1 · ${t.topic} · ${i + 1}`, question: q, maxSec: 45 })));
-    s.push({ part: 2, label: "Part 2 · Cue card", question: mock.part2.cue, cue: mock.part2, maxSec: 120, prepSec: 60 });
-    if (mock.part2.followUp) s.push({ part: 2, label: "Part 2 · Follow-up", question: mock.part2.followUp, maxSec: 30 });
-    mock.part3.questions.forEach((q, i) => s.push({ part: 3, label: `Part 3 · ${mock.part3.topic} · ${i + 1}`, question: q, maxSec: 75 }));
+    // Haqiqiy imtihondagidek: salomlashuv va shaxsni aniqlash, so'ng har qismga rasmiy kirish
+    s.push({ part: 1, label: "Part 1 · Tanishuv · 1", question: "Can you tell me your full name, please?", maxSec: 15, lead: "Good afternoon. My name is Sarah and I will be your examiner today." });
+    s.push({ part: 1, label: "Part 1 · Tanishuv · 2", question: "And where are you from?", maxSec: 20, lead: "Thank you." });
+    mock.part1.forEach((t, ti) =>
+      t.questions.forEach((q, i) =>
+        s.push({
+          part: 1, label: `Part 1 · ${t.topic} · ${i + 1}`, question: q, maxSec: 45,
+          lead: i !== 0 ? undefined : ti === 0
+            ? `Thank you. Now, in this first part, I'd like to ask you some questions about yourself. Let's talk about ${t.topic.toLowerCase()}.`
+            : `Now let's talk about ${t.topic.toLowerCase()}.`,
+        }),
+      ),
+    );
+    s.push({
+      part: 2, label: "Part 2 · Cue card", question: mock.part2.cue, cue: mock.part2, maxSec: 120, prepSec: 60,
+      lead: "Thank you. Now I'm going to give you a topic, and I'd like you to talk about it for one to two minutes. Before you talk, you have one minute to think about what you are going to say. You can make some notes if you wish. Here is your topic.",
+    });
+    if (mock.part2.followUp) s.push({ part: 2, label: "Part 2 · Follow-up", question: mock.part2.followUp, maxSec: 30, lead: "Thank you." });
+    mock.part3.questions.forEach((q, i) =>
+      s.push({
+        part: 3, label: `Part 3 · ${mock.part3.topic} · ${i + 1}`, question: q, maxSec: 75,
+        lead: i === 0 ? `We've been talking about your topic, and now I'd like to discuss one or two more general questions related to this. Let's consider ${mock.part3.topic.toLowerCase()}.` : undefined,
+      }),
+    );
     return s;
   }, [mock]);
 
@@ -56,7 +76,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const session = useRef("");
   const [showText, setShowText] = useState(true);
   /** Qat'iy rejim: savol matni ko'rsatilmaydi (haqiqiy imtihondagidek) */
-  const [strict, setStrict] = useState(false);
+  const [strict, setStrict] = useState(true);
   const skipPrep = useRef(false);
   const [notes, setNotes] = useState("");
   const rec = useRecorder();
@@ -132,7 +152,8 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
     setAiError(null);
     try {
       // Juda qisqa (1 soniyadan kam) yozuvlar tashlab yuboriladi
-      const items = done.filter((d) => d.sec >= 1);
+      // Tanishuv savollari (ism, qayerdan) baholanmaydi — haqiqiy imtihonda ham shunday
+      const items = done.filter((d) => d.sec >= 1 && !d.label.includes("Tanishuv"));
       if (!items.length) throw new Error("Baholash uchun yozuv yo'q.");
       const answers = await Promise.all(items.map(async (d) => ({ label: d.label, question: d.question, mime: d.blob.type || "audio/webm", audio: await toBase64(d.blob) })));
       const res = await aiFetch("/api/ai/speaking/assess", { title: mock.title, answers });
@@ -173,17 +194,19 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             <li>• Tinch xona tanlang, mikrofonni yaqin tuting. Imtihon taxminan 11–14 daqiqa.</li>
             <li>• Tugagach, AI javoblaringizni tinglab, IELTS&apos;ning 4 mezoni bo&apos;yicha band qo&apos;yadi.</li>
           </ul>
-          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl bg-ink-100 p-4 text-sm">
-            <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} className="mt-0.5 h-4 w-4" />
-            <span>
-              <b>Qat&apos;iy imtihon rejimi</b>
-              <span className="block text-ink-600">Savol matni ko&apos;rsatilmaydi — haqiqiy imtihondagidek faqat eshitasiz. Belgilamasangiz, savol ekranda ham yozilib turadi.</span>
-            </span>
-          </label>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            {([[true, "Imtihon rejimi", "Haqiqiy imtihondagidek: savol faqat ovozda, tayyorgarlik to'liq 1 daqiqa, ortga qaytib bo'lmaydi."], [false, "Mashq rejimi", "Savol ekranda ham yozilib turadi, tayyorgarlikni o'tkazib yuborish mumkin."]] as const).map(([v, t, d]) => (
+              <button key={t} type="button" onClick={() => setStrict(v)} className={cn("rounded-2xl border-2 p-4 text-left", strict === v ? "border-ink-900 bg-ink-100" : "border-ink-200")}>
+                <div className="font-extrabold">{t}</div>
+                <div className="mt-1 text-sm text-ink-600">{d}</div>
+              </button>
+            ))}
+          </div>
           {rec.error && <div className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{rec.error}</div>}
           <button
             onClick={() => {
               session.current = `${mock.id}:${Date.now()}`;
+              void document.documentElement.requestFullscreen?.().catch(() => {});
               setIdx(0);
             }}
             className="btn-primary mt-6 w-full py-3 text-base"
@@ -252,7 +275,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
 
           <div className="mt-5 space-y-2">
             {(() => {
-              const judged = done.filter((d) => d.sec >= 1);
+              const judged = done.filter((d) => d.sec >= 1 && !d.label.includes("Tanishuv"));
               return done.map((d, i) => {
                 const a = ai?.answers[judged.indexOf(d)];
                 return (
@@ -285,7 +308,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const TIP = { 1: "Qisqa va tabiiy javob bering: 2–3 gap yetarli.", 2: "1–2 daqiqa to'xtamay gapiring. Kartadagi bandlarni ketma-ket yoriting.", 3: "Fikringizni ayting, sababini tushuntiring va bitta misol keltiring." } as const;
 
   return (
-    <Shell backHref={backHref} wide>
+    <Shell backHref={backHref} wide guard>
       {/* Qismlar va jarayon */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {([1, 2, 3] as const).map((n) => (
@@ -335,13 +358,13 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
           <p className="mt-5 rounded-3xl bg-ink-100 p-5 font-serif text-2xl leading-snug sm:p-6 sm:text-3xl">{step.question}</p>
         ) : (
           <div className="mt-5 rounded-3xl bg-ink-100 p-5 text-center sm:p-6">
-            <div className="text-[15px] font-semibold text-ink-600">Savolni tinglang. Eshitmay qolsangiz, qayta eshiting yoki matnini oching.</div>
+            <div className="text-[15px] font-semibold text-ink-600">Savolni tinglang. Eshitmay qolsangiz, imtihonchidan qayta so&apos;rashingiz mumkin (&quot;Savolni qayta eshitish&quot;).</div>
           </div>
         )}
         {!step.cue && !asking && (
           <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => void speak(step.question, { voice: voice.current, lang: "en-GB", rate: 0.9 })} className="btn-secondary btn-sm"><Volume2 className="h-3.5 w-3.5" /> Savolni qayta eshitish</button>
-            <button onClick={() => setShowText(!showText)} className="btn-ghost btn-sm">{showText ? "Matnni yashirish" : "Matnini ko'rsatish"}</button>
+            {!strict && <button onClick={() => setShowText(!showText)} className="btn-ghost btn-sm">{showText ? "Matnni yashirish" : "Matnini ko'rsatish"}</button>}
           </div>
         )}
 
@@ -356,8 +379,8 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
           {prep !== null && (
             <>
               <div className="num text-6xl text-amber-600">{fmtTime(prep)}</div>
-              <div className="text-sm font-semibold text-ink-600">O&apos;ylab oling va qoralama yozing. Tayyor bo&apos;lsangiz, kutmasdan boshlashingiz mumkin.</div>
-              <button onClick={() => (skipPrep.current = true)} className="btn-primary">Tayyorman — gapirishni boshlash <ArrowRight className="h-4 w-4" /></button>
+              <div className="text-sm font-semibold text-ink-600">O&apos;ylab oling va qoralama yozing. {strict ? "Vaqt tugagach, imtihonchi gapirishni so'raydi." : "Tayyor bo'lsangiz, kutmasdan boshlashingiz mumkin."}</div>
+              {!strict && <button onClick={() => (skipPrep.current = true)} className="btn-primary">Tayyorman — gapirishni boshlash <ArrowRight className="h-4 w-4" /></button>}
             </>
           )}
           {rec.recording && (
@@ -391,16 +414,25 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   );
 }
 
-function Shell({ children, backHref = "/speaking", wide }: { children: React.ReactNode; backHref?: string; wide?: boolean }) {
+/** Alohida, to'liq ekranli imtihon oynasi (yon menyusiz). */
+function Shell({ children, backHref = "/speaking", wide, guard }: { children: React.ReactNode; backHref?: string; wide?: boolean; guard?: boolean }) {
   return (
-    <div className={cn("mx-auto px-4 py-6 sm:py-8", wide ? "max-w-3xl" : "max-w-2xl")}>
-      <div className="mb-4 flex items-center justify-between">
-        <Link href={backHref} className="btn-ghost btn-sm -ml-2">
-          <ArrowLeft className="h-4 w-4" /> Orqaga
+    <div className="flex min-h-screen flex-col">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-ink-200 bg-white px-3 sm:px-5">
+        <Link
+          href={backHref}
+          onClick={(e) => {
+            if (guard && !window.confirm("Imtihondan chiqasizmi? Tugallanmagan javoblar baholanmaydi.")) return e.preventDefault();
+            if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+          }}
+          className="btn-ghost btn-sm"
+        >
+          <ArrowLeft className="h-4 w-4" /> Chiqish
         </Link>
+        <div className="min-w-0 truncate text-sm font-extrabold">IELTS Speaking Test</div>
         <ThemeToggle />
-      </div>
-      {children}
+      </header>
+      <div className={cn("mx-auto my-auto w-full px-4 py-6 sm:py-8", wide ? "max-w-3xl" : "max-w-2xl")}>{children}</div>
     </div>
   );
 }
