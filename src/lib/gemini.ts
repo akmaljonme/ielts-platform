@@ -47,7 +47,8 @@ export interface ChatMessage {
   content: string;
 }
 
-export type MediaPart = { text: string } | { mime: string; data: string };
+/** Matn, fayl (base64) yoki YouTube havolasi — Gemini videoni o'zi ko'radi */
+export type MediaPart = { text: string } | { mime: string; data: string } | { fileUri: string };
 
 interface Opts {
   system: string;
@@ -68,7 +69,7 @@ function body(o: Opts) {
       role: m.role === "assistant" ? "model" : "user",
       parts: [
         { text: m.content },
-        ...(i === o.messages.length - 1 ? (o.media ?? []).map((p) => ("text" in p ? { text: p.text } : { inlineData: { mimeType: p.mime, data: p.data } })) : []),
+        ...(i === o.messages.length - 1 ? (o.media ?? []).map((p) => ("text" in p ? { text: p.text } : "fileUri" in p ? { fileData: { fileUri: p.fileUri } } : { inlineData: { mimeType: p.mime, data: p.data } })) : []),
       ],
     })),
     generationConfig: {

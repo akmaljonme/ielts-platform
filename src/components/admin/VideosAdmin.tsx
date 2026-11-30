@@ -20,6 +20,7 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
   const [url, setUrl] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [free, setFree] = useState(false);
+  const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [play, setPlay] = useState<VideoRow | null>(null);
@@ -63,7 +64,7 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
       .insert({ exam, section, topic: topic || null, title: title.trim(), description: description.trim() || null, position, is_free: free, kind })
       .select("id")
       .single();
-    const failed = error || !data || (await supabase().from("video_sources").insert({ video_id: data.id, url: path ? null : url.trim(), path })).error;
+    const failed = error || !data || (await supabase().from("video_sources").insert({ video_id: data.id, url: path ? null : url.trim(), path, notes: notes.trim() || null })).error;
     if (failed) {
       if (data) await supabase().from("videos").delete().eq("id", data.id);
       if (path) await supabase().storage.from("videos").remove([path]);
@@ -74,6 +75,7 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
     setTitle("");
     setDescription("");
     setUrl("");
+    setNotes("");
     setFile(null);
     setMsg("Video dars qo'shildi. O'quvchilar \"Video darslar\" bo'limida ko'radi.");
     await reload();
@@ -151,6 +153,10 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
         <p className="text-xs leading-relaxed text-ink-500">Savol turi tanlansa, shu turda ko&apos;p xato qilgan o&apos;quvchiga aynan shu video tavsiya qilinadi.</p>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Video nomi" className="input" maxLength={140} />
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Qisqa izoh (ixtiyoriy)" rows={2} className="input" maxLength={400} />
+        <textarea value={notes} onChange={(e) => setNotes(e.target.value.slice(0, 6000))} placeholder="Dars konspekti (ixtiyoriy): asosiy qoidalar va misollar" rows={4} className="input text-sm leading-relaxed" />
+        <p className="text-xs leading-relaxed text-ink-500">
+          {kind === "link" ? "YouTube havolasida AI ustoz videoning o'zini ko'rib tushuntiradi. Konspekt yozsangiz, o'quvchi aynan shuni ko'radi." : "AI yuklangan faylni ko'ra olmaydi. Konspekt yozsangiz, AI ustoz o'quvchiga shu asosda tushuntiradi; yozmasangiz, faqat dars nomi va savol turiga tayanadi."}
+        </p>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="h-4 w-4" /> Tekin (hamma ko&apos;ra oladi)
         </label>

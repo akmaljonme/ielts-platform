@@ -91,6 +91,10 @@ export interface WritingForm {
   prompt: string;
   /** Task 1: grafik/jadval tavsifi, har bir fakt yangi qatorda */
   visual: string;
+  /** Task 1: grafik, jadval yoki xarita rasmi (ixtiyoriy) */
+  image?: string;
+  /** Namuna javob (Band 8–9) — o'quvchi yozib, tekshirtirgach ko'radi */
+  model?: string;
 }
 export interface SatQForm {
   passage: string;
@@ -225,6 +229,7 @@ export function compileWriting(row: CustomRow): WritingPrompt {
     id: `custom:${row.id}`, task: f.task, type: f.type, topic: f.topic.trim() || row.title, prompt: f.prompt.trim(),
     visualDescription: f.task === 1 && visual.length ? visual : undefined,
     minWords: f.task === 1 ? 150 : 250, minutes: f.task === 1 ? 20 : 40,
+    imageUrl: f.task === 1 && f.image ? f.image : undefined, modelAnswer: f.model?.trim() || undefined,
   };
 }
 

@@ -8,6 +8,7 @@ import { useAttempts } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 import { Container, PageHeader } from "./AppShell";
+import { TeacherNotes } from "./TeacherNotes";
 
 const TYPE_LABELS: Record<string, string> = {
   "line-graph": "Line graph", "bar-chart": "Bar chart", "pie-chart": "Pie chart", table: "Table", process: "Process", map: "Map", mixed: "Mixed charts",
@@ -43,6 +44,7 @@ export function WritingHub({ prompts: all }: { prompts: P[] }) {
           </div>
         )}
       </PageHeader>
+      <TeacherNotes exam="ielts" className="mb-6" />
 
       <div className="mb-5 inline-flex rounded-full bg-ink-900/[0.07] p-1">
         {([1, 2] as const).map((t) => (

@@ -92,6 +92,15 @@ export function Dashboard() {
       }
       now={now}
       streakDays={now ? streak(all, now) : 0}
+      coach={
+        attempts.length && now
+          ? {
+              exam: "ielts", target: formatBand(profile.target), current: avg === null ? "" : formatBand(avg), daysLeft,
+              byType: accuracyByType(attempts).slice(0, 20).map((w) => ({ type: QUESTION_TYPE_LABELS[w.type] ?? w.type, correct: w.correct, total: w.total })),
+              recent: attempts.slice(0, 10).map((a) => ({ title: a.title.slice(0, 160), result: a.band ? `Band ${formatBand(a.band)}` : `${a.score ?? 0}/${a.total ?? 0}`, daysAgo: Math.max(0, Math.floor((now - a.at) / 86400000)) })),
+            }
+          : null
+      }
     />
   );
 }

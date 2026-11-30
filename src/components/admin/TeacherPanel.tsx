@@ -7,7 +7,7 @@ import { signOut, useUser } from "@/lib/account";
 import { ROLE_HOME, ROLE_LABEL, useRole } from "@/lib/admin";
 import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
-import { Students } from "./AdminPanel";
+import { Essays, Students } from "./AdminPanel";
 import { VideosAdmin } from "./VideosAdmin";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +16,7 @@ export function TeacherPanel() {
   const router = useRouter();
   const user = useUser();
   const role = useRole();
-  const [tab, setTab] = useState<"students" | "videos">("students");
+  const [tab, setTab] = useState<"students" | "essays" | "videos">("students");
 
   useEffect(() => {
     if (user === null) router.replace("/admin");
@@ -63,13 +63,13 @@ export function TeacherPanel() {
         </div>
       </header>
       <div className="mb-4 flex gap-2">
-        {([["students", "O'quvchilarim"], ["videos", "Video darslar"]] as const).map(([k, l]) => (
+        {([["students", "O'quvchilarim"], ...(exam === "ielts" ? ([["essays", "Insho va Speaking"]] as const) : []), ["videos", "Video darslar"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={cn("rounded-full px-4 py-2 text-sm font-bold", tab === k ? "bg-ink-900 text-white" : "bg-ink-100 text-ink-700")}>
             {l}
           </button>
         ))}
       </div>
-      {tab === "students" ? <Students exam={exam} teacher /> : <VideosAdmin exam={exam} />}
+      {tab === "students" ? <Students exam={exam} teacher /> : tab === "essays" ? <Essays exam={exam} /> : <VideosAdmin exam={exam} />}
     </div>
   );
 }

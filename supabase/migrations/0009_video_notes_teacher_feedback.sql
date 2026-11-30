@@ -1,0 +1,4 @@
+-- Haqiqiy DDL MCP orqali qo'llangan: video_notes_and_teacher_feedback
+-- video_sources.notes — dars konspekti (manba bilan birga himoyalangan)
+-- teacher_feedback (student, attempt_id, exam, title, band, comment, teacher, teacher_name)
+--   o'quvchi faqat o'zinikini o'qiydi; ustoz/admin can_view_student(exam, student) bo'lsa yozadi.

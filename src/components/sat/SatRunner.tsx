@@ -1,4 +1,6 @@
 "use client";
+import { AiReview, type ReviewInput } from "../AiReview";
+import { ThemeToggle } from "../ThemeToggle";
 import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -64,6 +66,10 @@ export function SatRunner(cfg: SatRunnerConfig) {
     const sec = { rw: { c: 0, t: 0 }, math: { c: 0, t: 0 } };
     const byType: Record<string, { correct: number; total: number }> = {};
     let score = 0;
+    const wrong: ReviewInput["wrong"] = [];
+    all.forEach(({ q: qq }, i) => {
+      if (!isSatCorrect(qq, answers[qq.id])) wrong.push({ n: i + 1, type: SAT_DOMAIN_LABELS[qq.domain] ?? qq.domain, prompt: qq.prompt, yours: answers[qq.id]?.trim() ?? "", correct: qq.kind === "choice" ? `${qq.answer[0]}) ${qq.options?.find((o) => o.value === qq.answer[0])?.label ?? ""}` : qq.answer.join(" / ") });
+    });
     for (const { q: qq } of all) {
       const ok = isSatCorrect(qq, answers[qq.id]);
       sec[qq.section].t++;
@@ -77,7 +83,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
     }
     const rw = sec.rw.t ? sectionScore(sec.rw.c, sec.rw.t) : undefined;
     const math = sec.math.t ? sectionScore(sec.math.c, sec.math.t) : undefined;
-    return { score, sec, byType, rw, math, total: (rw ?? 0) + (math ?? 0) };
+    return { score, sec, byType, rw, math, wrong, total: (rw ?? 0) + (math ?? 0) };
   }, [all, answers]);
 
   const finish = useCallback(() => {
@@ -280,6 +286,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
             </div>
           </div>
           <div className="mx-auto flex items-center gap-1.5">
+            <ThemeToggle />
             {!review &&
               (mode === "exam" ? (
                 <>
@@ -815,7 +822,7 @@ function Summary({
   cfg, result, total, isDrill, elapsed, violations, onClose,
 }: {
   cfg: SatRunnerConfig;
-  result: { score: number; rw?: number; math?: number; total: number; sec: Record<"rw" | "math", { c: number; t: number }>; byType: Record<string, { correct: number; total: number }> };
+  result: { score: number; rw?: number; math?: number; total: number; sec: Record<"rw" | "math", { c: number; t: number }>; byType: Record<string, { correct: number; total: number }>; wrong: ReviewInput["wrong"] };
   total: number;
   isDrill: boolean;
   elapsed: number;
@@ -824,8 +831,8 @@ function Summary({
 }) {
   const both = result.rw !== undefined && result.math !== undefined;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/40 p-4" onClick={onClose}>
-      <div className="glass w-full max-w-md rounded-3xl !bg-white/90 p-7 animate-fade-up" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+      <div className="card max-h-[92vh] w-full max-w-lg overflow-y-auto p-7 animate-fade-up" onClick={(e) => e.stopPropagation()}>
         <div className="text-center">
           <div className="eyebrow text-ink-500">{cfg.title}</div>
           {isDrill ? (
@@ -871,6 +878,13 @@ function Summary({
             ))}
         </div>
         <VideoAdvice topics={Object.entries(result.byType).map(([d, v]) => ({ d, pct: v.correct / v.total })).filter((w) => w.pct < 0.7).sort((a, b) => a.pct - b.pct).slice(0, 2).map((w) => w.d)} />
+        <AiReview
+          input={{
+            exam: "sat", title: cfg.title, wrong: result.wrong,
+            score: isDrill ? `${result.score}/${total}` : `${result.total} (${result.score}/${total} to'g'ri)`,
+            byType: Object.entries(result.byType).map(([d, v]) => ({ type: SAT_DOMAIN_LABELS[d] ?? d, ...v })),
+          }}
+        />
         {violations > 0 && <div className="mt-4 rounded-2xl bg-red-500/10 p-3 text-sm text-red-700">Imtihon vaqtida {violations} marta boshqa oynaga o&apos;tildi yoki to&apos;liq ekrandan chiqildi.</div>}
         <button onClick={onClose} className="btn-primary mt-6 w-full py-3">Javoblar va izohlarni ko&apos;rish</button>
       </div>

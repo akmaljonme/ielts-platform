@@ -173,6 +173,10 @@ export interface WritingPrompt {
   /** Task 1 vizuali. process/map uchun — matnli tavsif (`visualDescription`). */
   chart?: ChartData;
   visualDescription?: string[];
+  /** Admin yuklagan rasm (grafik, jadval, xarita) */
+  imageUrl?: string;
+  /** Ustoz qo'shgan namuna javob */
+  modelAnswer?: string;
   minWords: number; // 150 yoki 250
   minutes: number; // 20 yoki 40
 }

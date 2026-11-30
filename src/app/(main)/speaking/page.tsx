@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { CustomList } from "@/components/CustomList";
-import { ArrowRight, AudioLines, Mic, PlayCircle, Video } from "lucide-react";
-import { shadowingClips, speakingMocks } from "@/content";
+import { ArrowRight, AudioLines, PlayCircle, Video } from "lucide-react";
+import { shadowingClips } from "@/content";
+import { SpeakingMockList } from "@/components/SpeakingMockList";
 import { Container, PageHeader } from "@/components/AppShell";
 import { BRAND } from "@/lib/brand";
 import { isVideoFile, toEmbed } from "@/lib/utils";
@@ -70,20 +71,7 @@ export default function Page() {
         ))}
       </div>
 
-      <h2 className="mb-1 text-xl font-bold">Speaking mock testlar</h2>
-      <p className="mb-4 text-sm text-ink-600">Part 1, 2, 3 — haqiqiy imtihon tartibida. Javoblaringiz avtomatik yozib olinadi va saqlanadi.</p>
-      <div className="grid gap-3 md:grid-cols-3">
-        {speakingMocks.map((m) => (
-          <Link key={m.id} href={`/speaking/mock/${m.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-teal-50 text-teal-600">
-              <Mic className="h-5 w-5" />
-            </div>
-            <div className="mt-3 font-semibold">{m.title}</div>
-            <div className="mt-1 line-clamp-2 text-sm text-ink-600">{m.part2.cue}</div>
-            <div className="mt-3 text-xs text-ink-500">~12-14 daqiqa</div>
-          </Link>
-        ))}
-      </div>
+      <SpeakingMockList />
       <CustomList kind="speaking" className="mt-12" />
     </Container>
   );

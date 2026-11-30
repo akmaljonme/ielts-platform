@@ -1,4 +1,5 @@
 "use client";
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Mic, PlayCircle, Sparkles, Square, Volume2 } from "lucide-react";
@@ -317,9 +318,12 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
 function Shell({ children, backHref = "/speaking" }: { children: React.ReactNode; backHref?: string }) {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
-      <Link href={backHref} className="btn-ghost btn-sm -ml-2 mb-4">
-        <ArrowLeft className="h-4 w-4" /> Orqaga
-      </Link>
+      <div className="mb-4 flex items-center justify-between">
+        <Link href={backHref} className="btn-ghost btn-sm -ml-2">
+          <ArrowLeft className="h-4 w-4" /> Orqaga
+        </Link>
+        <ThemeToggle />
+      </div>
       {children}
     </div>
   );

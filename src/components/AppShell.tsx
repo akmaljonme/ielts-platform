@@ -1,6 +1,7 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { MessageSquareText } from "lucide-react";
 import { NAV, SAT_NAV } from "./skills";
 import { Logo } from "./Logo";
@@ -11,29 +12,44 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export type Exam = "ielts" | "sat";
 
+const SHARED = ["/videos", "/vocab", "/tutor", "/progress", "/profile"];
+
 /** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
 export function useExam(): [Exam, (e: Exam) => void] {
   const path = usePathname();
   const [stored, setStored] = useStore<Exam>("exam", "ielts");
-  const shared = ["/videos", "/vocab", "/tutor", "/progress", "/profile"].some((p) => path.startsWith(p));
-  const exam: Exam = path.startsWith("/sat") ? "sat" : shared ? stored : "ielts";
-  return [exam, setStored];
+  const shared = SHARED.some((p) => path.startsWith(p));
+  const fromPath: Exam | null = shared ? null : path.startsWith("/sat") ? "sat" : "ielts";
+  // Imtihonga xos sahifaga kirilganda tanlov eslab qolinadi (umumiy sahifalar shunga qaraydi)
+  useEffect(() => {
+    if (fromPath && fromPath !== stored) setStored(fromPath);
+  }, [fromPath, stored, setStored]);
+  return [fromPath ?? stored, setStored];
 }
 
+/** IELTS / SAT almashtirgich. Havola bo'lgani uchun sahifa oldindan yuklanadi va bosilganda darhol belgilanadi. */
 function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) => void; dark?: boolean }) {
+  const [pending, setPending] = useState<Exam | null>(null);
+  const shown = pending && pending !== exam ? pending : exam;
   return (
     <div className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-ink-100")}>
       {(["ielts", "sat"] as const).map((e) => (
-        <button
+        <Link
           key={e}
-          onClick={() => onSwitch(e)}
+          href={e === "sat" ? "/sat" : "/dashboard"}
+          prefetch
+          onClick={() => {
+            setPending(e);
+            onSwitch(e);
+          }}
+          aria-current={shown === e ? "page" : undefined}
           className={cn(
-            "rounded-full px-4 py-1.5 uppercase tracking-wide transition-colors",
-            exam === e ? "bg-amber-500 text-ink-900" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
+            "rounded-full px-4 py-1.5 text-center uppercase tracking-wide transition-colors",
+            shown === e ? "bg-amber-500 text-ink-900" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
           )}
         >
           {e}
-        </button>
+        </Link>
       ))}
     </div>
   );
@@ -41,17 +57,13 @@ function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) 
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const router = useRouter();
   const [exam, setExam] = useExam();
   const [profile] = useProfile();
   const user = useUser();
   const all = exam === "sat" ? SAT_NAV : NAV;
   const nav = all.filter((n) => n.href !== "/tutor");
   const active = (n: { href: string; exact?: boolean }) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
-  const switchTo = (e: Exam) => {
-    setExam(e);
-    router.push(e === "sat" ? "/sat" : "/dashboard");
-  };
+  const switchTo = (e: Exam) => setExam(e);
   const home = exam === "sat" ? "/sat" : "/dashboard";
   const name = profile.name.trim() || "O'quvchi";
   const onTutor = path.startsWith("/tutor");

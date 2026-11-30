@@ -66,6 +66,8 @@ export async function streamText(opts: {
   messages: ChatMessage[];
   effort: Effort;
   maxTokens?: number;
+  /** Oxirgi xabarga qo'shiladigan video/fayl (faqat Gemini bilan) */
+  media?: MediaPart[];
 }): Promise<Response> {
   const enc = new TextEncoder();
 
@@ -73,7 +75,7 @@ export async function streamText(opts: {
     const ctrl = new AbortController();
     let chunks: AsyncGenerator<string>;
     try {
-      chunks = await geminiStream({ system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens ?? 16000, thinkingBudget: BUDGET[opts.effort] }, ctrl.signal);
+      chunks = await geminiStream({ system: opts.system, messages: opts.messages, maxTokens: opts.maxTokens ?? 16000, thinkingBudget: BUDGET[opts.effort], media: opts.media }, ctrl.signal);
     } catch (e) {
       return errorResponse(e);
     }

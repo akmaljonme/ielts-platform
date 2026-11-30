@@ -1,4 +1,5 @@
 "use client";
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Clock, Loader2, MessageSquareText, Wand2, AlertCircle, ThumbsUp, TrendingUp, RotateCcw, History } from "lucide-react";
@@ -73,6 +74,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
         <span className="chip bg-amber-50 text-amber-700">Task {prompt.task}</span>
         <span className="chip bg-ink-100 text-ink-700">{prompt.type}</span>
         <div className="ml-auto flex items-center gap-2">
+          <ThemeToggle />
           <button
             onClick={() => {
               if (!timerOn && left <= 0) setLeft(prompt.minutes * 60);
@@ -95,7 +97,13 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
             <p className="whitespace-pre-line font-serif text-[17px] leading-relaxed text-ink-900">{prompt.prompt}</p>
           </div>
           {prompt.chart && <Chart data={prompt.chart} />}
-          {prompt.visualDescription && (
+          {prompt.imageUrl && (
+            <div className="card p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={prompt.imageUrl} alt="Topshiriq rasmi" className="mx-auto max-h-[460px] w-auto rounded-xl" />
+            </div>
+          )}
+          {prompt.visualDescription && !prompt.imageUrl && (
             <div className="card p-5">
               <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">Diagramma tavsifi</div>
               <ul className="list-disc space-y-1 pl-5 text-sm text-ink-700">
@@ -250,6 +258,13 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
               </div>
             </div>
           </div>
+
+          {prompt.modelAnswer && (
+            <details className="card p-5">
+              <summary className="cursor-pointer font-semibold">Ustozning namuna javobi</summary>
+              <p className="mt-3 whitespace-pre-line font-serif text-[16px] leading-relaxed text-ink-800">{prompt.modelAnswer}</p>
+            </details>
+          )}
 
           <div className="card p-5">
             <div className="flex flex-wrap items-center gap-3">

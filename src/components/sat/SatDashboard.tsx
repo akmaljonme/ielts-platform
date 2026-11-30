@@ -77,6 +77,15 @@ export function SatDashboard() {
       }
       now={now}
       streakDays={now ? streak(all, now) : 0}
+      coach={
+        attempts.length && now
+          ? {
+              exam: "sat", target: String(profile.target), current: total === null ? "" : String(total), daysLeft,
+              byType: accuracyByType(attempts).slice(0, 20).map((w) => ({ type: SAT_DOMAIN_LABELS[w.type] ?? w.type, correct: w.correct, total: w.total })),
+              recent: attempts.slice(0, 10).map((a) => ({ title: a.title.slice(0, 160), result: a.satScore ? String(a.satScore) : `${a.score ?? 0}/${a.total ?? 0}`, daysAgo: Math.max(0, Math.floor((now - a.at) / 86400000)) })),
+            }
+          : null
+      }
     />
   );
 }

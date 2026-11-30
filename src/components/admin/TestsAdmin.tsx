@@ -254,7 +254,7 @@ function Editor({
         </Field>
         {kind === "reading" && <ReadingFields f={form as ReadingForm} set={setForm} />}
         {kind === "listening" && <ListeningFields exam={exam} f={form as ListeningForm} set={setForm} />}
-        {kind === "writing" && <WritingFields f={form as WritingForm} set={setForm} />}
+        {kind === "writing" && <WritingFields exam={exam} f={form as WritingForm} set={setForm} />}
         {kind === "speaking" && <SpeakingFields f={form as SpeakingForm} set={setForm} />}
         {kind === "mock" && <MockFields f={form as MockForm} set={setForm} />}
         {kind === "sat-mock" && <SatMockFields f={form as SatMockForm} set={setForm} />}
@@ -378,8 +378,21 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
 const W1 = [["line-graph", "Line graph"], ["bar-chart", "Bar chart"], ["pie-chart", "Pie chart"], ["table", "Table"], ["process", "Process"], ["map", "Map"], ["mixed", "Mixed charts"]] as const;
 const W2 = [["opinion", "Opinion (Agree/Disagree)"], ["discussion", "Discussion (Both views)"], ["advantages-disadvantages", "Advantages & Disadvantages"], ["problem-solution", "Problem & Solution"], ["two-part", "Two-part question"]] as const;
 
-function WritingFields({ f, set }: { f: WritingForm; set: (f: WritingForm) => void }) {
+function WritingFields({ exam, f, set }: { exam: CustomExam; f: WritingForm; set: (f: WritingForm) => void }) {
   const types = f.task === 1 ? W1 : W2;
+  const [uploading, setUploading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function upload(file: File) {
+    setUploading(true);
+    setErr(null);
+    const ext = (file.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase().storage.from("materials").upload(path, file, { contentType: file.type });
+    setUploading(false);
+    if (error) return setErr("Rasm yuklanmadi. PNG, JPG yoki WebP, 25 MB gacha bo'lsin.");
+    set({ ...f, image: supabase().storage.from("materials").getPublicUrl(path).data.publicUrl });
+  }
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
@@ -406,10 +419,39 @@ function WritingFields({ f, set }: { f: WritingForm; set: (f: WritingForm) => vo
         <textarea value={f.prompt} onChange={(e) => set({ ...f, prompt: e.target.value })} rows={6} placeholder="Some people think that ... To what extent do you agree or disagree?" className="input resize-y leading-relaxed" />
       </Field>
       {f.task === 1 && (
-        <Field label="Grafik yoki jadvaldagi ma'lumot" hint="Rasm yuklab bo'lmaydi, shuning uchun ma'lumotni matn bilan yozing: har bir fakt yangi qatorda. O'quvchi ham, AI ham shuni ko'radi.">
-          <textarea value={f.visual} onChange={(e) => set({ ...f, visual: e.target.value })} rows={6} placeholder={"2010: cars 45%, buses 30%, trains 25%\n2020: cars 38%, buses 27%, trains 35%"} className="input resize-y text-sm leading-relaxed" />
-        </Field>
+        <>
+          <Field label="Grafik, jadval yoki xarita rasmi" hint="O'quvchi topshiriq ostida shu rasmni ko'radi." group>
+            {f.image ? (
+              <div className="flex flex-wrap items-start gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.image} alt="Task 1 rasmi" className="max-h-56 rounded-xl border border-ink-200" />
+                <button type="button" onClick={() => set({ ...f, image: "" })} className="btn-ghost btn-sm">Olib tashlash</button>
+              </div>
+            ) : (
+              <label className="btn-secondary btn-sm cursor-pointer">
+                {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Rasm yuklash
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void upload(file);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+            )}
+            {err && <p className="mt-2 text-sm font-medium text-red-700">{err}</p>}
+          </Field>
+          <Field label={f.image ? "Rasmdagi ma'lumot (AI uchun) *" : "Grafik yoki jadvaldagi ma'lumot"} hint="AI rasmni ko'rmaydi — inshoni to'g'ri baholashi uchun asosiy raqamlarni matn bilan yozing: har bir fakt yangi qatorda. Rasm bo'lmasa, o'quvchi ham shuni ko'radi.">
+            <textarea value={f.visual} onChange={(e) => set({ ...f, visual: e.target.value })} rows={6} placeholder={"2010: cars 45%, buses 30%, trains 25%\n2020: cars 38%, buses 27%, trains 35%"} className="input resize-y text-sm leading-relaxed" />
+          </Field>
+        </>
       )}
+      <Field label="Namuna javob (ixtiyoriy)" hint="Band 8–9 darajasidagi insho. O'quvchi o'z inshosini yozib, tekshirtirgandan keyingina ko'radi.">
+        <textarea value={f.model ?? ""} onChange={(e) => set({ ...f, model: e.target.value })} rows={8} placeholder="The bar chart illustrates ..." className="input resize-y font-serif leading-relaxed" />
+      </Field>
     </>
   );
 }

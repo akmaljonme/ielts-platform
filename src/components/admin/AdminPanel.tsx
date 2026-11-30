@@ -17,16 +17,18 @@ import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
 import { VideosAdmin } from "./VideosAdmin";
+import { TeacherNote } from "./TeacherNote";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "materials" | "videos" | "announcements" | "results" | "ai" | "roles" | "audit";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "ai" | "roles" | "audit";
 const NAV: { key: Tab; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "students", label: "O'quvchilar", icon: Users },
   { key: "teachers", label: "O'qituvchilar", icon: GraduationCap },
   { key: "attempts", label: "Urinishlar va natijalar", icon: ClipboardList },
+  { key: "essays", label: "Insho va Speaking", icon: Pencil },
   { key: "content", label: "Testlar", icon: FileText },
   { key: "builtin", label: "Tayyor testlar", icon: Library },
   { key: "assignments", label: "Topshiriqlar", icon: ListChecks },
@@ -117,7 +119,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
   const nav = (
     <>
       <nav className="flex-1 space-y-1 overflow-y-auto">
-        {NAV.map((n) => (
+        {NAV.filter((n) => exam === "ielts" || n.key !== "essays").map((n) => (
           <button
             key={n.key}
             onClick={() => {
@@ -195,6 +197,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "students" && <Students exam={exam} />}
         {tab === "teachers" && <TeachersAdmin exam={exam} />}
         {tab === "attempts" && <Attempts exam={exam} />}
+        {tab === "essays" && <Essays exam={exam} />}
         {tab === "content" && <TestsAdmin exam={exam} openId={openTest} onOpened={clearOpenTest} />}
         {tab === "builtin" && <BuiltInTests exam={exam} onEdit={(id) => { setOpenTest(id); setTab("content"); }} />}
         {tab === "assignments" && <AssignmentsTab exam={exam} />}
@@ -327,6 +330,81 @@ function ExamDashboard({ exam }: { exam: Exam }) {
 }
 
 // ---------------- Urinishlar ----------------
+
+/** O'quvchilar yozgan insholar va Speaking javoblari: ustoz ochib o'qiydi va baholaydi. */
+export function Essays({ exam }: { exam: Exam }) {
+  const [rows, setRows] = useState<AttemptAll[] | null>(null);
+  const [graded, setGraded] = useState<Set<string>>(new Set());
+  const [only, setOnly] = useState<"all" | "todo">("todo");
+  const [open, setOpen] = useState<AttemptAll | null>(null);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    let on = true;
+    const db = supabase();
+    void Promise.all([db.rpc("admin_attempts", { p_exam: exam }), db.from("teacher_feedback").select("student,attempt_id").eq("exam", exam)]).then(([a, f]) => {
+      if (!on) return;
+      setRows(((a.data as AttemptAll[]) ?? []).filter((r) => r.kind === "writing" || r.kind === "speaking"));
+      setGraded(new Set(((f.data as { student: string; attempt_id: string }[]) ?? []).map((x) => `${x.student}:${x.attempt_id}`)));
+    });
+    return () => {
+      on = false;
+    };
+  }, [exam, tick]);
+
+  if (!rows) return <Spinner />;
+  const isDone = (r: AttemptAll) => graded.has(`${r.user_id}:${r.attempt_id}`);
+  const shown = rows.filter((r) => only === "all" || !isDone(r)).slice(0, 100);
+  return (
+    <div className="card p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-3xl">Insho va Speaking ishlari</h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-600">O&apos;quvchilar yozgan insholar va Speaking javoblari. Ishni ochib o&apos;qing, AI bahosini ko&apos;ring va o&apos;z bahoyingizni yozing — o&apos;quvchi uni kabinetida ko&apos;radi.</p>
+        </div>
+        <div className="flex rounded-full bg-ink-100 p-1 text-xs font-bold">
+          {([["todo", `Baholanmagan (${rows.filter((r) => !isDone(r)).length})`], ["all", `Hammasi (${rows.length})`]] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setOnly(k)} className={cn("rounded-full px-3 py-2", only === k ? "bg-ink-900 text-white" : "text-ink-600")}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p className="mt-6 text-sm text-ink-600">{rows.length === 0 ? "Hali hech kim insho yozmagan yoki Speaking topshirmagan." : "Hamma ishlar baholangan."}</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-ink-100">
+          {shown.map((r) => (
+            <li key={`${r.user_id}:${r.attempt_id}`}>
+              <button onClick={() => setOpen(r)} className="flex w-full flex-wrap items-center gap-3 py-3 text-left hover:bg-ink-100">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-bold">{r.title}</div>
+                  <div className="text-xs text-ink-500">{r.name?.trim() || r.email || "O'quvchi"} · {fmtDate(r.at, true)}</div>
+                </div>
+                {typeof r.band === "number" && <span className="text-xs text-ink-600">AI: {Number(r.band).toFixed(1)}</span>}
+                <span className={cn("chip font-bold", isDone(r) ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/20 text-amber-800")}>{isDone(r) ? "Baholangan" : "Kutmoqda"}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open && (
+        <table>
+          <tbody>
+            <AttemptDetail
+              student={open.user_id}
+              attempt={open.attempt_id}
+              exam={exam}
+              name={open.name?.trim() || open.email || "O'quvchi"}
+              onClose={() => {
+                setOpen(null);
+                setTick((t) => t + 1);
+              }}
+            />
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
 
 interface AttemptAll { user_id: string; email: string | null; name: string | null; attempt_id: string; kind: string; title: string; mode: string | null; score: number | null; total: number | null; band: number | null; sat_score: number | null; at: string }
 const ATT_PAGE = 15;
@@ -769,6 +847,7 @@ function AttemptDetail({ student, attempt, exam, name, onClose }: { student: str
                 </div>
               )}
               {d && !d.essay && !f && <p className="text-sm text-ink-600">Bu urinish uchun matn yoki AI bahosi saqlanmagan.</p>}
+              {d && <TeacherNote student={student} attempt={attempt} exam={exam} title={d.title} />}
             </div>
           </div>
         </div>

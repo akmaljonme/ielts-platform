@@ -190,15 +190,22 @@ h1, h2, h3, .display {
   .passage p { @apply mb-4; }
 
   /* Markdown (AI javoblari) */
-  .md { @apply text-sm leading-relaxed text-ink-800; }
-  .md p { @apply mb-2.5; }
-  .md ul { @apply mb-2.5 list-disc pl-5 space-y-1; }
-  .md ol { @apply mb-2.5 list-decimal pl-5 space-y-1; }
-  .md strong { @apply font-bold text-ink-900; }
-  .md h1, .md h2, .md h3 { @apply mb-2 mt-3 text-lg text-ink-900; }
-  .md blockquote { @apply my-2 rounded-r-lg border-l-4 border-amber-500 bg-amber-50 py-1 pl-3 italic text-ink-700; }
-  .md code { @apply rounded bg-ink-100 px-1 py-0.5 text-[0.85em]; }
+  .md { @apply text-[15px] leading-[1.65] text-ink-800; }
+  .md p { @apply mb-3; }
+  .md ul { @apply mb-3 list-disc space-y-1.5 pl-5; }
+  .md ol { @apply mb-3 list-decimal space-y-1.5 pl-5; }
+  .md li::marker { @apply font-bold text-ink-500; }
+  .md strong { @apply font-extrabold text-ink-900; }
+  .md h1, .md h2, .md h3, .md h4 { @apply mb-2 mt-5 text-[17px] font-extrabold text-ink-900; }
+  .md > :first-child { @apply mt-0; }
+  .md blockquote { @apply my-3 rounded-r-xl border-l-4 border-amber-500 bg-amber-500/10 px-3 py-2 text-ink-800; }
+  .md blockquote p { @apply mb-0; }
+  .md code { @apply rounded bg-ink-100 px-1 py-0.5 text-[0.9em]; }
   .md hr { @apply my-4 border-ink-200; }
+  .md table { @apply my-3 block w-full overflow-x-auto text-sm; }
+  .md th { @apply border-b-2 border-ink-200 px-3 py-1.5 text-left font-extrabold; }
+  .md td { @apply border-b border-ink-100 px-3 py-1.5 align-top; }
+  .md a { @apply font-bold underline underline-offset-2; }
   .md > :last-child { @apply mb-0; }
 }
 

@@ -7,9 +7,10 @@ import { satDrills, satMocks, satModules } from "@/content/sat";
 import type { SatQuestion } from "@/content/sat/types";
 import type { Paragraph, QuestionGroup, ScriptLine, WritingPrompt } from "@/content/types";
 import { writingPrompts } from "@/content/writing";
+import { speakingMocks } from "@/content/speaking";
 import {
   LETTERS, ROMAN, TYPE_META,
-  type CustomKind, type GroupForm, type GroupType, type ListeningForm, type MockForm, type ReadingForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm,
+  type CustomKind, type GroupForm, type GroupType, type ListeningForm, type MockForm, type ReadingForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
 } from "./custom";
 
 export interface Draft {
@@ -92,6 +93,19 @@ export function copyBuiltIn(ref: string): Copy | null {
   if (drill?.listening) return { parts: [{ kind: "listening", title: drill.title, form: listeningForm(drill.listening, drill.groups) }] };
   const writing = writingPrompts.find((w) => w.id === ref);
   if (writing) return { parts: [{ kind: "writing", title: writing.topic, form: writingForm(writing) }] };
+
+  const speaking = speakingMocks.find((m) => m.id === ref);
+  if (speaking)
+    return {
+      parts: [{
+        kind: "speaking", title: speaking.title,
+        form: {
+          topic1: speaking.part1[0]?.topic ?? "", questions1: speaking.part1.flatMap((p) => p.questions).slice(0, 5).join("\n"),
+          cue: speaking.part2.cue, points: speaking.part2.points.join("\n"), followUp: speaking.part2.followUp ?? "",
+          topic3: speaking.part3.topic, questions3: speaking.part3.questions.slice(0, 5).join("\n"),
+        } satisfies SpeakingForm,
+      }],
+    };
 
   const rMock = readingMocks.find((m) => m.id === ref);
   if (rMock) {

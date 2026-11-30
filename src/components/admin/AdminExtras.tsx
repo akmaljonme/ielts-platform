@@ -1,4 +1,5 @@
 "use client";
+import { speakingMocks } from "@/content/speaking";
 import { copyBuiltIn } from "@/lib/decompile";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, Pencil, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
@@ -61,6 +62,7 @@ export function builtInTests(exam: Exam): TestOption[] {
     ...readingDrills.map((d) => ({ group: "Reading savol turi", label: d.title, href: `/reading/types/${d.id}`, ref: d.id })),
     ...listeningDrills.map((d) => ({ group: "Listening savol turi", label: d.title, href: `/listening/types/${d.id}`, ref: d.id })),
     ...writingPrompts.map((w) => ({ group: `Writing Task ${w.task}`, label: w.topic, href: `/writing/${w.id}`, ref: w.id })),
+    ...speakingMocks.map((m) => ({ group: "Speaking mock", label: m.title, href: `/speaking/mock/${m.id}`, ref: m.id })),
   ];
 }
 

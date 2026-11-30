@@ -13,6 +13,7 @@ export const NAV = [
   { href: "/listening", label: "Listening", icon: Headphones },
   { href: "/writing", label: "Writing", icon: PenLine },
   { href: "/speaking", label: "Speaking", icon: Mic },
+  { href: "/mocks", label: "Mock testlar", icon: Timer },
   { href: "/videos", label: "Video darslar", icon: PlayCircle },
   { href: "/vocab", label: "Lug'at", icon: Library },
   { href: "/progress", label: "Natijalar", icon: TrendingUp },

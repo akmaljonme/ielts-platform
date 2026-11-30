@@ -1,4 +1,6 @@
 "use client";
+import { AiReview, type ReviewInput } from "../AiReview";
+import { ThemeToggle } from "../ThemeToggle";
 import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -65,9 +67,11 @@ export function TestRunner(cfg: RunnerConfig) {
     let score = 0;
     const byType: Record<string, { correct: number; total: number }> = {};
     const byPart = cfg.parts.map((p) => ({ label: p.label, correct: 0, total: 0 }));
+    const wrong: ReviewInput["wrong"] = [];
     for (const { q, g, part } of allQuestions) {
       const ok = isCorrect(q, answers[q.id]);
       if (ok) score++;
+      else wrong.push({ n: q.number, type: QUESTION_TYPE_LABELS[g.type] ?? g.type, prompt: q.prompt, yours: answers[q.id]?.trim() ?? "", correct: q.answer.join(" / ") });
       byType[g.type] ??= { correct: 0, total: 0 };
       byType[g.type].total++;
       if (ok) byType[g.type].correct++;
@@ -75,7 +79,7 @@ export function TestRunner(cfg: RunnerConfig) {
       bp.total++;
       if (ok) bp.correct++;
     }
-    return { score, byType, byPart, band: bandFromRaw(cfg.skill, score, total) };
+    return { score, byType, byPart, wrong, band: bandFromRaw(cfg.skill, score, total) };
   }, [answers, allQuestions, cfg.parts, cfg.skill, total]);
 
   const submit = useCallback(() => {
@@ -209,6 +213,7 @@ export function TestRunner(cfg: RunnerConfig) {
           </div>
         </div>
         <div className="mx-auto flex items-center gap-2">
+          <ThemeToggle />
           {phase === "running" && (
             <div
               className={cn(
@@ -488,8 +493,8 @@ function ListeningHeader({ part }: { part: RunnerPart }) {
 
 function Modal({ children, onClose, wide }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
-      <div className={cn("card w-full p-6 animate-fade-up", wide ? "max-w-4xl" : "max-w-md")} onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+      <div className={cn("card max-h-[92vh] w-full overflow-y-auto p-6 animate-fade-up", wide ? "max-w-4xl" : "max-w-lg")} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>
     </div>
@@ -630,7 +635,7 @@ function Summary({
 }: {
   cfg: RunnerConfig;
   mode: Mode;
-  result: { score: number; band: number; byType: Record<string, { correct: number; total: number }>; byPart: { label: string; correct: number; total: number }[] };
+  result: { score: number; band: number; byType: Record<string, { correct: number; total: number }>; byPart: { label: string; correct: number; total: number }[]; wrong: ReviewInput["wrong"] };
   total: number;
   elapsed: number;
   violations: number;
@@ -697,6 +702,13 @@ function Summary({
         </div>
       )}
       <VideoAdvice topics={weakest.filter((w) => w.pct < 0.7).slice(0, 2).map((w) => w.t)} />
+      <AiReview
+        input={{
+          exam: "ielts", title: cfg.title, wrong: result.wrong,
+          score: `${result.score}/${total}${cfg.isMock ? ` (Band ${formatBand(result.band)})` : ""}`,
+          byType: weakest.map((w) => ({ type: QUESTION_TYPE_LABELS[w.t] ?? w.t, correct: w.correct, total: w.total })),
+        }}
+      />
       {violations > 0 && (
         <div className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-700">
           Imtihon vaqtida {violations} marta boshqa oynaga o&apos;tildi yoki to&apos;liq ekrandan chiqildi.

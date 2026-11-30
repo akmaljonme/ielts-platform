@@ -1,33 +1,43 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Loader2, Lock, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2, Lock, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
-import { supabase, useUser } from "@/lib/account";
-import { toEmbed } from "@/lib/utils";
+import { aiFetch, supabase, useUser } from "@/lib/account";
+import { useStore } from "@/lib/storage";
+import { cn, toEmbed } from "@/lib/utils";
 import type { VideoRow } from "@/lib/videos";
+import { Markdown } from "./Markdown";
+import { useAIStream } from "./useAIStream";
+
+type Msg = { role: "user" | "assistant"; content: string };
+interface QuizQ { q: string; options: string[]; answer: number; why: string }
+interface Saved { notes?: string; quiz?: QuizQ[]; chat?: Msg[] }
+const TABS = [["notes", "Konspekt"], ["chat", "Ustozdan so'rash"], ["quiz", "Mini-test"]] as const;
+type Tab = (typeof TABS)[number][0];
 
 /**
  * Videoni ochadi. Manzil alohida jadvalda turadi va baza uni faqat ko'rishga haqli
  * odamga beradi (tekin video — hammaga, premium — premium o'quvchiga). Fayl bo'lsa,
- * bir soatlik vaqtinchalik havola olinadi.
+ * bir soatlik vaqtinchalik havola olinadi. Yonida AI ustoz: konspekt, savol-javob, mini-test.
  */
 export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () => void }) {
   const user = useUser();
   /** undefined = yuklanmoqda, null = ruxsat yo'q */
-  const [src, setSrc] = useState<{ url: string; file: boolean } | null | undefined>(undefined);
+  const [src, setSrc] = useState<{ url: string; file: boolean; notes: string | null } | null | undefined>(undefined);
 
   useEffect(() => {
     let on = true;
     (async () => {
-      const { data } = await supabase().from("video_sources").select("url,path").eq("video_id", video.id).maybeSingle();
+      const { data } = await supabase().from("video_sources").select("url,path,notes").eq("video_id", video.id).maybeSingle();
       if (!on) return;
       if (!data) return setSrc(null);
+      const notes = (data.notes as string | null) ?? null;
       if (data.path) {
         const { data: signed } = await supabase().storage.from("videos").createSignedUrl(data.path as string, 3600);
-        if (on) setSrc(signed?.signedUrl ? { url: signed.signedUrl, file: true } : null);
+        if (on) setSrc(signed?.signedUrl ? { url: signed.signedUrl, file: true, notes } : null);
       } else {
         const url = data.url as string;
-        setSrc({ url: toEmbed(url), file: /\.(mp4|webm|mov)(\?|$)/i.test(url) });
+        setSrc({ url: toEmbed(url), file: /\.(mp4|webm|mov)(\?|$)/i.test(url), notes });
       }
     })();
     return () => {
@@ -36,33 +46,218 @@ export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () =
   }, [video.id, user]);
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-3 sm:p-6" onClick={onClose}>
-      <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 p-3 sm:p-6" onClick={onClose}>
+      <div className="mx-auto w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-3 flex items-center justify-between gap-4 text-white">
           <h3 className="plain-heading min-w-0 truncate text-lg">{video.title}</h3>
           <button onClick={onClose} aria-label="Yopish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 hover:bg-white/25">
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="grid aspect-video place-items-center overflow-hidden rounded-3xl bg-black">
-          {src === undefined ? (
-            <Loader2 className="h-7 w-7 animate-spin text-white/70" />
-          ) : src === null ? (
-            <div className="max-w-sm p-6 text-center text-white">
-              <Lock className="mx-auto h-8 w-8 text-amber-400" />
-              <div className="mt-3 text-lg font-extrabold">Bu dars Premium uchun</div>
-              <p className="mt-2 text-sm text-white/70">
-                {user ? "Premium obuna yoqilgach, bu video ochiladi. Yoqish uchun ustozingizga yoki administratorga murojaat qiling." : "Avval hisobingizga kiring. Premium obunangiz bo'lsa, video ochiladi."}
-              </p>
-              {!user && <Link href="/login" className="btn-primary mt-4">Kirish</Link>}
-            </div>
-          ) : src.file ? (
-            <video src={src.url} controls autoPlay controlsList="nodownload" className="h-full w-full" />
-          ) : (
-            <iframe src={src.url} title={video.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full" />
-          )}
+        <div className="grid gap-3 lg:grid-cols-5">
+          <div className="grid aspect-video place-items-center self-start overflow-hidden rounded-3xl bg-black lg:col-span-3">
+            {src === undefined ? (
+              <Loader2 className="h-7 w-7 animate-spin text-white/70" />
+            ) : src === null ? (
+              <div className="max-w-sm p-6 text-center text-white">
+                <Lock className="mx-auto h-8 w-8 text-amber-400" />
+                <div className="mt-3 text-lg font-extrabold">Bu dars Premium uchun</div>
+                <p className="mt-2 text-sm text-white/70">
+                  {user ? "Premium obuna yoqilgach, bu video ochiladi. Yoqish uchun ustozingizga yoki administratorga murojaat qiling." : "Avval hisobingizga kiring. Premium obunangiz bo'lsa, video ochiladi."}
+                </p>
+                {!user && <Link href="/login" className="btn-primary mt-4">Kirish</Link>}
+              </div>
+            ) : src.file ? (
+              <video src={src.url} controls autoPlay controlsList="nodownload" className="h-full w-full" />
+            ) : (
+              <iframe src={src.url} title={video.title} allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen className="h-full w-full" />
+            )}
+          </div>
+          {src && <VideoTeacher video={video} teacherNotes={src.notes} signedIn={Boolean(user)} />}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Video yonidagi AI ustoz. Konspekt va mini-test bir marta olinadi va shu qurilmada saqlanadi. */
+function VideoTeacher({ video, teacherNotes, signedIn }: { video: VideoRow; teacherNotes: string | null; signedIn: boolean }) {
+  const [tab, setTab] = useState<Tab>("notes");
+  const [saved, setSaved] = useStore<Saved>(`video-ai:${video.id}`, {});
+  const notesAi = useAIStream("/api/ai/video");
+  const chatAi = useAIStream("/api/ai/video");
+  const [quizBusy, setQuizBusy] = useState(false);
+  const [quizError, setQuizError] = useState<string | null>(null);
+  const [picked, setPicked] = useState<Record<number, number>>({});
+  const [input, setInput] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const chat = saved.chat ?? [];
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chat.length, chatAi.text]);
+
+  async function makeNotes() {
+    const text = await notesAi.run({ videoId: video.id, mode: "notes" });
+    if (text) setSaved({ ...saved, notes: text });
+  }
+  async function makeQuiz() {
+    setQuizBusy(true);
+    setQuizError(null);
+    setPicked({});
+    try {
+      const res = await aiFetch("/api/ai/video", { videoId: video.id, mode: "quiz" });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(j.error || "AI bilan bog'lanib bo'lmadi.");
+      setSaved({ ...saved, quiz: j.questions as QuizQ[] });
+    } catch (e) {
+      setQuizError((e as Error).message);
+    } finally {
+      setQuizBusy(false);
+    }
+  }
+  async function ask(text: string) {
+    const t = text.trim();
+    if (!t || chatAi.loading) return;
+    const next: Msg[] = [...chat, { role: "user", content: t }];
+    setSaved({ ...saved, chat: next });
+    setInput("");
+    const reply = await chatAi.run({ videoId: video.id, mode: "chat", messages: next.slice(-12) });
+    if (reply) setSaved({ ...saved, chat: [...next, { role: "assistant", content: reply }] });
+    chatAi.setText("");
+  }
+
+  const notes = teacherNotes || saved.notes || notesAi.text;
+  const quiz = saved.quiz;
+  const right = quiz ? quiz.filter((q, i) => picked[i] === q.answer).length : 0;
+  const login = (
+    <p className="rounded-2xl bg-ink-100 p-4 text-sm text-ink-700">
+      AI ustozdan foydalanish uchun <Link href="/login" className="font-bold underline">hisobingizga kiring</Link>.
+    </p>
+  );
+
+  return (
+    <div className="flex max-h-[80vh] min-h-[420px] flex-col overflow-hidden rounded-3xl bg-white lg:col-span-2">
+      <div className="flex shrink-0 gap-1 border-b-2 border-ink-100 p-2">
+        {TABS.map(([k, l]) => (
+          <button key={k} onClick={() => setTab(k)} className={cn("flex-1 rounded-full px-2 py-2 text-xs font-extrabold sm:text-sm", tab === k ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-ink-100")}>
+            {l}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        {tab === "notes" &&
+          (notes ? (
+            <>
+              {teacherNotes && <div className="eyebrow mb-2 text-ink-500">Ustoz konspekti</div>}
+              <Markdown>{notes}</Markdown>
+            </>
+          ) : !signedIn ? (
+            login
+          ) : (
+            <div className="py-6 text-center">
+              <Sparkles className="mx-auto h-7 w-7 text-amber-500" />
+              <div className="mt-2 font-extrabold">Dars konspekti</div>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-ink-600">AI ustoz darsning asosiy qoidalari, ko&apos;p uchraydigan xatolar va eslab qolish kerak bo&apos;lgan narsalarni yozib beradi.</p>
+              <button onClick={() => void makeNotes()} disabled={notesAi.loading} className="btn-primary mt-4">
+                {notesAi.loading && <Loader2 className="h-4 w-4 animate-spin" />} Konspekt yozib ber
+              </button>
+              {notesAi.error && <p className="mt-3 text-sm font-medium text-red-700">{notesAi.error}</p>}
+            </div>
+          ))}
+
+        {tab === "chat" &&
+          (!signedIn ? (
+            login
+          ) : (
+            <div className="space-y-3">
+              {chat.length === 0 && !chatAi.loading && (
+                <div>
+                  <p className="text-sm text-ink-600">Darsda tushunmagan joyingizni so&apos;rang — ustoz kabi tushuntirib beraman.</p>
+                  <div className="mt-3 grid gap-2">
+                    {["Shu darsni oddiy so'zlar bilan qayta tushuntiring", "Bitta misol bilan ko'rsatib bering", "Imtihonda bu qoidani qanday qo'llayman?"].map((s) => (
+                      <button key={s} onClick={() => void ask(s)} className="rounded-2xl bg-ink-100 px-3.5 py-2.5 text-left text-sm font-semibold hover:bg-ink-200">{s}</button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {chat.map((m, i) =>
+                m.role === "user" ? (
+                  <div key={i} className="ml-8 whitespace-pre-wrap rounded-2xl rounded-br-sm bg-ink-900 px-3.5 py-2.5 text-sm text-white">{m.content}</div>
+                ) : (
+                  <div key={i} className="mr-4 rounded-2xl rounded-tl-sm bg-ink-100 px-3.5 py-3"><Markdown>{m.content}</Markdown></div>
+                ),
+              )}
+              {chatAi.loading && <div className="mr-4 rounded-2xl rounded-tl-sm bg-ink-100 px-3.5 py-3"><Markdown>{chatAi.text || "Ustoz yozmoqda…"}</Markdown></div>}
+              {chatAi.error && <p className="text-sm font-medium text-red-700">{chatAi.error}</p>}
+              <div ref={endRef} />
+            </div>
+          ))}
+
+        {tab === "quiz" &&
+          (!signedIn ? (
+            login
+          ) : !quiz ? (
+            <div className="py-6 text-center">
+              <Check className="mx-auto h-7 w-7 text-emerald-600" />
+              <div className="mt-2 font-extrabold">Tushunganingizni tekshiring</div>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-ink-600">Videoni ko&apos;rib bo&apos;lgach, 4 ta qisqa savolga javob bering.</p>
+              <button onClick={() => void makeQuiz()} disabled={quizBusy} className="btn-primary mt-4">
+                {quizBusy && <Loader2 className="h-4 w-4 animate-spin" />} Mini-testni boshlash
+              </button>
+              {quizError && <p className="mt-3 text-sm font-medium text-red-700">{quizError}</p>}
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {quiz.map((q, i) => {
+                const mine = picked[i];
+                return (
+                  <div key={i}>
+                    <div className="text-sm font-extrabold">{i + 1}. {q.q}</div>
+                    <div className="mt-2 grid gap-1.5">
+                      {q.options.map((o, k) => (
+                        <button
+                          key={k}
+                          disabled={mine !== undefined}
+                          onClick={() => setPicked({ ...picked, [i]: k })}
+                          className={cn(
+                            "rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold",
+                            mine === undefined ? "border-ink-200 hover:border-ink-900" : k === q.answer ? "border-emerald-500 bg-emerald-500/15" : k === mine ? "border-red-500 bg-red-500/15" : "border-ink-100 opacity-60",
+                          )}
+                        >
+                          {o}
+                        </button>
+                      ))}
+                    </div>
+                    {mine !== undefined && <p className="mt-2 text-sm leading-relaxed text-ink-700">{mine === q.answer ? "To'g'ri. " : "Noto'g'ri. "}{q.why}</p>}
+                  </div>
+                );
+              })}
+              {Object.keys(picked).length === quiz.length && (
+                <div className="rounded-2xl bg-ink-100 p-4 text-sm font-bold">
+                  Natija: {right}/{quiz.length}. {right === quiz.length ? "Darsni yaxshi o'zlashtirdingiz!" : "Xato qilgan joylaringizni videodan qayta ko'ring yoki ustozdan so'rang."}
+                  <button onClick={() => void makeQuiz()} disabled={quizBusy} className="btn-secondary btn-sm mt-3 block">Yangi savollar</button>
+                </div>
+              )}
+            </div>
+          ))}
+      </div>
+
+      {tab === "chat" && signedIn && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask(input);
+          }}
+          className="flex shrink-0 gap-2 border-t-2 border-ink-100 p-3"
+        >
+          <input value={input} onChange={(e) => setInput(e.target.value.slice(0, 1000))} placeholder="Savolingizni yozing…" className="input" />
+          <button disabled={!input.trim() || chatAi.loading} className="btn-primary px-3" title="Yuborish">
+            <Send className="h-4 w-4" />
+          </button>
+        </form>
+      )}
     </div>
   );
 }
