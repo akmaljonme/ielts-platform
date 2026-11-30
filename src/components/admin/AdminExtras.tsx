@@ -543,7 +543,9 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
   if (!hidden) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
   const s = q.trim().toLowerCase();
   const shown = all.filter((t) => !s || `${t.group} ${t.label}`.toLowerCase().includes(s));
-  const groups = [...new Set(shown.map((t) => t.group))];
+  const live = shown.filter((t) => !hidden.has(t.ref));
+  const gone = shown.filter((t) => hidden.has(t.ref));
+  const groups = [...new Set(live.map((t) => t.group))];
 
   return (
     <div className="card p-5 sm:p-6">
@@ -551,11 +553,11 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
         <div>
           <h2 className="text-3xl">Tayyor testlar</h2>
           <p className="mt-2 max-w-xl text-sm text-ink-600">
-            Saytda avvaldan bor {LABEL[exam]} testlari. Ko&apos;z belgisini bossangiz, test o&apos;quvchilar ro&apos;yxatidan yashiriladi; yana bossangiz, qaytadi. Qalam belgisi testdan tahrirlanadigan nusxa oladi va asl nusxani yashiradi.
+            Saytda avvaldan bor {LABEL[exam]} testlari. Qalam belgisi testdan tahrirlanadigan nusxa oladi; savat belgisi testni o&apos;chiradi (o&apos;quvchilar ko&apos;rmaydi). O&apos;chirilgan testni pastdagi ro&apos;yxatdan tiklash mumkin.
           </p>
         </div>
         <div className="text-sm font-semibold text-ink-500">
-          {all.length - hidden.size} ko&apos;rinmoqda · {hidden.size} yashirilgan
+          {all.length - hidden.size} ko&apos;rinmoqda · {hidden.size} o&apos;chirilgan
         </div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Test nomi bo'yicha qidirish" className="input mt-4 max-w-sm" />
@@ -565,27 +567,44 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
           <div key={g}>
             <div className="eyebrow text-ink-500">{g}</div>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-              {shown.filter((t) => t.group === g).map((t) => {
-                const off = hidden.has(t.ref);
-                return (
-                  <li key={t.ref} className={cn("flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4", off && "opacity-55")}>
-                    <span className={cn("min-w-0 flex-1 truncate text-sm font-semibold", off && "line-through")}>{t.label}</span>
-                    <a href={t.href} target="_blank" rel="noreferrer" title="Ochib ko'rish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                    <button onClick={() => void edit(t)} disabled={busy === t.ref} title="Tahrirlash (nusxa olib)" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => void toggle(t)} disabled={busy === t.ref} title={off ? "O'quvchilarga ko'rsatish" : "O'quvchilardan yashirish"} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
-                      {busy === t.ref ? <Loader2 className="h-4 w-4 animate-spin" /> : off ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </li>
-                );
-              })}
+              {live.filter((t) => t.group === g).map((t) => (
+                <li key={t.ref} className="flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4">
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t.label}</span>
+                  <a href={t.href} target="_blank" rel="noreferrer" title="Ochib ko'rish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                  <button onClick={() => void edit(t)} disabled={busy === t.ref} title="Tahrirlash (nusxa olib)" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => window.confirm(`"${t.label}" testi o'chirilsinmi? O'quvchilar uni ko'rmaydi. Keyin pastdagi "O'chirilgan testlar" ro'yxatidan tiklash mumkin.`) && void toggle(t)}
+                    disabled={busy === t.ref}
+                    title="O'chirish"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-red-600 transition-colors hover:bg-white"
+                  >
+                    {busy === t.ref ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                  </button>
+                </li>
+              ))}
             </ul>
           </div>
         ))}
-        {shown.length === 0 && <p className="text-sm text-ink-600">Hech narsa topilmadi.</p>}
+        {live.length === 0 && <p className="text-sm text-ink-600">Hech narsa topilmadi.</p>}
+        {gone.length > 0 && (
+          <div>
+            <div className="eyebrow text-ink-500">O&apos;chirilgan testlar · {gone.length}</div>
+            <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              {gone.map((t) => (
+                <li key={t.ref} className="flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4 opacity-70">
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold line-through">{t.group}: {t.label}</span>
+                  <button onClick={() => void toggle(t)} disabled={busy === t.ref} className="btn-secondary btn-sm shrink-0">
+                    {busy === t.ref && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Tiklash
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );
