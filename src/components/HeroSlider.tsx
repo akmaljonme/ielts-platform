@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const DURATION = 7000;
+const DURATION = 3000;
 
 /**
  * Bosh sahifa slayderi: har bir slayd — to'liq rang maydoni.
