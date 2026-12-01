@@ -22,209 +22,235 @@ export interface GroupViewProps {
   onFocusQuestion?: (n: number) => void;
 }
 
+/**
+ * Savollar haqiqiy imtihon varag'idagidek ko'rinadi: ko'rsatma oddiy matn, to'ldirish savollari
+ * bitta ramkali blok ichida (matn bilan birga oqadigan bo'sh joylar), variantlar oddiy radio ro'yxat,
+ * moslashtirish — savol yonidagi ochiladigan ro'yxat.
+ */
 export function QuestionGroupView(p: GroupViewProps) {
   const { group } = p;
   const first = group.questions[0]?.number;
   const last = group.questions[group.questions.length - 1]?.number;
   const isHeadings = group.type === "matching-headings";
+  const isMatching = group.type.startsWith("matching") && !!group.sharedOptions;
+  const allText = group.questions.length > 0 && group.questions.every((q) => q.kind === "text");
+  const instructions = group.instructions.replace(/^Questions?\s+[\d–-]+\s*\.?\s*\n?/i, "");
   return (
-    <section className="mb-8">
-      <div className="mb-3 rounded-2xl bg-ink-900/[0.06] px-4 py-3">
-        <div className="text-sm font-bold text-ink-900">
-          Questions {first}
-          {last !== first ? `–${last}` : ""}
-        </div>
-        <div className="mt-1 whitespace-pre-line text-sm text-ink-700">{group.instructions.replace(/^Questions?\s+[\d–-]+\s*\n?/i, "")}</div>
+    <section className="q-paper mb-10 text-ink-900">
+      <div className="text-[15px] font-bold">
+        Questions {first}
+        {last !== first ? `–${last}` : ""}
       </div>
-      {group.sharedOptions && (isHeadings || group.type.startsWith("matching")) && (
-        <div className="mb-4 rounded-xl border border-ink-200 bg-white p-4">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-500">{isHeadings ? "List of Headings" : "Options"}</div>
-          <ul className="space-y-1 text-sm">
+      <div className="mt-2 space-y-2 text-[15px] leading-relaxed">
+        {instructions.split(/\n+/).filter(Boolean).map((line, i) => (
+          <p key={i}>
+            <Emph text={line} />
+          </p>
+        ))}
+      </div>
+
+      {group.sharedOptions && isMatching && (
+        <div className="mx-auto my-5 w-fit max-w-full border border-current px-4 py-3">
+          <div className="mb-1.5 text-center text-[15px] font-bold">{isHeadings ? "List of Headings" : "Options"}</div>
+          <ul className="space-y-0.5 text-[15px]">
             {group.sharedOptions.map((o) => (
               <li key={o.value} className="flex gap-2">
-                <span className="w-8 shrink-0 font-semibold text-ink-900">{o.value}</span>
-                <span className="text-ink-700">{o.label}</span>
+                {/* Yorliq o'zi "i. ..." deb boshlansa, raqam ikki marta yozilmaydi */}
+                {!o.label.toLowerCase().startsWith(`${o.value.toLowerCase()}.`) && o.label !== o.value && <span className="w-7 shrink-0 text-right">{o.value}.</span>}
+                <span>{o.label}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
-      {group.title && <div className="mb-3 text-center font-semibold text-ink-900">{group.title}</div>}
-      <div className="space-y-3">
-        {group.questions.map((q) => (
-          <QuestionItem key={q.id} q={q} {...p} />
-        ))}
-      </div>
+
+      {allText ? (
+        // To'ldirish: bitta ramkali "varaq" — sarlavha va ro'yxat
+        <div className="mt-4 border border-current px-4 py-4 sm:px-5">
+          {group.title && <div className="mb-3 text-center text-lg font-bold">{group.title}</div>}
+          <ul className="space-y-1">
+            {group.questions.map((q) => (
+              <QuestionItem key={q.id} q={q} {...p} variant="gap" />
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <>
+          {group.title && <div className="mt-4 text-center text-lg font-bold">{group.title}</div>}
+          <div className={cn("mt-4", isMatching ? "space-y-2.5" : "space-y-5")}>
+            {group.questions.map((q) => (
+              <QuestionItem key={q.id} q={q} {...p} variant={q.kind === "text" ? "gap" : isMatching ? "match" : "choice"} />
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }
 
-function QuestionItem({ q, ...p }: GroupViewProps & { q: Question }) {
+/** Ko'rsatmadagi BOSH HARFLI cheklovlar (ONE WORD ONLY, NO MORE THAN TWO WORDS, A–E) qalin chiqadi */
+function Emph({ text }: { text: string }) {
+  const parts = text.split(/((?:\b(?:[A-Z]{2,}(?:\/[A-Z]+)?|A(?= [A-Z]{2}))\b ?)+|\b[A-Z](?:[–-][A-Z]| or [A-Z]|, [A-Z])+\b)/g);
+  return (
+    <>
+      {parts.map((x, i) => (i % 2 ? <b key={i}>{x}</b> : <span key={i}>{x}</span>))}
+    </>
+  );
+}
+
+function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; variant: "gap" | "match" | "choice" }) {
   const given = p.answers[q.id];
   const correct = isCorrect(q, given);
   const opts = q.options ?? p.group.sharedOptions ?? [];
-  const compactSelect = p.group.type.startsWith("matching") && !!p.group.sharedOptions;
   const flagged = p.flagged.has(q.number);
+  const state = p.revealed ? (correct ? "ok" : "bad") : null;
+
+  const flag = !p.revealed && (
+    <button
+      type="button"
+      onClick={() => p.toggleFlag(q.number)}
+      aria-pressed={flagged}
+      aria-label={`${q.number}-savolni keyinroq qaytish uchun belgilash`}
+      title="Keyinroq qaytish uchun belgilash"
+      className={cn("q-flag grid h-8 w-8 shrink-0 place-items-center transition", flagged ? "text-amber-500 opacity-100" : "text-ink-500")}
+    >
+      <Flag className="h-4 w-4" fill={flagged ? "currentColor" : "none"} />
+    </button>
+  );
+
+  const result = p.revealed && (
+    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
+      {correct ? (
+        <span className="chip bg-emerald-50 text-emerald-700">
+          <Check className="h-3.5 w-3.5" /> To&apos;g&apos;ri
+        </span>
+      ) : (
+        <>
+          <span className="chip bg-red-50 text-red-700">
+            <X className="h-3.5 w-3.5" /> {given ? `Sizning javob: ${given}` : "Javob berilmagan"}
+          </span>
+          <span className="chip bg-emerald-50 text-emerald-700">To&apos;g&apos;ri javob: {q.answer[0]}</span>
+        </>
+      )}
+      {p.showExplain && (
+        <button onClick={() => p.setOpenExplain(p.openExplain === q.number ? null : q.number)} className="ml-auto flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-800">
+          {p.openExplain === q.number ? "Yopish" : "Izohni ko'rish"}
+          <ChevronDown className={cn("h-3.5 w-3.5 transition", p.openExplain === q.number && "rotate-180")} />
+        </button>
+      )}
+    </div>
+  );
+  const explain = p.revealed && p.showExplain && p.openExplain === q.number && <Explain q={q} group={p.group} given={given} skill={p.skill} context={p.context} />;
+  const focus = () => p.onFocusQuestion?.(q.number);
+
+  if (variant === "gap")
+    return (
+      <li id={`q-${q.number}`} onFocus={focus} className="q-row group/q list-none scroll-mt-24">
+        <div className="flex items-start gap-2">
+          <span className="mt-[0.85em] h-1 w-1 shrink-0 rounded-full bg-current" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <GapPrompt q={q} value={given ?? ""} onChange={(v) => p.setAnswer(q.id, v)} disabled={p.locked} state={state} />
+          </div>
+          {flag}
+        </div>
+        {result}
+        {explain}
+      </li>
+    );
+
+  if (variant === "match")
+    return (
+      <div id={`q-${q.number}`} onFocus={focus} className="q-row group/q scroll-mt-24">
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
+            <b className="mr-2">{q.number}</b>
+            {q.prompt}
+            <select
+              disabled={p.locked}
+              value={given ?? ""}
+              onChange={(e) => p.setAnswer(q.id, e.target.value)}
+              aria-label={`Question ${q.number}`}
+              className={cn("q-select ml-2 inline-block h-8 min-w-[4.25rem] align-middle text-sm", state === "ok" && "is-ok", state === "bad" && "is-bad")}
+            >
+              <option value="">{q.number}</option>
+              {opts.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.value}
+                </option>
+              ))}
+            </select>
+          </div>
+          {flag}
+        </div>
+        {result}
+        {explain}
+      </div>
+    );
 
   return (
-    <div
-      id={`q-${q.number}`}
-      onFocus={() => p.onFocusQuestion?.(q.number)}
-      className={cn(
-        "scroll-mt-24 rounded-xl border bg-white p-4 transition",
-        p.revealed ? (correct ? "border-emerald-200" : "border-red-200") : "border-ink-200/70",
-      )}
-    >
-      <div className="flex gap-3">
-        <div
-          className={cn(
-            "grid h-7 min-w-7 shrink-0 place-items-center rounded-lg px-1.5 text-sm font-bold",
-            p.revealed ? (correct ? "bg-emerald-500 text-white" : "bg-red-500 text-white") : "bg-ink-900 text-white",
-          )}
-        >
-          {q.number}
+    <div id={`q-${q.number}`} onFocus={focus} className="q-row group/q scroll-mt-24">
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1 text-[15px] leading-relaxed">
+          <b className="mr-2">{q.number}</b>
+          {q.prompt}
         </div>
-        <div className="min-w-0 flex-1">
-          {q.kind === "text" ? (
-            <GapPrompt q={q} value={given ?? ""} onChange={(v) => p.setAnswer(q.id, v)} disabled={p.locked} revealed={p.revealed} correct={correct} />
-          ) : (
-            <>
-              <div className="text-[15px] leading-relaxed text-ink-900">{q.prompt}</div>
-              {compactSelect ? (
-                <select
-                  disabled={p.locked}
-                  value={given ?? ""}
-                  onChange={(e) => p.setAnswer(q.id, e.target.value)}
-                  className={cn("input mt-2 max-w-xs", p.revealed && (correct ? "border-emerald-400" : "border-red-400"))}
-                >
-                  <option value="">— tanlang —</option>
-                  {opts.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.value}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <div className="mt-2 grid gap-1.5">
-                  {opts.map((o) => {
-                    const chosen = given === o.value;
-                    const isAns = q.answer.includes(o.value);
-                    return (
-                      <label
-                        key={o.value}
-                        className={cn(
-                          "flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 text-sm transition",
-                          p.locked && "cursor-default",
-                          !p.revealed && chosen && "border-brand-400 bg-brand-50",
-                          !p.revealed && !chosen && "border-ink-200 hover:border-ink-300 hover:bg-ink-50",
-                          p.revealed && isAns && "border-emerald-400 bg-emerald-50",
-                          p.revealed && chosen && !isAns && "border-red-300 bg-red-50",
-                          p.revealed && !chosen && !isAns && "border-ink-200 opacity-70",
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name={q.id}
-                          className="mt-0.5 accent-brand-600"
-                          checked={chosen}
-                          disabled={p.locked}
-                          onChange={() => p.setAnswer(q.id, o.value)}
-                        />
-                        <span>
-                          {o.value !== o.label && <span className="mr-1.5 font-semibold">{o.value}</span>}
-                          {o.label}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              )}
-            </>
-          )}
-          {p.revealed && (
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              {correct ? (
-                <span className="chip bg-emerald-50 text-emerald-700">
-                  <Check className="h-3.5 w-3.5" /> To&apos;g&apos;ri
-                </span>
-              ) : (
-                <>
-                  <span className="chip bg-red-50 text-red-700">
-                    <X className="h-3.5 w-3.5" /> {given ? `Sizning javob: ${given}` : "Javob berilmagan"}
-                  </span>
-                  <span className="chip bg-emerald-50 text-emerald-700">To&apos;g&apos;ri javob: {q.answer[0]}</span>
-                </>
-              )}
-              {p.showExplain && (
-                <button
-                  onClick={() => p.setOpenExplain(p.openExplain === q.number ? null : q.number)}
-                  className="ml-auto flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-800"
-                >
-                  {p.openExplain === q.number ? "Yopish" : "Izohni ko'rish"}
-                  <ChevronDown className={cn("h-3.5 w-3.5 transition", p.openExplain === q.number && "rotate-180")} />
-                </button>
-              )}
-            </div>
-          )}
-          {p.revealed && p.showExplain && p.openExplain === q.number && (
-            <Explain q={q} group={p.group} given={given} skill={p.skill} context={p.context} />
-          )}
-        </div>
-        {!p.revealed && (
-          <button
-            onClick={() => p.toggleFlag(q.number)}
-            title="Keyinroq qaytish uchun belgilash"
-            className={cn("h-7 shrink-0 rounded-lg px-1.5 transition", flagged ? "text-amber-500" : "text-ink-300 hover:text-ink-500")}
-          >
-            <Flag className="h-4 w-4" fill={flagged ? "currentColor" : "none"} />
-          </button>
-        )}
+        {flag}
       </div>
+      <div className="mt-1.5 space-y-0.5 pl-1" role="radiogroup" aria-label={`Question ${q.number}`}>
+        {opts.map((o) => {
+          const chosen = given === o.value;
+          const isAns = q.answer.includes(o.value);
+          return (
+            <label
+              key={o.value}
+              className={cn(
+                "q-opt flex cursor-pointer items-start gap-2.5 px-2 py-1.5 text-[15px] leading-snug",
+                p.locked && "cursor-default",
+                !p.revealed && chosen && "is-on",
+                p.revealed && isAns && "is-ok",
+                p.revealed && chosen && !isAns && "is-bad",
+              )}
+            >
+              <input type="radio" name={q.id} className="mt-[3px] h-4 w-4 shrink-0 accent-[var(--accent)]" checked={chosen} disabled={p.locked} onChange={() => p.setAnswer(q.id, o.value)} />
+              <span>
+                {o.value !== o.label && <span className="mr-1.5 font-semibold">{o.value}.</span>}
+                {o.label}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      {result}
+      {explain}
     </div>
   );
 }
 
-function GapPrompt({
-  q,
-  value,
-  onChange,
-  disabled,
-  revealed,
-  correct,
-}: {
-  q: Question;
-  value: string;
-  onChange: (v: string) => void;
-  disabled: boolean;
-  revealed: boolean;
-  correct: boolean;
-}) {
+function GapPrompt({ q, value, onChange, disabled, state }: { q: Question; value: string; onChange: (v: string) => void; disabled: boolean; state: "ok" | "bad" | null }) {
   const parts = q.prompt.split(/_{3,}/);
   const input = (
-    <input
-      key="gap"
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      spellCheck={false}
-      autoComplete="off"
-      aria-label={`Question ${q.number}`}
-      placeholder={String(q.number)}
-      className={cn(
-        "mx-1 inline-block w-40 rounded-md border-b-2 bg-ink-50 px-2 py-0.5 text-center text-[15px] font-medium outline-none transition placeholder:text-ink-300 focus:border-brand-500 focus:bg-brand-50",
-        revealed ? (correct ? "border-emerald-500 bg-emerald-50" : "border-red-400 bg-red-50") : "border-ink-300",
-      )}
-    />
+    <span key="gap" className="mx-1 inline-flex items-center gap-1 whitespace-nowrap align-middle">
+      <span className="q-badge grid h-5 min-w-5 place-items-center border border-ink-400 px-1 text-[11px] font-semibold leading-none text-ink-600">{q.number}</span>
+      <input
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        spellCheck={false}
+        autoComplete="off"
+        autoCapitalize="off"
+        aria-label={`Question ${q.number}`}
+        className={cn("q-gap h-8 w-36 px-2 text-[15px] outline-none", state === "ok" && "is-ok", state === "bad" && "is-bad")}
+      />
+    </span>
   );
   if (parts.length < 2)
     return (
-      <div className="text-[15px] leading-relaxed text-ink-900">
-        {q.prompt}
-        <div className="mt-2">{input}</div>
+      <div className="text-[15px] leading-[2.3]">
+        {q.prompt} {input}
       </div>
     );
   return (
-    <div className="text-[15px] leading-loose text-ink-900">
+    <div className="text-[15px] leading-[2.3]">
       {parts[0]}
       {input}
       {parts.slice(1).join("____")}

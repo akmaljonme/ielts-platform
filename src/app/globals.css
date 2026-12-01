@@ -857,3 +857,32 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 .exam-sat .exam-main { padding: 0; gap: 0; }
 .exam-sat .exam-main > .glass { padding: 1.25rem; }
 .exam-sat .exam-nav .rounded-full { border-radius: 4px !important; }
+
+/* ---------- Savollar varag'i: haqiqiy imtihondagidek sodda ko'rinish ---------- */
+.q-gap, .q-select {
+  background: var(--glass-strong);
+  border: 1px solid var(--color-ink-300);
+  border-radius: 4px;
+  color: inherit;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.q-gap:focus, .q-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); outline: none; }
+.q-gap.is-ok, .q-select.is-ok { border-color: #10b981; background: rgb(16 185 129 / 0.12); }
+.q-gap.is-bad, .q-select.is-bad { border-color: #ef4444; background: rgb(239 68 68 / 0.12); }
+.q-select { padding: 0 0.4rem; cursor: pointer; }
+.q-badge { border-radius: 999px; }
+.q-opt { border-radius: 6px; }
+.q-opt:hover { background: rgb(127 127 127 / 0.1); }
+.q-opt.is-on { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.q-opt.is-ok { background: rgb(16 185 129 / 0.16); }
+.q-opt.is-bad { background: rgb(239 68 68 / 0.14); }
+/* Belgilash bayrog'i: odatda xira, qator ustiga kelganda yoki belgilanganda aniq */
+.q-flag { opacity: 0.35; border-radius: 6px; }
+.q-row:hover .q-flag, .q-flag:focus-visible, .q-flag[aria-pressed="true"] { opacity: 1; }
+@media (hover: none) { .q-flag { opacity: 0.7; } }
+/* Imtihon muhitida: oq maydon, qora chiziq; raqam belgisi doira bo'lib qoladi */
+.exam-ui .q-gap, .exam-ui .q-select { background: var(--ex-panel); border-color: var(--ex-line); }
+.exam-ui .q-gap:focus, .exam-ui .q-select:focus { border-color: var(--ex-text); box-shadow: 0 0 0 2px rgb(127 127 127 / 0.35); }
+.exam-ui .exam-main .q-badge { border-radius: 999px !important; }
+.exam-ui .q-paper { color: var(--ex-text); }
