@@ -13,16 +13,28 @@ interface Asg { id: string; title: string; note: string | null; href: string; re
 interface Mat { id: string; title: string; description: string | null; kind: "link" | "video" | "file"; url: string }
 const ICON = { link: Link2, video: Video, file: FileText } as const;
 
+type Board = { ann: Ann[]; asg: Asg[]; mat: Mat[] };
+const EMPTY: Board = { ann: [], asg: [], mat: [] };
+// BoardTop va BoardMaterials bir xil ma'lumotni ishlatadi: so'rov bir marta yuboriladi (30 s kesh).
+const cache = new Map<Exam, { at: number; p: Promise<Board> }>();
+function fetchBoard(exam: Exam): Promise<Board> {
+  const hit = cache.get(exam);
+  if (hit && Date.now() - hit.at < 30_000) return hit.p;
+  const db = supabase();
+  const p = Promise.all([
+    db.from("announcements").select("id,title,body,created_at").eq("published", true).or(`exam.is.null,exam.eq.${exam}`).order("created_at", { ascending: false }).limit(3),
+    db.from("assignments").select("id,title,note,href,ref_id,due_date,created_at").eq("published", true).eq("exam", exam).order("created_at", { ascending: false }).limit(12),
+    db.from("materials").select("id,title,description,kind,url").eq("published", true).eq("exam", exam).order("created_at", { ascending: false }).limit(12),
+  ]).then(([a, s, m]) => ({ ann: (a.data as Ann[]) ?? [], asg: (s.data as Asg[]) ?? [], mat: (m.data as Mat[]) ?? [] }));
+  cache.set(exam, { at: Date.now(), p });
+  return p;
+}
+
 function useBoard(exam: Exam) {
-  const [data, setData] = useState<{ ann: Ann[]; asg: Asg[]; mat: Mat[] }>({ ann: [], asg: [], mat: [] });
+  const [data, setData] = useState<Board>(EMPTY);
   useEffect(() => {
     let on = true;
-    const db = supabase();
-    void Promise.all([
-      db.from("announcements").select("id,title,body,created_at").eq("published", true).or(`exam.is.null,exam.eq.${exam}`).order("created_at", { ascending: false }).limit(3),
-      db.from("assignments").select("id,title,note,href,ref_id,due_date,created_at").eq("published", true).eq("exam", exam).order("created_at", { ascending: false }).limit(12),
-      db.from("materials").select("id,title,description,kind,url").eq("published", true).eq("exam", exam).order("created_at", { ascending: false }).limit(12),
-    ]).then(([a, s, m]) => on && setData({ ann: (a.data as Ann[]) ?? [], asg: (s.data as Asg[]) ?? [], mat: (m.data as Mat[]) ?? [] }));
+    void fetchBoard(exam).then((d) => on && setData(d));
     return () => {
       on = false;
     };

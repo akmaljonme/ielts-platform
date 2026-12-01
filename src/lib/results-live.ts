@@ -2,7 +2,7 @@
 // Bosh sahifadagi "Natijalarimiz": admin panel orqali kiritilgan natijalarni bazadan o'qiydi.
 import { useSyncExternalStore } from "react";
 import type { StudentResult } from "@/content/results";
-import { supabase } from "./account";
+import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
 export interface ResultRow {
   id: string;
@@ -25,25 +25,24 @@ const listeners = new Set<() => void>();
 function load() {
   if (started) return;
   started = true;
-  void supabase()
-    .from("results")
-    .select("exam,name,score,detail,progress,quote,certificate_url")
-    .eq("published", true)
-    .order("sort", { ascending: true })
-    .order("created_at", { ascending: false })
-    .then(({ data: rows }) => {
+  // supabase-js'siz oddiy REST so'rov: bosh sahifa ~250 KB kichikroq yuklanadi.
+  const q = "select=exam,name,score,detail,progress,quote,certificate_url&published=eq.true&order=sort.asc,created_at.desc";
+  void fetch(`${SUPABASE_URL}/rest/v1/results?${q}`, { headers: { apikey: SUPABASE_KEY } })
+    .then((r) => (r.ok ? (r.json() as Promise<Partial<ResultRow>[]>) : []))
+    .then((rows) => {
       if (!rows?.length) return;
       data = rows.map((r) => ({
         name: r.name as string,
         exam: r.exam === "sat" ? "SAT" : "IELTS",
         score: r.score as string,
-        detail: (r.detail as string | null) ?? undefined,
-        progress: (r.progress as string | null) ?? undefined,
-        quote: (r.quote as string | null) ?? undefined,
-        certificate: (r.certificate_url as string | null) ?? undefined,
+        detail: r.detail ?? undefined,
+        progress: r.progress ?? undefined,
+        quote: r.quote ?? undefined,
+        certificate: r.certificate_url ?? undefined,
       }));
       listeners.forEach((l) => l());
-    });
+    })
+    .catch(() => {});
 }
 
 function subscribe(cb: () => void) {

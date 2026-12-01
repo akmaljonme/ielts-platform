@@ -87,7 +87,7 @@ export function TryIt({ items }: { items: TryItem[] }) {
               <div className="eyebrow text-red-600">AI ustoz izohi</div>
               <div className="mt-2 text-[15px] font-medium leading-relaxed text-ink-800">{it.explanation}</div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={it.href} className="btn-primary">
+                <Link prefetch={false} href={it.href} className="btn-primary">
                   {it.more} <ArrowRight className="h-4 w-4" />
                 </Link>
                 {tab < items.length - 1 && picked[items[tab + 1].key] === undefined ? (

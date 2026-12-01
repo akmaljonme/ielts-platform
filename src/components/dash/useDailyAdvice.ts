@@ -32,7 +32,8 @@ export function useDailyAdvice(payload: DailyPayload | null, today: string) {
   const exam = payload?.exam ?? "ielts";
   const [saved, setSaved] = useStore<{ date: string; data: DailyAdvice | null }>(`ai-daily:${exam}`, { date: "", data: null });
   const [loading, setLoading] = useState(false);
-  const fresh = saved.date === today && saved.data;
+  // Bugun allaqachon so'ralgan bo'lsa (xato bilan bo'lsa ham) qayta so'ramaymiz.
+  const fresh = saved.date === today;
   const need = Boolean(user && payload && today && !fresh);
   const body = need ? JSON.stringify(payload) : "";
 

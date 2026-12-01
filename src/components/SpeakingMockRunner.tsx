@@ -327,7 +327,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
         <div className="flex items-center gap-4">
           <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #42c995" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/sections/speaking.png" alt="" className="h-full w-full object-contain" />
+            <img src="/brand/sections/speaking.webp" alt="" className="h-full w-full object-contain" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-bold uppercase tracking-wider text-ink-500">{step.label.split(" · ").slice(0, 2).join(" · ")}</div>

@@ -122,7 +122,7 @@ export function VideoLessons() {
             <button key={s} onClick={() => setSection(s)} className={cn("flex items-center gap-3 rounded-[20px] border-2 p-3 text-left transition-colors", on ? "border-ink-900 bg-white" : "border-transparent bg-white/60 hover:bg-white")}>
               <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ backgroundColor: exam === "ielts" ? "#ffffff" : TILE[s] }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {exam === "ielts" ? <img src={`/brand/sections/${s}.png`} alt="" className="h-full w-full object-contain p-1" /> : <PlayCircle className="h-5 w-5" style={{ color: "#ffffff" }} />}
+                {exam === "ielts" ? <img src={`/brand/sections/${s}.webp`} alt="" className="h-full w-full object-contain p-1" /> : <PlayCircle className="h-5 w-5" style={{ color: "#ffffff" }} />}
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-extrabold">{SECTION_LABEL[s]}</span>

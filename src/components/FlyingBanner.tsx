@@ -43,7 +43,7 @@ function Rig() {
                   width: `calc(${SW} * var(--u) + 1px)`,
                   marginRight: -1,
                   height: u(H),
-                  backgroundImage: "url(/brand/flag.png)",
+                  backgroundImage: "url(/brand/flag.webp)",
                   backgroundSize: `${u(W)} ${u(H)}`,
                   backgroundPosition: `${u(-i * SW)} 0`,
                   "--a": u(1.5 + fromPlane * 0.3),
@@ -78,8 +78,8 @@ const SEEN = `try{if(sessionStorage.getItem("bandup:intro")){document.documentEl
 
 const BAND = 5; // vh
 const PANELS = [
-  { img: "/brand/khwarizmi.png", bg: "#ffffff" },
-  { img: "/brand/gauge.png", bg: "#fe5e41" },
+  { img: "/brand/khwarizmi.webp", bg: "#ffffff" },
+  { img: "/brand/gauge.webp", bg: "#fe5e41" },
 ];
 
 /**

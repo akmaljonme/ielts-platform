@@ -118,7 +118,7 @@ export default function Landing() {
               { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6e8c8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
             ]}
           />
-          <Link href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
+          <Link prefetch={false} href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
             <svg viewBox="0 0 100 100" className="sticker-ring absolute inset-0 h-full w-full">
               <defs>
                 <path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
@@ -146,7 +146,7 @@ export default function Landing() {
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/reading/mock/rm-1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-ink-900 p-7 text-white transition-colors hover:bg-red-500 hover:text-ink-900">
+          <Link prefetch={false} href="/reading/mock/rm-1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-ink-900 p-7 text-white transition-colors hover:bg-red-500 hover:text-ink-900">
             <div>
               <div className="eyebrow text-white/80">Imtihon rejimi</div>
               <div className="num mt-2 text-7xl xl:text-8xl">60:00</div>
@@ -302,7 +302,7 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <Link href="/pro" className="btn mt-10 w-full bg-ink-900 py-3.5 text-[15px] text-white hover:bg-white hover:text-ink-900">
+            <Link prefetch={false} href="/pro" className="btn mt-10 w-full bg-ink-900 py-3.5 text-[15px] text-white hover:bg-white hover:text-ink-900">
               Pro olish
             </Link>
           </div>
@@ -361,10 +361,10 @@ export default function Landing() {
           bugun yeching.
         </h2>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Link href="/reading/mock/rm-1" className="btn bg-ink-900 px-8 py-4 text-base text-white hover:bg-white hover:text-ink-900">
+          <Link prefetch={false} href="/reading/mock/rm-1" className="btn bg-ink-900 px-8 py-4 text-base text-white hover:bg-white hover:text-ink-900">
             IELTS mock <ArrowRight className="h-5 w-5" />
           </Link>
-          <Link href="/sat/mock" className="btn-secondary px-8 py-4 text-base">
+          <Link prefetch={false} href="/sat/mock" className="btn-secondary px-8 py-4 text-base">
             SAT mock <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
@@ -408,7 +408,7 @@ function SectionHead({ eyebrow, a, b }: { eyebrow: string; a: string; b: string 
 /** Slayd: to'liq rang maydoni, ulkan ikki qatorli sarlavha. */
 function ExamBlock({ name, sub, href, className, rule, items }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][] }) {
   return (
-    <Link href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
+    <Link prefetch={false} href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="num text-[clamp(4rem,22vw,7rem)] sm:text-[9rem]">{name}</div>
@@ -453,7 +453,7 @@ function Slide({
       </h1>
       <div className="anim max-w-md sm:pr-4" style={i(3)}>
         <p className="text-[17px] font-medium leading-snug sm:text-lg">{text}</p>
-        <Link href={href} className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-white text-ink-900" : "btn-primary"}`}>
+        <Link prefetch={false} href={href} className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-white text-ink-900" : "btn-primary"}`}>
           {cta} <ArrowRight className="h-5 w-5" />
         </Link>
         <div className="mt-3 text-sm font-semibold opacity-75">Ro&apos;yxatdan o&apos;tish bepul</div>
