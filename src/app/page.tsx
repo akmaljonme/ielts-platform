@@ -4,7 +4,6 @@ import { GlassNavbar } from "@/components/glass/GlassNavbar";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { HeroSlider } from "@/components/HeroSlider";
-import { FlyingBanner, IntroFlight } from "@/components/FlyingBanner";
 import { Results } from "@/components/Results";
 import { BRAND } from "@/lib/brand";
 import { TryIt, type TryItem } from "@/components/TryIt";
@@ -90,9 +89,7 @@ function facts() {
 export default function Landing() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
-      <IntroFlight />
       <Snowfall />
-      <FlyingBanner />
       {/* ---------- Navigatsiya: suzuvchi shisha ---------- */}
       <GlassNavbar className="mb-6 sm:mb-10">
         <Logo />
@@ -481,7 +478,7 @@ function Slide({
       </h1>
       {art && (
         // Telefonda sarlavha va matn orasida; kompyuterda o'ng pastda (matn bilan ustma-ust tushmaydi)
-        <div className="pointer-events-none relative mx-auto my-2 h-40 w-full max-w-[260px] sm:h-48 md:absolute md:bottom-24 md:right-6 md:my-0 md:h-auto md:w-[40%] md:max-w-[340px] lg:right-10">
+        <div className="slide-art pointer-events-none relative mx-auto my-2 h-40 w-full max-w-[260px] sm:h-48 md:absolute md:bottom-24 md:right-6 md:my-0 md:h-auto md:w-[40%] md:max-w-[340px] lg:right-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/brand/landing/${art}.webp`} alt="" className={`page-art h-full w-full object-contain ${art === "hero-main" ? "art-normal" : ""}`} />
           {art === "hero-main" && (

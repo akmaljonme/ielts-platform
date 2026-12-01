@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import { AmbientBackground } from "@/components/glass";
 
@@ -9,9 +10,26 @@ const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"] })
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], preload: false });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"], preload: false });
 
+const TITLE = `${BRAND.name} — IELTS va SAT tayyorgarlik`;
+const DESCRIPTION =
+  "IELTS va Digital SAT: bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.";
+
 export const metadata: Metadata = {
-  title: { default: `${BRAND.name} — IELTS va SAT tayyorgarlik`, template: `%s · ${BRAND.name}` },
-  description: "IELTS va Digital SAT: bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: `%s · ${BRAND.name}` },
+  description: DESCRIPTION,
+  applicationName: BRAND.name,
+  keywords: ["IELTS", "SAT", "Digital SAT", "IELTS mock", "SAT mock", "IELTS tayyorgarlik", "SAT tayyorgarlik", "AI ustoz", "Reading", "Listening", "Writing", "Speaking", "BandUp"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    locale: "uz_UZ",
+    url: "/",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 // Mavzu + mavsum: 1-dekabrdan 15-yanvargacha "qish" (qalpoq va qor) avtomatik yoqiladi.
