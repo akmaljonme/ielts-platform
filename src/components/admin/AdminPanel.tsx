@@ -41,7 +41,8 @@ const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "Sozlamalar", icon: ShieldCheck, tabs: ["plans", "ai", "roles", "audit"] },
 ];
 /** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
-const THEME = { sat: { side: "#172033", accent: "#7c5ce6" }, ielts: { side: "#172033", accent: "#477bfa" } } as const;
+/** Ikkala panel ham brend zumradida; rang mavzuga (kunduzgi/tungi) qarab o'zgaradi */
+const THEME = { sat: { side: "var(--text)", accent: "var(--accent)" }, ielts: { side: "var(--text)", accent: "var(--accent)" } } as const;
 
 interface Student {
   id: string;
@@ -135,7 +136,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
               }}
               title={n.label}
               className={cn("flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors", on ? "text-white" : "text-ink-600 hover:bg-ink-100 hover:text-ink-900")}
-              style={on ? { backgroundColor: t.accent, color: "#ffffff" } : undefined}
+              style={on ? { backgroundImage: "var(--btn-grad)", color: "#ffffff" } : undefined}
             >
               <n.icon className="h-4 w-4 shrink-0" />
               {!collapsed && <span className="truncate">{n.label}</span>}
@@ -556,7 +557,7 @@ function ExamAi({ exam }: { exam: Exam }) {
               <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
               <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
               <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
-              <Bar dataKey="ai" name="So'rovlar" fill="#a78bfa" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#42c995" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1035,7 +1036,7 @@ function ResultsAdmin({ exam }: { exam: Exam }) {
         </div>
 
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4 accent-[#172033]" />
+          <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
           Bosh sahifada ko&apos;rsatilsin
         </label>
 

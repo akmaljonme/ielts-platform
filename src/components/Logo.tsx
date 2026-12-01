@@ -8,7 +8,7 @@ export function Logo({ href = "/", invert = false }: { href?: string; invert?: b
   return (
     <Link href={href} className={`display block text-[26px] ${invert ? "text-white" : "text-ink-900"}`}>
       {name.slice(0, cut)}
-      <span className="text-red-500">{name.slice(cut)}</span>
+      <span className="text-brand-600">{name.slice(cut)}</span>
     </Link>
   );
 }

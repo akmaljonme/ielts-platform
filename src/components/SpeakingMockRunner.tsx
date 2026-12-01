@@ -2,7 +2,7 @@
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Mic, PlayCircle, Sparkles, Square, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Lightbulb, Loader2, Mic, PlayCircle, Sparkles, Square, Volume2 } from "lucide-react";
 import type { SpeakingMock } from "@/content/types";
 import { loadVoices, pickVoice, speak } from "@/lib/tts";
 import { saveRecording } from "@/lib/recordings";
@@ -325,7 +325,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       <div className="card p-5 sm:p-8">
         {/* Imtihonchi */}
         <div className="flex items-center gap-4">
-          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #a78bfa" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
+          <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full p-1.5" style={{ backgroundColor: "#ffffff", boxShadow: asking ? "0 0 0 4px #42c995" : "0 0 0 2px rgba(0,0,0,0.08)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/sections/speaking.png" alt="" className="h-full w-full object-contain" />
           </span>
@@ -408,7 +408,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             </div>
           )}
         </div>
-        <p className="mt-4 text-center text-sm font-semibold text-ink-500">💡 {TIP[part]}</p>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-sm font-medium text-ink-500"><Lightbulb className="h-4 w-4 shrink-0" aria-hidden /> {TIP[part]}</p>
       </div>
     </Shell>
   );

@@ -150,7 +150,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
                 <div className={cn("truncate text-sm font-medium", done && "line-through")}>{t.title}</div>
                 <div className="truncate text-xs text-ink-500">{t.sub}</div>
               </Link>
-              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-ink-900 transition-colors group-hover:bg-ink-900 group-hover:text-white">
+              <Link href={t.href} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-ink-900 transition-colors">
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>

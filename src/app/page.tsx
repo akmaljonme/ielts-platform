@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Flag, X } from "lucide-react";
+import { GlassNavbar } from "@/components/glass/GlassNavbar";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Results } from "@/components/Results";
 import { HeroSlider } from "@/components/HeroSlider";
+import { FlyingBanner, IntroFlight } from "@/components/FlyingBanner";
+import { Results } from "@/components/Results";
 import { BRAND } from "@/lib/brand";
 import { TryIt, type TryItem } from "@/components/TryIt";
-import { FlyingBanner, IntroFlight } from "@/components/FlyingBanner";
 import { CountUp } from "@/components/CountUp";
 import { MathText } from "@/components/sat/MathText";
 import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
@@ -28,7 +29,7 @@ const STEPS = [
 ];
 
 const FAQ: [string, string][] = [
-  ["Ro'yxatdan o'tish kerakmi?", "Hozircha yo'q. Mashqlar va mock testlarni darhol boshlash mumkin; natijalaringiz shu brauzerda saqlanadi. Akkaunt orqali saqlash keyingi bosqichda qo'shiladi."],
+  ["Ro'yxatdan o'tish kerakmi?", "Ha, lekin bepul va bir daqiqalik ish: email yoki Google orqali hisob ochasiz. Natijalaringiz hisobingizda saqlanadi va telefon hamda kompyuterda bir xil ko'rinadi."],
   ["Testlar haqiqiy imtihon savollarimi?", "Yo'q. Barcha matn va savollar platforma uchun maxsus yozilgan, lekin formati, savol turlari va vaqt tartibi haqiqiy IELTS va Digital SAT'ga mos."],
   ["Ball qanday hisoblanadi?", "IELTS Reading va Listening'da to'g'ri javoblar soni band'ga aylantiriladi. Writing'da AI to'rt mezon bo'yicha taxminiy band beradi. SAT bali ham taxminiy: rasmiy shkala adaptiv va har bir test uchun alohida."],
   ["AI ustoz nima qila oladi?", "Javob nega to'g'ri yoki xato ekanini matndagi dalil bilan tushuntiradi, Math'ni qadamma-qadam yechadi, esseni baholaydi, notanish so'zni kontekstda tarjima qiladi va o'quv reja tuzadi."],
@@ -90,23 +91,20 @@ export default function Landing() {
     <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
       <IntroFlight />
       <FlyingBanner />
-      {/* ---------- Navigatsiya ---------- */}
-      <header className="glass-panel sticky top-3 z-40 mb-4 flex h-16 items-center justify-between rounded-full pl-6 pr-2.5">
+      {/* ---------- Navigatsiya: suzuvchi shisha ---------- */}
+      <GlassNavbar className="mb-6 sm:mb-10">
         <Logo />
-        <nav className="hidden items-center gap-8 text-[15px] font-semibold md:flex">
-          <a href="#features" className="transition-colors hover:text-brand-600">Imkoniyatlar</a>
-          <a href="#exams" className="transition-colors hover:text-red-600">Imtihonlar</a>
-          <a href="#method" className="transition-colors hover:text-red-600">Metodika</a>
-          <a href="#results" className="transition-colors hover:text-red-600">Natijalar</a>
-          <a href="#pricing" className="transition-colors hover:text-red-600">Tariflar</a>
+        <nav className="hidden items-center gap-1 text-sm font-medium text-ink-600 md:flex" aria-label="Asosiy">
+          {[["#features", "Imkoniyatlar"], ["#exams", "Imtihonlar"], ["#method", "Metodika"], ["#results", "Natijalar"], ["#pricing", "Tariflar"]].map(([href, label]) => (
+            <a key={href} href={href} className="rounded-full px-4 py-2 transition-colors hover:bg-white/70 hover:text-ink-900">{label}</a>
+          ))}
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn-primary px-6 py-3 text-[15px]">
-            Kirish
-          </Link>
+          <Link href="/login" className="btn-ghost hidden sm:inline-flex">Kirish</Link>
+          <Link href="/login?new=1" className="btn-primary px-5 py-2.5">Boshlash</Link>
         </div>
-      </header>
+      </GlassNavbar>
 
       {/* ---------- Hero: rangli slayder + uch blok ---------- */}
       <section className="grid gap-3 lg:grid-cols-12 lg:gap-4">
@@ -114,10 +112,10 @@ export default function Landing() {
           <HeroSlider
             className="h-full"
             slides={[
-              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-white" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-ink-900" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark /> },
-              { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondagidek" b="modullar." bClass="text-white" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" /> },
-              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-amber-500" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
+              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#b8e8d0]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark /> },
+              { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondagidek" b="modullar." bClass="text-crystal" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" /> },
+              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6e8c8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
             ]}
           />
           <Link href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
@@ -134,14 +132,14 @@ export default function Landing() {
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1 lg:gap-4">
-          <Link href="/login?new=1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors hover:bg-ink-900">
+          <Link href="/login?new=1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-brand-500 p-7 text-white transition-colors">
             <div>
               <div className="eyebrow">Academic · band 1–9</div>
               <div className="num mt-2 text-7xl xl:text-8xl">IELTS</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/login?new=1&next=/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors hover:bg-ink-900 hover:text-white">
+          <Link href="/login?new=1&next=/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors">
             <div>
               <div className="eyebrow">Digital · 400–1600</div>
               <div className="num mt-2 text-7xl xl:text-8xl">SAT</div>
@@ -150,7 +148,7 @@ export default function Landing() {
           </Link>
           <Link href="/reading/mock/rm-1" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-ink-900 p-7 text-white transition-colors hover:bg-red-500 hover:text-ink-900">
             <div>
-              <div className="eyebrow text-amber-400 group-hover:text-ink-900">Imtihon rejimi</div>
+              <div className="eyebrow text-white/80">Imtihon rejimi</div>
               <div className="num mt-2 text-7xl xl:text-8xl">60:00</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
@@ -195,11 +193,11 @@ export default function Landing() {
         <SectionHead eyebrow="Imkoniyatlar" a="Hammasi" b="bitta joyda." />
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {FEATURES.map((f, i) => (
-            <div key={f.title} className="group flex min-h-52 flex-col justify-between rounded-[28px] bg-ink-100 p-7 transition-colors duration-200 hover:bg-ink-900 hover:text-white">
-              <div className="num text-2xl text-ink-400 transition-colors group-hover:text-amber-500">{String(i + 1).padStart(2, "0")}</div>
+            <div key={f.title} className="card glass-hover group flex min-h-52 flex-col justify-between p-7">
+              <div className="num text-2xl text-ink-400 transition-colors group-hover:text-brand-600">{String(i + 1).padStart(2, "0")}</div>
               <div>
-                <h3 className="text-3xl">{f.title}</h3>
-                <p className="mt-2 text-[15px] font-medium leading-relaxed text-ink-600 transition-colors group-hover:text-white/75">{f.text}</p>
+                <h3 className="text-3xl transition-colors group-hover:text-brand-700">{f.title}</h3>
+                <p className="mt-2 text-[15px] font-medium leading-relaxed text-ink-600">{f.text}</p>
               </div>
             </div>
           ))}
@@ -366,7 +364,7 @@ export default function Landing() {
           <Link href="/reading/mock/rm-1" className="btn bg-ink-900 px-8 py-4 text-base text-white hover:bg-white hover:text-ink-900">
             IELTS mock <ArrowRight className="h-5 w-5" />
           </Link>
-          <Link href="/sat/mock" className="btn border-ink-900 px-8 py-4 text-base hover:bg-ink-900 hover:text-white">
+          <Link href="/sat/mock" className="btn-secondary px-8 py-4 text-base">
             SAT mock <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
@@ -408,6 +406,30 @@ function SectionHead({ eyebrow, a, b }: { eyebrow: string; a: string; b: string 
 }
 
 /** Slayd: to'liq rang maydoni, ulkan ikki qatorli sarlavha. */
+function ExamBlock({ name, sub, href, className, rule, items }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][] }) {
+  return (
+    <Link href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="num text-[clamp(4rem,22vw,7rem)] sm:text-[9rem]">{name}</div>
+          <div className="eyebrow mt-3">{sub}</div>
+        </div>
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-white transition-transform group-hover:rotate-45 sm:h-14 sm:w-14">
+          <ArrowUpRight className="h-6 w-6" />
+        </span>
+      </div>
+      <div className="mt-8">
+        {items.map(([t, d]) => (
+          <div key={t} className={`flex flex-col gap-1 border-t-2 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 ${rule}`}>
+            <span className="display text-2xl">{t}</span>
+            <span className="text-sm font-medium opacity-85 sm:text-right">{d}</span>
+          </div>
+        ))}
+      </div>
+    </Link>
+  );
+}
+
 function Slide({
   bg, eyebrow, a, b, bClass, text, href, cta, dark,
 }: {
@@ -431,35 +453,11 @@ function Slide({
       </h1>
       <div className="anim max-w-md sm:pr-4" style={i(3)}>
         <p className="text-[17px] font-medium leading-snug sm:text-lg">{text}</p>
-        <Link href={href} className={`btn mt-6 px-7 py-3.5 text-base ${dark ? "bg-white text-ink-900 hover:bg-amber-500" : "bg-ink-900 text-white hover:bg-white hover:text-ink-900"}`}>
+        <Link href={href} className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-white text-ink-900" : "btn-primary"}`}>
           {cta} <ArrowRight className="h-5 w-5" />
         </Link>
-        <div className="mt-3 text-sm font-semibold opacity-75">Ro&apos;yxatdan o&apos;tish shart emas</div>
+        <div className="mt-3 text-sm font-semibold opacity-75">Ro&apos;yxatdan o&apos;tish bepul</div>
       </div>
     </div>
-  );
-}
-
-function ExamBlock({ name, sub, href, className, rule, items }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][] }) {
-  return (
-    <Link href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="num text-[clamp(4rem,22vw,7rem)] sm:text-[9rem]">{name}</div>
-          <div className="eyebrow mt-3">{sub}</div>
-        </div>
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-ink-900 text-white transition-transform group-hover:rotate-45 sm:h-14 sm:w-14">
-          <ArrowUpRight className="h-6 w-6" />
-        </span>
-      </div>
-      <div className="mt-8">
-        {items.map(([t, d]) => (
-          <div key={t} className={`flex flex-col gap-1 border-t-2 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 ${rule}`}>
-            <span className="display text-2xl">{t}</span>
-            <span className="text-sm font-medium opacity-85 sm:text-right">{d}</span>
-          </div>
-        ))}
-      </div>
-    </Link>
   );
 }

@@ -280,7 +280,7 @@ export function TestRunner(cfg: RunnerConfig) {
       {/* ---------- Asosiy qism ---------- */}
       <div className={cn("grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")}>
         {twoPane && (
-          <div ref={leftRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/85">
+          <div ref={leftRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)]">
             <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
               {isListening && <ListeningHeader part={part} />}
               {!isListening && (
@@ -319,7 +319,7 @@ export function TestRunner(cfg: RunnerConfig) {
           </div>
         )}
 
-        <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/60">
+        <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)]">
           <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
             {isListening && phase === "running" && (
               <div className="sticky top-0 z-10 -mx-1 mb-5 rounded-2xl bg-white px-1 pb-2 pt-1">

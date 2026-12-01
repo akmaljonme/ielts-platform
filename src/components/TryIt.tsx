@@ -38,7 +38,7 @@ export function TryIt({ items }: { items: TryItem[] }) {
             <button
               key={x.key}
               onClick={() => setTab(k)}
-              className={cn("flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-colors", k === tab ? "bg-ink-900 text-white" : "bg-white text-ink-900 hover:bg-ink-900 hover:text-white")}
+              className={cn("flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition-colors", k === tab ? "bg-ink-900 text-white" : "bg-white text-ink-900 hover:bg-brand-100 hover:text-brand-800")}
             >
               {x.label}
               {picked[x.key] !== undefined && (picked[x.key] === x.answer ? <Check className="h-4 w-4" strokeWidth={3} /> : <X className="h-4 w-4" strokeWidth={3} />)}
@@ -68,7 +68,7 @@ export function TryIt({ items }: { items: TryItem[] }) {
                 onClick={() => setPicked((p) => ({ ...p, [it.key]: o.value }))}
                 className={cn(
                   "flex items-center gap-4 rounded-full px-5 py-4 text-left text-[17px] font-bold transition-all duration-200",
-                  !done && "bg-white hover:-translate-y-0.5 hover:bg-ink-900 hover:text-white",
+                  !done && "bg-white hover:-translate-y-0.5 hover:bg-brand-100 hover:text-brand-800",
                   done && isAns && "bg-ink-900 text-white",
                   done && chosen && !isAns && "bg-white/60 line-through",
                   done && !chosen && !isAns && "bg-white/40 text-ink-900/60",

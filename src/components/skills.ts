@@ -9,29 +9,29 @@ export const SKILLS = {
 
 /** `group` — yon menyuda shu nom ostida turadi; `color` — belgi turadigan rangli katakcha */
 export const NAV: { href: string; label: string; icon: typeof BookOpen; color: string; exact?: boolean; group?: string }[] = [
-  { href: "/dashboard", label: "Bosh sahifa", icon: LayoutDashboard, color: "#477bfa" },
-  { href: "/reading", label: "Reading", icon: BookOpen, color: "#477bfa", group: "Bo'limlar" },
-  { href: "/listening", label: "Listening", icon: Headphones, color: "#38bdf8", group: "Bo'limlar" },
-  { href: "/writing", label: "Writing", icon: PenLine, color: "#a78bfa", group: "Bo'limlar" },
-  { href: "/speaking", label: "Speaking", icon: Mic, color: "#34d399", group: "Bo'limlar" },
-  { href: "/mocks", label: "Mock testlar", icon: Timer, color: "#8b5cf6" },
-  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#60a5fa" },
-  { href: "/vocab", label: "Lug'at", icon: Library, color: "#22d3ee" },
-  { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#818cf8" },
-  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#a78bfa" },
-  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#477bfa" },
+  { href: "/dashboard", label: "Bosh sahifa", icon: LayoutDashboard, color: "#0d7650" },
+  { href: "/reading", label: "Reading", icon: BookOpen, color: "#0d7650", group: "Bo'limlar" },
+  { href: "/listening", label: "Listening", icon: Headphones, color: "#1f9e8f", group: "Bo'limlar" },
+  { href: "/writing", label: "Writing", icon: PenLine, color: "#42c995", group: "Bo'limlar" },
+  { href: "/speaking", label: "Speaking", icon: Mic, color: "#2fb57f", group: "Bo'limlar" },
+  { href: "/mocks", label: "Mock testlar", icon: Timer, color: "#127a5a" },
+  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a" },
+  { href: "/vocab", label: "Lug'at", icon: Library, color: "#1fa88a" },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#2f8f6e" },
+  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#42c995" },
+  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#0d7650" },
 ];
 
 export const SAT_NAV: typeof NAV = [
-  { href: "/sat", label: "Bosh sahifa", icon: LayoutDashboard, color: "#477bfa", exact: true },
-  { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, color: "#477bfa", group: "Bo'limlar" },
-  { href: "/sat/math", label: "Math", icon: Sigma, color: "#38bdf8", group: "Bo'limlar" },
-  { href: "/sat/mock", label: "Mock test", icon: Timer, color: "#8b5cf6" },
-  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#60a5fa" },
-  { href: "/vocab", label: "Lug'at", icon: Library, color: "#22d3ee" },
-  { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#818cf8" },
-  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#a78bfa" },
-  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#477bfa" },
+  { href: "/sat", label: "Bosh sahifa", icon: LayoutDashboard, color: "#0d7650", exact: true },
+  { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, color: "#0d7650", group: "Bo'limlar" },
+  { href: "/sat/math", label: "Math", icon: Sigma, color: "#1f9e8f", group: "Bo'limlar" },
+  { href: "/sat/mock", label: "Mock test", icon: Timer, color: "#127a5a" },
+  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a" },
+  { href: "/vocab", label: "Lug'at", icon: Library, color: "#1fa88a" },
+  { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#2f8f6e" },
+  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#42c995" },
+  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#0d7650" },
 ];
 
 export const QUESTION_TYPE_LABELS: Record<string, string> = {

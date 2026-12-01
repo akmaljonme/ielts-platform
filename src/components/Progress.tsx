@@ -98,7 +98,7 @@ export function Progress() {
                 min={sat ? 400 : 4}
                 max={sat ? 1600 : 9}
                 target={sat ? satProfile.target : profile.target}
-                color={sat ? "#477bfa" : "#a78bfa"}
+                color={sat ? "#0d7650" : "#42c995"}
                 format={(v) => (sat ? String(Math.round(v)) : formatBand(Math.round(v * 2) / 2))}
               />
             )}

@@ -169,8 +169,7 @@ export function AuthForm() {
               <button
                 type="button"
                 onClick={google}
-                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-ink-300 py-3.5 text-[15px] font-semibold text-ink-900 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-500 active:translate-y-0 active:scale-[0.98]"
-                style={{ backgroundColor: "#ffffff", boxShadow: "0 1px 2px rgba(23,32,51,0.08), 0 8px 20px -10px rgba(23,32,51,0.28)" }}
+                className="btn-google flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full py-3.5 text-[15px] font-semibold"
               >
                 <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
                   <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.300-2.100 3.500-5.200 3.500-8.800Z" />

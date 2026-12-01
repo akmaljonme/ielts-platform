@@ -338,7 +338,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
       {/* ---------- Asosiy qism ---------- */}
       <div className={cn("mx-auto grid min-h-0 w-full flex-1 gap-3 p-3", hasLeft ? "lg:grid-cols-2" : "max-w-3xl")}>
         {hasLeft && (
-          <div ref={passageRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/80 p-6 sm:p-8">
+          <div ref={passageRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)] p-6 sm:p-8">
             {q.passage2 && <div className="eyebrow mb-2 text-ink-500">Text 1</div>}
             {q.passage && <Passage text={q.passage} evidence={revealed ? q.evidence : undefined} />}
             {q.passage2 && (
@@ -352,7 +352,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
           </div>
         )}
 
-        <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-white/80 p-6 sm:p-8">
+        <div className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)] p-6 sm:p-8">
           <div className="mb-5 flex items-center gap-2">
             <span className="grid h-8 min-w-8 place-items-center rounded-full bg-ink-900 px-2 text-sm font-semibold text-white">{qi + 1}</span>
             <span className="chip bg-ink-900/[0.06] text-ink-600">{SAT_DOMAIN_LABELS[q.domain]}</span>
@@ -443,7 +443,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
       {/* ---------- Pastki panel ---------- */}
       <footer className="relative shrink-0 px-3 pb-3">
         {navOpen && (
-          <div className="glass absolute bottom-[72px] left-1/2 z-20 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-3xl !bg-white/90 p-5 animate-fade-up">
+          <div className="glass absolute bottom-[72px] left-1/2 z-20 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-3xl !bg-[var(--glass-strong)] p-5 animate-fade-up">
             <div className="mb-3 flex items-center justify-between">
               <div className="font-semibold">{mod.title}</div>
               <button onClick={() => setNavOpen(false)} className="btn-ghost btn-sm !px-2">
@@ -680,7 +680,7 @@ function Explanation({ q, given, correct }: { q: SatQuestion; given?: string; co
 
 function FloatingPanel({ title, onClose, children, wide }: { title: string; onClose: () => void; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className={cn("glass fixed bottom-24 left-3 z-30 flex max-h-[70vh] flex-col overflow-hidden rounded-3xl !bg-white/90 animate-fade-up", wide ? "h-[520px] w-[min(520px,calc(100vw-1.5rem))]" : "w-[min(440px,calc(100vw-1.5rem))]")}>
+    <div className={cn("glass fixed bottom-24 left-3 z-30 flex max-h-[70vh] flex-col overflow-hidden rounded-3xl !bg-[var(--glass-strong)] animate-fade-up", wide ? "h-[520px] w-[min(520px,calc(100vw-1.5rem))]" : "w-[min(440px,calc(100vw-1.5rem))]")}>
       <div className="flex items-center justify-between border-b border-ink-900/10 px-4 py-2.5">
         <div className="text-sm font-semibold">{title}</div>
         <button onClick={onClose} className="btn-ghost btn-sm !px-2">

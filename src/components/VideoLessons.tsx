@@ -10,24 +10,24 @@ import { SECTION_LABEL, SECTIONS, topicLabel, type VideoRow, type VideoSection }
 import { Container, PageHeader, useExam } from "./AppShell";
 
 const TILE: Record<VideoSection, string> = {
-  reading: "#477bfa", listening: "#5cc8e8", writing: "#a78bfa", speaking: "#17b584", "sat-rw": "#477bfa", "sat-math": "#5cc8e8",
+  reading: "#0d7650", listening: "#74d6ac", writing: "#42c995", speaking: "#16865d", "sat-rw": "#0d7650", "sat-math": "#74d6ac",
 };
 const watch = (v: VideoRow) => `/videos/watch?id=${v.id}`;
 
 /** Muqova: rasm bo'lsa — rasm, bo'lmasa bo'lim rangidagi katak. Ustida tartib raqami va ijro belgisi. */
 function Cover({ v, n, locked, big }: { v: VideoRow; n: number; locked: boolean; big?: boolean }) {
   return (
-    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[20px]" style={{ backgroundImage: `linear-gradient(135deg, ${TILE[v.section]}, #a78bfa)` }}>
+    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[20px]" style={{ backgroundImage: `linear-gradient(135deg, ${TILE[v.section]}, #42c995)` }}>
       {v.thumb && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={v.thumb} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", locked && "brightness-50")} />
       )}
       <span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent)" }} />
       <span className="num absolute left-3 top-3 rounded-lg px-2 py-0.5 text-sm" style={{ backgroundColor: "rgba(0,0,0,0.6)", color: "#ffffff" }}>{String(n).padStart(2, "0")}</span>
-      <span className={cn("absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-extrabold")} style={v.is_free ? { backgroundColor: "#17b584", color: "#ffffff" } : { backgroundColor: "#a78bfa", color: "#ffffff" }}>
+      <span className={cn("absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-extrabold")} style={v.is_free ? { backgroundColor: "#16865d", color: "#ffffff" } : { backgroundColor: "#123d2b", color: "#a6e8c8" }}>
         {v.is_free ? "Tekin" : "Pro"}
       </span>
-      <span className={cn("relative grid place-items-center rounded-full transition-transform group-hover:scale-110", big ? "h-20 w-20" : "h-14 w-14")} style={{ backgroundColor: "rgba(255,255,255,0.95)", color: "#172033" }}>
+      <span className={cn("relative grid place-items-center rounded-full transition-transform group-hover:scale-110", big ? "h-20 w-20" : "h-14 w-14")} style={{ backgroundColor: "rgba(255,255,255,0.95)", color: "#0d7650" }}>
         {locked ? <Lock className={big ? "h-8 w-8" : "h-6 w-6"} /> : <PlayCircle className={big ? "h-11 w-11" : "h-8 w-8"} />}
       </span>
     </div>

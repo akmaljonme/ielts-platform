@@ -1,7 +1,7 @@
 import type { ChartData } from "@/content/types";
 
 // Palitra: ko'k, qizil, sariq, siyoh + neytral tuslar
-const COLORS = ["#477bfa", "#5cc8e8", "#a78bfa", "var(--color-ink-900)", "var(--color-ink-400)", "#0a63a5", "#bc351e"];
+const COLORS = ["#0d7650", "#74d6ac", "#42c995", "var(--color-ink-900)", "var(--color-ink-400)", "#0b6143", "#c2410c"];
 
 /** Writing Task 1 uchun sodda SVG grafiklar (line / bar / pie / table). */
 export function Chart({ data }: { data: ChartData }) {

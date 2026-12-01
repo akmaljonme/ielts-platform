@@ -2,7 +2,7 @@ import { cn, fmtDate } from "@/lib/utils";
 
 /** Progress halqasi. value va max bir xil birlikda. */
 export function Ring({
-  value, max, min = 0, size = 168, stroke = 12, color = "#a78bfa", track = "var(--color-ink-100)", children, markAt,
+  value, max, min = 0, size = 168, stroke = 12, color = "#42c995", track = "var(--color-ink-100)", children, markAt,
 }: {
   value: number | null;
   max: number;
@@ -100,7 +100,7 @@ export function Heatmap({ counts, weeks = 16, now, dark }: { counts: Record<stri
   }
   const shade = (n: number) =>
     dark
-      ? n === 0 ? "rgba(255,255,255,0.1)" : n === 1 ? "rgba(242,187,5,0.45)" : n === 2 ? "rgba(242,187,5,0.75)" : "#a78bfa"
+      ? n === 0 ? "rgba(255,255,255,0.1)" : n === 1 ? "rgba(242,187,5,0.45)" : n === 2 ? "rgba(242,187,5,0.75)" : "#42c995"
       : n === 0 ? "var(--color-ink-100)" : n === 1 ? "#9edcbc" : n === 2 ? "#3db884" : "#17855d";
   return (
     <div className="flex gap-[5px]">
@@ -127,7 +127,7 @@ export function Heatmap({ counts, weeks = 16, now, dark }: { counts: Record<stri
 
 /** O'sish grafigi: vaqt bo'yicha ball. */
 export function TrendChart({
-  points, min, max, target, color = "#a78bfa", format = (v: number) => String(v),
+  points, min, max, target, color = "#42c995", format = (v: number) => String(v),
 }: {
   points: { at: number; value: number; label?: string }[];
   min: number;

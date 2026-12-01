@@ -275,7 +275,7 @@ function Editor({
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[#172033]" />
+            <input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
             O&apos;quvchilarga ko&apos;rsatilsin
           </label>
           <button onClick={() => void save()} disabled={busy} className="btn-primary px-8 py-3">
@@ -297,7 +297,7 @@ function ReadingFields({ f, set }: { f: ReadingForm; set: (f: ReadingForm) => vo
       </Field>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <label className="flex items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={f.labeled} onChange={(e) => set({ ...f, labeled: e.target.checked })} className="h-4 w-4 accent-[#172033]" />
+          <input type="checkbox" checked={f.labeled} onChange={(e) => set({ ...f, labeled: e.target.checked })} className="h-4 w-4 accent-[var(--accent)]" />
           Abzaslarni A, B, C deb belgilash (matching savollari uchun)
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
