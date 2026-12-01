@@ -724,3 +724,13 @@ html[data-season="winter"]:has([aria-modal="true"]) .snowfall { visibility: hidd
 .art-winter { display: none; }
 html[data-season="winter"] .art-winter { display: block; }
 html[data-season="winter"] .art-normal { display: none; }
+
+/* ---------- Tanishuv sayohati: yoritilgan nishon va izoh kartasi ---------- */
+.tour-spot {
+  box-shadow: 0 0 0 200vmax rgb(6 30 22 / 0.62), 0 0 0 3px var(--accent), 0 0 28px 6px rgb(66 201 149 / 0.45);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+}
+.tour-card { background: var(--bg); transition: left 0.3s ease, top 0.3s ease; box-shadow: 0 24px 60px rgb(0 0 0 / 0.28); }
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot, .tour-card { transition: none; }
+}

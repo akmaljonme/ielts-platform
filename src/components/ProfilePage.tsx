@@ -7,9 +7,10 @@ import { useProStatus } from "@/lib/pro";
 import { PasswordInput } from "./PasswordInput";
 import { clearAll, useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
-import { Container, PageHeader } from "./AppShell";
+import { Container, PageHeader, useExam } from "./AppShell";
 
 export function ProfilePage() {
+  const [exam] = useExam();
   const [profile, setProfile] = useProfile();
   const [sat, setSat] = useSatProfile();
   const [attempts] = useAttempts();
@@ -116,6 +117,17 @@ export function ProfilePage() {
             Imtihon sanasi
             <input type="date" value={sat.examDate} onChange={(e) => setSat({ ...sat, examDate: e.target.value })} className="input mt-2" />
           </label>
+        </div>
+
+        <div className="card flex flex-wrap items-center gap-4 p-6 md:col-span-2">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/icons/ai-tutor.webp" alt="" className="h-16 w-16 shrink-0 object-contain" />
+          <div className="min-w-0 flex-1">
+            <div className="eyebrow text-ink-500">Yo&apos;riqnoma</div>
+            <h2 className="mt-1 text-2xl">Platforma bilan tanishuv</h2>
+            <p className="mt-1 text-sm text-ink-600">AI ustoz har bir bo&apos;lim nima uchun kerakligini qaytadan ko&apos;rsatib chiqadi.</p>
+          </div>
+          <Link href={`${exam === "sat" ? "/sat" : "/dashboard"}?tour=1`} className="btn-secondary">Qayta ko&apos;rish</Link>
         </div>
 
         <div className="card p-6 md:col-span-2">

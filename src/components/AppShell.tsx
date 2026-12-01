@@ -36,7 +36,7 @@ function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) 
   const [pending, setPending] = useState<Exam | null>(null);
   const shown = pending && pending !== exam ? pending : exam;
   return (
-    <div className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-white/60")}>
+    <div data-tour="exam" className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-white/60")}>
       {(["ielts", "sat"] as const).map((e) => (
         <Link
           key={e}
@@ -98,6 +98,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-ink-200" />}
                 <Link
                   href={n.href}
+                  data-tour={`nav:${n.href}`}
                   className={cn(
                     "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] p-[0.35em] pr-[1em] text-[1em] font-bold transition-colors",
                     on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
@@ -114,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="mt-[0.8em] flex shrink-0 flex-col gap-[0.5em]">
-          <Link href="/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900 shadow-md" : "bg-amber-500 text-ink-900")}>
+          <Link href="/tutor" data-tour="nav:/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900 shadow-md" : "bg-amber-500 text-ink-900")}>
             <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center overflow-hidden rounded-full bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/icons/ai-tutor.webp" alt="" className="h-[2.2em] w-[2.2em] object-contain" />
@@ -153,13 +154,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {quick.map((n) => {
           const on = active(n) && !menu;
           return (
-            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", on ? "bg-brand-500 text-white" : "text-ink-500")}>
+            <Link key={n.href} href={n.href} data-tour={`nav:${n.href}`} onClick={() => setMenu(false)} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", on ? "bg-brand-500 text-white" : "text-ink-500")}>
               <n.icon className="h-5 w-5" />
               <span className="max-w-full truncate px-0.5 text-[10px] font-bold leading-none">{SHORT[n.href] ?? n.label}</span>
             </Link>
           );
         })}
-        <button onClick={() => setMenu(!menu)} aria-expanded={menu} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", menu ? "bg-brand-500 text-white" : "text-ink-500")}>
+        <button data-tour="menu" onClick={() => setMenu(!menu)} aria-expanded={menu} className={cn("flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl py-1.5 transition-colors", menu ? "bg-brand-500 text-white" : "text-ink-500")}>
           {menu ? <X className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
           <span className="text-[10px] font-bold leading-none">Menyu</span>
         </button>

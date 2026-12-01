@@ -94,7 +94,7 @@ export function SimpleDash({
 
         {/* ---------- Bugungi reja + daraja ---------- */}
         <section className="grid gap-4 lg:grid-cols-12">
-          <div className="glass-3 p-5 sm:p-7 lg:col-span-8">
+          <div data-tour="plan" className="glass-3 p-5 sm:p-7 lg:col-span-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="eyebrow text-ink-500">Bugungi reja</div>
@@ -164,7 +164,7 @@ export function SimpleDash({
 
           {/* Daraja */}
           <div className="grid gap-4 lg:col-span-4">
-            <Link href="/progress" className="card group flex flex-col p-5 sm:p-6">
+            <Link href="/progress" data-tour="level" className="card group flex flex-col p-5 sm:p-6">
               <div className="flex items-start justify-between">
                 <div className="eyebrow text-ink-500">Hozirgi darajangiz</div>
                 <ArrowUpRight className="h-5 w-5 text-ink-400 transition-transform group-hover:rotate-45 group-hover:text-brand-600" />
@@ -217,7 +217,7 @@ export function SimpleDash({
         {exam === "sat" && <CustomList kind="sat-mock" className="mt-12" title="To'liq mock imtihonlar" hint="Ustozlaringiz yig'gan to'liq imtihonlar: barcha bo'limlar va umumiy ball." />}
 
         {/* ---------- Bo'limlar ---------- */}
-        <section className="mt-12">
+        <section className="mt-12" data-tour="skills">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="eyebrow text-ink-500">Bo&apos;limlar</div>

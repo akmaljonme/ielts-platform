@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/AppShell";
 import { RequireAuth } from "@/components/RequireAuth";
 import { ProPromo } from "@/components/Onboarding";
+import { Tour } from "@/components/Tour";
 import type { Metadata } from "next";
 
 // Ichki sahifalar hisob talab qiladi — qidiruv tizimlarida ko'rinmaydi
@@ -12,6 +13,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <AppShell>{children}</AppShell>
       {/* Ro'yxatdan o'tib, so'rovnomani to'ldirgandan keyin bir marta: Pro tariflari */}
       <ProPromo />
+      {/* Birinchi kirganda: platforma bo'ylab qisqa sayohat */}
+      <Tour />
     </RequireAuth>
   );
 }
