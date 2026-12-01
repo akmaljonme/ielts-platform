@@ -29,6 +29,15 @@ function subscribe(cb: () => void) {
   };
 }
 
+/** Ro'yxat bazadan kelib bo'ldimi (kelmaguncha tayyor testlarni ko'rsatmaslik uchun — aks holda yashirilganlari bir lahza ko'rinib qoladi). */
+export function useHiddenReady(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => data !== EMPTY,
+    () => false,
+  );
+}
+
 /** Yashirilgan testlarning id lari. Yuklanmaguncha bo'sh to'plam. */
 export function useHidden(): Set<string> {
   return useSyncExternalStore(

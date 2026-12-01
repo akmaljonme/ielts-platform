@@ -1,17 +1,20 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Check, ChevronRight, Headphones, Mic, PenLine } from "lucide-react";
+import { BookOpen, Check, ChevronRight, Headphones, Mic, PenLine, Timer } from "lucide-react";
 import { listeningMocks } from "@/content/listening";
 import { readingMocks } from "@/content/reading";
 import { speakingMocks } from "@/content/speaking";
 import { writingPrompts } from "@/content/writing";
 import { supabase } from "@/lib/account";
+import { buildFlow } from "@/lib/exam-flow";
 import { mockPartRef, type MockForm } from "@/lib/custom";
-import { useHidden } from "@/lib/hidden";
+import { useHidden, useHiddenReady } from "@/lib/hidden";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";
 import { Container, PageHeader } from "./AppShell";
+import { SkeletonCards } from "./Loading";
+import { cn } from "@/lib/utils";
 
 interface Part { key: string; label: string; href: string; ref: string }
 interface Mock { id: string; title: string; note?: string; parts: Part[] }
@@ -20,8 +23,9 @@ const ICON = { Listening: Headphones, Reading: BookOpen, Writing: PenLine, Speak
 /** "Mock testlar" sahifasi: har bir test — alohida karta, ichidagi bo'limlarni birga yoki alohida ishlash mumkin. */
 export function MockCenter() {
   const hidden = useHidden();
+  const hiddenReady = useHiddenReady();
   const [attempts] = useAttempts();
-  const [custom, setCustom] = useState<{ id: string; title: string; form: MockForm }[]>([]);
+  const [custom, setCustom] = useState<{ id: string; title: string; form: MockForm }[] | null>(null);
 
   useEffect(() => {
     let on = true;
@@ -38,7 +42,7 @@ export function MockCenter() {
   }, []);
 
   const mocks = useMemo<Mock[]>(() => {
-    const fromTeachers: Mock[] = custom.map((c) => {
+    const fromTeachers: Mock[] = (custom ?? []).map((c) => {
       const f = c.form;
       const at = (part: string) => `/custom?id=${c.id}&part=${part}`;
       return {
@@ -72,12 +76,20 @@ export function MockCenter() {
     return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
   }, [custom, hidden]);
 
+  /** Listening -> Reading -> Writing ketma-ket, imtihon rejimida (Speaking alohida). Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
+  const flowOf = (m: Mock) => {
+    const seq = m.parts.filter((p) => p.key !== "s").map((p) => p.href);
+    return seq.length ? buildFlow(seq, m.id.startsWith("built-") ? "/mocks" : `/custom?id=${m.id}`) : null;
+  };
+  // Ikkala ro'yxat ham kelguncha skelet ko'rsatiladi (yashirilgan testlar bir lahza ko'rinib qolmasin)
+  const ready = hiddenReady && custom !== null;
   const bandOf = (ref: string) => attempts.find((a) => a.refId === ref && typeof a.band === "number")?.band ?? null;
 
   return (
     <Container>
       <PageHeader image="/brand/icons/mock.webp" eyebrow="Mock testlar" title="Mock testlar" desc="Har bir test — to'liq imtihon. Bo'limlarni ketma-ket ishlab chiqing yoki faqat keraklisini tanlang: har biri alohida ochiladi va alohida baholanadi." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {!ready && <SkeletonCards n={3} />}
+      <div className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", !ready && "hidden")}>
         {mocks.map((m) => {
           const bands = m.parts.map((p) => bandOf(p.ref));
           const done = bands.filter((b) => b !== null).length;
@@ -109,11 +121,18 @@ export function MockCenter() {
                   );
                 })}
               </ul>
+              {flowOf(m) && (
+                <div className="border-t-2 border-ink-100 p-3">
+                  <Link href={flowOf(m)!} className="btn-primary w-full">
+                    <Timer className="h-4 w-4" /> {m.parts.filter((p) => p.key !== "s").length > 1 ? "To'liq imtihon (ketma-ket)" : "Imtihonni boshlash"}
+                  </Link>
+                </div>
+              )}
             </section>
           );
         })}
       </div>
-      {mocks.length === 0 && <div className="card p-8 text-center text-sm text-ink-600">Hozircha mock test yo&apos;q.</div>}
+      {ready && mocks.length === 0 && <div className="card p-8 text-center text-sm text-ink-600">Hozircha mock test yo&apos;q.</div>}
     </Container>
   );
 }

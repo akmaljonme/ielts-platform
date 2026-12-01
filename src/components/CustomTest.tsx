@@ -17,6 +17,7 @@ import { SatRunner } from "./sat/SatRunner";
 import { SpeakingMockRunner } from "./SpeakingMockRunner";
 import { WritingEditor } from "./WritingEditor";
 import { BrandLoader } from "./Loading";
+import { buildFlow } from "@/lib/exam-flow";
 
 function Center({ children }: { children: React.ReactNode }) {
   return <div className="grid min-h-screen place-items-center p-4">{children}</div>;
@@ -161,6 +162,18 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
     sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null }] },
   ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; block: string; steps: { href: string; label: string; done: boolean }[] }[];
 
+  // To'liq imtihon oqimi: Listening -> Reading -> Writing (Speaking haqiqiy imtihondagidek alohida)
+  const flowParts = [
+    listening.length ? { href: `${back}&part=listening`, done: bL !== null, min: 32 } : null,
+    reading.length ? { href: `${back}&part=reading`, done: bR !== null, min: 60 } : null,
+    w1 ? { href: `${back}&part=w1`, done: b1 !== null, min: 20 } : null,
+    w2 ? { href: `${back}&part=w2`, done: b2 !== null, min: 40 } : null,
+  ].filter(Boolean) as { href: string; done: boolean; min: number }[];
+  const firstUndone = flowParts.findIndex((p) => !p.done);
+  const flowFrom = firstUndone > 0 ? flowParts.slice(firstUndone) : flowParts;
+  const flowHref = flowParts.length ? buildFlow(flowFrom.map((p) => p.href), back) : null;
+  const flowMin = flowFrom.reduce((n, p) => n + p.min, 0);
+
   const bands = sections.map((s) => s.band);
   const overall = bands.length && bands.every((b) => b !== null) ? roundHalf((bands as number[]).reduce((a, b) => a + b, 0) / bands.length) : null;
   const doneCount = bands.filter((b) => b !== null).length;
@@ -173,7 +186,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
       <div className="eyebrow text-red-600">To&apos;liq mock imtihon</div>
       <h1 className="mt-2 text-4xl sm:text-5xl">{row.title}</h1>
       <p className="mt-3 text-[15px] font-medium text-ink-600">
-        Bo&apos;limlarni istalgan tartibda topshiring — imtihonda tartib shunday: Listening, Reading, Writing, Speaking. Hammasi tugagach, umumiy band chiqadi.
+        To&apos;liq imtihonni bir o&apos;tirishda topshiring yoki pastdan kerakli bo&apos;limni alohida tanlang. Hammasi tugagach, umumiy band chiqadi.
       </p>
 
       <div className="mt-6 flex items-center gap-5 rounded-[24px] bg-ink-900 p-6 text-white">
@@ -186,7 +199,32 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
         </div>
       </div>
 
-      <div className="mt-4 space-y-3">
+      {flowHref && (
+        <div className="exam-ui exam-panel mt-4 overflow-hidden rounded-[4px]">
+          <div className="exam-bar flex items-center justify-between px-5 py-3">
+            <div className="text-sm font-bold uppercase tracking-[0.18em]">To&apos;liq imtihon</div>
+            <div className="text-xs font-semibold opacity-80">≈ {Math.floor(flowMin / 60) ? `${Math.floor(flowMin / 60)} soat ` : ""}{flowMin % 60} daqiqa</div>
+          </div>
+          <div className="p-5 sm:p-6">
+            <p className="text-[15px] leading-relaxed">
+              Haqiqiy imtihondagidek: <b>Listening → Reading → Writing</b> ketma-ket, tanaffussiz o&apos;tadi. Vaqt cheklangan, to&apos;xtatib bo&apos;lmaydi, natijalar oxirida chiqadi.
+              {sp ? " Speaking alohida topshiriladi." : ""}
+            </p>
+            <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+              <li>• Tinch joy va quloqchin tayyorlang</li>
+              <li>• Internet barqaror bo&apos;lsin</li>
+              <li>• Sahifani yopmang, boshqa oynaga o&apos;tmang</li>
+              <li>• Boshlagach, vaqt darhol ketadi</li>
+            </ul>
+            <Link href={flowHref} className="exam-btn mt-5 w-full px-6 py-3.5 text-base sm:w-auto">
+              {firstUndone > 0 ? "Imtihonni davom ettirish" : doneCount > 0 && firstUndone === -1 ? "Imtihonni qayta topshirish" : "Imtihonni boshlash"} <ArrowRight className="h-5 w-5" />
+            </Link>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-6 text-sm font-extrabold text-ink-700">Bo&apos;limlar va natijalar</div>
+      <div className="mt-2 space-y-3">
         {sections.map((s) => (
           <div key={s.key} className="card flex flex-wrap items-center gap-4 p-5">
             <span className={cn("grid h-12 w-12 shrink-0 place-items-center rounded-2xl", s.block)}>

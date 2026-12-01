@@ -4,6 +4,8 @@ import { ThemeToggle } from "../ThemeToggle";
 import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { readFlow } from "@/lib/exam-flow";
 import {
   ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
 } from "lucide-react";
@@ -36,8 +38,11 @@ function partContext(p: RunnerPart) {
 }
 
 export function TestRunner(cfg: RunnerConfig) {
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [mode, setMode] = useState<Mode>(cfg.defaultMode ?? (cfg.isMock ? "exam" : "practice"));
+  // To'liq mock oqimi (?exam=1&next=...): tanlovsiz, to'g'ridan-to'g'ri imtihon rejimi
+  const [flow] = useState(readFlow);
+  const router = useRouter();
+  const [phase, setPhase] = useState<Phase>(flow.auto ? "brief" : "intro");
+  const [mode, setMode] = useState<Mode>(flow.auto ? "exam" : (cfg.defaultMode ?? (cfg.isMock ? "exam" : "practice")));
   const [answers, setAnswers] = useState<Answers>({});
   const [current, setCurrent] = useState(0);
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
@@ -253,7 +258,7 @@ export function TestRunner(cfg: RunnerConfig) {
         parts={cfg.parts.length}
         minutes={isListening ? 30 : Math.round((cfg.examTimeSec ?? 3600) / 60)}
         onStart={start}
-        onBack={() => setPhase("intro")}
+        onBack={() => (flow.auto ? router.push(cfg.backHref) : setPhase("intro"))}
       />
     );
   if (ended)
@@ -262,7 +267,18 @@ export function TestRunner(cfg: RunnerConfig) {
         <div className="exam-panel w-full max-w-xl">
           <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">{isListening ? "Listening" : "Reading"} · Imtihon</div>
           <div className="p-6 text-center sm:p-10">
-            <h1 className="exam-h text-3xl">{ended === "time" ? "Vaqt tugadi" : "Test yakunlandi"}</h1>
+            <h1 className="exam-h text-3xl">{ended === "time" ? "Vaqt tugadi" : flow.next ? `${isListening ? "Listening" : "Reading"} bo'limi yakunlandi` : "Test yakunlandi"}</h1>
+            {flow.next ? (
+              <>
+                <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed">
+                  {ended === "time" ? "Ajratilgan vaqt tugadi. " : ""}Javoblaringiz saqlandi. Haqiqiy imtihondagidek, natijalar barcha bo&apos;limlar tugagach ko&apos;rsatiladi.
+                </p>
+                <Link href={flow.next} className="exam-btn mt-7 px-7 py-3 text-base">
+                  {flow.nextLabel ? `Keyingi bo'lim: ${flow.nextLabel}` : "Natijalarni ko'rish"} <ArrowRight className="h-5 w-5" />
+                </Link>
+              </>
+            ) : (
+              <>
             <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed">
               {ended === "time" ? "Ajratilgan vaqt tugadi. " : ""}Barcha javoblaringiz saqlandi. Endi natijangizni va har bir xatoning izohini ko&apos;rishingiz mumkin.
             </p>
@@ -275,6 +291,8 @@ export function TestRunner(cfg: RunnerConfig) {
             >
               Natijani ko&apos;rish <ArrowRight className="h-5 w-5" />
             </button>
+              </>
+            )}
           </div>
         </div>
       </div>

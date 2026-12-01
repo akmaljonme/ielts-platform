@@ -12,6 +12,8 @@ import { Chart, chartToText } from "./Chart";
 import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
 import { aiFetch } from "@/lib/account";
+import { useRouter } from "next/navigation";
+import { readFlow } from "@/lib/exam-flow";
 import { ExamBriefing, useCandidate } from "./runner/ExamBriefing";
 import { useExamGuard } from "./runner/useExamGuard";
 
@@ -36,7 +38,9 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
   const band8 = useAIStream("/api/ai/writing/band8");
   const wc = wordCount(essay);
   // Imtihon rejimi: yo'riqnoma -> to'liq ekranli yozish oynasi (vaqt tugasa yopiladi) -> AI bahosi
-  const [exam, setExam] = useState<null | "brief" | "running" | "time" | "manual">(null);
+  const [flow] = useState(readFlow);
+  const router = useRouter();
+  const [exam, setExam] = useState<null | "brief" | "running" | "time" | "manual" | "grading">(flow.auto ? "brief" : null);
   const [examLeft, setExamLeft] = useState(prompt.minutes * 60);
   const [examNote, setExamNote] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -129,9 +133,9 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
               "Tugatgach, javobingizni AI to'rt mezon bo'yicha baholaydi.",
             ],
           }}
-          onBack={() => setExam(null)}
+          onBack={() => (flow.auto ? router.push(backHref) : setExam(null))}
           onStart={() => {
-            if (essay.trim() && !window.confirm("Avvalgi qoralamangiz o'chiriladi va imtihon bo'sh varaqdan boshlanadi. Davom etilsinmi?")) return;
+            if (!flow.auto && essay.trim() && !window.confirm("Avvalgi qoralamangiz o'chiriladi va imtihon bo'sh varaqdan boshlanadi. Davom etilsinmi?")) return;
             setEssay("");
             setFb(null);
             examEnds.current = Date.now() + prompt.minutes * 60_000;
@@ -143,25 +147,48 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
       </div>
     );
 
+  if (exam === "grading")
+    return (
+      <div className="exam-ui exam-brief fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4">
+        <div className="exam-panel w-full max-w-xl">
+          <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">Writing · Imtihon</div>
+          <div className="p-6 text-center sm:p-10" role="status">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
+            <h1 className="exam-h mt-4 text-2xl">Javobingiz qabul qilinmoqda…</h1>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed">AI javobingizni baholayapti (30–60 soniya). Sahifani yopmang — keyingi bosqich o&apos;zi ochiladi.</p>
+          </div>
+        </div>
+      </div>
+    );
+
   if (exam === "time" || exam === "manual")
     return (
       <div className="exam-ui exam-brief fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4">
         <div className="exam-panel w-full max-w-xl">
           <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">Writing · Imtihon</div>
           <div className="p-6 text-center sm:p-10">
-            <h1 className="exam-h text-3xl">{exam === "time" ? "Vaqt tugadi" : "Test yakunlandi"}</h1>
+            <h1 className="exam-h text-3xl">{exam === "time" ? "Vaqt tugadi" : flow.next ? `Writing Task ${prompt.task} yakunlandi` : "Test yakunlandi"}</h1>
             <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed">
-              Javobingiz saqlandi: <b>{wc} so&apos;z</b>. Endi AI uni IELTS&apos;ning to&apos;rt mezoni bo&apos;yicha baholaydi.
+              Javobingiz saqlandi: <b>{wc} so&apos;z</b>. {flow.next ? "Natijalar barcha bo'limlar tugagach ko'rsatiladi." : "Endi AI uni IELTS'ning to'rt mezoni bo'yicha baholaydi."}
             </p>
             <button
-              onClick={() => {
+              onClick={async () => {
+                if (flow.next) {
+                  // Oqimda: baho fonda olinadi, so'ng keyingi bo'lim ochiladi
+                  if (wc >= 30) {
+                    setExam("grading");
+                    await assess();
+                  }
+                  router.push(flow.next);
+                  return;
+                }
                 setExam(null);
                 if (wc >= 30) void assess();
                 else setError("Javob juda qisqa — baholash uchun kamida 30 so'z kerak.");
               }}
               className="exam-btn mt-7 px-7 py-3 text-base"
             >
-              Natijani ko&apos;rish
+              {flow.next ? (flow.nextLabel ? `Keyingi bo'lim: ${flow.nextLabel}` : "Natijalarni ko'rish") : "Natijani ko'rish"}
             </button>
           </div>
         </div>
