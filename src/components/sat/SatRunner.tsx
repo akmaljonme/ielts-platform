@@ -16,6 +16,7 @@ import { Markdown } from "../Markdown";
 import { useAIStream } from "../useAIStream";
 import { SAT_DOMAIN_LABELS } from "../skills";
 import { SelectionTools } from "../runner/SelectionTools";
+import { useCandidate } from "../runner/ExamBriefing";
 import { useExamGuard } from "../runner/useExamGuard";
 import { MathText } from "./MathText";
 
@@ -56,6 +57,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
 
   const exam = mode === "exam" && (phase === "running" || phase === "check");
   const guard = useExamGuard(exam);
+  const candidate = useCandidate();
   const mod = cfg.modules[mi];
   const q = mod.questions[qi];
   const all = useMemo(() => cfg.modules.flatMap((m) => m.questions.map((qq) => ({ q: qq, m }))), [cfg.modules]);
@@ -265,9 +267,39 @@ export function SatRunner(cfg: SatRunnerConfig) {
   const elim = eliminated[q.id] ?? [];
 
   return (
-    <div className={cn("flex h-screen flex-col", exam && "no-select")}>
-      {/* ---------- Header ---------- */}
-      <header className="shrink-0 px-3 pt-3">
+    <div className={cn("flex h-dvh flex-col", exam && "no-select exam-ui exam-sat")}>
+      {/* ---------- Imtihon paneli (Bluebook uslubida): modul nomi, taymer, asboblar ---------- */}
+      {exam && (
+        <header className="exam-bar flex h-14 shrink-0 items-center gap-3 px-3 sm:px-5">
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13px] font-extrabold">{cfg.modules.length > 1 ? mod.title : cfg.title}</div>
+            <div className="hidden truncate text-[11px] opacity-70 sm:block">
+              {candidate.name}
+              {candidate.no ? ` — ${candidate.no}` : ""}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col items-center leading-none">
+            <div className={cn("text-lg font-extrabold tabular-nums", left < 300 && !hideTimer && "text-red-400")}>{hideTimer ? <Clock className="h-5 w-5" /> : fmtTime(left)}</div>
+            <button type="button" onClick={() => setHideTimer((h) => !h)} className="exam-tool mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+              {hideTimer ? "Ko'rsatish" : "Yashirish"}
+            </button>
+          </div>
+          <div className="flex flex-1 items-center justify-end gap-1.5">
+            {q.section === "math" && (
+              <>
+                <button onClick={() => setTool(tool === "calc" ? null : "calc")} aria-label="Kalkulyator" className={cn("exam-tool flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-bold", tool === "calc" && "is-on")}>
+                  <Calculator className="h-4 w-4" /> <span className="hidden sm:inline">Kalkulyator</span>
+                </button>
+                <button onClick={() => setTool(tool === "ref" ? null : "ref")} aria-label="Formulalar" className={cn("exam-tool flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-bold", tool === "ref" && "is-on")}>
+                  <Sigma className="h-4 w-4" /> <span className="hidden sm:inline">Formulalar</span>
+                </button>
+              </>
+            )}
+          </div>
+        </header>
+      )}
+      {/* ---------- Header (mashq va tahlil) ---------- */}
+      <header className={cn("shrink-0 px-3 pt-3", exam && "hidden")}>
         <div className="glass mx-auto flex h-14 items-center gap-3 rounded-full px-4">
           {exam ? (
             <span className="chip bg-red-500/15 text-red-700">
@@ -336,7 +368,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
       )}
 
       {/* ---------- Asosiy qism ---------- */}
-      <div className={cn("mx-auto grid min-h-0 w-full flex-1 gap-3 p-3", hasLeft ? "lg:grid-cols-2" : "max-w-3xl")}>
+      <div className={cn("exam-main mx-auto grid min-h-0 w-full flex-1 gap-3 p-3", hasLeft ? "lg:grid-cols-2" : "max-w-3xl")}>
         {hasLeft && (
           <div ref={passageRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)] p-6 sm:p-8">
             {q.passage2 && <div className="eyebrow mb-2 text-ink-500">Text 1</div>}
@@ -441,7 +473,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
       </div>
 
       {/* ---------- Pastki panel ---------- */}
-      <footer className="relative shrink-0 px-3 pb-3">
+      <footer className={cn("relative shrink-0 px-3 pb-3", exam && "exam-nav")}>
         {navOpen && (
           <div className="glass absolute bottom-[72px] left-1/2 z-20 w-[min(560px,calc(100vw-1.5rem))] -translate-x-1/2 rounded-3xl !bg-[var(--glass-strong)] p-5 animate-fade-up">
             <div className="mb-3 flex items-center justify-between">

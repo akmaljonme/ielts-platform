@@ -26,7 +26,10 @@ export function ExamBriefing({
   minutes,
   onStart,
   onBack,
+  custom,
 }: {
+  /** Reading/Listening'dan boshqa imtihonlar (Writing, SAT) uchun o'z sarlavhasi, jadvali va qoidalari */
+  custom?: { label: string; rows: [string, string][]; rules: string[]; note?: string };
   skill: "reading" | "listening";
   title: string;
   total: number;
@@ -35,7 +38,7 @@ export function ExamBriefing({
   onStart: () => void;
   onBack: () => void;
 }) {
-  const listening = skill === "listening";
+  const listening = skill === "listening" && !custom;
   const steps = listening ? (["details", "sound", "rules"] as const) : (["details", "rules"] as const);
   const [i, setI] = useState(0);
   const [heard, setHeard] = useState(false);
@@ -72,7 +75,9 @@ export function ExamBriefing({
     }
   }
 
-  const rules = listening
+  const rules = custom
+    ? custom.rules
+    : listening
     ? [
         `Test ${parts} qismdan iborat, jami ${total} ta savol.`,
         "Audio faqat BIR MARTA eshittiriladi. To'xtatib yoki qayta eshitib bo'lmaydi.",
@@ -92,7 +97,7 @@ export function ExamBriefing({
     <div className="exam-ui exam-brief grid min-h-dvh place-items-center p-4">
       <div className="exam-panel w-full max-w-2xl">
         <div className="exam-bar flex items-center justify-between px-5 py-3">
-          <div className="text-sm font-bold uppercase tracking-[0.18em]">{listening ? "Listening" : "Reading"} · Imtihon</div>
+          <div className="text-sm font-bold uppercase tracking-[0.18em]">{custom?.label ?? (listening ? "Listening" : "Reading")} · Imtihon</div>
           <div className="text-xs font-semibold opacity-80">
             {i + 1} / {steps.length}
           </div>
@@ -108,8 +113,12 @@ export function ExamBriefing({
                   ["Ism", name],
                   ["ID raqam", no ? String(no) : "—"],
                   ["Test", title],
-                  ["Savollar", `${total} ta · ${parts} ${listening ? "qism" : "matn"}`],
-                  ["Vaqt", listening ? `≈ ${minutes} daqiqa + 2 daqiqa tekshirish` : `${minutes} daqiqa`],
+                  ...(custom
+                    ? custom.rows
+                    : [
+                        ["Savollar", `${total} ta · ${parts} ${listening ? "qism" : "matn"}`],
+                        ["Vaqt", listening ? `≈ ${minutes} daqiqa + 2 daqiqa tekshirish` : `${minutes} daqiqa`],
+                      ]),
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 py-2.5">
                     <dt className="opacity-70">{k}</dt>
@@ -150,7 +159,7 @@ export function ExamBriefing({
                 ))}
               </ul>
               <div className="exam-note mt-5 p-3.5 text-sm">
-                Test to&apos;liq ekranda o&apos;tadi. Boshqa oynaga o&apos;tish qayd etiladi. “Testni boshlash”ni bosganingizdan so&apos;ng vaqt {listening ? "va audio " : ""}darhol boshlanadi.
+                {custom?.note ?? `Test to'liq ekranda o'tadi. Boshqa oynaga o'tish qayd etiladi. “Testni boshlash”ni bosganingizdan so'ng vaqt ${listening ? "va audio " : ""}darhol boshlanadi.`}
               </div>
             </>
           )}

@@ -834,3 +834,26 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 @media (max-width: 1023px) {
   .exam-ui .exam-main > .glass + .glass { border-left: 0; border-top: 2px solid var(--ex-line); }
 }
+
+/* Imtihon muhiti: Writing, Speaking va SAT */
+.exam-ui .card {
+  background: var(--ex-panel) !important;
+  color: var(--ex-text);
+  border: 1px solid var(--ex-line);
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.exam-pane { background: var(--ex-panel); color: var(--ex-text); }
+.exam-pane-right { border-left: 2px solid var(--ex-line); }
+.exam-task { border: 1px solid var(--ex-line); background: rgb(127 127 127 / 0.06); }
+.exam-textarea { background: var(--ex-panel); color: var(--ex-text); border: 1px solid var(--ex-line); font-family: inherit; user-select: text; -webkit-user-select: text; }
+.exam-textarea:focus { border-color: var(--ex-text); }
+@media (max-width: 1023px) { .exam-pane-right { border-left: 0; border-top: 2px solid var(--ex-line); } }
+/* SAT: pastki panel tekis, ichidagi "shisha" bloklar to'rtburchak */
+.exam-sat .exam-nav { padding: 0; }
+.exam-sat .exam-nav > .glass:last-child { border-radius: 0 !important; height: 3.25rem; padding-inline: 0.75rem; }
+.exam-sat .exam-main { padding: 0; gap: 0; }
+.exam-sat .exam-main > .glass { padding: 1.25rem; }
+.exam-sat .exam-nav .rounded-full { border-radius: 4px !important; }

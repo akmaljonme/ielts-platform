@@ -12,6 +12,7 @@ import { formatBand } from "@/lib/scoring";
 import type { SpeakingAssessmentT } from "@/app/api/ai/speaking/assess/route";
 import { cn, fmtTime } from "@/lib/utils";
 import { useRecorder } from "./useRecorder";
+import { useCandidate } from "./runner/ExamBriefing";
 
 interface Step {
   part: 1 | 2 | 3;
@@ -308,7 +309,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const TIP = { 1: "Qisqa va tabiiy javob bering: 2–3 gap yetarli.", 2: "1–2 daqiqa to'xtamay gapiring. Kartadagi bandlarni ketma-ket yoriting.", 3: "Fikringizni ayting, sababini tushuntiring va bitta misol keltiring." } as const;
 
   return (
-    <Shell backHref={backHref} wide guard>
+    <Shell backHref={backHref} wide guard exam={strict}>
       {/* Qismlar va jarayon */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {([1, 2, 3] as const).map((n) => (
@@ -415,10 +416,31 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
 }
 
 /** Alohida, to'liq ekranli imtihon oynasi (yon menyusiz). */
-function Shell({ children, backHref = "/speaking", wide, guard }: { children: React.ReactNode; backHref?: string; wide?: boolean; guard?: boolean }) {
+function Shell({ children, backHref = "/speaking", wide, guard, exam }: { children: React.ReactNode; backHref?: string; wide?: boolean; guard?: boolean; exam?: boolean }) {
+  const candidate = useCandidate();
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-ink-200 bg-white px-3 sm:px-5">
+    <div className={cn("flex min-h-dvh flex-col", exam && "exam-ui")}>
+      {exam && (
+        <header className="exam-bar flex h-12 shrink-0 items-center gap-3 px-3 sm:px-5">
+          <div className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+            <span className="font-extrabold uppercase tracking-wider">Speaking</span>
+            <span className="mx-2 opacity-50">|</span>
+            <span>{candidate.name}</span>
+            {candidate.no && <span className="opacity-80"> — {candidate.no}</span>}
+          </div>
+          <Link
+            href={backHref}
+            onClick={(e) => {
+              if (!window.confirm("Imtihondan chiqasizmi? Tugallanmagan javoblar baholanmaydi.")) return e.preventDefault();
+              if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+            }}
+            className="exam-tool whitespace-nowrap px-3 py-1.5 text-[13px] font-bold"
+          >
+            Chiqish
+          </Link>
+        </header>
+      )}
+      <header className={cn("flex h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-ink-200 bg-white px-3 sm:px-5", exam && "hidden")}>
         <Link
           href={backHref}
           onClick={(e) => {

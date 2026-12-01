@@ -1,8 +1,8 @@
 "use client";
 import { ThemeToggle } from "./ThemeToggle";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock, Loader2, MessageSquareText, Wand2, AlertCircle, ThumbsUp, TrendingUp, RotateCcw, History } from "lucide-react";
+import { ArrowLeft, Clock, Lock, Loader2, MessageSquareText, Wand2, AlertCircle, ThumbsUp, TrendingUp, RotateCcw, History } from "lucide-react";
 import type { WritingPrompt } from "@/content/types";
 import type { AssessmentT } from "@/app/api/ai/writing/assess/route";
 import { addAttempt, useAttempts, useStore } from "@/lib/storage";
@@ -12,6 +12,8 @@ import { Chart, chartToText } from "./Chart";
 import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
 import { aiFetch } from "@/lib/account";
+import { ExamBriefing, useCandidate } from "./runner/ExamBriefing";
+import { useExamGuard } from "./runner/useExamGuard";
 
 const CAT: Record<string, { label: string; cls: string }> = {
   grammar: { label: "Grammatika", cls: "bg-red-100 decoration-red-400" },
@@ -33,6 +35,30 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
   const [attempts] = useAttempts();
   const band8 = useAIStream("/api/ai/writing/band8");
   const wc = wordCount(essay);
+  // Imtihon rejimi: yo'riqnoma -> to'liq ekranli yozish oynasi (vaqt tugasa yopiladi) -> AI bahosi
+  const [exam, setExam] = useState<null | "brief" | "running" | "time" | "manual">(null);
+  const [examLeft, setExamLeft] = useState(prompt.minutes * 60);
+  const [examNote, setExamNote] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const examEnds = useRef(0);
+  const guard = useExamGuard(exam === "running");
+  const candidate = useCandidate();
+  useEffect(() => {
+    if (exam !== "running") return;
+    const t = setInterval(() => {
+      const l = Math.ceil((examEnds.current - Date.now()) / 1000);
+      setExamLeft(Math.max(l, 0));
+      if (l === 600) setExamNote("10 daqiqa qoldi.");
+      else if (l === 300) setExamNote("5 daqiqa qoldi.");
+      else if (l === 590 || l === 290) setExamNote(null);
+      if (l <= 0) {
+        setConfirmEnd(false);
+        setExam("time");
+      }
+    }, 500);
+    return () => clearInterval(t);
+  }, [exam]);
 
   const visual = useMemo(
     () => [prompt.chart ? chartToText(prompt.chart) : "", ...(prompt.visualDescription ?? [])].filter(Boolean).join("\n") || undefined,
@@ -65,6 +91,154 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
     }
   }
 
+  const task = (
+    <>
+      <p className="whitespace-pre-line text-[16px] leading-relaxed">{prompt.prompt}</p>
+      {prompt.chart && <div className="mt-4"><Chart data={prompt.chart} /></div>}
+      {prompt.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={prompt.imageUrl} alt="Topshiriq rasmi" className="mx-auto mt-4 max-h-[460px] w-auto" />
+      )}
+      {prompt.visualDescription && !prompt.imageUrl && (
+        <ul className="mt-4 list-disc space-y-1 pl-5 text-sm">
+          {prompt.visualDescription.map((v, i) => (
+            <li key={i}>{v}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
+  if (exam === "brief")
+    return (
+      <div className="fixed inset-0 z-[60] overflow-y-auto">
+        <ExamBriefing
+          skill="reading"
+          title={`Task ${prompt.task}: ${prompt.topic}`}
+          total={1}
+          parts={1}
+          minutes={prompt.minutes}
+          custom={{
+            label: "Writing",
+            rows: [["Topshiriq", `Writing Task ${prompt.task}`], ["Vaqt", `${prompt.minutes} daqiqa`], ["Hajm", `kamida ${prompt.minWords} so'z`]],
+            rules: [
+              `Sizda ${prompt.minutes} daqiqa bor. Vaqt tugaganda yozish maydoni yopiladi va javobingiz saqlanadi.`,
+              `Kamida ${prompt.minWords} so'z yozing. So'zlar soni ekranning pastida ko'rsatiladi.`,
+              "Imlo tekshiruvi o'chirilgan — haqiqiy imtihondagidek. Matnni nusxalab qo'yish (paste) ishlamaydi.",
+              "Topshiriq chap tomonda, javob o'ng tomonda yoziladi.",
+              "Tugatgach, javobingizni AI to'rt mezon bo'yicha baholaydi.",
+            ],
+          }}
+          onBack={() => setExam(null)}
+          onStart={() => {
+            if (essay.trim() && !window.confirm("Avvalgi qoralamangiz o'chiriladi va imtihon bo'sh varaqdan boshlanadi. Davom etilsinmi?")) return;
+            setEssay("");
+            setFb(null);
+            examEnds.current = Date.now() + prompt.minutes * 60_000;
+            setExamLeft(prompt.minutes * 60);
+            setExam("running");
+            guard.enterFullscreen();
+          }}
+        />
+      </div>
+    );
+
+  if (exam === "time" || exam === "manual")
+    return (
+      <div className="exam-ui exam-brief fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4">
+        <div className="exam-panel w-full max-w-xl">
+          <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">Writing · Imtihon</div>
+          <div className="p-6 text-center sm:p-10">
+            <h1 className="exam-h text-3xl">{exam === "time" ? "Vaqt tugadi" : "Test yakunlandi"}</h1>
+            <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed">
+              Javobingiz saqlandi: <b>{wc} so&apos;z</b>. Endi AI uni IELTS&apos;ning to&apos;rt mezoni bo&apos;yicha baholaydi.
+            </p>
+            <button
+              onClick={() => {
+                setExam(null);
+                if (wc >= 30) void assess();
+                else setError("Javob juda qisqa — baholash uchun kamida 30 so'z kerak.");
+              }}
+              className="exam-btn mt-7 px-7 py-3 text-base"
+            >
+              Natijani ko&apos;rish
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+
+  if (exam === "running")
+    return (
+      <div className="exam-ui no-select fixed inset-0 z-[60] flex h-dvh flex-col">
+        <header className="exam-bar flex h-12 shrink-0 items-center gap-3 px-3 sm:px-5">
+          <div className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+            <span className="font-extrabold uppercase tracking-wider">Writing</span>
+            <span className="mx-2 opacity-50">|</span>
+            <span className="hidden sm:inline">{candidate.name}</span>
+            {candidate.no && <span className="hidden opacity-80 sm:inline"> — {candidate.no}</span>}
+          </div>
+          <div className={cn("exam-clock flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1 text-sm font-bold tabular-nums", examLeft <= 300 && "is-low")}>
+            <Clock className="h-4 w-4" />
+            {examLeft > 60 ? `${Math.ceil(examLeft / 60)} daqiqa qoldi` : `${examLeft} soniya qoldi`}
+          </div>
+          <div className="flex flex-1 items-center justify-end gap-1.5">
+            <div className="hidden items-center sm:flex" role="group" aria-label="Matn o'lchami">
+              {[1, 1.15, 1.3].map((z, k) => (
+                <button key={z} type="button" onClick={() => setZoom(z)} aria-pressed={zoom === z} aria-label={`Matn o'lchami ${k + 1}`} className={cn("exam-tool grid h-8 w-8 place-items-center font-bold", zoom === z && "is-on")} style={{ fontSize: 12 + k * 3 }}>
+                  A
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setConfirmEnd(true)} className="exam-tool whitespace-nowrap px-3 py-1.5 text-[13px] font-bold">Yakunlash</button>
+          </div>
+        </header>
+        {examNote && (
+          <div role="status" className="exam-note flex items-center gap-2 px-4 py-2 text-sm font-bold">
+            <Clock className="h-4 w-4" /> {examNote}
+          </div>
+        )}
+        {guard.warning && <div className="bg-red-600 px-4 py-2 text-sm text-white">{guard.warning}</div>}
+        <div className="grid min-h-0 flex-1 lg:grid-cols-2" style={{ zoom }}>
+          <div className="exam-pane min-h-0 overflow-y-auto p-5 sm:p-7">
+            <div className="exam-h text-lg">Writing Task {prompt.task}</div>
+            <p className="mt-1 text-sm opacity-80">
+              You should spend about {prompt.minutes} minutes on this task. Write at least {prompt.minWords} words.
+            </p>
+            <div className="exam-task mt-4 p-4">{task}</div>
+          </div>
+          <div className="exam-pane exam-pane-right flex min-h-0 flex-col p-4 sm:p-5">
+            <textarea
+              value={essay}
+              onChange={(e) => setEssay(e.target.value)}
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              autoFocus
+              aria-label="Javobingiz"
+              className="exam-textarea min-h-0 flex-1 resize-none p-4 text-[16px] leading-relaxed outline-none"
+            />
+            <div className="mt-2 text-sm font-bold">Word count: {wc}</div>
+          </div>
+        </div>
+        {confirmEnd && (
+          <div role="dialog" aria-modal="true" className="fixed inset-0 z-[70] grid place-items-center bg-black/50 p-4">
+            <div className="exam-panel w-full max-w-md p-6">
+              <div className="exam-h text-xl">Testni yakunlaysizmi?</div>
+              <p className="mt-2 text-sm">
+                {wc < prompt.minWords ? <b>Hozircha {wc} so&apos;z — talab {prompt.minWords} so&apos;z. </b> : null}
+                Yakunlagandan so&apos;ng javobni o&apos;zgartirib bo&apos;lmaydi.
+              </p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button onClick={() => setConfirmEnd(false)} className="exam-btn-ghost px-4 py-2.5">Davom etish</button>
+                <button onClick={() => { setConfirmEnd(false); setExam("manual"); }} className="exam-btn px-5 py-2.5">Ha, yakunlash</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="mb-4 flex items-center gap-3">
@@ -73,7 +247,10 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
         </Link>
         <span className="chip bg-amber-50 text-amber-700">Task {prompt.task}</span>
         <span className="chip bg-ink-100 text-ink-700">{prompt.type}</span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <button onClick={() => setExam("brief")} className="btn-primary btn-sm">
+            <Lock className="h-4 w-4" /> Imtihon rejimi
+          </button>
           <ThemeToggle />
           <button
             onClick={() => {
