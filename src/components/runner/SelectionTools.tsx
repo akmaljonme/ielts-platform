@@ -164,7 +164,7 @@ export function WordLookup({ word, sentence, source, onClose }: { word: string; 
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
       <div className="card w-full max-w-md p-5 animate-fade-up" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>

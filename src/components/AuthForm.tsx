@@ -7,6 +7,8 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { PasswordInput } from "./PasswordInput";
 import { Snowfall } from "@/components/Snowfall";
+import { ProfileFields } from "./Onboarding";
+import { metadataFor, seedLocal, type Course } from "@/lib/onboarding";
 
 type Mode = "in" | "up" | "reset";
 
@@ -28,7 +30,11 @@ export function AuthForm() {
   const router = useRouter();
   const user = useUser();
   const [mode, setMode] = useState<Mode>("in");
-  const [name, setName] = useState("");
+  // Ro'yxatdan o'tish 2 qadam: 1) email + parol, 2) ism, familiya, kurs
+  const [step, setStep] = useState<1 | 2>(1);
+  const [first, setFirst] = useState("");
+  const [last, setLast] = useState("");
+  const [course, setCourse] = useState<Course | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,10 +44,12 @@ export function AuthForm() {
   /** Kirgach qaytiladigan sahifa (?next=...). Faqat sayt ichidagi yo'l qabul qilinadi. */
   const nextPath = () => {
     const n = new URLSearchParams(window.location.search).get("next") ?? "";
-    return n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : "/dashboard";
+    return n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : course === "sat" ? "/sat" : "/dashboard";
   };
   useEffect(() => {
     if (user) router.replace(nextPath());
+    // nextPath har renderda yangi; foydalanuvchi paydo bo'lgan paytdagi qiymat yetarli
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, router]);
   // Landingdan yoki yopiq sahifadan kelgan yangi odamga ro'yxatdan o'tish ko'rsatiladi
   useEffect(() => {
@@ -56,6 +64,15 @@ export function AuthForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode === "up" && step === 1) {
+      setError(null);
+      setStep(2);
+      return;
+    }
+    if (mode === "up" && !course) {
+      setError("Qaysi kursni o'rganmoqchi ekaningizni tanlang.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setSent(null);
@@ -69,10 +86,14 @@ export function AuthForm() {
       const { data, error } = await auth.signUp({
         email: mail,
         password,
-        options: { data: { full_name: name.trim() }, emailRedirectTo: `${origin}/dashboard` },
+        options: { data: metadataFor({ first, last, course: course! }), emailRedirectTo: `${origin}${course === "sat" ? "/sat" : "/dashboard"}` },
       });
-      if (error) setError(uz(error.message));
-      else if (!data.session) setSent(`${email} manziliga tasdiqlash havolasi yuborildi. Uni bosing va shu yerdan kiring.`);
+      if (error) {
+        setError(uz(error.message));
+        // Email/parol bilan bog'liq xato bo'lsa — birinchi qadamga qaytaramiz
+        if (!/rate limit|too many/i.test(error.message)) setStep(1);
+      } else if (data.session) seedLocal(first, course!);
+      else setSent(`${email} manziliga tasdiqlash havolasi yuborildi. Uni bosing va shu yerdan kiring.`);
     } else {
       const { error } = await auth.resetPasswordForEmail(mail, { redirectTo: `${origin}/profile` });
       if (error) setError(uz(error.message));
@@ -125,6 +146,7 @@ export function AuthForm() {
                   type="button"
                   onClick={() => {
                     setMode(m);
+                    setStep(1);
                     setError(null);
                     setSent(null);
                   }}
@@ -137,9 +159,25 @@ export function AuthForm() {
           )}
 
           <form onSubmit={submit} className="space-y-3">
-            {mode === "up" && (
-              <input value={name} onChange={(e) => setName(e.target.value.slice(0, 40))} placeholder="Ismingiz" autoComplete="name" className="input" />
-            )}
+            {mode === "up" && step === 2 ? (
+              <>
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="font-bold text-ink-700">2-qadam: o&apos;zingiz haqingizda</span>
+                  <button type="button" onClick={() => setStep(1)} className="font-semibold text-ink-500 hover:text-ink-900">← Orqaga</button>
+                </div>
+                <ProfileFields
+                  first={first}
+                  last={last}
+                  course={course}
+                  onChange={(v) => {
+                    if (v.first !== undefined) setFirst(v.first);
+                    if (v.last !== undefined) setLast(v.last);
+                    if (v.course) setCourse(v.course);
+                  }}
+                />
+              </>
+            ) : (
+            <>
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
             {mode !== "reset" && (
               <PasswordInput
@@ -151,16 +189,18 @@ export function AuthForm() {
                 autoComplete={mode === "up" ? "new-password" : "current-password"}
               />
             )}
+            </>
+            )}
             {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
             {sent && <p className="rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-700">{sent}</p>}
             <button disabled={busy} className="btn-primary w-full py-3.5 text-[15px]">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              {mode === "in" ? "Kirish" : mode === "up" ? "Hisob ochish" : "Havola yuborish"}
+              {mode === "in" ? "Kirish" : mode === "up" ? (step === 1 ? "Davom etish" : "Hisob ochish") : "Havola yuborish"}
               {!busy && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
-          {mode !== "reset" && (
+          {mode !== "reset" && !(mode === "up" && step === 2) && (
             <>
               <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-ink-500">
                 <span className="h-0.5 flex-1 bg-ink-900/10" />

@@ -494,7 +494,7 @@ function ListeningHeader({ part }: { part: RunnerPart }) {
 
 function Modal({ children, onClose, wide }: { children: React.ReactNode; onClose: () => void; wide?: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
       <div className={cn("card max-h-[92vh] w-full overflow-y-auto p-6 animate-fade-up", wide ? "max-w-4xl" : "max-w-lg")} onClick={(e) => e.stopPropagation()}>
         {children}
       </div>

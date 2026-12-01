@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useUser } from "@/lib/account";
+import { OnboardingGate } from "./Onboarding";
 
 /**
  * Platformaning ichki sahifalari faqat hisobga kirganlar uchun. Kirmagan odam
@@ -23,5 +24,5 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
         <Loader2 className="h-6 w-6 animate-spin text-ink-500" />
       </div>
     );
-  return <>{children}</>;
+  return <OnboardingGate>{children}</OnboardingGate>;
 }

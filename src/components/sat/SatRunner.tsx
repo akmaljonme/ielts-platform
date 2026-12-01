@@ -831,7 +831,7 @@ function Summary({
 }) {
   const both = result.rw !== undefined && result.math !== undefined;
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onClose}>
       <div className="card max-h-[92vh] w-full max-w-lg overflow-y-auto p-7 animate-fade-up" onClick={(e) => e.stopPropagation()}>
         <div className="text-center">
           <div className="eyebrow text-ink-500">{cfg.title}</div>

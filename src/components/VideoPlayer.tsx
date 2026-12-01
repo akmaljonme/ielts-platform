@@ -77,7 +77,7 @@ export function VideoPlayer({ video, onClose }: { video: VideoRow; onClose: () =
   const src = useVideoSource(video.id);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-2 sm:p-5 lg:items-center" onClick={onClose}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-2 sm:p-5 lg:items-center" onClick={onClose}>
       <div className="w-full max-w-7xl overflow-hidden rounded-3xl bg-white" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-4 border-b-2 border-ink-100 py-2.5 pl-5 pr-2.5">
           <h3 className="plain-heading min-w-0 truncate text-base font-extrabold sm:text-lg">{video.title}</h3>

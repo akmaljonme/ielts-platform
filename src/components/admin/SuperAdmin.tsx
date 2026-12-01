@@ -196,7 +196,7 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
 }
 function Confirm({ title, text, action, danger, onYes, onNo }: { title: string; text: string; action: string; danger?: boolean; onYes: () => void; onNo: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onNo}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" onClick={onNo}>
       <div className="card w-full max-w-md p-7" onClick={(e) => e.stopPropagation()}>
         <h3 className="text-3xl">{title}</h3>
         <p className="mt-3 text-sm leading-relaxed text-ink-700">{text}</p>

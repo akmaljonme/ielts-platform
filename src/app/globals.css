@@ -820,6 +820,8 @@ html[data-season="winter"] .logo-hat {
   user-select: none;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.18));
 }
+/* Modal oynalar ochiq bo'lsa, qor ularning ustidan yog'masin */
+html[data-season="winter"]:has([aria-modal="true"]) .snowfall { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html[data-season="winter"] .snowfall { display: none; }
 }

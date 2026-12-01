@@ -776,7 +776,7 @@ export function TeachersAdmin({ exam }: { exam: Exam }) {
       </div>
 
       {edit && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={() => setEdit(null)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={() => setEdit(null)}>
           <div className="card flex max-h-full w-full max-w-lg flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="border-b-2 border-ink-200 p-5">
               <h3 className="plain-heading text-xl">{who(edit)} — o&apos;quvchilari</h3>

@@ -809,7 +809,7 @@ function AttemptDetail({ student, attempt, exam, name, onClose }: { student: str
   return (
     <tr>
       <td colSpan={9} className="p-0">
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={onClose}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-3 sm:p-6" onClick={onClose}>
           <div className="card flex max-h-full w-full max-w-3xl flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4 border-b-2 border-ink-200 p-5">
               <div className="min-w-0">

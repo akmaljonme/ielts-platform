@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Crown, Loader2, Send, X } from "lucide-react";
 import { hasPrice, PRO_TELEGRAM, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
@@ -56,7 +56,20 @@ export function ProPage() {
       setTimeout(() => setCopied(null), 1800);
     });
   };
-  const message = proMessage({ no, plan: open, course, name: profile.name, email: user?.email });
+  // Pro reklama oynasidan tarif tanlab kelinganda (/pro?plan=...) — so'rov oynasi darhol ochiladi
+  useEffect(() => {
+    if (!plans) return;
+    const id = new URLSearchParams(window.location.search).get("plan");
+    const p = id ? plans.find((x) => x.id === id) : null;
+    if (!p) return;
+    let on = true;
+    void Promise.resolve().then(() => on && setOpen(p));
+    window.history.replaceState(null, "", "/pro");
+    return () => {
+      on = false;
+    };
+  }, [plans]);
+  const message = proMessage({ no, plan: open, course, name: (user?.user_metadata?.full_name as string | undefined) || profile.name, email: user?.email });
 
   return (
     <Container>
@@ -92,7 +105,7 @@ export function ProPage() {
       <p className="mt-4 text-sm text-ink-600">Tarifni bosing — adminga yuboriladigan xabar va ID raqamingiz chiqadi.</p>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/60 p-0 sm:items-center sm:p-5" onClick={() => setOpen(null)}>
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/60 p-0 sm:items-center sm:p-5" onClick={() => setOpen(null)}>
           <div className="card w-full max-w-lg rounded-b-none p-6 sm:rounded-b-[20px] sm:p-7" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div>
