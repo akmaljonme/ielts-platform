@@ -390,14 +390,30 @@ function AudioLink({ onUrl }: { onUrl: (url: string) => void }) {
   );
 }
 
+function UploadBar({ pct }: { pct: number }) {
+  return (
+    <div role="status" className="mt-2">
+      <div className="flex justify-between text-xs font-bold text-ink-700">
+        <span>Yuklanmoqda… sahifani yopmang</span>
+        <span className="tabular-nums">{pct}%</span>
+      </div>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-200">
+        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(pct, 3)}%`, backgroundImage: "var(--btn-grad)" }} />
+      </div>
+    </div>
+  );
+}
+
 function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm; set: (f: ListeningForm) => void }) {
   const [uploading, setUploading] = useState(false);
+  const [pct, setPct] = useState(0);
   const [err, setErr] = useState<string | null>(null);
 
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    const res = await uploadAudio(exam, file);
+    setPct(0);
+    const res = await uploadAudio(exam, file, setPct);
     setUploading(false);
     if ("error" in res) return setErr(res.error);
     set({ ...f, audioUrl: res.url });
@@ -434,7 +450,7 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
           </label>
         )}
         {!f.audioUrl && <AudioLink onUrl={(u) => set({ ...f, audioUrl: u })} />}
-        {uploading && <p className="mt-2 text-xs text-ink-500">Yuklanmoqda… Katta fayl bir necha daqiqa olishi mumkin, sahifani yopmang.</p>}
+        {uploading && <UploadBar pct={pct} />}
         {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold leading-relaxed text-red-700">{err}</p>}
       </div>
       <Field label="Skript" hint={'Har bir gap yangi qatorda, "Kim: nima dedi" ko\'rinishida. Natijada o\'quvchiga ko\'rsatiladi.'}>
@@ -632,11 +648,13 @@ function PickOne({ label, hint, options, value, onChange }: { label: string; hin
 function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: MockForm) => void }) {
   const tests = useMyTests();
   const [uploading, setUploading] = useState(false);
+  const [pct, setPct] = useState(0);
   const [err, setErr] = useState<string | null>(null);
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    const res = await uploadAudio(exam, file);
+    setPct(0);
+    const res = await uploadAudio(exam, file, setPct);
     setUploading(false);
     if ("error" in res) return setErr(res.error);
     set({ ...f, listeningAudio: res.url });
@@ -671,7 +689,7 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
           </label>
         )}
         {!f.listeningAudio && <AudioLink onUrl={(u) => set({ ...f, listeningAudio: u })} />}
-        {uploading && <p className="mt-2 text-xs text-ink-500">Yuklanmoqda… Katta fayl bir necha daqiqa olishi mumkin, sahifani yopmang.</p>}
+        {uploading && <UploadBar pct={pct} />}
         {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold leading-relaxed text-red-700">{err}</p>}
       </Field>
       <PickMany label="Reading matnlari" hint="Haqiqiy imtihonda 3 ta, jami 60 daqiqa. Bosilgan tartibda Passage 1, 2, 3 bo'ladi." options={of("reading")} value={f.reading} onChange={(reading) => set({ ...f, reading })} max={3} />

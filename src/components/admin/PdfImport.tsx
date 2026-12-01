@@ -182,7 +182,8 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
   const commonAudio = mockRow ? (mockRow.form as MockForm).listeningAudio : undefined;
 
   async function putAudio(f: File): Promise<string | null> {
-    const res = await uploadAudio(exam, f);
+    const res = await uploadAudio(exam, f, (n) => setUpMsg(`Yuklanmoqda… ${n}% — sahifani yopmang`));
+    if (!("error" in res)) setUpMsg(null);
     if ("error" in res) {
       setUpMsg(res.error);
       return null;
