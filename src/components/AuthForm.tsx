@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
@@ -166,7 +165,13 @@ export function AuthForm() {
                 yoki
                 <span className="h-0.5 flex-1 bg-ink-900/10" />
               </div>
-              <button type="button" onClick={google} className="btn-secondary w-full py-3.5 text-[15px]">
+              {/* Aniq tugma ko'rinishi: oq fon, ko'rinadigan hoshiya va soya; ustiga kelganda ko'tariladi */}
+              <button
+                type="button"
+                onClick={google}
+                className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-ink-300 py-3.5 text-[15px] font-semibold text-ink-900 transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-brand-500 active:translate-y-0 active:scale-[0.98]"
+                style={{ backgroundColor: "#ffffff", boxShadow: "0 1px 2px rgba(23,32,51,0.08), 0 8px 20px -10px rgba(23,32,51,0.28)" }}
+              >
                 <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden>
                   <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.300-2.100 3.500-5.200 3.500-8.800Z" />
                   <path fill="#34A853" d="M12 24c3.200 0 6-1.100 8-2.900l-3.900-3c-1.100.7-2.500 1.200-4.100 1.200-3.100 0-5.800-2.100-6.700-5H1.300v3.100A12 12 0 0 0 12 24Z" />
@@ -184,7 +189,7 @@ export function AuthForm() {
             ) : (
               <button type="button" onClick={() => setMode("reset")} className="hover:text-ink-900">Parolni unutdingizmi?</button>
             )}
-            <Link href="/dashboard" className="hover:text-ink-900">Hisobsiz davom etish →</Link>
+
           </div>
         </div>
       </div>
