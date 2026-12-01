@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PdfImport } from "./PdfImport";
 import { supabase } from "@/lib/account";
+import { AUDIO_MAX_MB, isAudioUrl, uploadAudio } from "@/lib/audio-upload";
 import {
   emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
@@ -313,6 +314,18 @@ function ReadingFields({ f, set }: { f: ReadingForm; set: (f: ReadingForm) => vo
   );
 }
 
+/** Faylsiz yo'l: audio boshqa joyda (masalan, Google Drive emas, to'g'ridan-to'g'ri .mp3 havola) tursa — havolasini qo'yish */
+function AudioLink({ onUrl }: { onUrl: (url: string) => void }) {
+  const [v, setV] = useState("");
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="yoki audio havolasi: https://…/audio.mp3" className="input h-9 min-w-0 flex-1 text-xs" />
+      <button type="button" disabled={!isAudioUrl(v)} onClick={() => onUrl(v.trim())} className="btn-secondary btn-sm disabled:opacity-50">Qo&apos;shish</button>
+      <span className="basis-full text-[11px] text-ink-500">Fayl: MP3, M4A, WAV, OGG — {AUDIO_MAX_MB} MB gacha.</span>
+    </div>
+  );
+}
+
 function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm; set: (f: ListeningForm) => void }) {
   const [uploading, setUploading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -320,12 +333,10 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase().storage.from("media").upload(path, file, { contentType: file.type || "audio/mpeg" });
+    const res = await uploadAudio(exam, file);
     setUploading(false);
-    if (error) return setErr("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
-    set({ ...f, audioUrl: supabase().storage.from("media").getPublicUrl(path).data.publicUrl });
+    if ("error" in res) return setErr(res.error);
+    set({ ...f, audioUrl: res.url });
   }
 
   return (
@@ -348,7 +359,7 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Audio tanlash
             <input
               type="file"
-              accept="audio/*"
+              accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -358,7 +369,9 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
             />
           </label>
         )}
-        {err && <p className="mt-2 text-xs font-medium text-red-700">{err}</p>}
+        {!f.audioUrl && <AudioLink onUrl={(u) => set({ ...f, audioUrl: u })} />}
+        {uploading && <p className="mt-2 text-xs text-ink-500">Yuklanmoqda… Katta fayl bir necha daqiqa olishi mumkin, sahifani yopmang.</p>}
+        {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold leading-relaxed text-red-700">{err}</p>}
       </div>
       <Field label="Skript" hint={'Har bir gap yangi qatorda, "Kim: nima dedi" ko\'rinishida. Natijada o\'quvchiga ko\'rsatiladi.'}>
         <textarea value={f.script} onChange={(e) => set({ ...f, script: e.target.value })} rows={8} placeholder={"Receptionist: Good morning, how can I help you?\nWoman: I'd like to book a room for two nights."} className="input resize-y text-sm leading-relaxed" />
@@ -559,12 +572,10 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase().storage.from("media").upload(path, file, { contentType: file.type || "audio/mpeg" });
+    const res = await uploadAudio(exam, file);
     setUploading(false);
-    if (error) return setErr("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
-    set({ ...f, listeningAudio: supabase().storage.from("media").getPublicUrl(path).data.publicUrl });
+    if ("error" in res) return setErr(res.error);
+    set({ ...f, listeningAudio: res.url });
   }
   if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
   const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
@@ -585,7 +596,7 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
             {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} Umumiy audio yuklash
             <input
               type="file"
-              accept="audio/*"
+              accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus"
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -595,7 +606,9 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
             />
           </label>
         )}
-        {err && <p className="mt-2 text-sm font-medium text-red-700">{err}</p>}
+        {!f.listeningAudio && <AudioLink onUrl={(u) => set({ ...f, listeningAudio: u })} />}
+        {uploading && <p className="mt-2 text-xs text-ink-500">Yuklanmoqda… Katta fayl bir necha daqiqa olishi mumkin, sahifani yopmang.</p>}
+        {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold leading-relaxed text-red-700">{err}</p>}
       </Field>
       <PickMany label="Reading matnlari" hint="Haqiqiy imtihonda 3 ta, jami 60 daqiqa. Bosilgan tartibda Passage 1, 2, 3 bo'ladi." options={of("reading")} value={f.reading} onChange={(reading) => set({ ...f, reading })} max={3} />
       <PickOne label="Writing Task 1" options={of("writing")} value={f.writing1} onChange={(writing1) => set({ ...f, writing1 })} />

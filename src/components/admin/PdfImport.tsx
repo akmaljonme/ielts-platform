@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import { aiFetch, supabase } from "@/lib/account";
+import { uploadAudio } from "@/lib/audio-upload";
 import { KIND_LABEL, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm } from "@/lib/custom";
 import { cn } from "@/lib/utils";
 
@@ -181,14 +182,12 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
   const commonAudio = mockRow ? (mockRow.form as MockForm).listeningAudio : undefined;
 
   async function putAudio(f: File): Promise<string | null> {
-    const ext = (f.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const path = `${exam}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase().storage.from("media").upload(path, f, { contentType: f.type || "audio/mpeg" });
-    if (error) {
-      setUpMsg("Audio yuklanmadi. MP3, M4A, WAV yoki OGG, 50 MB gacha bo'lsin.");
+    const res = await uploadAudio(exam, f);
+    if ("error" in res) {
+      setUpMsg(res.error);
       return null;
     }
-    return supabase().storage.from("media").getPublicUrl(path).data.publicUrl;
+    return res.url;
   }
   /** Bitta qismning o'z audiosi */
   async function partAudio(m: Made, f: File) {
@@ -230,7 +229,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
       {upBusy === busyKey ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileUp className="h-3.5 w-3.5" />} {label}
       <input
         type="file"
-        accept="audio/*"
+        accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
