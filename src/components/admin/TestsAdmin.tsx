@@ -30,6 +30,10 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
   const [importing, setImporting] = useState(false);
   const [filter, setFilter] = useState<CustomKind | "all">("all");
   const [q, setQ] = useState("");
+  // Bir nechta testni belgilab, birdaniga o'chirish yoki yashirish
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkMsg, setBulkMsg] = useState<string | null>(null);
   const [edit, setEdit] = useState<{ id: string | null; kind: CustomKind; title: string; published: boolean; form: unknown } | null>(null);
 
   const load = useCallback(async () => {
@@ -100,6 +104,37 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
       />
     );
 
+  const shown = (rows ?? []).filter((r) => (filter === "all" || r.kind === filter) && (!q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase())));
+  // Faqat hozir ro'yxatda ko'rinib turgan belgilanganlar hisobga olinadi (filtr o'zgarsa, yashiringanlari o'chirilmaydi)
+  const chosen = shown.filter((r) => picked.has(r.id));
+  const allOn = shown.length > 0 && chosen.length === shown.length;
+  const toggle = (id: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  async function bulk(action: "delete" | "hide" | "show") {
+    const ids = chosen.map((r) => r.id);
+    if (!ids.length) return;
+    if (action === "delete") {
+      const names = chosen.slice(0, 5).map((r) => `• ${r.title}`).join("\n") + (chosen.length > 5 ? `\n… va yana ${chosen.length - 5} ta` : "");
+      if (!window.confirm(`${ids.length} ta test butunlay o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.\n\n${names}`)) return;
+    }
+    setBulkBusy(true);
+    setBulkMsg(null);
+    const db = supabase().from("custom_tests");
+    const { error } = action === "delete" ? await db.delete().in("id", ids) : await db.update({ published: action === "show" }).in("id", ids);
+    setBulkBusy(false);
+    if (error) setBulkMsg("Bajarib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.");
+    else {
+      setBulkMsg(action === "delete" ? `${ids.length} ta test o'chirildi.` : action === "hide" ? `${ids.length} ta test yashirildi.` : `${ids.length} ta test o'quvchilarga ochildi.`);
+      setPicked(new Set());
+    }
+    await load();
+  }
+
   return (
     <div className="space-y-4">
       <div className="card p-5 sm:p-6">
@@ -143,10 +178,38 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
         ) : rows.length === 0 ? (
           <p className="mt-4 text-sm text-ink-600">Hali test qo&apos;shilmagan.</p>
         ) : (
-          <ul className="mt-4 space-y-2">
-            {rows.filter((r) => (filter === "all" || r.kind === filter) && (!q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase()))).map((r) => (
-              <li key={r.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60")}>
-                <div className="min-w-0 flex-1">
+          <>
+          <div className="mt-4 flex min-h-11 flex-wrap items-center gap-2 rounded-2xl border border-ink-200 px-4 py-2">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold">
+              <input
+                type="checkbox"
+                checked={allOn}
+                ref={(el) => {
+                  if (el) el.indeterminate = chosen.length > 0 && !allOn;
+                }}
+                onChange={() => setPicked(allOn ? new Set() : new Set(shown.map((r) => r.id)))}
+                className="h-[18px] w-[18px] accent-[var(--accent)]"
+              />
+              {chosen.length ? `${chosen.length} ta belgilandi` : `Hammasini belgilash (${shown.length})`}
+            </label>
+            {chosen.length > 0 && (
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <button disabled={bulkBusy} onClick={() => void bulk("hide")} className="btn-secondary btn-sm"><EyeOff className="h-3.5 w-3.5" /> Yashirish</button>
+                <button disabled={bulkBusy} onClick={() => void bulk("show")} className="btn-secondary btn-sm"><Eye className="h-3.5 w-3.5" /> Ko&apos;rsatish</button>
+                <button disabled={bulkBusy} onClick={() => void bulk("delete")} className="btn btn-sm text-white" style={{ backgroundColor: "#dc2626" }}>
+                  {bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} O&apos;chirish ({chosen.length})
+                </button>
+                <button disabled={bulkBusy} onClick={() => setPicked(new Set())} className="btn-ghost btn-sm">Bekor qilish</button>
+              </div>
+            )}
+          </div>
+          {bulkMsg && <p role="status" className="mt-2 text-sm font-semibold text-ink-700">{bulkMsg}</p>}
+          {shown.length === 0 && <p className="mt-4 text-sm text-ink-600">Bu filtr bo&apos;yicha test topilmadi.</p>}
+          <ul className="mt-2 space-y-2">
+            {shown.map((r) => (
+              <li key={r.id} className={cn("flex flex-wrap items-center gap-3 rounded-2xl bg-ink-100 p-3 pl-4", !r.published && "opacity-60", picked.has(r.id) && "ring-2 ring-[var(--accent)]")}>
+                <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`"${r.title}" testini belgilash`} className="h-[18px] w-[18px] shrink-0 accent-[var(--accent)]" />
+                <div className="min-w-0 flex-1 cursor-pointer" onClick={() => toggle(r.id)}>
                   <div className="truncate font-bold">{r.title}</div>
                   <div className="text-xs text-ink-600">
                     {KIND_LABEL[r.kind]} · {fmtDate(r.created_at, true)} · {r.published ? "o'quvchilarga ko'rinadi" : "yashirilgan"}
@@ -191,6 +254,7 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
               </li>
             ))}
           </ul>
+          </>
         )}
       </div>
     </div>

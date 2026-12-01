@@ -481,6 +481,9 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
   const [hidden, setHidden] = useState<Set<string> | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
+  // Bir nechta testni belgilab, birdaniga o'chirish
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   useEffect(() => {
     let on = true;
@@ -548,6 +551,40 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
   const live = shown.filter((t) => !hidden.has(t.ref));
   const gone = shown.filter((t) => hidden.has(t.ref));
   const groups = [...new Set(live.map((t) => t.group))];
+  const chosen = live.filter((t) => picked.has(t.ref));
+  const allOn = live.length > 0 && chosen.length === live.length;
+  const pick = (ref: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(ref)) n.delete(ref);
+      else n.add(ref);
+      return n;
+    });
+  async function removeChosen() {
+    if (!hidden || !chosen.length) return;
+    if (!window.confirm(`${chosen.length} ta test o'chirilsinmi? O'quvchilar ularni ko'rmaydi. Keyin pastdagi "O'chirilgan testlar" ro'yxatidan tiklash mumkin.`)) return;
+    setBulkBusy(true);
+    setNote(null);
+    const { error } = await supabase().from("hidden_tests").insert(chosen.map((t) => ({ exam, ref_id: t.ref, title: `${t.group}: ${t.label}`.slice(0, 200) })));
+    setBulkBusy(false);
+    if (error) return setNote("O'chirib bo'lmadi. Qayta urinib ko'ring.");
+    setHidden(new Set([...hidden, ...chosen.map((t) => t.ref)]));
+    setNote(`${chosen.length} ta test o'chirildi.`);
+    setPicked(new Set());
+  }
+  async function restoreAll() {
+    if (!hidden || !gone.length) return;
+    if (!window.confirm(`${gone.length} ta o'chirilgan test tiklansinmi? Ular yana o'quvchilarga ko'rinadi.`)) return;
+    setBulkBusy(true);
+    const refs = gone.map((t) => t.ref);
+    const { error } = await supabase().from("hidden_tests").delete().eq("exam", exam).in("ref_id", refs);
+    setBulkBusy(false);
+    if (error) return setNote("Tiklab bo'lmadi. Qayta urinib ko'ring.");
+    const next = new Set(hidden);
+    refs.forEach((x) => next.delete(x));
+    setHidden(next);
+    setNote(`${refs.length} ta test tiklandi.`);
+  }
 
   return (
     <div className="card p-5 sm:p-6">
@@ -563,15 +600,55 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
         </div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Test nomi bo'yicha qidirish" className="input mt-4 max-w-sm" />
-      {note && <p className="mt-3 text-sm font-medium text-ink-700">{note}</p>}
+      <div className="mt-4 flex min-h-11 flex-wrap items-center gap-2 rounded-2xl border border-ink-200 px-4 py-2">
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-bold">
+          <input
+            type="checkbox"
+            checked={allOn}
+            ref={(el) => {
+              if (el) el.indeterminate = chosen.length > 0 && !allOn;
+            }}
+            onChange={() => setPicked(allOn ? new Set() : new Set(live.map((t) => t.ref)))}
+            className="h-[18px] w-[18px] accent-[var(--accent)]"
+          />
+          {chosen.length ? `${chosen.length} ta belgilandi` : `Hammasini belgilash (${live.length})`}
+        </label>
+        {chosen.length > 0 && (
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button disabled={bulkBusy} onClick={() => void removeChosen()} className="btn btn-sm text-white" style={{ backgroundColor: "#dc2626" }}>
+              {bulkBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />} O&apos;chirish ({chosen.length})
+            </button>
+            <button disabled={bulkBusy} onClick={() => setPicked(new Set())} className="btn-ghost btn-sm">Bekor qilish</button>
+          </div>
+        )}
+      </div>
+      {note && <p role="status" className="mt-3 text-sm font-medium text-ink-700">{note}</p>}
       <div className="mt-5 space-y-6">
         {groups.map((g) => (
           <div key={g}>
-            <div className="eyebrow text-ink-500">{g}</div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="eyebrow text-ink-500">{g}</div>
+              <button
+                type="button"
+                onClick={() => {
+                  const refs = live.filter((t) => t.group === g).map((t) => t.ref);
+                  const every = refs.every((x) => picked.has(x));
+                  setPicked((p) => {
+                    const n = new Set(p);
+                    refs.forEach((x) => (every ? n.delete(x) : n.add(x)));
+                    return n;
+                  });
+                }}
+                className="text-xs font-bold text-ink-500 hover:text-ink-900"
+              >
+                Guruhni belgilash
+              </button>
+            </div>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
               {live.filter((t) => t.group === g).map((t) => (
-                <li key={t.ref} className="flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4">
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t.label}</span>
+                <li key={t.ref} className={cn("flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4", picked.has(t.ref) && "ring-2 ring-[var(--accent)]")}>
+                  <input type="checkbox" checked={picked.has(t.ref)} onChange={() => pick(t.ref)} aria-label={`"${t.label}" testini belgilash`} className="h-[18px] w-[18px] shrink-0 accent-[var(--accent)]" />
+                  <span className="min-w-0 flex-1 cursor-pointer truncate text-sm font-semibold" onClick={() => pick(t.ref)}>{t.label}</span>
                   <a href={t.href} target="_blank" rel="noreferrer" title="Ochib ko'rish" className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
                     <ExternalLink className="h-4 w-4" />
                   </a>
@@ -594,7 +671,10 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
         {live.length === 0 && <p className="text-sm text-ink-600">Hech narsa topilmadi.</p>}
         {gone.length > 0 && (
           <div>
-            <div className="eyebrow text-ink-500">O&apos;chirilgan testlar · {gone.length}</div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="eyebrow text-ink-500">O&apos;chirilgan testlar · {gone.length}</div>
+              <button type="button" disabled={bulkBusy} onClick={() => void restoreAll()} className="btn-secondary btn-sm">Hammasini tiklash</button>
+            </div>
             <ul className="mt-2 grid gap-2 sm:grid-cols-2">
               {gone.map((t) => (
                 <li key={t.ref} className="flex items-center gap-3 rounded-2xl bg-ink-100 p-2 pl-4 opacity-70">
