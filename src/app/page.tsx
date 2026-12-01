@@ -101,7 +101,7 @@ export default function Landing() {
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn-ghost hidden sm:inline-flex">Kirish</Link>
+          <Link href="/login" className="btn-secondary hidden sm:inline-flex">Kirish</Link>
           <Link href="/login?new=1" className="btn-primary px-5 py-2.5">Boshlash</Link>
         </div>
       </GlassNavbar>
