@@ -162,8 +162,8 @@ export default function Landing() {
           {Array.from({ length: 2 }).flatMap((_, k) =>
             ["Reading", "Listening", "Writing", "Speaking", "Math", "Lug'at", "Mock test", "AI ustoz"].map((w, i) => (
               <span key={`${k}-${i}`} className="flex items-center gap-8">
-                <span className={`display text-6xl sm:text-8xl ${i % 2 ? "text-ink-200" : "text-ink-900"}`}>{w}</span>
-                <span className={`h-5 w-5 shrink-0 rounded-full sm:h-7 sm:w-7 ${["bg-red-500", "bg-brand-500", "bg-amber-500"][i % 3]}`} />
+                <span className={`display text-6xl sm:text-8xl ${i % 2 ? "text-crystal" : "text-ink-900"}`}>{w}</span>
+                <span className="h-3 w-3 shrink-0 rounded-full sm:h-4 sm:w-4" style={{ backgroundColor: i % 2 ? "var(--accent)" : "var(--accent-2)" }} />
               </span>
             )),
           )}
