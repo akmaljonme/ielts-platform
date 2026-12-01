@@ -1,9 +1,9 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { useUser } from "@/lib/account";
 import { OnboardingGate } from "./Onboarding";
+import { BrandLoader } from "./Loading";
 
 /**
  * Platformaning ichki sahifalari faqat hisobga kirganlar uchun. Kirmagan odam
@@ -19,10 +19,6 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   }, [user, router, path]);
 
   if (!user)
-    return (
-      <div className="grid min-h-screen place-items-center bg-ink-100">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-500" />
-      </div>
-    );
+    return <BrandLoader label={user === null ? "Kirish sahifasiga o'tilmoqda…" : "Hisobingiz tekshirilmoqda…"} />;
   return <OnboardingGate>{children}</OnboardingGate>;
 }

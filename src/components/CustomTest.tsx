@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Headphones, BookOpen, Loader2, Mic, PenLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Headphones, BookOpen, Mic, PenLine } from "lucide-react";
 import { supabase } from "@/lib/account";
 import {
   compileMockSkill, compileRunner, compileSat, compileSatMock, compileSpeaking, compileWriting, KIND_HOME, mockPartRef,
@@ -16,6 +16,7 @@ import { TestRunner } from "./runner/TestRunner";
 import { SatRunner } from "./sat/SatRunner";
 import { SpeakingMockRunner } from "./SpeakingMockRunner";
 import { WritingEditor } from "./WritingEditor";
+import { BrandLoader } from "./Loading";
 
 function Center({ children }: { children: React.ReactNode }) {
   return <div className="grid min-h-screen place-items-center p-4">{children}</div>;
@@ -75,9 +76,7 @@ export function CustomTest() {
 
   if (row === undefined)
     return (
-      <Center>
-        <Loader2 className="h-6 w-6 animate-spin text-ink-500" />
-      </Center>
+      <BrandLoader label="Test tayyorlanmoqda…" />
     );
   if (!row) return <NotFound />;
 
@@ -103,9 +102,7 @@ function SatMock({ row }: { row: CustomRow }) {
   const parts = useParts([...f.rw, ...f.math]);
   if (!parts)
     return (
-      <Center>
-        <Loader2 className="h-6 w-6 animate-spin text-ink-500" />
-      </Center>
+      <BrandLoader label="Test tayyorlanmoqda…" />
     );
   const pick = (ids: string[]) => ids.map((i) => parts[i]).filter(Boolean);
   const modules = compileSatMock({ rw: pick(f.rw), math: pick(f.math) });
@@ -123,9 +120,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const parts = useParts([...f.listening, ...f.reading, f.writing1, f.writing2, f.speaking].filter(Boolean));
   if (!parts)
     return (
-      <Center>
-        <Loader2 className="h-6 w-6 animate-spin text-ink-500" />
-      </Center>
+      <BrandLoader label="Test tayyorlanmoqda…" />
     );
   const back = `/custom?id=${row.id}`;
   const pick = (ids: string[]) => ids.map((i) => parts[i]).filter(Boolean);

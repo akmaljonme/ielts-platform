@@ -5,7 +5,7 @@ import { VideoAdvice } from "../VideoLessons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
+  ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
 } from "lucide-react";
 import type { Question, QuestionGroup } from "@/content/types";
 import { bandFromRaw, formatBand, isCorrect } from "@/lib/scoring";
@@ -17,9 +17,14 @@ import { ListeningPlayer, type PlayerHandle } from "./ListeningPlayer";
 import { SelectionTools } from "./SelectionTools";
 import { TextWithMarks, type Mark } from "./TextWithMarks";
 import { useExamGuard } from "./useExamGuard";
+import { ExamBriefing, useCandidate } from "./ExamBriefing";
 import type { Answers, RunnerConfig, RunnerPart } from "./types";
 
-type Phase = "intro" | "running" | "review";
+type Phase = "intro" | "brief" | "running" | "review";
+
+/** Tugallanmagan testni sahifa yangilanganda tiklash uchun (shu vkladka ichida) */
+const saveKey = (ref: string) => `bandup-run:${ref}`;
+interface Saved { answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number }
 type Mode = "exam" | "practice";
 
 const partQuestions = (p: RunnerPart) => p.groups.flatMap((g) => g.questions);
@@ -45,6 +50,12 @@ export function TestRunner(cfg: RunnerConfig) {
   const [showVideo, setShowVideo] = useState(false);
   const [showScript, setShowScript] = useState(false);
   const [activeQ, setActiveQ] = useState<number | null>(null);
+  // Imtihon muhiti: yakun ekrani, matn o'lchami, taymerni yashirish, vaqt ogohlantirishi
+  const [ended, setEnded] = useState<"time" | "manual" | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [hideTimer, setHideTimer] = useState(false);
+  const [timeNote, setTimeNote] = useState<string | null>(null);
+  const candidate = useCandidate();
   const leftRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerHandle>(null);
   const startedAt = useRef(0);
@@ -82,10 +93,15 @@ export function TestRunner(cfg: RunnerConfig) {
     return { score, byType, byPart, wrong, band: bandFromRaw(cfg.skill, score, total) };
   }, [answers, allQuestions, cfg.parts, cfg.skill, total]);
 
-  const submit = useCallback(() => {
+  const submit = useCallback((auto = false) => {
     setConfirmSubmit(false);
     setPhase("review");
-    setShowSummary(true);
+    // Imtihon rejimida avval "Test yakunlandi" ekrani, natija undan keyin
+    if (mode === "exam") setEnded(auto ? "time" : "manual");
+    else setShowSummary(true);
+    try {
+      sessionStorage.removeItem(saveKey(cfg.refId));
+    } catch {}
     setReviewLeft(null);
     reviewEndsAt.current = null;
     setRevealedParts(new Set(cfg.parts.map((p) => p.id)));
@@ -113,10 +129,16 @@ export function TestRunner(cfg: RunnerConfig) {
     const t = setInterval(() => {
       const el = Math.floor((Date.now() - startedAt.current) / 1000);
       setElapsed(el);
-      if (timeLimit && el >= timeLimit) return submitRef.current();
+      if (timeLimit && el >= timeLimit) return submitRef.current(true);
+      if (timeLimit) {
+        const left = timeLimit - el;
+        if (left === 600) setTimeNote("10 daqiqa qoldi.");
+        else if (left === 300) setTimeNote("5 daqiqa qoldi.");
+        else if (left === 590 || left === 290) setTimeNote(null);
+      }
       if (reviewEndsAt.current !== null) {
         const left = Math.ceil((reviewEndsAt.current - Date.now()) / 1000);
-        if (left <= 0) return submitRef.current();
+        if (left <= 0) return submitRef.current(true);
         setReviewLeft(left);
       }
     }, 500);
@@ -155,6 +177,40 @@ export function TestRunner(cfg: RunnerConfig) {
     }
   };
 
+  // Sahifa yangilansa yoki tasodifan yopilsa: javoblar va vaqt tiklanadi (Listening imtihonidan tashqari — audio davom ettirib bo'lmaydi)
+  const resumable = !(isListening && mode === "exam");
+  useEffect(() => {
+    let on = true;
+    void Promise.resolve().then(() => {
+      if (!on) return;
+      try {
+        const raw = sessionStorage.getItem(saveKey(cfg.refId));
+        if (!raw) return;
+        const sv = JSON.parse(raw) as Saved;
+        if (isListening && sv.mode === "exam") return;
+        setMode(sv.mode);
+        setAnswers(sv.answers ?? {});
+        setFlagged(new Set(sv.flagged ?? []));
+        setCurrent(Math.min(sv.current ?? 0, cfg.parts.length - 1));
+        startedAt.current = sv.startedAt;
+        setElapsed(Math.floor((Date.now() - sv.startedAt) / 1000));
+        setPhase("running");
+      } catch {}
+    });
+    return () => {
+      on = false;
+    };
+    // faqat birinchi ochilishda
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cfg.refId]);
+  useEffect(() => {
+    if (phase !== "running" || !resumable) return;
+    try {
+      const sv: Saved = { answers, flagged: [...flagged], startedAt: startedAt.current, mode, current };
+      sessionStorage.setItem(saveKey(cfg.refId), JSON.stringify(sv));
+    } catch {}
+  }, [phase, resumable, answers, flagged, mode, current, cfg.refId]);
+
   const setAnswer = useCallback((qid: string, v: string) => setAnswers((a) => ({ ...a, [qid]: v })), []);
   const toggleFlag = useCallback(
     (n: number) =>
@@ -187,16 +243,111 @@ export function TestRunner(cfg: RunnerConfig) {
   const context = partContext(part);
 
   // ============ INTRO ============
-  if (phase === "intro") return <Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={start} />;
+  if (phase === "intro") return <Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={() => (mode === "exam" && cfg.isMock ? setPhase("brief") : start())} />;
+  if (phase === "brief")
+    return (
+      <ExamBriefing
+        skill={isListening ? "listening" : "reading"}
+        title={cfg.title}
+        total={total}
+        parts={cfg.parts.length}
+        minutes={isListening ? 30 : Math.round((cfg.examTimeSec ?? 3600) / 60)}
+        onStart={start}
+        onBack={() => setPhase("intro")}
+      />
+    );
+  if (ended)
+    return (
+      <div className="exam-ui exam-brief grid min-h-dvh place-items-center p-4">
+        <div className="exam-panel w-full max-w-xl">
+          <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">{isListening ? "Listening" : "Reading"} · Imtihon</div>
+          <div className="p-6 text-center sm:p-10">
+            <h1 className="exam-h text-3xl">{ended === "time" ? "Vaqt tugadi" : "Test yakunlandi"}</h1>
+            <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed">
+              {ended === "time" ? "Ajratilgan vaqt tugadi. " : ""}Barcha javoblaringiz saqlandi. Endi natijangizni va har bir xatoning izohini ko&apos;rishingiz mumkin.
+            </p>
+            <button
+              onClick={() => {
+                setEnded(null);
+                setShowSummary(true);
+              }}
+              className="exam-btn mt-7 px-7 py-3 text-base"
+            >
+              Natijani ko&apos;rish <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+
+  // Imtihon taymeri haqiqiy imtihondagidek: daqiqalarda, oxirgi daqiqada soniyalarda
+  const examClock =
+    reviewLeft !== null
+      ? `Tekshirish: ${fmtTime(reviewLeft)}`
+      : timeLeft !== undefined
+        ? timeLeft > 60
+          ? `${Math.ceil(timeLeft / 60)} daqiqa qoldi`
+          : `${Math.max(timeLeft, 0)} soniya qoldi`
+        : "Audio davom etmoqda";
+  const activeInfo = activeQ != null ? allQuestions.find((x) => x.q.number === activeQ) : undefined;
+  const step = (d: 1 | -1) => {
+    const base = activeQ ?? partQuestions(cfg.parts[current])[0]?.number ?? 1;
+    const idx = allQuestions.findIndex((x) => x.q.number === base);
+    const nx = allQuestions[Math.min(Math.max(idx + d, 0), allQuestions.length - 1)];
+    if (nx) {
+      setActiveQ(nx.q.number);
+      goTo(nx.q.number);
+    }
+  };
 
   const unanswered = total - Object.values(answers).filter((v) => v?.trim()).length;
   const showTranscript = isListening && (phase === "review" || (mode === "practice" && (partRevealed || showScript)));
   const twoPane = !isListening || showTranscript;
 
   return (
-    <div className={cn("flex h-screen flex-col", exam && "no-select")}>
-      {/* ---------- Header ---------- */}
-      <header className="glass m-3 mb-0 flex h-14 shrink-0 items-center gap-3 rounded-full px-4">
+    <div className={cn("flex h-dvh flex-col", exam && "no-select exam-ui")}>
+      {/* ---------- Imtihon paneli: nomzod, taymer, sozlamalar (kompyuter imtihonidagi kabi) ---------- */}
+      {exam && (
+        <header className="exam-bar flex h-12 shrink-0 items-center gap-3 px-3 sm:px-5">
+          <div className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+            <span className="font-extrabold uppercase tracking-wider">{isListening ? "Listening" : "Reading"}</span>
+            <span className="mx-2 opacity-50">|</span>
+            <span className="hidden sm:inline">{candidate.name}</span>
+            {candidate.no && <span className="hidden opacity-80 sm:inline"> — {candidate.no}</span>}
+          </div>
+          <button
+            type="button"
+            onClick={() => setHideTimer((h) => !h)}
+            title={hideTimer ? "Vaqtni ko'rsatish" : "Vaqtni yashirish"}
+            className={cn("exam-clock flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1 text-sm font-bold tabular-nums", timeLeft !== undefined && timeLeft <= 300 && "is-low")}
+          >
+            <Clock className="h-4 w-4" />
+            {hideTimer ? "Vaqtni ko'rsatish" : examClock}
+          </button>
+          <div className="flex flex-1 items-center justify-end gap-1.5">
+            <div className="hidden items-center sm:flex" role="group" aria-label="Matn o'lchami">
+              {[1, 1.15, 1.3].map((z, k) => (
+                <button key={z} type="button" onClick={() => setZoom(z)} aria-pressed={zoom === z} aria-label={`Matn o'lchami ${k + 1}`} className={cn("exam-tool grid h-8 w-8 place-items-center font-bold", zoom === z && "is-on")} style={{ fontSize: 12 + k * 3 }}>
+                  A
+                </button>
+              ))}
+            </div>
+            <button onClick={() => setConfirmSubmit(true)} className="exam-tool whitespace-nowrap px-3 py-1.5 text-[13px] font-bold">
+              Yakunlash
+            </button>
+          </div>
+        </header>
+      )}
+      {exam && timeNote && (
+        <div role="status" className="exam-note flex items-center gap-2 px-4 py-2 text-sm font-bold">
+          <Clock className="h-4 w-4" /> {timeNote}
+          <button onClick={() => setTimeNote(null)} aria-label="Yopish" className="ml-auto">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+      {/* ---------- Header (mashq va tahlil) ---------- */}
+      <header className={cn("glass m-3 mb-0 flex h-14 shrink-0 items-center gap-3 rounded-full px-4", exam && "hidden")}>
         {exam ? (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-red-600">
             <Lock className="h-4 w-4" /> EXAM
@@ -213,11 +364,11 @@ export function TestRunner(cfg: RunnerConfig) {
           </div>
         </div>
         <div className="mx-auto flex items-center gap-2">
-          <ThemeToggle />
+          <span className="hidden sm:block"><ThemeToggle /></span>
           {phase === "running" && (
             <div
               className={cn(
-                "flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-sm font-semibold tabular-nums",
+                "flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 font-mono text-sm font-semibold tabular-nums",
                 timeLeft !== undefined && timeLeft < 600 ? "bg-red-50 text-red-600" : "bg-ink-100 text-ink-800",
               )}
             >
@@ -278,7 +429,7 @@ export function TestRunner(cfg: RunnerConfig) {
       )}
 
       {/* ---------- Asosiy qism ---------- */}
-      <div className={cn("grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")}>
+      <div className={cn("exam-main grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")} style={exam && zoom !== 1 ? ({ "--exam-zoom": zoom } as React.CSSProperties) : undefined}>
         {twoPane && (
           <div ref={leftRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)]">
             <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
@@ -374,8 +525,14 @@ export function TestRunner(cfg: RunnerConfig) {
       </div>
 
       {/* ---------- Navigator (pastki panel, CD-IELTS kabi) ---------- */}
-      <footer className="glass m-3 mt-0 shrink-0 rounded-3xl px-3 py-2">
-        <div className="flex items-center gap-2 overflow-x-auto">
+      <footer className={cn("glass m-3 mt-0 flex shrink-0 items-center gap-2 rounded-3xl px-3 py-2", exam && "exam-nav")}>
+        {exam && activeInfo && (
+          <label className="hidden shrink-0 cursor-pointer items-center gap-2 pr-2 text-[13px] font-bold sm:flex">
+            <input type="checkbox" checked={flagged.has(activeInfo.q.number)} onChange={() => toggleFlag(activeInfo.q.number)} className="h-4 w-4" />
+            Belgilash
+          </label>
+        )}
+        <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
           {cfg.parts.map((p, i) => {
             const qs = partQuestions(p);
             const done = qs.filter((q) => answers[q.id]?.trim()).length;
@@ -427,6 +584,16 @@ export function TestRunner(cfg: RunnerConfig) {
             );
           })}
         </div>
+        {exam && (
+          <div className="flex shrink-0 gap-1.5 pl-1">
+            <button type="button" onClick={() => step(-1)} aria-label="Oldingi savol" className="exam-arrow grid h-10 w-10 place-items-center">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label="Keyingi savol" className="exam-arrow grid h-10 w-10 place-items-center">
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        )}
       </footer>
 
       {/* ---------- Modallar ---------- */}
@@ -448,7 +615,7 @@ export function TestRunner(cfg: RunnerConfig) {
             <button onClick={() => setConfirmSubmit(false)} className="btn-secondary">
               Davom etish
             </button>
-            <button onClick={submit} className="btn-primary">
+            <button onClick={() => submit()} className="btn-primary">
               Ha, yakunlash
             </button>
           </div>

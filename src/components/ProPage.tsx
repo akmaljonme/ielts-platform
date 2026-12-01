@@ -6,6 +6,7 @@ import { hasPrice, PRO_TELEGRAM, proLink, proMessage, usePlans, useProStatus, ty
 import { useProfile } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
 import { Container, PageHeader, useExam } from "./AppShell";
+import { SkeletonCards } from "./Loading";
 
 /** Tarif kartalari. Bosilganda `onPick` chaqiriladi (Pro sahifasida — so'rov oynasi ochiladi). */
 export function PlanCards({ plans, onPick }: { plans: ProPlan[]; onPick?: (p: ProPlan) => void }) {
@@ -96,7 +97,7 @@ export function ProPage() {
       </div>
 
       {!plans ? (
-        <div className="card grid h-48 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>
+        <SkeletonCards n={3} card="h-40" />
       ) : plans.length === 0 ? (
         <div className="card p-8 text-center text-sm text-ink-600">Tariflar hali e&apos;lon qilinmagan.</div>
       ) : (

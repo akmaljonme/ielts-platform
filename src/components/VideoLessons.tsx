@@ -8,6 +8,7 @@ import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL, SECTIONS, topicLabel, type VideoRow, type VideoSection } from "@/lib/videos";
 import { Container, PageHeader, useExam } from "./AppShell";
+import { SkeletonCards } from "./Loading";
 
 const TILE: Record<VideoSection, string> = {
   reading: "#0d7650", listening: "#74d6ac", writing: "#42c995", speaking: "#16865d", "sat-rw": "#0d7650", "sat-math": "#74d6ac",
@@ -134,7 +135,7 @@ export function VideoLessons() {
       </div>
 
       {!videos ? (
-        <div className="card h-64 animate-pulse" />
+        <SkeletonCards n={6} />
       ) : !first ? (
         <div className="card p-10 text-center">
           <div className="text-lg font-extrabold">Bu bo&apos;limda hali video dars yo&apos;q</div>

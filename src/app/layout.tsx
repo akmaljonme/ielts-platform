@@ -4,6 +4,7 @@ import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 import { AmbientBackground } from "@/components/glass";
+import { NavProgress } from "@/components/Loading";
 
 // Inter: toza, zamonaviy shrift — Liquid Glass dizayn tizimi uchun
 const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <AmbientBackground />
+        <NavProgress />
         {children}
       </body>
     </html>

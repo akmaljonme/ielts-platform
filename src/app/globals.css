@@ -734,3 +734,103 @@ html[data-season="winter"] .art-normal { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .tour-spot, .tour-card { transition: none; }
 }
+
+/* ---------- Yuklanish elementlari ---------- */
+.skeleton {
+  background: linear-gradient(100deg, var(--glass) 20%, var(--glass-strong) 45%, var(--glass) 70%), var(--glass-edge);
+  background-size: 220% 100%, auto;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shine { from { background-position: 120% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+.loader-bar { position: relative; }
+.loader-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background-image: var(--btn-grad);
+  animation: loader-slide 1.1s ease-in-out infinite;
+}
+@keyframes loader-slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  height: 3px;
+  width: 0;
+  opacity: 0;
+  background-image: var(--btn-grad);
+  box-shadow: 0 0 10px var(--accent);
+  border-radius: 0 3px 3px 0;
+  pointer-events: none;
+  transition: width 0.25s ease-out, opacity 0.3s ease 0.15s;
+}
+.nav-progress.is-busy { opacity: 1; width: 88%; transition: width 6s cubic-bezier(0.1, 0.7, 0.1, 1), opacity 0.1s; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .loader-bar::after { animation: none; }
+}
+
+/* =====================================================================
+   Imtihon muhiti (.exam-ui): kompyuterda topshiriladigan imtihon kabi — tekis, bezaksiz,
+   to'q panel, to'rtburchak bloklar. Faqat imtihon rejimida ishlaydi.
+   ===================================================================== */
+.exam-ui {
+  --ex-bg: #eceff1;
+  --ex-panel: #ffffff;
+  --ex-line: #c5cbd3;
+  --ex-text: #111827;
+  --ex-bar: #1f2933;
+  background: var(--ex-bg);
+  color: var(--ex-text);
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+html[data-theme="dark"] .exam-ui {
+  --ex-bg: #0e1317;
+  --ex-panel: #161c21;
+  --ex-line: #2f3a43;
+  --ex-text: #e8edf0;
+  --ex-bar: #080b0d;
+}
+.exam-bar { background: var(--ex-bar); color: #ffffff; }
+.exam-clock { border: 1px solid rgb(255 255 255 / 0.35); border-radius: 4px; color: #ffffff; }
+.exam-clock.is-low { background: #b91c1c; border-color: #b91c1c; }
+.exam-tool { color: #ffffff; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 4px; line-height: 1; }
+.exam-tool:hover { background: rgb(255 255 255 / 0.12); }
+.exam-tool.is-on { background: #ffffff; color: #111827; }
+.exam-note { background: #fef3c7; color: #78350f; border-left: 4px solid #f59e0b; }
+.exam-panel { background: var(--ex-panel); color: var(--ex-text); border: 1px solid var(--ex-line); box-shadow: 0 12px 32px rgb(0 0 0 / 0.14); }
+.exam-h { font-family: inherit; font-weight: 800; letter-spacing: 0; color: var(--ex-text); }
+.exam-divide > * + * { border-color: var(--ex-line); }
+.exam-btn, .exam-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 4px; font-weight: 700; cursor: pointer; transition: opacity 0.15s, background 0.15s; }
+.exam-btn { background: var(--ex-bar); color: #ffffff; }
+html[data-theme="dark"] .exam-btn { background: #e8edf0; color: #0e1317; }
+.exam-btn:hover:not(:disabled) { opacity: 0.88; }
+.exam-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.exam-btn-ghost { border: 1px solid var(--ex-line); color: var(--ex-text); }
+.exam-btn-ghost:hover { background: rgb(127 127 127 / 0.12); }
+.exam-arrow { background: var(--ex-bar); color: #ffffff; border-radius: 4px; }
+html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
+
+/* Asosiy maydon: ikki panel orasida chiziq, soya va shisha yo'q */
+.exam-ui .glass {
+  background: var(--ex-panel) !important;
+  border: 0;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.exam-ui .exam-main { gap: 0; padding: 0; }
+.exam-ui .exam-main > .glass + .glass { border-left: 2px solid var(--ex-line); }
+.exam-ui .exam-main > .glass > div { zoom: var(--exam-zoom, 1); }
+.exam-ui .exam-main [class*="rounded"] { border-radius: 3px !important; }
+.exam-ui .passage { font-family: inherit; font-size: 16px; line-height: 1.7; color: var(--ex-text); }
+/* Imtihonda matnni belgilash (highlight) mumkin, nusxalash esa bloklangan */
+.no-select .passage { user-select: text; -webkit-user-select: text; }
+.exam-ui .exam-nav { margin: 0 !important; border-top: 2px solid var(--ex-line); padding: 0.4rem 0.6rem; }
+.exam-ui .exam-nav [class*="rounded"] { border-radius: 2px !important; }
+@media (max-width: 1023px) {
+  .exam-ui .exam-main > .glass + .glass { border-left: 0; border-top: 2px solid var(--ex-line); }
+}
