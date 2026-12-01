@@ -15,12 +15,12 @@ import { satDrills, satModules } from "@/content/sat";
 import { Snowfall } from "@/components/Snowfall";
 
 const FEATURES = [
-  { title: "Javobning dalili", text: "Reading va Listening'da har bir javob matnning qayerida ekani belgilab ko'rsatiladi." },
-  { title: "AI ustoz", text: "Nega to'g'ri, nega xato — o'zbek tilida, matndagi dalil va tuzoqlar bilan tushuntiradi." },
-  { title: "Writing bahosi", text: "Esse to'rt mezon bo'yicha baholanadi, xatolar belgilanadi, Band 8 namunasi yoziladi." },
-  { title: "Speaking yozuvlari", text: "Shadowing va Part 1–3 mock: javoblaringiz yozib olinadi va saqlanadi." },
-  { title: "Lug'at", text: "Notanish so'zni matnning o'zida saqlang va oraliqli takrorlash bilan yodlang." },
-  { title: "O'sish tahlili", text: "Ball grafigi, savol turlari bo'yicha aniqlik va har kuni uchun aniq reja." },
+  { img: "/brand/landing/evidence.webp", title: "Javobning dalili", text: "Reading va Listening'da har bir javob matnning qayerida ekani belgilab ko'rsatiladi." },
+  { img: "/brand/icons/ai-tutor.webp", title: "AI ustoz", text: "Nega to'g'ri, nega xato — o'zbek tilida, matndagi dalil va tuzoqlar bilan tushuntiradi." },
+  { img: "/brand/sections/writing.webp", title: "Writing bahosi", text: "Esse to'rt mezon bo'yicha baholanadi, xatolar belgilanadi, Band 8 namunasi yoziladi." },
+  { img: "/brand/sections/speaking.webp", title: "Speaking yozuvlari", text: "Shadowing va Part 1–3 mock: javoblaringiz yozib olinadi va saqlanadi." },
+  { img: "/brand/icons/vocab.webp", title: "Lug'at", text: "Notanish so'zni matnning o'zida saqlang va oraliqli takrorlash bilan yodlang." },
+  { img: "/brand/icons/results.webp", title: "O'sish tahlili", text: "Ball grafigi, savol turlari bo'yicha aniqlik va har kuni uchun aniq reja." },
 ];
 
 const STEPS = [
@@ -114,10 +114,10 @@ export default function Landing() {
           <HeroSlider
             className="h-full"
             slides={[
-              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#b8e8d0]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark /> },
-              { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondagidek" b="modullar." bClass="text-crystal" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" /> },
-              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6e8c8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark /> },
+              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#b8e8d0]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
+              { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondek" b="modullar." bClass="text-crystal" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" art="hero-sat" /> },
+              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6e8c8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
             ]}
           />
           <Link prefetch={false} href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
@@ -196,7 +196,11 @@ export default function Landing() {
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
           {FEATURES.map((f, i) => (
             <div key={f.title} className="card glass-hover group flex min-h-52 flex-col justify-between p-7">
-              <div className="num text-2xl text-ink-400 transition-colors group-hover:text-brand-600">{String(i + 1).padStart(2, "0")}</div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="num text-2xl text-ink-400 transition-colors group-hover:text-brand-600">{String(i + 1).padStart(2, "0")}</div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={f.img} alt="" loading="lazy" width={96} height={96} className="-mr-2 -mt-2 h-24 w-24 object-contain transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+              </div>
               <div>
                 <h3 className="text-3xl transition-colors group-hover:text-brand-700">{f.title}</h3>
                 <p className="mt-2 text-[15px] font-medium leading-relaxed text-ink-600">{f.text}</p>
@@ -216,6 +220,7 @@ export default function Landing() {
             href="/login?new=1"
             className="bg-brand-500 text-white"
             rule="border-white/30"
+            art="/brand/landing/hero-ielts.webp"
             items={[["Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"], ["Listening", "4 bo'lim, skript va har bir javobning joyi"], ["Writing", "AI bahosi, xatolar va Band 8 namunasi"], ["Speaking", "Shadowing va Part 1–3 mock"]]}
           />
           <ExamBlock
@@ -224,6 +229,7 @@ export default function Landing() {
             href="/sat"
             className="bg-amber-500 text-ink-900"
             rule="border-ink-900/25"
+            art="/brand/landing/hero-sat.webp"
             items={[["Reading & Writing", "8 ko'nikma, 27 savolli modullar"], ["Math", "Algebra'dan trigonometriyagacha"], ["To'liq mock", "4 modul, tanaffus, taymerlar"], ["Tahlil", "Taxminiy ball va zaif joylar"]]}
           />
         </div>
@@ -231,7 +237,11 @@ export default function Landing() {
 
       {/* ---------- Metodika: zinapoya ---------- */}
       <section id="method" className="scroll-mt-24 pt-24">
-        <SectionHead eyebrow="Metodika" a="Maqsadga" b="pog'onama-pog'ona." />
+        <div className="flex items-end justify-between gap-6">
+          <SectionHead eyebrow="Metodika" a="Maqsadga" b="pog'onama-pog'ona." />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/landing/stairs.webp" alt="" loading="lazy" className="page-art hidden h-44 w-auto object-contain sm:block lg:h-56" />
+        </div>
 
         {/* Kompyuter: ko'tarilib boruvchi uch rang bloki */}
         <div className="mt-20 hidden items-end gap-4 md:flex">
@@ -291,9 +301,13 @@ export default function Landing() {
             </Link>
           </div>
           <div className="flex flex-col rounded-[32px] bg-red-500 p-8 sm:p-10">
-            <div className="flex items-center justify-between">
-              <div className="eyebrow">Pro</div>
-              <span className="chip bg-ink-900 py-1 uppercase text-white">Tavsiya</span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="eyebrow">Pro</div>
+                <span className="chip bg-ink-900 py-1 uppercase text-white">Tavsiya</span>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/icons/pro.webp" alt="" loading="lazy" className="page-art -mr-2 -mt-3 h-20 w-20 object-contain sm:h-24 sm:w-24" />
             </div>
             <div className="display mt-3 text-5xl sm:text-6xl">Hammasi ochiq</div>
             <div className="mt-3 text-sm font-bold">Tariflar: 1 oylik · 3 oylik · 1 yillik</div>
@@ -314,7 +328,11 @@ export default function Landing() {
       {/* ---------- Imtihon rejimi + savol-javob ---------- */}
       <section id="faq" className="grid scroll-mt-24 gap-3 pt-24 lg:grid-cols-12 lg:gap-4">
         <div className="rounded-[32px] bg-ink-900 p-8 text-white sm:p-10 lg:col-span-5">
-          <div className="eyebrow text-amber-400">Imtihon rejimi</div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="eyebrow text-amber-400">Imtihon rejimi</div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icons/mock.webp" alt="" loading="lazy" className="page-art -mt-2 h-20 w-auto object-contain sm:h-24" />
+          </div>
           <h2 className="mt-3 text-5xl sm:text-6xl">
             Hech narsa
             <br />
@@ -356,7 +374,9 @@ export default function Landing() {
       </section>
 
       {/* ---------- Yakuniy chaqiriq ---------- */}
-      <section className="mt-24 rounded-[36px] bg-amber-500 p-8 sm:p-14">
+      <section className="relative mt-24 overflow-hidden rounded-[36px] bg-amber-500 p-8 sm:p-14">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/landing/rocket.webp" alt="" loading="lazy" className="page-art pointer-events-none absolute bottom-6 right-6 hidden h-56 w-auto object-contain md:block lg:right-14 lg:h-72" />
         <h2 className="text-[clamp(3rem,9vw,8.5rem)]">
           Birinchi testni
           <br />
@@ -408,7 +428,7 @@ function SectionHead({ eyebrow, a, b }: { eyebrow: string; a: string; b: string 
 }
 
 /** Slayd: to'liq rang maydoni, ulkan ikki qatorli sarlavha. */
-function ExamBlock({ name, sub, href, className, rule, items }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][] }) {
+function ExamBlock({ name, sub, href, className, rule, items, art }: { name: string; sub: string; href: string; className: string; rule: string; items: [string, string][]; art?: string }) {
   return (
     <Link prefetch={false} href={href} className={`group block rounded-[32px] p-6 transition-transform duration-200 hover:-translate-y-1 sm:p-10 ${className}`}>
       <div className="flex items-start justify-between gap-3">
@@ -420,6 +440,10 @@ function ExamBlock({ name, sub, href, className, rule, items }: { name: string; 
           <ArrowUpRight className="h-6 w-6" />
         </span>
       </div>
+      {art && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={art} alt="" loading="lazy" className="mx-auto mt-4 h-40 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.04] sm:h-52" />
+      )}
       <div className="mt-8">
         {items.map(([t, d]) => (
           <div key={t} className={`flex flex-col gap-1 border-t-2 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 ${rule}`}>
@@ -433,7 +457,7 @@ function ExamBlock({ name, sub, href, className, rule, items }: { name: string; 
 }
 
 function Slide({
-  bg, eyebrow, a, b, bClass, text, href, cta, dark,
+  bg, eyebrow, a, b, bClass, text, href, cta, dark, art,
 }: {
   bg: string;
   eyebrow: string;
@@ -444,16 +468,30 @@ function Slide({
   href: string;
   cta: string;
   dark?: boolean;
+  /** /brand/landing/<art>.webp — o'ng pastda 3D illyustratsiya */
+  art?: string;
 }) {
   const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
   return (
-    <div className={`flex h-full min-h-[520px] flex-col justify-between rounded-[36px] p-7 pb-24 sm:min-h-[580px] sm:p-12 sm:pb-12 ${bg}`}>
+    <div className={`relative flex h-full min-h-[520px] flex-col justify-between overflow-hidden rounded-[36px] p-7 pb-24 sm:min-h-[580px] sm:p-12 sm:pb-12 ${bg}`}>
       <div className="anim eyebrow" style={i(0)}>{eyebrow}</div>
-      <h1 className="text-[clamp(2.6rem,10.5vw,9.25rem)] [overflow-wrap:anywhere]">
+      <h1 className={`relative z-[1] [overflow-wrap:anywhere] ${art ? "text-[clamp(2.6rem,9vw,7.5rem)]" : "text-[clamp(2.6rem,10.5vw,9.25rem)]"}`}>
         <span className="anim block" style={i(1)}>{a}</span>
         <span className={`anim block ${bClass}`} style={i(2)}>{b}</span>
       </h1>
-      <div className="anim max-w-md sm:pr-4" style={i(3)}>
+      {art && (
+        // Telefonda sarlavha va matn orasida; kompyuterda o'ng pastda (matn bilan ustma-ust tushmaydi)
+        <div className="pointer-events-none relative mx-auto my-2 h-40 w-full max-w-[260px] sm:h-48 md:absolute md:bottom-24 md:right-6 md:my-0 md:h-auto md:w-[40%] md:max-w-[340px] lg:right-10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/brand/landing/${art}.webp`} alt="" className={`page-art h-full w-full object-contain ${art === "hero-main" ? "art-normal" : ""}`} />
+          {art === "hero-main" && (
+            // Qishda (html[data-season=winter]) qishki varianti
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src="/brand/landing/hero-winter.webp" alt="" loading="lazy" className="page-art art-winter h-full w-full object-contain" />
+          )}
+        </div>
+      )}
+      <div className={`anim relative z-[1] max-w-md sm:pr-4 ${art ? "md:max-w-[52%]" : ""}`} style={i(3)}>
         <p className="text-[17px] font-medium leading-snug sm:text-lg">{text}</p>
         <Link prefetch={false} href={href} className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-white text-ink-900" : "btn-primary"}`}>
           {cta} <ArrowRight className="h-5 w-5" />

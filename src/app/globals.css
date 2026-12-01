@@ -838,3 +838,8 @@ html[data-season="winter"]:has([aria-modal="true"]) .snowfall { visibility: hidd
 @media (prefers-reduced-motion: reduce) {
   .page-art { animation: none; }
 }
+
+/* Landing slaydlari: qishda bosh rasm qishki variantga almashadi */
+.art-winter { display: none; }
+html[data-season="winter"] .art-winter { display: block; }
+html[data-season="winter"] .art-normal { display: none; }

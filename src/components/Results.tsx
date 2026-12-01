@@ -25,7 +25,11 @@ export function Results() {
             <span className="text-amber-500">gapiradi.</span>
           </h2>
         </div>
-        {!live && RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-900">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
+        <div className="flex items-end gap-4">
+          {!live && RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-900">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/landing/certificate.webp" alt="" loading="lazy" className="page-art hidden h-36 w-auto object-contain sm:block lg:h-44" />
+        </div>
       </div>
 
       {resultStats.length > 0 && (
