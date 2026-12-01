@@ -5,6 +5,8 @@ import { supabase } from "./account";
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
 export const AUDIO_MAX_MB = 50;
+/** Bundan katta faylni brauzerda ochib siqish xotiraga sig'masligi mumkin */
+export const AUDIO_HARD_MB = 300;
 /** Kengaytma -> ombor qabul qiladigan MIME turi (brauzerlar ba'zan boshqacha yoki bo'sh tur beradi) */
 const MIME: Record<string, string> = {
   mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4", aac: "audio/aac", wav: "audio/wav",
@@ -32,6 +34,8 @@ async function withTimeout(url: string, init: RequestInit, ms: number) {
  * Sekin yoki uzilib turadigan internetda ham ishlaydi — uzilsa faqat o'sha bo'lak qayta yuboriladi.
  */
 export interface UploadProgress {
+  /** "compress" — katta fayl avval siqilmoqda; "read" — siqish uchun o'qilmoqda */
+  phase?: "read" | "compress" | "upload";
   /** 0–100 */
   pct: number;
   loaded: number;
@@ -139,15 +143,30 @@ export async function uploadAudio(exam: string, file: File, onProgress?: (p: Upl
   const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!MIME[ext] && !ALLOWED.has(file.type))
     return { error: `Bu fayl turi (.${ext || "?"}) qabul qilinmaydi. MP3, M4A, WAV, OGG yoki AAC yuklang.` };
-  if (file.size > AUDIO_MAX_MB * 1024 * 1024)
-    return {
-      error: `Fayl juda katta: ${mb(file.size)} MB. Eng ko'pi ${AUDIO_MAX_MB} MB. MP3 qilib (96–128 kbps) siqing yoki har bir qism audiosini alohida yuklang.`,
-    };
   if (file.size === 0) return { error: "Fayl bo'sh. Boshqa faylni tanlang." };
+  if (file.size > AUDIO_HARD_MB * 1024 * 1024)
+    return { error: `Fayl juda katta: ${mb(file.size)} MB. ${AUDIO_HARD_MB} MB dan katta faylni brauzer siqa olmaydi — har bir qism audiosini alohida yuklang.` };
 
-  const contentType = ALLOWED.has(file.type) ? file.type : MIME[ext];
-  const path = `${exam}/${crypto.randomUUID()}.${MIME[ext] ? ext : "mp3"}`;
-  const msg = await tusUpload(path, file, contentType, onProgress);
+  // Chegaradan katta fayl avval shu yerning o'zida siqiladi (mono MP3), keyin yuklanadi
+  if (file.size > AUDIO_MAX_MB * 1024 * 1024) {
+    const original = file;
+    try {
+      const { compressAudio } = await import("./audio-compress");
+      file = await compressAudio(original, (pct) => onProgress?.({ phase: pct < 0 ? "read" : "compress", pct: Math.max(pct, 0), loaded: 0, total: original.size }));
+    } catch {
+      return { error: `Fayl ${mb(original.size)} MB — chegara ${AUDIO_MAX_MB} MB. Avtomatik siqib bo'lmadi (brauzer faylni o'qiy olmadi yoki xotira yetmadi). MP3 qilib (96 kbps) siqing yoki qismlarni alohida yuklang.` };
+    }
+    if (file.size > AUDIO_MAX_MB * 1024 * 1024)
+      return { error: `Siqilgandan keyin ham fayl katta (${mb(file.size)} MB). Har bir qism audiosini alohida yuklang.` };
+    return finish(exam, file, "mp3", "audio/mpeg", onProgress);
+  }
+
+  return finish(exam, file, MIME[ext] ? ext : "mp3", ALLOWED.has(file.type) ? file.type : MIME[ext], onProgress);
+}
+
+async function finish(exam: string, file: File, ext: string, contentType: string, onProgress?: (p: UploadProgress) => void): Promise<{ url: string } | { error: string }> {
+  const path = `${exam}/${crypto.randomUUID()}.${ext}`;
+  const msg = await tusUpload(path, file, contentType, (p) => onProgress?.({ ...p, phase: "upload" }));
   if (msg === null) return { url: supabase().storage.from("media").getPublicUrl(path).data.publicUrl };
 
   if (/exceeded the maximum allowed size|too large|413/i.test(msg)) return { error: `Fayl juda katta (${mb(file.size)} MB). Eng ko'pi ${AUDIO_MAX_MB} MB.` };

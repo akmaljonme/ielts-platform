@@ -386,7 +386,7 @@ function AudioLink({ onUrl }: { onUrl: (url: string) => void }) {
     <div className="mt-2 flex flex-wrap items-center gap-2">
       <input value={v} onChange={(e) => setV(e.target.value)} placeholder="yoki audio havolasi: https://…/audio.mp3" className="input h-9 min-w-0 flex-1 text-xs" />
       <button type="button" disabled={!isAudioUrl(v)} onClick={() => onUrl(v.trim())} className="btn-secondary btn-sm disabled:opacity-50">Qo&apos;shish</button>
-      <span className="basis-full text-[11px] text-ink-500">Fayl: MP3, M4A, WAV, OGG — {AUDIO_MAX_MB} MB gacha.</span>
+      <span className="basis-full text-[11px] text-ink-500">Fayl: MP3, M4A, WAV, OGG. {AUDIO_MAX_MB} MB dan katta fayl avtomatik siqiladi.</span>
     </div>
   );
 }
