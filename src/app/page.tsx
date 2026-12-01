@@ -12,6 +12,7 @@ import { CountUp } from "@/components/CountUp";
 import { MathText } from "@/components/sat/MathText";
 import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
 import { satDrills, satModules } from "@/content/sat";
+import { Snowfall } from "@/components/Snowfall";
 
 const FEATURES = [
   { title: "Javobning dalili", text: "Reading va Listening'da har bir javob matnning qayerida ekani belgilab ko'rsatiladi." },
@@ -90,6 +91,7 @@ export default function Landing() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
       <IntroFlight />
+      <Snowfall />
       <FlyingBanner />
       {/* ---------- Navigatsiya: suzuvchi shisha ---------- */}
       <GlassNavbar className="mb-6 sm:mb-10">

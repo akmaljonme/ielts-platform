@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useProfile, useStore } from "@/lib/storage";
 import { useUser } from "@/lib/account";
 import { ThemeToggle } from "./ThemeToggle";
+import { Snowfall } from "@/components/Snowfall";
 
 export type Exam = "ielts" | "sat";
 
@@ -76,6 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-ink-100">
+      <Snowfall />
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}

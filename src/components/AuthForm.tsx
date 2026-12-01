@@ -6,6 +6,7 @@ import { supabase, useUser } from "@/lib/account";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { PasswordInput } from "./PasswordInput";
+import { Snowfall } from "@/components/Snowfall";
 
 type Mode = "in" | "up" | "reset";
 
@@ -93,6 +94,7 @@ export function AuthForm() {
 
   return (
     <div className="mx-auto grid min-h-screen w-full min-w-0 max-w-[1320px] gap-3 p-3 sm:gap-4 sm:p-6 lg:grid-cols-2">
+      <Snowfall />
       <div className="flex flex-col justify-between gap-10 rounded-[28px] bg-amber-500 p-7 text-ink-900 sm:p-10">
         <div className="flex items-center justify-between">
           <Logo href="/" />

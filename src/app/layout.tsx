@@ -14,7 +14,8 @@ export const metadata: Metadata = {
   description: "IELTS va Digital SAT: bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.",
 };
 
-const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`;
+// Mavzu + mavsum: 1-dekabrdan 15-yanvargacha "qish" (qalpoq va qor) avtomatik yoqiladi.
+const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var d=new Date(),m=d.getMonth(),n=d.getDate();if((m===11&&n>=1)||(m===0&&n<=15))document.documentElement.dataset.season="winter"}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
