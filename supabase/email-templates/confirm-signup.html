@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hisobingizni tasdiqlang</title>
+</head>
+<body style="margin:0;padding:0;background:#eef7f2;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0b3d2c;">
+<!-- Pochta ilovasining ro'yxatida ko'rinadigan qisqa matn -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Bir bosish bilan hisobingizni faollashtiring va mashqlarni boshlang.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef7f2;padding:32px 12px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:24px;border:1px solid #d5ede1;overflow:hidden;">
+        <tr>
+          <td style="padding:28px 32px 0 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+              <td style="vertical-align:middle;"><img src="https://ielts-platformm.vercel.app/icon.png" width="40" height="40" alt="BandUp" style="display:block;border:0;"></td>
+              <td style="vertical-align:middle;padding-left:10px;font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#0b3d2c;">Band<span style="color:#16865d;">Up</span></td>
+            </tr></table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:28px 32px 8px 32px;">
+            <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:800;color:#0b3d2c;">Hisobingizni tasdiqlang</h1>
+            <p style="margin:14px 0 0 0;font-size:16px;line-height:1.6;color:#36584a;">{{ if .Data.first_name }}Salom, {{ .Data.first_name }}! {{ else }}Salom! {{ end }}BandUp'ga xush kelibsiz. Ro'yxatdan o'tishni yakunlash uchun pastdagi tugmani bosing — shundan so'ng IELTS va SAT mashqlari, mock testlar va AI ustoz sizga ochiladi.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:22px 32px 6px 32px;">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+              <td style="border-radius:999px;background:#16865d;background-image:linear-gradient(135deg,#1fa774,#0e6e4c);">
+                <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:15px 30px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px;">Hisobni tasdiqlash &rarr;</a>
+              </td>
+            </tr></table>
+          </td>
+        </tr>
+        <tr><td style="padding:16px 32px 0 32px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3faf6;border-radius:16px;"><tr><td style="padding:14px 18px;font-size:14px;line-height:1.7;color:#36584a;">
+            &#10003;&nbsp; Har bir xato o'zbek tilida tushuntiriladi<br>&#10003;&nbsp; Haqiqiy imtihondek mock testlar<br>&#10003;&nbsp; Natijalar telefon va kompyuterda bir xil
+          </td></tr></table>
+        </td></tr>
+        <tr>
+          <td style="padding:18px 32px 0 32px;">
+            <p style="margin:0;font-size:13px;line-height:1.6;color:#5f7d70;">Tugma ishlamasa, shu havolani brauzerga nusxalang:<br>
+            <a href="{{ .ConfirmationURL }}" style="color:#16865d;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:22px 32px 28px 32px;">
+            <p style="margin:0;padding-top:18px;border-top:1px solid #e3f1ea;font-size:13px;line-height:1.6;color:#5f7d70;">Agar siz BandUp'da ro'yxatdan o'tmagan bo'lsangiz, bu xatni e'tiborsiz qoldiring — hisob ochilmaydi.</p>
+          </td>
+        </tr>
+      </table>
+      <p style="margin:18px 0 0 0;font-size:12px;line-height:1.6;color:#7f9b8f;">BandUp — IELTS va SAT'ga tizimli tayyorgarlik, AI ustoz bilan.<br>
+      <a href="https://ielts-platformm.vercel.app" style="color:#16865d;text-decoration:none;">ielts-platformm.vercel.app</a></p>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
