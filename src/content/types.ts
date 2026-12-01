@@ -63,6 +63,11 @@ export interface QuestionGroup {
   sharedOptions?: Option[];
   /** Summary/notes/table completion uchun sarlavha (ixtiyoriy). */
   title?: string;
+  /**
+   * Jadvalli to'ldirish: sarlavha qatori va qatorlar. Kataklardagi har bir "____" — navbatdagi savol
+   * (chapdan o'ngga, yuqoridan pastga). Katak ichida "•" bilan ro'yxat yoziladi.
+   */
+  table?: { head: string[]; rows: string[][] };
   questions: Question[];
 }
 

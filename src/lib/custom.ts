@@ -46,7 +46,7 @@ export const TYPE_META: Record<Exclude<QuestionType, "map-labelling">, { label: 
   "short-answer": { label: "Short answer", mode: "text", skills: ["reading", "listening"], instr: "Answer the questions below. Write NO MORE THAN THREE WORDS AND/OR A NUMBER for each answer." },
   "form-completion": { label: "Form completion", mode: "text", skills: ["listening"], instr: "Complete the form below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER for each answer." },
   "note-completion": { label: "Note completion", mode: "text", skills: ["listening"], instr: "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer." },
-  "table-completion": { label: "Table completion", mode: "text", skills: ["listening"], instr: "Complete the table below. Write NO MORE THAN TWO WORDS for each answer." },
+  "table-completion": { label: "Table completion (jadval)", mode: "text", skills: ["reading", "listening"], instr: "Complete the table below. Write NO MORE THAN TWO WORDS for each answer." },
 };
 export type GroupType = keyof typeof TYPE_META;
 
@@ -66,7 +66,24 @@ export interface GroupForm {
   /** shared: umumiy variantlar ro'yxati, har biri yangi qatorda */
   options: string;
   questions: QForm[];
+  /** To'ldirish savollari ustidagi sarlavha (ixtiyoriy), masalan "Oyster Bay Sailing Club Courses" */
+  title?: string;
+  /** Jadval matni: har qator yangi satrda, kataklar "|" bilan ajratiladi, bo'sh joy — "____". Birinchi satr — sarlavhalar. */
+  table?: string;
 }
+
+const BLANK = /_{3,}/g;
+/** Jadval matnini ajratadi. Jadval bo'lmasa (kamida 2 satr va "|" yo'q) — null. */
+export function parseTable(text: string | undefined): { head: string[]; rows: string[][] } | null {
+  const ls = (text ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (ls.length < 2 || !ls.some((l) => l.includes("|"))) return null;
+  const cells = ls.map((l) => l.replace(/^\||\|$/g, "").split("|").map((c) => c.trim()));
+  const width = Math.max(...cells.map((r) => r.length));
+  const pad = (r: string[]) => [...r, ...Array(width - r.length).fill("")];
+  return { head: pad(cells[0]), rows: cells.slice(1).map(pad) };
+}
+/** Jadvaldagi bo'sh joylar soni (sarlavha qatoridan tashqari) */
+export const tableBlanks = (text: string | undefined) => (parseTable(text)?.rows.flat().join(" ").match(BLANK) ?? []).length;
 
 export interface ReadingForm {
   difficulty: "oson" | "o'rta" | "qiyin";
@@ -172,9 +189,23 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
   return groups.map((g, gi) => {
     const meta = TYPE_META[g.type];
     const shared = meta.mode === "shared" ? sharedOptions(g) : undefined;
+    const table = meta.mode === "text" ? parseTable(g.table) : null;
+    const startOfGroup = n;
+    const cellPrompts: string[] = [];
+    table?.rows.forEach((row) =>
+      row.forEach((cell) => {
+        const k = (cell.match(BLANK) ?? []).length;
+        for (let b = 0; b < k; b++) {
+          let seen = -1;
+          const text = cell.replace(/•/g, " ").replace(BLANK, () => (++seen === b ? "____" : "…")).replace(/\s+/g, " ").trim();
+          cellPrompts.push(row[0] && row[0] !== cell ? `${row[0]}: ${text}` : text);
+        }
+      }),
+    );
     const questions: Question[] = g.questions.map((q) => {
       n += 1;
-      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: q.prompt.trim(), evidence: q.evidence.trim(), explanation: q.explanation.trim() };
+      // Jadvalli guruhda savol matni yozilmagan bo'lsa, o'sha katak matni ishlatiladi (izoh va AI tahlili uchun)
+      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: q.prompt.trim() || cellPrompts[n - startOfGroup - 1] || "", evidence: q.evidence.trim(), explanation: q.explanation.trim() };
       if (meta.mode === "text") return { ...base, kind: "text", answer: q.answer.split("/").map((a) => a.trim()).filter(Boolean) };
       if (meta.mode === "fixed") return { ...base, kind: "choice", options: meta.fixed!.map((v) => ({ value: v, label: v })), answer: [q.answer] };
       if (meta.mode === "mcq") return { ...base, kind: "choice", options: mcqOptions(q), answer: [q.answer] };
@@ -183,7 +214,7 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
     const first = questions[0]?.number ?? n;
     const last = questions[questions.length - 1]?.number ?? n;
     const range = first === last ? `Questions ${first}` : `Questions ${first}–${last}`;
-    return { id: `${id}-g${gi}`, type: g.type, instructions: `${range}\n${g.instructions.trim()}`, sharedOptions: shared, questions };
+    return { id: `${id}-g${gi}`, type: g.type, instructions: `${range}\n${g.instructions.trim()}`, sharedOptions: shared, questions, title: g.title?.trim() || undefined, table: table ?? undefined };
   });
 }
 
@@ -344,10 +375,16 @@ export function validate(kind: CustomKind, title: string, form: unknown): string
     const shared = meta.mode === "shared" ? sharedOptions(g) : [];
     if (meta.mode === "shared" && shared.length < 2) e.push(`${gi + 1}-guruh: variantlar ro'yxatini yozing (kamida 2 ta).`);
     if (!g.questions.length) e.push(`${gi + 1}-guruh: kamida bitta savol qo'shing.`);
+    // Jadvalli guruh: har bir "____" — bitta savol, soni teng bo'lishi kerak; savol matni shart emas
+    const hasTable = meta.mode === "text" && Boolean(g.table?.trim());
+    if (hasTable) {
+      if (!parseTable(g.table)) e.push(`${gi + 1}-guruh: jadval noto'g'ri — kamida 2 satr yozing va kataklarni "|" bilan ajrating.`);
+      else if (tableBlanks(g.table) !== g.questions.length) e.push(`${gi + 1}-guruh: jadvalda ${tableBlanks(g.table)} ta bo'sh joy (____), savollar esa ${g.questions.length} ta. Soni teng bo'lsin.`);
+    }
     g.questions.forEach((q) => {
       n += 1;
       const label = `${n}-savol`;
-      if (!q.prompt.trim()) e.push(`${label}: savol matni yo'q.`);
+      if (!hasTable && !q.prompt.trim()) e.push(`${label}: savol matni yo'q.`);
       if (meta.mode === "text" && !q.answer.trim()) e.push(`${label}: to'g'ri javobni yozing.`);
       if (meta.mode === "fixed" && !meta.fixed!.includes(q.answer)) e.push(`${label}: to'g'ri javobni tanlang.`);
       if (meta.mode === "mcq") {

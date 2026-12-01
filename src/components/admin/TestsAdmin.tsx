@@ -4,10 +4,11 @@ import Link from "next/link";
 import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PdfImport } from "./PdfImport";
 import { supabase } from "@/lib/account";
+import { applyAnswerKey, parseAnswerKey } from "@/lib/answer-key";
 import { AUDIO_MAX_MB, isAudioUrl, uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
 import {
-  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
+  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, parseTable, sharedOptions, tableBlanks, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
   type MockForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
 } from "@/lib/custom";
@@ -715,6 +716,7 @@ function Groups({ skill, groups, set }: { skill: "reading" | "listening"; groups
 
   return (
     <div className="space-y-4">
+      <AnswerKeyImport groups={groups} set={set} />
       {groups.map((g, gi) => {
         return <GroupEditor key={gi} n={gi + 1} from={starts[gi]} g={g} set={(x) => upd(gi, x)} remove={groups.length > 1 ? () => set(groups.filter((_, k) => k !== gi)) : undefined} />;
       })}
@@ -733,10 +735,100 @@ function Groups({ skill, groups, set }: { skill: "reading" | "listening"; groups
   );
 }
 
+/** Javoblar kaliti: matnni qo'yish yoki fayl yuklash orqali hamma savollarning to'g'ri javobini birdaniga kiritish */
+function AnswerKeyImport({ groups, set }: { groups: GroupForm[]; set: (g: GroupForm[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [start, setStart] = useState(1);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const total = groups.reduce((n, g) => n + g.questions.length, 0);
+  const key = parseAnswerKey(text);
+
+  function apply() {
+    const res = applyAnswerKey(groups, key, start);
+    if (!res.applied) return setMsg({ ok: false, text: `Hech bir javob mos kelmadi. Kalitdagi raqamlar ${start}–${start + total - 1} oralig'ida bo'lishi kerak.` });
+    set(res.groups);
+    const notes = [
+      res.missing.length ? `kalitda yo'q: ${res.missing.join(", ")}` : "",
+      res.invalid.length ? `turi mos kelmadi (variantlar ichida yo'q): ${res.invalid.join(", ")}` : "",
+    ].filter(Boolean);
+    setMsg({ ok: !notes.length, text: `${res.applied} / ${total} ta savolga javob qo'yildi.${notes.length ? ` Qo'lda tekshiring — ${notes.join("; ")}.` : ""}` });
+  }
+
+  return (
+    <div className="card p-5 sm:p-6">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
+        <div>
+          <div className="eyebrow text-red-600">Tezkor kiritish</div>
+          <h3 className="plain-heading mt-1 text-xl">Javoblar kalitini yuklash</h3>
+          <p className="mt-1 text-sm text-ink-600">Hamma savolning to&apos;g&apos;ri javobini bittalab emas, ro&apos;yxat bilan kiriting.</p>
+        </div>
+        <span className="btn-secondary btn-sm shrink-0">{open ? "Yopish" : "Ochish"}</span>
+      </button>
+      {open && (
+        <div className="mt-4 space-y-3">
+          <textarea
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setMsg(null);
+            }}
+            rows={7}
+            spellCheck={false}
+            placeholder={"1. sawdust\n2. TRUE\n3. B\n4. colour / color\n5. NOT GIVEN\n6. iv"}
+            className="input resize-y font-mono text-sm"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="btn-secondary btn-sm cursor-pointer">
+              <Upload className="h-3.5 w-3.5" /> Fayldan (.txt, .csv)
+              <input
+                type="file"
+                accept=".txt,.csv,.tsv,.md,text/plain,text/csv"
+                className="hidden"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!f) return;
+                  if (f.size > 200_000) return setMsg({ ok: false, text: "Fayl juda katta. Javoblar kaliti oddiy matn fayli bo'lishi kerak." });
+                  setText(await f.text());
+                  setMsg(null);
+                }}
+              />
+            </label>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              Birinchi savol raqami
+              <input type="number" min={1} max={200} value={start} onChange={(e) => setStart(Math.max(1, Number(e.target.value) || 1))} className="input h-9 w-20 py-1 text-sm" />
+            </label>
+            <span className="text-sm text-ink-600">
+              Kalitda <b>{key.size}</b> ta javob topildi · testda <b>{total}</b> ta savol
+            </span>
+            <button type="button" disabled={!key.size} onClick={apply} className="btn-primary btn-sm ml-auto disabled:opacity-50">
+              Javoblarni qo&apos;yish
+            </button>
+          </div>
+          <p className="text-xs leading-relaxed text-ink-500">
+            Har javob yangi satrda: <b>raqam</b> va <b>javob</b> (1. sawdust, 2) TRUE, 3 - B). T/F/NG va Y/N/NG qisqartmalari tushuniladi. Bir nechta to&apos;g&apos;ri yozilish bo&apos;lsa &quot; / &quot; bilan ajrating.
+            Listening Part 2 kabi qismlarda &quot;Birinchi savol raqami&quot;ni 11 qilib qo&apos;ying. Avval savollar va variantlarni kiriting, keyin kalitni qo&apos;llang.
+          </p>
+          {msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm font-semibold", msg.ok ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-800")}>{msg.text}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: GroupForm; set: (g: GroupForm) => void; remove?: () => void }) {
   const meta = TYPE_META[g.type];
   const shared = meta.mode === "shared" ? sharedOptions(g) : [];
   const updQ = (i: number, q: QForm) => set({ ...g, questions: g.questions.map((x, k) => (k === i ? q : x)) });
+  const isTable = g.type === "table-completion";
+  const table = isTable ? parseTable(g.table) : null;
+  /** Jadval matni o'zgarganda savollar soni bo'sh joylar soniga moslanadi (mavjud javoblar saqlanadi) */
+  const setTable = (text: string) => {
+    const blanks = tableBlanks(text);
+    const qs = blanks > 0 ? Array.from({ length: blanks }, (_, i) => g.questions[i] ?? emptyQ()) : g.questions;
+    set({ ...g, table: text, questions: qs });
+  };
 
   return (
     <div className="card space-y-4 p-5 sm:p-6">
@@ -756,6 +848,38 @@ function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: 
         <textarea value={g.instructions} onChange={(e) => set({ ...g, instructions: e.target.value })} rows={2} className="input resize-y text-sm" />
       </Field>
 
+      {meta.mode === "text" && (
+        <Field label="Sarlavha" hint="Savollar ustida o'rtada chiqadi, masalan: Oyster Bay Sailing Club Courses (ixtiyoriy).">
+          <input value={g.title ?? ""} onChange={(e) => set({ ...g, title: e.target.value })} className="input text-sm" />
+        </Field>
+      )}
+
+      {isTable && (
+        <>
+          <Field
+            label="Jadval"
+            hint={'Har qator yangi satrda, kataklar " | " bilan ajratiladi. Birinchi satr — ustun nomlari. Bo\'sh joyni ____ bilan belgilang: har biri navbatdagi savol bo\'ladi. Katak ichida ro\'yxat kerak bo\'lsa, bandlarni • bilan boshlang.'}
+          >
+            <textarea
+              value={g.table ?? ""}
+              onChange={(e) => setTable(e.target.value)}
+              rows={6}
+              spellCheck={false}
+              placeholder={"Name of course | What you learn | Cost | Other information\nTaster day | introduction to sailing | £120 if booking one place | small groups (max ____ people)\nLevel 1 | • basic theory e.g. understanding the ____ and tides • basic sailing skills including ____ information | • £200 • ____ available for club members | a ____ at the end of the course"}
+              className="input resize-y font-mono text-[13px] leading-relaxed"
+            />
+          </Field>
+          {table ? (
+            <div className="overflow-x-auto rounded-2xl bg-white p-3">
+              <div className="mb-2 text-xs font-bold text-ink-500">Ko&apos;rinishi (o&apos;quvchida shunday chiqadi) · {tableBlanks(g.table)} ta bo&apos;sh joy</div>
+              <TablePreview table={table} from={from} />
+            </div>
+          ) : (
+            g.table?.trim() && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm font-semibold text-amber-800">Jadval hali to&apos;liq emas: kamida 2 satr yozing va kataklarni &quot;|&quot; bilan ajrating.</p>
+          )}
+        </>
+      )}
+
       {meta.mode === "shared" && (
         <Field
           label="Variantlar ro'yxati *"
@@ -770,16 +894,19 @@ function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: 
           <div key={qi} className="rounded-3xl bg-ink-100 p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 text-sm font-bold text-white">{from + qi}</span>
-              {g.questions.length > 1 && (
+              {table && <span className="mr-auto ml-3 text-xs font-bold text-ink-500">Jadvaldagi {qi + 1}-bo&apos;sh joy</span>}
+              {g.questions.length > 1 && !table && (
                 <button type="button" onClick={() => set({ ...g, questions: g.questions.filter((_, k) => k !== qi) })} className="btn-ghost btn-sm">
                   <Trash2 className="h-3.5 w-3.5" /> O&apos;chirish
                 </button>
               )}
             </div>
             <div className="mt-3 space-y-3">
-              <Field label={meta.mode === "text" ? "Savol yoki gap *" : "Savol / tasdiq *"} hint={meta.mode === "text" ? "Bo'sh joyni ____ (to'rtta pastki chiziq) bilan belgilang." : undefined}>
-                <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
-              </Field>
+              {!table && (
+                <Field label={meta.mode === "text" ? "Savol yoki gap *" : "Savol / tasdiq *"} hint={meta.mode === "text" ? "Bo'sh joyni ____ (to'rtta pastki chiziq) bilan belgilang." : undefined}>
+                  <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
+                </Field>
+              )}
 
               {meta.mode === "mcq" && (
                 <Field label="Variantlar *" hint="Har bir variant yangi qatorda. Ular A, B, C, D deb belgilanadi.">
@@ -814,10 +941,55 @@ function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: 
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => set({ ...g, questions: [...g.questions, emptyQ()] })} className="btn-secondary btn-sm">
-        <Plus className="h-3.5 w-3.5" /> Savol qo&apos;shish
-      </button>
+      {table ? (
+        <p className="text-xs text-ink-500">Savollar soni jadvaldagi bo&apos;sh joylar (____) soniga qarab o&apos;zi o&apos;zgaradi.</p>
+      ) : (
+        <button type="button" onClick={() => set({ ...g, questions: [...g.questions, emptyQ()] })} className="btn-secondary btn-sm">
+          <Plus className="h-3.5 w-3.5" /> Savol qo&apos;shish
+        </button>
+      )}
     </div>
+  );
+}
+
+/** Admin uchun jadvalning sodda ko'rinishi: bo'sh joylar o'rnida savol raqami */
+function TablePreview({ table, from }: { table: { head: string[]; rows: string[][] }; from: number }) {
+  let k = 0;
+  const fill = (text: string) =>
+    text.split(/_{3,}/).flatMap((part, i, arr) =>
+      i === arr.length - 1
+        ? [<span key={`t${i}`}>{part}</span>]
+        : [<span key={`t${i}`}>{part}</span>, <span key={`g${i}`} className="mx-1 inline-block min-w-14 rounded border border-ink-400 px-2 text-center text-xs font-bold text-ink-600">{from + k++}</span>],
+    );
+  return (
+    <table className="w-full border-collapse text-sm text-ink-900">
+      <thead>
+        <tr>
+          {table.head.map((h, i) => (
+            <th key={i} className="border border-ink-400 px-2 py-1.5 text-center font-bold">{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((row, ri) => (
+          <tr key={ri}>
+            {row.map((c, ci) => (
+              <td key={ci} className="border border-ink-400 px-2 py-1.5 align-top leading-7">
+                {c.includes("•") ? (
+                  <ul className="list-disc pl-4">
+                    {c.split("•").map((x) => x.trim()).filter(Boolean).map((it, i) => (
+                      <li key={i}>{fill(it)}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  fill(c)
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 

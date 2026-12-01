@@ -886,3 +886,9 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 .exam-ui .q-gap:focus, .exam-ui .q-select:focus { border-color: var(--ex-text); box-shadow: 0 0 0 2px rgb(127 127 127 / 0.35); }
 .exam-ui .exam-main .q-badge { border-radius: 999px !important; }
 .exam-ui .q-paper { color: var(--ex-text); }
+
+/* Jadvalli savollar: kataklarda maydon ixchamroq, birinchi ustun bo'linmaydi */
+.q-table .q-gap { width: 6.5rem; }
+.q-table th:first-child, .q-table td:first-child { white-space: nowrap; }
+.q-table td > div, .q-table td li { line-height: 2.1; }
+@media (max-width: 640px) { .q-table { font-size: 14px; } .q-table .q-gap { width: 5rem; } }

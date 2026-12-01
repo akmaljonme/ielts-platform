@@ -64,7 +64,20 @@ export function QuestionGroupView(p: GroupViewProps) {
         </div>
       )}
 
-      {allText ? (
+      {group.table && allText ? (
+        <>
+          {group.title && <div className="mt-4 text-center text-lg font-bold">{group.title}</div>}
+          <TableView {...p} />
+          {/* Tekshirilgandan keyin: har bir savolning natijasi va izohi jadval ostida */}
+          {p.revealed && (
+            <ul className="mt-4 space-y-1">
+              {group.questions.map((q) => (
+                <QuestionItem key={q.id} q={q} {...p} variant="gap" />
+              ))}
+            </ul>
+          )}
+        </>
+      ) : allText ? (
         // To'ldirish: bitta ramkali "varaq" — sarlavha va ro'yxat
         <div className="mt-4 border border-current px-4 py-4 sm:px-5">
           {group.title && <div className="mb-3 text-center text-lg font-bold">{group.title}</div>}
@@ -85,6 +98,68 @@ export function QuestionGroupView(p: GroupViewProps) {
         </>
       )}
     </section>
+  );
+}
+
+/** Jadvalli to'ldirish: kataklardagi har bir "____" navbatdagi savolning bo'sh joyiga aylanadi. */
+function TableView(p: GroupViewProps) {
+  const t = p.group.table!;
+  let k = 0;
+  /** Matn bo'lagi: "____" lar o'rniga kiritish maydonlari */
+  const fill = (text: string) => {
+    const parts = text.split(/_{3,}/);
+    return parts.flatMap((part, i) => {
+      if (i === parts.length - 1) return [<span key={`t${i}`}>{part}</span>];
+      const q = p.group.questions[k++];
+      if (!q) return [<span key={`t${i}`}>{part}____</span>];
+      const given = p.answers[q.id];
+      return [
+        <span key={`t${i}`}>{part}</span>,
+        <span key={`g${i}`} id={p.revealed ? undefined : `q-${q.number}`} onFocus={() => p.onFocusQuestion?.(q.number)} className="scroll-mt-24">
+          <GapInput q={q} value={given ?? ""} onChange={(v) => p.setAnswer(q.id, v)} disabled={p.locked} state={p.revealed ? (isCorrect(q, given) ? "ok" : "bad") : null} />
+        </span>,
+      ];
+    });
+  };
+  const cell = (text: string) => {
+    if (!text.includes("•")) return <div className="leading-[2.2]">{fill(text)}</div>;
+    const [lead, ...items] = text.split("•").map((x) => x.trim());
+    return (
+      <>
+        {lead && <div className="leading-[2.2]">{fill(lead)}</div>}
+        <ul className="list-disc space-y-0.5 pl-5 leading-[2.2]">
+          {items.filter(Boolean).map((it, i) => (
+            <li key={i}>{fill(it)}</li>
+          ))}
+        </ul>
+      </>
+    );
+  };
+  return (
+    <div className="mt-4 overflow-x-auto">
+      <table className="q-table w-full border-collapse text-[15px]">
+        <thead>
+          <tr>
+            {t.head.map((h, i) => (
+              <th key={i} className="border border-current px-2.5 py-2 text-center align-middle font-bold">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {t.rows.map((row, ri) => (
+            <tr key={ri}>
+              {row.map((c, ci) => (
+                <td key={ci} className="border border-current px-2.5 py-1.5 align-top">
+                  {cell(c)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -226,10 +301,10 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
   );
 }
 
-function GapPrompt({ q, value, onChange, disabled, state }: { q: Question; value: string; onChange: (v: string) => void; disabled: boolean; state: "ok" | "bad" | null }) {
-  const parts = q.prompt.split(/_{3,}/);
-  const input = (
-    <span key="gap" className="mx-1 inline-flex items-center gap-1 whitespace-nowrap align-middle">
+/** Bo'sh joy: doira ichida savol raqami + kiritish maydoni */
+function GapInput({ q, value, onChange, disabled, state }: { q: Question; value: string; onChange: (v: string) => void; disabled: boolean; state: "ok" | "bad" | null }) {
+  return (
+    <span className="mx-1 inline-flex items-center gap-1 whitespace-nowrap align-middle">
       <span className="q-badge grid h-5 min-w-5 place-items-center border border-ink-400 px-1 text-[11px] font-semibold leading-none text-ink-600">{q.number}</span>
       <input
         value={value}
@@ -239,10 +314,16 @@ function GapPrompt({ q, value, onChange, disabled, state }: { q: Question; value
         autoComplete="off"
         autoCapitalize="off"
         aria-label={`Question ${q.number}`}
-        className={cn("q-gap h-8 w-36 px-2 text-[15px] outline-none", state === "ok" && "is-ok", state === "bad" && "is-bad")}
+        className={cn("q-gap h-8 w-36 max-w-[42vw] px-2 text-[15px] outline-none", state === "ok" && "is-ok", state === "bad" && "is-bad")}
       />
     </span>
   );
+}
+
+function GapPrompt(props: { q: Question; value: string; onChange: (v: string) => void; disabled: boolean; state: "ok" | "bad" | null }) {
+  const { q } = props;
+  const parts = q.prompt.split(/_{3,}/);
+  const input = <GapInput key="gap" {...props} />;
   if (parts.length < 2)
     return (
       <div className="text-[15px] leading-[2.3]">
