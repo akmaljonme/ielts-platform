@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Send, MessageSquareText, Square, Trash2 } from "lucide-react";
+import { Send, Square, Trash2 } from "lucide-react";
 import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
 import { useStore } from "@/lib/storage";
@@ -40,9 +40,8 @@ export function TutorChat({ compact = false }: { compact?: boolean }) {
       <div className="flex-1 space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && !ai.loading && (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-amber-400/40">
-              <MessageSquareText className="h-6 w-6" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icons/ai-tutor.webp" alt="" className="page-art mx-auto mb-3 h-24 w-24 object-contain" />
             <div className="font-semibold">Salom! Men sizning AI ustozingizman.</div>
             <p className="mx-auto mt-1 max-w-sm text-sm text-ink-500">IELTS bo&apos;yicha istalgan savolni bering: grammatika, strategiya, esse, speaking...</p>
             <div className={compact ? "mt-4 grid gap-2" : "mt-5 grid gap-2 sm:grid-cols-2"}>
@@ -109,8 +108,9 @@ function Bubble({ m }: { m: Msg }) {
     );
   return (
     <div className="flex gap-2.5">
-      <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-amber-400/50">
-        <MessageSquareText className="h-3.5 w-3.5" />
+      <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/icons/ai-tutor.webp" alt="" className="h-7 w-7 object-contain" />
       </div>
       <div className="max-w-[90%] rounded-2xl rounded-tl-sm border border-white/70 bg-white px-4 py-3">
         <Markdown>{m.content}</Markdown>

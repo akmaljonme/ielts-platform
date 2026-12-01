@@ -16,7 +16,7 @@ export default function Page() {
   ] as const;
   return (
     <Container>
-      <PageHeader eyebrow="Speaking" title="Speaking — shadowing va mock" desc="Talaffuzni shadowing bilan yaxshilang, so'ng to'liq speaking mock'da javoblaringizni yozib oling va saqlang.">
+      <PageHeader image="/brand/sections/speaking.webp" eyebrow="Speaking" title="Speaking — shadowing va mock" desc="Talaffuzni shadowing bilan yaxshilang, so'ng to'liq speaking mock'da javoblaringizni yozib oling va saqlang.">
         <Link href="/speaking/recordings" className="btn-secondary">
           <AudioLines className="h-4 w-4" /> Yozuvlarim
         </Link>

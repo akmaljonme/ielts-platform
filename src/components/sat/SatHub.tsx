@@ -40,7 +40,7 @@ export function SatHub({ section, data: all }: { section: "rw" | "math"; data: S
 
   return (
     <Container>
-      <PageHeader
+      <PageHeader image={isRw ? "/brand/icons/sat-rw.webp" : "/brand/icons/sat-math.webp"}
         eyebrow={`Digital SAT · ${isRw ? "Reading and Writing" : "Math"}`}
         title={isRw ? "Reading & Writing" : "Math"}
         desc="Avval ko'nikmalarni birma-bir o'zlashtiring, keyin to'liq modul yeching, so'ng mock testga o'ting. Istalgan bosqichdan boshlash mumkin."

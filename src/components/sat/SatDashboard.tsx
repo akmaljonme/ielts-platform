@@ -65,9 +65,9 @@ export function SatDashboard() {
       progress={total === null ? 0 : Math.min((total - 400) / Math.max(profile.target - 400, 1), 1)}
       daysLeft={daysLeft}
       items={[
-        { href: "/sat/rw", label: "Reading & Writing", value: lastRw ? String(lastRw) : null, hint: lastRw ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", block: "bg-brand-500 text-white" },
-        { href: "/sat/math", label: "Math", value: lastMath ? String(lastMath) : null, hint: lastMath ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", block: "bg-red-500 text-ink-900" },
-        { href: "/sat/mock", label: "To'liq mock", value: total === null ? null : String(total), hint: total === null ? "Haqiqiy imtihondek to'liq test: 98 savol, 2 soat 14 daqiqa." : "Ikki bo'lim yig'indisi. Qayta yechib, o'sishni ko'ring.", block: "bg-ink-900 text-white" },
+        { href: "/sat/rw", label: "Reading & Writing", value: lastRw ? String(lastRw) : null, hint: lastRw ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", block: "bg-brand-500 text-white", image: "/brand/icons/sat-rw.webp" },
+        { href: "/sat/math", label: "Math", value: lastMath ? String(lastMath) : null, hint: lastMath ? "Oxirgi natijangiz, 200–800 oralig'ida." : "Hali natija yo'q. Modul yoki mock yechsangiz, ball chiqadi.", block: "bg-red-500 text-ink-900", image: "/brand/icons/sat-math.webp" },
+        { href: "/sat/mock", label: "To'liq mock", value: total === null ? null : String(total), hint: total === null ? "Haqiqiy imtihondek to'liq test: 98 savol, 2 soat 14 daqiqa." : "Ikki bo'lim yig'indisi. Qayta yechib, o'sishni ko'ring.", block: "bg-ink-900 text-white", image: "/brand/icons/mock.webp" },
       ]}
       itemsHelp="SAT ikki bo'limdan iborat: Reading & Writing va Math. Raqam — oxirgi natijangiz. Blokni bossangiz, mashqlarga o'tasiz."
       tasks={

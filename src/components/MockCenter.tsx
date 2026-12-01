@@ -76,7 +76,7 @@ export function MockCenter() {
 
   return (
     <Container>
-      <PageHeader eyebrow="Mock testlar" title="Mock testlar" desc="Har bir test — to'liq imtihon. Bo'limlarni ketma-ket ishlab chiqing yoki faqat keraklisini tanlang: har biri alohida ochiladi va alohida baholanadi." />
+      <PageHeader image="/brand/icons/mock.webp" eyebrow="Mock testlar" title="Mock testlar" desc="Har bir test — to'liq imtihon. Bo'limlarni ketma-ket ishlab chiqing yoki faqat keraklisini tanlang: har biri alohida ochiladi va alohida baholanadi." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {mocks.map((m) => {
           const bands = m.parts.map((p) => bandOf(p.ref));

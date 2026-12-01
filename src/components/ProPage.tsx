@@ -73,7 +73,7 @@ export function ProPage() {
 
   return (
     <Container>
-      <PageHeader eyebrow="Pro obuna" title="Pro obuna" desc="Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Kurs va tarifni tanlang — adminga yozish uchun tayyor xabar chiqadi." />
+      <PageHeader image="/brand/icons/pro.webp" eyebrow="Pro obuna" title="Pro obuna" desc="Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Kurs va tarifni tanlang — adminga yozish uchun tayyor xabar chiqadi." />
 
       {ready && pro && (
         <div className="mb-6 rounded-[28px] bg-amber-500 p-6 text-ink-900 sm:p-8">

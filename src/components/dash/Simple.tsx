@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, Flame, Sparkles, Target, Timer } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, Flame, Target } from "lucide-react";
 import { AREA_HREF, useDailyAdvice, type DailyPayload } from "./useDailyAdvice";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -112,8 +112,12 @@ export function SimpleDash({
 
             {(advice || coaching) && (
               <div className="mt-5 rounded-[22px] bg-ink-900 p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-400">
-                  <Sparkles className="h-4 w-4" /> AI ustoz maslahati
+                <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/brand/icons/ai-tutor.webp" alt="" className="h-8 w-8 object-contain" />
+                  </span>
+                  AI ustoz maslahati
                 </div>
                 {advice ? (
                   <>
@@ -198,7 +202,8 @@ export function SimpleDash({
 
             {exam === "ielts" && (
               <Link href="/mocks" className="card group flex items-center gap-4 p-5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-ink-900"><Timer className="h-5 w-5" /></span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/icons/mock.webp" alt="" className="h-14 w-14 shrink-0 object-contain transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
                 <div className="min-w-0 flex-1">
                   <div className="font-bold">Mock testlar</div>
                   <div className="text-sm text-ink-600">To&apos;liq imtihon — birga yoki alohida</div>

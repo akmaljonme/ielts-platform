@@ -134,12 +134,16 @@ export function ProPromo() {
     <div className="glass-scrim fixed inset-0 z-50 flex items-end justify-center overflow-y-auto sm:items-center sm:p-5" role="dialog" aria-modal="true" onClick={close}>
       <div className="glass-4 w-full max-w-4xl rounded-b-none rounded-t-[30px] p-5 sm:rounded-[30px] sm:p-8" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="flex items-start gap-4 sm:gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/icons/pro.webp" alt="" className="page-art hidden h-24 w-24 shrink-0 object-contain sm:block" />
+            <div>
             <div className="glass-badge inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
               <Crown className="h-3.5 w-3.5 text-brand-600" /> BandUp Pro
             </div>
             <h2 className="mt-3 text-3xl sm:text-4xl">Xush kelibsiz! Natijaga tezroq yeting</h2>
             <p className="mt-2 max-w-2xl text-[15px] text-ink-600">Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Tarifni tanlang — adminga yuboriladigan tayyor xabar chiqadi.</p>
+            </div>
           </div>
           <button onClick={close} aria-label="Yopish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--glass-strong)] hover:bg-ink-200">
             <X className="h-5 w-5" />

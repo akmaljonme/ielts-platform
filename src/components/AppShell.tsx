@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, MessageSquareText, X } from "lucide-react";
+import { LayoutGrid, X } from "lucide-react";
 
 /** Pastki qatordagi qisqa nomlar */
 const SHORT: Record<string, string> = { "/dashboard": "Bosh sahifa", "/sat": "Bosh sahifa", "/mocks": "Mock", "/sat/mock": "Mock", "/videos": "Video", "/tutor": "AI Ustoz" };
@@ -115,8 +115,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="mt-[0.8em] flex shrink-0 flex-col gap-[0.5em]">
           <Link href="/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900 shadow-md" : "bg-amber-500 text-ink-900")}>
-            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-ink-900 text-white">
-              <MessageSquareText className="h-[1.25em] w-[1.25em]" />
+            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center overflow-hidden rounded-full bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/icons/ai-tutor.webp" alt="" className="h-[2.2em] w-[2.2em] object-contain" />
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block text-[1em] font-bold">AI Ustoz</span>
@@ -183,13 +184,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function PageHeader({ eyebrow, title, desc, children }: { eyebrow?: string; title: string; desc?: string; children?: React.ReactNode; image?: string; imageAlt?: string }) {
+export function PageHeader({ eyebrow, title, desc, children, image }: { eyebrow?: string; title: string; desc?: string; children?: React.ReactNode; image?: string }) {
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+      <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+        {image && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt="" aria-hidden width={112} height={112} className="page-art h-20 w-20 shrink-0 object-contain sm:h-28 sm:w-28" />
+        )}
+        <div className="min-w-0">
         {eyebrow && <div className="eyebrow mb-2 text-red-600">{eyebrow}</div>}
         <h1 className="text-4xl sm:text-5xl">{title}</h1>
         {desc && <p className="mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-ink-600">{desc}</p>}
+        </div>
       </div>
       {children}
     </div>

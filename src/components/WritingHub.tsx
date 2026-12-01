@@ -30,7 +30,7 @@ export function WritingHub({ prompts: all }: { prompts: P[] }) {
 
   return (
     <Container>
-      <PageHeader
+      <PageHeader image="/brand/sections/writing.webp"
         eyebrow="Writing"
         title="Writing — AI tekshiruvi bilan"
         desc="Savol turini tanlang, esse yozing. AI xatolaringizni ko'rsatadi, 4 mezon bo'yicha band beradi va essengizning Band 8 versiyasini yozib beradi."

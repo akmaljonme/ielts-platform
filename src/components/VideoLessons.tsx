@@ -84,7 +84,7 @@ export function VideoLessons() {
 
   return (
     <Container>
-      <PageHeader eyebrow="Video darslar" title="Video darslar" desc="Ustozlarning tushuntirishlari — bo'lim va savol turi bo'yicha. Har bir dars ostida AI ustoz: konspekt yozadi, savolingizga javob beradi va tushunganingizni tekshiradi." />
+      <PageHeader image="/brand/icons/videos.webp" eyebrow="Video darslar" title="Video darslar" desc="Ustozlarning tushuntirishlari — bo'lim va savol turi bo'yicha. Har bir dars ostida AI ustoz: konspekt yozadi, savolingizga javob beradi va tushunganingizni tekshiradi." />
 
       {!premium && proCount > 0 && (
         <Link href="/pro" className="group mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[24px] bg-amber-500 px-5 py-4 text-ink-900 sm:px-6">

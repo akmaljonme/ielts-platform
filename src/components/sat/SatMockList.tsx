@@ -12,7 +12,7 @@ export function SatMockList({ data: all }: { data: SatHubData }) {
   const data = { ...all, mocks: all.mocks.filter((m) => !hidden.has(m.id)) };
   return (
     <Container className="max-w-5xl">
-      <PageHeader eyebrow="Digital SAT" title="To'liq mock testlar" desc="Haqiqiy imtihon tartibida: ikki Reading & Writing moduli, 10 daqiqa tanaffus, ikki Math moduli. Oxirida taxminiy 400–1600 ball va yo'nalishlar bo'yicha tahlil." />
+      <PageHeader image="/brand/icons/mock.webp" eyebrow="Digital SAT" title="To'liq mock testlar" desc="Haqiqiy imtihon tartibida: ikki Reading & Writing moduli, 10 daqiqa tanaffus, ikki Math moduli. Oxirida taxminiy 400–1600 ball va yo'nalishlar bo'yicha tahlil." />
       <div className="card mb-6 grid divide-y divide-ink-900/10 text-sm sm:grid-cols-5 sm:divide-x sm:divide-y-0">
         {[
           ["R&W · Modul 1", "27 savol · 32 daq"],

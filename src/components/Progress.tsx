@@ -53,7 +53,7 @@ export function Progress() {
 
   return (
     <Container>
-      <PageHeader eyebrow={sat ? "Digital SAT" : "IELTS Academic"} title="Natijalar va o'sish" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
+      <PageHeader image="/brand/icons/results.webp" eyebrow={sat ? "Digital SAT" : "IELTS Academic"} title="Natijalar va o'sish" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
 
       <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
         <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-5 sm:divide-x lg:col-span-12">

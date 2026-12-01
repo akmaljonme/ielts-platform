@@ -61,7 +61,7 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
 
   return (
     <Container>
-      <PageHeader
+      <PageHeader image={isReading ? "/brand/sections/reading.webp" : "/brand/sections/listening.webp"}
         eyebrow={isReading ? "Reading" : "Listening"}
         title={isReading ? "Reading — bosqichma-bosqich" : "Listening — bosqichma-bosqich"}
         desc="Avval savol turlarini o'zlashtiring, keyin alohida bo'limlarni, so'ng to'liq mock testni yeching. Istalgan bosqichdan boshlashingiz mumkin — bu faqat tavsiya."
