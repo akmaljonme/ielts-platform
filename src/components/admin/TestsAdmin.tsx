@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PdfImport } from "./PdfImport";
 import { supabase } from "@/lib/account";
-import { AUDIO_MAX_MB, isAudioUrl, uploadAudio } from "@/lib/audio-upload";
+import { AUDIO_MAX_MB, isAudioUrl, uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
+import { UploadProgress } from "./UploadProgress";
 import {
   emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, sharedOptions, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
@@ -390,31 +391,18 @@ function AudioLink({ onUrl }: { onUrl: (url: string) => void }) {
   );
 }
 
-function UploadBar({ pct }: { pct: number }) {
-  return (
-    <div role="status" className="mt-2">
-      <div className="flex justify-between text-xs font-bold text-ink-700">
-        <span>Yuklanmoqda… sahifani yopmang</span>
-        <span className="tabular-nums">{pct}%</span>
-      </div>
-      <div className="mt-1 h-2 overflow-hidden rounded-full bg-ink-200">
-        <div className="h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(pct, 3)}%`, backgroundImage: "var(--btn-grad)" }} />
-      </div>
-    </div>
-  );
-}
-
 function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm; set: (f: ListeningForm) => void }) {
   const [uploading, setUploading] = useState(false);
-  const [pct, setPct] = useState(0);
+  const [prog, setProg] = useState<{ p: UploadProgressT; name: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    setPct(0);
-    const res = await uploadAudio(exam, file, setPct);
+    setProg({ p: { pct: 0, loaded: 0, total: file.size }, name: file.name });
+    const res = await uploadAudio(exam, file, (p) => setProg({ p, name: file.name }));
     setUploading(false);
+    setProg(null);
     if ("error" in res) return setErr(res.error);
     set({ ...f, audioUrl: res.url });
   }
@@ -450,7 +438,7 @@ function ListeningFields({ exam, f, set }: { exam: CustomExam; f: ListeningForm;
           </label>
         )}
         {!f.audioUrl && <AudioLink onUrl={(u) => set({ ...f, audioUrl: u })} />}
-        {uploading && <UploadBar pct={pct} />}
+        {uploading && prog && <UploadProgress p={prog.p} name={prog.name} />}
         {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold leading-relaxed text-red-700">{err}</p>}
       </div>
       <Field label="Skript" hint={'Har bir gap yangi qatorda, "Kim: nima dedi" ko\'rinishida. Natijada o\'quvchiga ko\'rsatiladi.'}>
@@ -648,14 +636,15 @@ function PickOne({ label, hint, options, value, onChange }: { label: string; hin
 function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: MockForm) => void }) {
   const tests = useMyTests();
   const [uploading, setUploading] = useState(false);
-  const [pct, setPct] = useState(0);
+  const [prog, setProg] = useState<{ p: UploadProgressT; name: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   async function upload(file: File) {
     setUploading(true);
     setErr(null);
-    setPct(0);
-    const res = await uploadAudio(exam, file, setPct);
+    setProg({ p: { pct: 0, loaded: 0, total: file.size }, name: file.name });
+    const res = await uploadAudio(exam, file, (p) => setProg({ p, name: file.name }));
     setUploading(false);
+    setProg(null);
     if ("error" in res) return setErr(res.error);
     set({ ...f, listeningAudio: res.url });
   }
@@ -689,7 +678,7 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
           </label>
         )}
         {!f.listeningAudio && <AudioLink onUrl={(u) => set({ ...f, listeningAudio: u })} />}
-        {uploading && <UploadBar pct={pct} />}
+        {uploading && prog && <UploadProgress p={prog.p} name={prog.name} />}
         {err && <p role="alert" className="mt-2 rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold leading-relaxed text-red-700">{err}</p>}
       </Field>
       <PickMany label="Reading matnlari" hint="Haqiqiy imtihonda 3 ta, jami 60 daqiqa. Bosilgan tartibda Passage 1, 2, 3 bo'ladi." options={of("reading")} value={f.reading} onChange={(reading) => set({ ...f, reading })} max={3} />

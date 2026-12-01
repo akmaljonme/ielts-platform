@@ -31,7 +31,44 @@ async function withTimeout(url: string, init: RequestInit, ms: number) {
  * Bo'laklab (resumable, TUS) yuklash: fayl 6 MB li qismlarga bo'linadi, har biri alohida yuboriladi.
  * Sekin yoki uzilib turadigan internetda ham ishlaydi — uzilsa faqat o'sha bo'lak qayta yuboriladi.
  */
-async function tusUpload(path: string, file: File, contentType: string, onProgress?: (pct: number) => void): Promise<string | null> {
+export interface UploadProgress {
+  /** 0–100 */
+  pct: number;
+  loaded: number;
+  total: number;
+}
+
+/** Bitta bo'lakni XHR bilan yuboradi: fetch'dan farqli ravishda yuborilgan baytlar haqida uzluksiz xabar beradi. */
+function patchChunk(url: string, headers: Record<string, string>, body: Blob, onSent: (bytes: number) => void): Promise<{ status: number; offset: number | null; text: string }> {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PATCH", url);
+    for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v);
+    // 60 soniya davomida bitta bayt ham o'tmasa — tiqilgan deb hisoblab, to'xtatamiz (keyin qayta uriniladi)
+    let stall = setTimeout(() => x.abort(), 60_000);
+    const alive = () => {
+      clearTimeout(stall);
+      stall = setTimeout(() => x.abort(), 60_000);
+    };
+    x.upload.onprogress = (e) => {
+      alive();
+      onSent(e.loaded);
+    };
+    x.onload = () => {
+      clearTimeout(stall);
+      const o = Number(x.getResponseHeader("upload-offset"));
+      resolve({ status: x.status, offset: Number.isFinite(o) && x.getResponseHeader("upload-offset") !== null ? o : null, text: (x.responseText || "").slice(0, 200) });
+    };
+    x.onerror = x.onabort = x.ontimeout = () => {
+      clearTimeout(stall);
+      reject(new Error("network"));
+    };
+    x.send(body);
+  });
+}
+
+async function tusUpload(path: string, file: File, contentType: string, onProgress?: (p: UploadProgress) => void): Promise<string | null> {
+  const report = (loaded: number) => onProgress?.({ pct: Math.min(100, Math.floor((loaded / file.size) * 100)), loaded: Math.min(loaded, file.size), total: file.size });
   const { data } = await supabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) return "jwt expired";
@@ -62,7 +99,7 @@ async function tusUpload(path: string, file: File, contentType: string, onProgre
   const uploadUrl = new URL(loc, endpoint).toString();
 
   let offset = 0;
-  onProgress?.(0);
+  report(0);
   while (offset < file.size) {
     const chunk = file.slice(offset, offset + CHUNK);
     let done = false;
@@ -70,10 +107,11 @@ async function tusUpload(path: string, file: File, contentType: string, onProgre
     for (let attempt = 0; attempt < 4 && !done; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 1500 * attempt));
       try {
-        // Bitta bo'lak uchun eng ko'pi 3 daqiqa — tiqilib qolsa, qayta yuboramiz
-        const res = await withTimeout(uploadUrl, { method: "PATCH", headers: { ...base, "upload-offset": String(offset), "content-type": "application/offset+octet-stream" }, body: chunk }, 180_000);
-        if (res.ok) {
-          offset = Number(res.headers.get("upload-offset")) || offset + chunk.size;
+        // Bo'lak yuborilayotganda foiz uzluksiz yangilanadi; 60 soniya jim qolsa, qayta yuboramiz
+        const start = offset;
+        const res = await patchChunk(uploadUrl, { ...base, "upload-offset": String(offset), "content-type": "application/offset+octet-stream" }, chunk, (sent) => report(start + sent));
+        if (res.status >= 200 && res.status < 300) {
+          offset = res.offset ?? offset + chunk.size;
           done = true;
         } else if (res.status === 409) {
           // Server boshqa joyda turibdi (oldingi urinish qisman o'tgan) — uning holatini so'raymiz
@@ -84,7 +122,7 @@ async function tusUpload(path: string, file: File, contentType: string, onProgre
             done = true;
           } else last = "409 offset";
         } else {
-          last = `${res.status} ${(await res.text().catch(() => "")).slice(0, 200)}`;
+          last = `${res.status} ${res.text}`;
           if (res.status < 500) return last;
         }
       } catch {
@@ -92,12 +130,12 @@ async function tusUpload(path: string, file: File, contentType: string, onProgre
       }
     }
     if (!done) return last;
-    onProgress?.(Math.min(100, Math.round((offset / file.size) * 100)));
+    report(offset);
   }
   return null;
 }
 
-export async function uploadAudio(exam: string, file: File, onProgress?: (pct: number) => void): Promise<{ url: string } | { error: string }> {
+export async function uploadAudio(exam: string, file: File, onProgress?: (p: UploadProgress) => void): Promise<{ url: string } | { error: string }> {
   const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   if (!MIME[ext] && !ALLOWED.has(file.type))
     return { error: `Bu fayl turi (.${ext || "?"}) qabul qilinmaydi. MP3, M4A, WAV, OGG yoki AAC yuklang.` };

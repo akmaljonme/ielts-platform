@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import { aiFetch, supabase } from "@/lib/account";
-import { uploadAudio } from "@/lib/audio-upload";
+import { uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
+import { UploadProgress } from "./UploadProgress";
 import { KIND_LABEL, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm } from "@/lib/custom";
 import { cn } from "@/lib/utils";
 
@@ -176,14 +177,16 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
   // ---------- Import tugagach: Listening audiosini shu yerning o'zida yuklash ----------
   const [upBusy, setUpBusy] = useState<string | null>(null);
   const [upMsg, setUpMsg] = useState<string | null>(null);
+  const [prog, setProg] = useState<{ p: UploadProgressT; name: string } | null>(null);
   const [baseName, setBaseName] = useState("");
   const listeningParts = (made ?? []).filter((m) => m.kind === "listening");
   const mockRow = (made ?? []).find((m) => m.kind === "mock");
   const commonAudio = mockRow ? (mockRow.form as MockForm).listeningAudio : undefined;
 
   async function putAudio(f: File): Promise<string | null> {
-    const res = await uploadAudio(exam, f, (n) => setUpMsg(`Yuklanmoqda… ${n}% — sahifani yopmang`));
-    if (!("error" in res)) setUpMsg(null);
+    setProg({ p: { pct: 0, loaded: 0, total: f.size }, name: f.name });
+    const res = await uploadAudio(exam, f, (p) => setProg({ p, name: f.name }));
+    setProg(null);
     if ("error" in res) {
       setUpMsg(res.error);
       return null;
@@ -337,7 +340,8 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
               </div>
             </div>
           )}
-          {upMsg && <p className="mt-3 text-sm font-medium text-red-700">{upMsg}</p>}
+          {prog && <UploadProgress p={prog.p} name={prog.name} />}
+          {upMsg && <p role="alert" className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-700">{upMsg}</p>}
           {!busy && <p className="mt-3 text-sm text-ink-600">&quot;Yopish&quot;ni bosing — testlar ro&apos;yxatda paydo bo&apos;ladi. Har birini qalam belgisi bilan ochib tekshiring.</p>}
         </div>
       )}
