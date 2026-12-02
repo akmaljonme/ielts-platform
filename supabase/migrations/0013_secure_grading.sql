@@ -1,0 +1,8 @@
+-- Haqiqiy DDL MCP orqali qo'llangan: secure_grading_keys_and_records
+-- answer_keys (ref, exam, items)   — to'g'ri javoblar; RLS: faqat shu imtihon admini o'qiydi, o'quvchi o'qiy olmaydi
+-- attempt_records                  — server tasdiqlagan natijalar; yozishni faqat "grade" edge funksiyasi qiladi
+-- grade_log                        — kimga qaysi test javoblari ko'rsatilgani (birinchi urinishni ajratish uchun)
+-- split_custom_answers()           — custom_tests BEFORE INSERT/UPDATE: reading/listening formasidan javob, izoh va
+--                                    dalilni answer_keys'ga ko'chiradi ('custom:<id>', kalit "g<guruh>-q<savol>")
+-- drop_custom_answers()            — test o'chirilganda kaliti ham o'chadi
+-- Edge funksiya: supabase/functions/grade

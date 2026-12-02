@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlow } from "@/lib/exam-flow";
+import { gradeItems, gradeRemote, hydrateParts } from "@/lib/grade";
 import {
   ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
 } from "lucide-react";
@@ -37,7 +38,41 @@ function partContext(p: RunnerPart) {
   return "";
 }
 
-export function TestRunner(cfg: RunnerConfig) {
+/** Natijani hisoblash: ball, savol turi va qismlar bo'yicha, xatolar ro'yxati */
+function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["skill"]) {
+  let score = 0;
+  let total = 0;
+  const byType: Record<string, { correct: number; total: number }> = {};
+  const byPart = parts.map((p) => ({ label: p.label, correct: 0, total: 0 }));
+  const wrong: ReviewInput["wrong"] = [];
+  parts.forEach((part, pi) =>
+    part.groups.forEach((g) =>
+      g.questions.forEach((q) => {
+        total++;
+        const ok = isCorrect(q, answers[q.id]);
+        if (ok) score++;
+        else wrong.push({ n: q.number, type: QUESTION_TYPE_LABELS[g.type] ?? g.type, prompt: q.prompt, yours: answers[q.id]?.trim() ?? "", correct: q.answer.join(" / ") });
+        byType[g.type] ??= { correct: 0, total: 0 };
+        byType[g.type].total++;
+        if (ok) byType[g.type].correct++;
+        byPart[pi].total++;
+        if (ok) byPart[pi].correct++;
+      }),
+    ),
+  );
+  return { score, byType, byPart, wrong, band: bandFromRaw(skill as "reading" | "listening", score, total) };
+}
+
+export function TestRunner(base: RunnerConfig) {
+  // Yopiq testlarda (base.secure) javoblar serverdan tekshiruvdan keyin keladi va shu yerga joylanadi
+  const [parts, setParts] = useState(base.parts);
+  const cfg = useMemo(() => ({ ...base, parts }), [base, parts]);
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState<string | null>(null);
+  const gradingRef = useRef(false);
+  // Vaqt tugaganda tekshirib bo'lmagan bo'lsa (internet yo'q) — taymer qayta-qayta urinmaydi, tugma bilan yuboriladi
+  const autoRetry = useRef(false);
+  const [timedOut, setTimedOut] = useState(false);
   // To'liq mock oqimi (?exam=1&next=...): tanlovsiz, to'g'ridan-to'g'ri imtihon rejimi
   const [flow] = useState(readFlow);
   const router = useRouter();
@@ -79,51 +114,88 @@ export function TestRunner(cfg: RunnerConfig) {
   const timeLeft = timeLimit ? timeLimit - elapsed : undefined;
 
   // ---------- Natija ----------
-  const result = useMemo(() => {
-    let score = 0;
-    const byType: Record<string, { correct: number; total: number }> = {};
-    const byPart = cfg.parts.map((p) => ({ label: p.label, correct: 0, total: 0 }));
-    const wrong: ReviewInput["wrong"] = [];
-    for (const { q, g, part } of allQuestions) {
-      const ok = isCorrect(q, answers[q.id]);
-      if (ok) score++;
-      else wrong.push({ n: q.number, type: QUESTION_TYPE_LABELS[g.type] ?? g.type, prompt: q.prompt, yours: answers[q.id]?.trim() ?? "", correct: q.answer.join(" / ") });
-      byType[g.type] ??= { correct: 0, total: 0 };
-      byType[g.type].total++;
-      if (ok) byType[g.type].correct++;
-      const bp = byPart[cfg.parts.indexOf(part)];
-      bp.total++;
-      if (ok) bp.correct++;
-    }
-    return { score, byType, byPart, wrong, band: bandFromRaw(cfg.skill, score, total) };
-  }, [answers, allQuestions, cfg.parts, cfg.skill, total]);
+  const result = useMemo(() => calcResult(cfg.parts, answers, cfg.skill), [cfg.parts, answers, cfg.skill]);
 
-  const submit = useCallback((auto = false) => {
-    setConfirmSubmit(false);
-    setPhase("review");
-    // Imtihon rejimida avval "Test yakunlandi" ekrani, natija undan keyin
-    if (mode === "exam") setEnded(auto ? "time" : "manual");
-    else setShowSummary(true);
-    try {
-      sessionStorage.removeItem(saveKey(cfg.refId));
-    } catch {}
-    setReviewLeft(null);
-    reviewEndsAt.current = null;
-    setRevealedParts(new Set(cfg.parts.map((p) => p.id)));
-    if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
-    addAttempt({
-      kind: cfg.kind,
-      refId: cfg.refId,
-      title: cfg.title,
-      mode,
-      score: result.score,
-      total,
-      band: cfg.isMock ? result.band : undefined,
-      byType: result.byType,
-      durationSec: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
-      wrong: result.wrong,
-    });
-  }, [cfg, mode, result, total]);
+  const submit = useCallback(
+    async (auto = false) => {
+      if (gradingRef.current) return;
+      setConfirmSubmit(false);
+      const durationSec = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined;
+      let finalParts = cfg.parts;
+      if (cfg.secure) {
+        // Javoblar serverga yuboriladi; u tekshirib, to'g'ri javob va izohlarni qaytaradi
+        gradingRef.current = true;
+        setGrading(true);
+        setGradeError(null);
+        try {
+          const res = await gradeRemote(gradeItems(allQuestions.map((x) => x.q), answers), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec });
+          finalParts = hydrateParts(cfg.parts, res);
+          setParts(finalParts);
+        } catch (e) {
+          // Tekshirib bo'lmadi: test ochiq qoladi, javoblar saqlangan — o'quvchi qayta urinadi
+          gradingRef.current = false;
+          setGrading(false);
+          setGradeError(e instanceof Error ? e.message : "Javoblarni tekshirib bo'lmadi.");
+          if (auto) {
+            autoRetry.current = true;
+            setTimedOut(true);
+          }
+          return;
+        }
+        gradingRef.current = false;
+        setGrading(false);
+      }
+      const final = calcResult(finalParts, answers, cfg.skill);
+      setPhase("review");
+      // Imtihon rejimida avval "Test yakunlandi" ekrani, natija undan keyin
+      if (mode === "exam") setEnded(auto ? "time" : "manual");
+      else setShowSummary(true);
+      try {
+        sessionStorage.removeItem(saveKey(cfg.refId));
+      } catch {}
+      setReviewLeft(null);
+      reviewEndsAt.current = null;
+      setRevealedParts(new Set(cfg.parts.map((p) => p.id)));
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+      addAttempt({
+        kind: cfg.kind,
+        refId: cfg.refId,
+        title: cfg.title,
+        mode,
+        score: final.score,
+        total,
+        band: cfg.isMock ? final.band : undefined,
+        byType: final.byType,
+        durationSec,
+        wrong: final.wrong,
+      });
+    },
+    [cfg, mode, total, allQuestions, answers],
+  );
+
+  /** Mashq rejimi: bitta qismni tekshirish. Yopiq testda shu qism javoblari serverdan olinadi. */
+  const revealPart = useCallback(
+    async (p: RunnerPart) => {
+      if (gradingRef.current) return;
+      if (cfg.secure) {
+        gradingRef.current = true;
+        setGrading(true);
+        setGradeError(null);
+        try {
+          const res = await gradeRemote(gradeItems(p.groups.flatMap((g) => g.questions), answers));
+          setParts((cur) => hydrateParts(cur, res));
+        } catch (e) {
+          gradingRef.current = false;
+          setGrading(false);
+          return setGradeError(e instanceof Error ? e.message : "Javoblarni tekshirib bo'lmadi.");
+        }
+        gradingRef.current = false;
+        setGrading(false);
+      }
+      setRevealedParts((s) => new Set(s).add(p.id));
+    },
+    [cfg.secure, answers],
+  );
 
   // ---------- Taymer (devor soati bo'yicha — tab fonda bo'lsa ham aniq) ----------
   const submitRef = useRef(submit);
@@ -136,7 +208,7 @@ export function TestRunner(cfg: RunnerConfig) {
     const t = setInterval(() => {
       const el = Math.floor((Date.now() - startedAt.current) / 1000);
       setElapsed(el);
-      if (timeLimit && el >= timeLimit) return submitRef.current(true);
+      if (timeLimit && el >= timeLimit) return void (autoRetry.current || submitRef.current(true));
       if (timeLimit) {
         const left = timeLimit - el;
         if (left === 600) setTimeNote("10 daqiqa qoldi.");
@@ -145,7 +217,7 @@ export function TestRunner(cfg: RunnerConfig) {
       }
       if (reviewEndsAt.current !== null) {
         const left = Math.ceil((reviewEndsAt.current - Date.now()) / 1000);
-        if (left <= 0) return submitRef.current(true);
+        if (left <= 0) return void (autoRetry.current || submitRef.current(true));
         setReviewLeft(left);
       }
     }, 500);
@@ -412,7 +484,8 @@ export function TestRunner(cfg: RunnerConfig) {
         <div className="flex items-center gap-2">
           {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
             <button
-              onClick={() => setRevealedParts((s) => new Set(s).add(part.id))}
+              disabled={grading}
+              onClick={() => void revealPart(part)}
               className="btn-secondary btn-sm hidden sm:inline-flex"
             >
               <CheckCheck className="h-4 w-4" /> {part.label}ni tekshirish
@@ -448,6 +521,24 @@ export function TestRunner(cfg: RunnerConfig) {
         </div>
       )}
 
+      {grading && (
+        <div role="status" className="flex items-center gap-2 bg-ink-900 px-4 py-2 text-sm font-bold text-white">
+          <span className="loader-bar h-1.5 w-24 overflow-hidden rounded-full bg-white/25" /> Javoblar tekshirilmoqda…
+        </div>
+      )}
+      {gradeError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 bg-red-600 px-4 py-2 text-sm text-white">
+          <ShieldAlert className="h-4 w-4 shrink-0" /> <span className="min-w-0 flex-1">{gradeError}</span>
+          {timedOut && (
+            <button onClick={() => void submit(true)} className="rounded-md bg-white px-3 py-1 font-bold text-red-700">
+              Qayta yuborish
+            </button>
+          )}
+          <button onClick={() => setGradeError(null)} aria-label="Yopish">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {/* ---------- Asosiy qism ---------- */}
       <div className={cn("exam-main grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")} style={exam && zoom !== 1 ? ({ "--exam-zoom": zoom } as React.CSSProperties) : undefined}>
         {twoPane && (
@@ -531,7 +622,8 @@ export function TestRunner(cfg: RunnerConfig) {
               />
             ))}
             {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
-              <button onClick={() => setRevealedParts((s) => new Set(s).add(part.id))} className="btn-primary w-full">
+              <button disabled={grading}
+              onClick={() => void revealPart(part)} className="btn-primary w-full">
                 <CheckCheck className="h-4 w-4" /> Javoblarni tekshirish
               </button>
             )}
@@ -635,7 +727,7 @@ export function TestRunner(cfg: RunnerConfig) {
             <button onClick={() => setConfirmSubmit(false)} className="btn-secondary">
               Davom etish
             </button>
-            <button onClick={() => submit()} className="btn-primary">
+            <button onClick={() => void submit()} className="btn-primary">
               Ha, yakunlash
             </button>
           </div>

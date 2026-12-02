@@ -27,6 +27,35 @@ const KIND_HINT: Record<CustomKind, string> = {
 };
 
 /** `openId` — shu testni darhol tahrirlash uchun ochish (tayyor testdan nusxa olinganda) */
+/**
+ * Admin uchun testlar ro'yxati. Reading/Listening testlarining to'g'ri javoblari, izoh va dalillari bazada
+ * alohida yopiq jadvalda (answer_keys) turadi — tahrirlash uchun ular shu yerda formaga qaytarib qo'shiladi.
+ * Saqlashda baza ularni yana o'zi ajratib oladi.
+ */
+async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
+  const db = supabase();
+  const { data } = await db.from("custom_tests").select("*").eq("exam", exam).order("created_at", { ascending: false });
+  const rows = (data as CustomRow[]) ?? [];
+  const refs = rows.filter((r) => r.kind === "reading" || r.kind === "listening").map((r) => `custom:${r.id}`);
+  if (!refs.length) return rows;
+  const { data: keys } = await db.from("answer_keys").select("ref,items").in("ref", refs);
+  const byRef = new Map((keys ?? []).map((k) => [k.ref as string, k.items as Record<string, { a?: string; ex?: string; ev?: string }>]));
+  return rows.map((r) => {
+    const items = byRef.get(`custom:${r.id}`);
+    const f = r.form as { groups?: GroupForm[] };
+    if (!items || !Array.isArray(f.groups)) return r;
+    const groups = f.groups.map((g, gi) => ({
+      ...g,
+      questions: g.questions.map((q, qi) => {
+        const k = items[`g${gi}-q${qi}`];
+        // Formada javob bo'lsa (hali ajratilmagan eski yozuv) — o'shani qoldiramiz
+        return k && !q.answer ? { ...q, answer: k.a ?? "", explanation: k.ex ?? "", evidence: k.ev ?? "" } : q;
+      }),
+    }));
+    return { ...r, form: { ...f, groups } };
+  });
+}
+
 export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openId?: string | null; onOpened?: () => void }) {
   const [rows, setRows] = useState<CustomRow[] | null>(null);
   const [importing, setImporting] = useState(false);
@@ -39,18 +68,12 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
   const [edit, setEdit] = useState<{ id: string | null; kind: CustomKind; title: string; published: boolean; form: unknown } | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase().from("custom_tests").select("*").eq("exam", exam).order("created_at", { ascending: false });
-    setRows((data as CustomRow[]) ?? []);
+    setRows(await fetchRowsWithAnswers(exam));
   }, [exam]);
 
   useEffect(() => {
     let on = true;
-    void supabase()
-      .from("custom_tests")
-      .select("*")
-      .eq("exam", exam)
-      .order("created_at", { ascending: false })
-      .then(({ data }) => on && setRows((data as CustomRow[]) ?? []));
+    void fetchRowsWithAnswers(exam).then((r) => on && setRows(r));
     return () => {
       on = false;
     };

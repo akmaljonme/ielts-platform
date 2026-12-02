@@ -45,6 +45,11 @@ export interface Question {
    * Natijada matnda sariq bilan belgilanadi.
    */
   evidence: string;
+  /**
+   * Yopiq savol: to'g'ri javob brauzerga berilmagan (answer bo'sh), uni server shu kalit bo'yicha tekshiradi.
+   * ref — answer_keys jadvalidagi test, k — test ichidagi savol kaliti.
+   */
+  gk?: { ref: string; k: string };
   /** Oldindan yozilgan qisqa izoh (o'zbekcha). AI ishlamasa ham ko'rsatiladi. */
   explanation: string;
 }

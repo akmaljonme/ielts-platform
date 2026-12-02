@@ -202,10 +202,10 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
         }
       }),
     );
-    const questions: Question[] = g.questions.map((q) => {
+    const questions: Question[] = g.questions.map((q, qi) => {
       n += 1;
       // Jadvalli guruhda savol matni yozilmagan bo'lsa, o'sha katak matni ishlatiladi (izoh va AI tahlili uchun)
-      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: q.prompt.trim() || cellPrompts[n - startOfGroup - 1] || "", evidence: q.evidence.trim(), explanation: q.explanation.trim() };
+      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: q.prompt.trim() || cellPrompts[n - startOfGroup - 1] || "", evidence: (q.evidence ?? "").trim(), explanation: (q.explanation ?? "").trim(), gk: { ref: `custom:${id}`, k: `g${gi}-q${qi}` } };
       if (meta.mode === "text") return { ...base, kind: "text", answer: q.answer.split("/").map((a) => a.trim()).filter(Boolean) };
       if (meta.mode === "fixed") return { ...base, kind: "choice", options: meta.fixed!.map((v) => ({ value: v, label: v })), answer: [q.answer] };
       if (meta.mode === "mcq") return { ...base, kind: "choice", options: mcqOptions(q), answer: [q.answer] };
@@ -217,6 +217,9 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
     return { id: `${id}-g${gi}`, type: g.type, instructions: `${range}\n${g.instructions.trim()}`, sharedOptions: shared, questions, title: g.title?.trim() || undefined, table: table ?? undefined };
   });
 }
+
+/** Javoblar bazada ajratib olinganmi (formada javob qolmagan) — unda tekshiruvni server qiladi */
+const isSecure = (groups: QuestionGroup[]) => groups.length > 0 && groups.every((g) => g.questions.every((q) => q.answer.every((a) => !a)));
 
 export function readingParagraphs(f: ReadingForm): Paragraph[] {
   return f.text
@@ -237,9 +240,11 @@ export function compileRunner(row: CustomRow): RunnerConfig | null {
   const ref = `custom:${row.id}`;
   if (row.kind === "reading") {
     const f = row.form as ReadingForm;
+    const groups = compileGroups(row.id, f.groups);
     return {
       skill: "reading", kind: "reading-passage", refId: ref, title: row.title, isMock: false, backHref: "/reading", defaultMode: "practice",
-      parts: [{ id: row.id, label: "Passage", title: row.title, paragraphs: readingParagraphs(f), groups: compileGroups(row.id, f.groups) }],
+      parts: [{ id: row.id, label: "Passage", title: row.title, paragraphs: readingParagraphs(f), groups }],
+      secure: isSecure(groups),
     };
   }
   if (row.kind === "listening") {
@@ -247,9 +252,11 @@ export function compileRunner(row: CustomRow): RunnerConfig | null {
     const script = scriptLines(f.script);
     const voices: Record<string, "male" | "female"> = {};
     [...new Set(script.map((s) => s.speaker))].forEach((sp, i) => (voices[sp] = i % 2 === 0 ? "female" : "male"));
+    const groups = compileGroups(row.id, f.groups);
     return {
       skill: "listening", kind: "listening-section", refId: ref, title: row.title, isMock: false, backHref: "/listening", defaultMode: "practice",
-      parts: [{ id: row.id, label: "Part", title: row.title, listening: { context: f.context.trim(), voices, accent: f.accent, script, audioUrl: f.audioUrl || undefined }, groups: compileGroups(row.id, f.groups) }],
+      parts: [{ id: row.id, label: "Part", title: row.title, listening: { context: f.context.trim(), voices, accent: f.accent, script, audioUrl: f.audioUrl || undefined }, groups }],
+      secure: isSecure(groups),
     };
   }
   return null;
@@ -310,6 +317,7 @@ export function compileMockSkill(mock: CustomRow, skill: "reading" | "listening"
     title: `${mock.title} — ${skill === "reading" ? "Reading" : "Listening"}`, parts, isMock: true,
     examTimeSec: skill === "reading" ? 60 * 60 : undefined, backHref: `/custom?id=${mock.id}`,
     commonAudioUrl: skill === "listening" ? (mock.form as MockForm).listeningAudio || undefined : undefined,
+    secure: isSecure(parts.flatMap((p) => p.groups)),
   };
 }
 /** Mock qismining natijasi qaysi nom bilan saqlanadi */

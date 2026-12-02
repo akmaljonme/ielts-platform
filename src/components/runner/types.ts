@@ -34,6 +34,8 @@ export interface RunnerConfig {
   strategy?: string[];
   /** Listening mock: barcha qismlar uchun bitta umumiy audio (bo'lsa, qismlarning o'z audiosi ishlatilmaydi) */
   commonAudioUrl?: string;
+  /** To'g'ri javoblar brauzerga berilmagan: tekshiruvni server qiladi (lib/grade.ts) */
+  secure?: boolean;
   /** Ixtiyoriy: avvaldan tanlangan rejim */
   defaultMode?: "exam" | "practice";
 }
