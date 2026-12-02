@@ -157,6 +157,43 @@ export function SatRunner(cfg: SatRunnerConfig) {
     return () => clearInterval(t);
   }, [phase, mode, mi]);
 
+  // ---------- Sahifa yangilansa: javoblar, modul va qolgan vaqt tiklanadi (shu vkladka ichida) ----------
+  const saveKey = `bandup-sat:${cfg.refId}`;
+  useEffect(() => {
+    let on = true;
+    void Promise.resolve().then(() => {
+      if (!on) return;
+      try {
+        const raw = sessionStorage.getItem(saveKey);
+        if (!raw) return;
+        const sv = JSON.parse(raw) as { phase: Phase; mode: Mode; mi: number; qi: number; answers: Record<string, string>; marked: string[]; eliminated: Record<string, string[]>; endsAt: number; startedAt: number };
+        if (sv.mi >= cfg.modules.length) return;
+        setMode(sv.mode);
+        setAnswers(sv.answers ?? {});
+        setMarked(new Set(sv.marked ?? []));
+        setEliminated(sv.eliminated ?? {});
+        setMi(sv.mi);
+        setQi(Math.min(sv.qi ?? 0, cfg.modules[sv.mi].questions.length - 1));
+        endsAt.current = sv.endsAt;
+        startedAt.current = sv.startedAt;
+        setLeft(Math.max(Math.ceil((sv.endsAt - Date.now()) / 1000), 0));
+        // Vaqt tashqarida ham ketgan: tugagan bo'lsa, taymer birinchi tekshiruvda modulni o'zi yopadi
+        setPhase(sv.phase);
+      } catch {}
+    });
+    return () => {
+      on = false;
+    };
+    // faqat birinchi ochilishda
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveKey]);
+  useEffect(() => {
+    try {
+      if (phase === "intro" || phase === "review") return void (phase === "review" && sessionStorage.removeItem(saveKey));
+      sessionStorage.setItem(saveKey, JSON.stringify({ phase, mode, mi, qi, answers, marked: [...marked], eliminated, endsAt: endsAt.current, startedAt: startedAt.current }));
+    } catch {}
+  }, [saveKey, phase, mode, mi, qi, answers, marked, eliminated]);
+
   const begin = () => {
     startedAt.current = Date.now();
     if (mode === "exam") guard.enterFullscreen();

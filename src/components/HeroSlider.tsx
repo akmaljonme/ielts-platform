@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const DURATION = 3000;
+// 5.5 s: slayddagi matnni (≈25 so'z) o'qib ulgurish uchun
+const DURATION = 5500;
 
 /**
  * Bosh sahifa slayderi: har bir slayd — to'liq rang maydoni.
