@@ -39,7 +39,7 @@ async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
   const refs = rows.filter((r) => ["reading", "listening", "sat-rw", "sat-math"].includes(r.kind)).map((r) => `custom:${r.id}`);
   if (!refs.length) return rows;
   const { data: keys } = await db.from("answer_keys").select("ref,items").in("ref", refs);
-  const byRef = new Map((keys ?? []).map((k) => [k.ref as string, k.items as Record<string, { a?: string; ex?: string; ev?: string }>]));
+  const byRef = new Map((keys ?? []).map((k) => [k.ref as string, k.items as Record<string, { a?: string; ex?: string; ev?: string; lines?: unknown }>]));
   return rows.map((r) => {
     const items = byRef.get(`custom:${r.id}`);
     const f = r.form as { groups?: GroupForm[] };
@@ -58,7 +58,10 @@ async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
         return k && !q.answer ? { ...q, answer: k.a ?? "", explanation: k.ex ?? "", evidence: k.ev ?? "" } : q;
       }),
     }));
-    return { ...r, form: { ...f, groups } };
+    // Listening skripti ham (audio bo'lsa) kalit bilan birga saqlanadi — tahrirlash uchun formaga qaytariladi
+    const sc = items._script?.lines;
+    const script = r.kind === "listening" && typeof sc === "string" && !(r.form as { script?: string }).script ? { script: sc } : {};
+    return { ...r, form: { ...f, ...script, groups } };
   });
 }
 

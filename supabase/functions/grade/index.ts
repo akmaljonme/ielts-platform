@@ -87,6 +87,7 @@ Deno.serve(async (req: Request) => {
   const items = (payload.items as Record<string, unknown>[])
     .filter((x) => x && typeof x.ref === "string" && typeof x.k === "string")
     .map((x) => ({ ref: (x.ref as string).slice(0, 80), k: (x.k as string).slice(0, 40), v: typeof x.v === "string" ? x.v.slice(0, 300) : "" }));
+  if (items.some((x) => x.k.startsWith("_"))) return json({ error: "bad_request" }, 400);
   const refs = [...new Set(items.map((x) => x.ref))];
   if (!refs.length || refs.length > 12) return json({ error: "bad_request" }, 400);
 
@@ -119,6 +120,13 @@ Deno.serve(async (req: Request) => {
   const firstTry = (count ?? 0) === 0;
   await admin.from("grade_log").insert(refs.map((ref) => ({ user_id: uid, ref })));
 
+  // Listening skripti: javoblar ochilgach beriladi ("_script" yozuvi — ro'yxat yoki matn)
+  const scripts: Record<string, unknown> = {};
+  for (const ref of refs) {
+    const sc = (byRef.get(ref)!.items as Record<string, { lines?: unknown }>)._script;
+    if (sc && sc.lines) scripts[ref] = sc.lines;
+  }
+
   const f = payload.final;
   if (f && typeof f === "object" && typeof f.refId === "string" && typeof f.kind === "string" && KINDS.has(f.kind)) {
     await admin.from("attempt_records").insert({
@@ -134,5 +142,5 @@ Deno.serve(async (req: Request) => {
       first_try: firstTry,
     });
   }
-  return json({ results, score, total: items.length, firstTry });
+  return json({ results, score, total: items.length, firstTry, scripts });
 });

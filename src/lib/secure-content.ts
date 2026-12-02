@@ -5,11 +5,14 @@
 import { listeningDrills, listeningSections, readingDrills, readingPassages } from "@/content";
 import { satDrills, satModules } from "@/content/sat";
 import type { SatModule, SatQuestion } from "@/content/sat/types";
-import type { QuestionGroup } from "@/content/types";
+import type { QuestionGroup, ScriptLine } from "@/content/types";
 import type { RunnerConfig } from "@/components/runner/types";
 
 /** Tayyor test qismining answer_keys'dagi nomi (passage, bo'lim, mashq yoki SAT modul id si bo'yicha) */
 export const builtRef = (unitId: string) => `b:${unitId}`;
+
+/** Tayyor Listening qismining audio fayli (public/audio/listening). Skript o'zgarsa, fayl qayta yaratilishi kerak. */
+export const builtAudio = (unitId: string) => `/audio/listening/${unitId}.mp3`;
 
 export function secureRunner(cfg: RunnerConfig): RunnerConfig {
   return {
@@ -17,6 +20,9 @@ export function secureRunner(cfg: RunnerConfig): RunnerConfig {
     secure: true,
     parts: cfg.parts.map((p) => ({
       ...p,
+      // Listening: skript (undan javobni topish mumkin) yuborilmaydi — o'rniga oldindan yozilgan audio eshittiriladi.
+      // Skript tekshiruvdan keyin server javobi bilan birga keladi.
+      ...(p.listening ? { listening: { ...p.listening, script: [], audioUrl: p.listening.audioUrl ?? builtAudio(p.id) } } : {}),
       groups: p.groups.map((g) => ({
         ...g,
         questions: g.questions.map((q) => ({ ...q, answer: [], evidence: "", explanation: "", gk: { ref: builtRef(p.id), k: q.id } })),
@@ -39,13 +45,17 @@ export function secureModules(modules: SatModule[]): SatModule[] {
 export interface KeyRow {
   ref: string;
   exam: "ielts" | "sat";
-  items: Record<string, { a: string[]; t: string; ex: string; ev: string }>;
+  /** "_script" — Listening skripti: tekshiruvdan keyin o'quvchiga beriladi */
+  items: Record<string, { a: string[]; t: string; ex: string; ev: string; lines?: ScriptLine[] }>;
 }
 
-const ieltsRow = (id: string, groups: QuestionGroup[]): KeyRow => ({
+const ieltsRow = (id: string, groups: QuestionGroup[], script?: ScriptLine[]): KeyRow => ({
   ref: builtRef(id),
   exam: "ielts",
-  items: Object.fromEntries(groups.flatMap((g) => g.questions.map((q) => [q.id, { a: q.answer, t: "norm", ex: q.explanation ?? "", ev: q.evidence ?? "" }]))),
+  items: {
+    ...Object.fromEntries(groups.flatMap((g) => g.questions.map((q) => [q.id, { a: q.answer, t: "norm", ex: q.explanation ?? "", ev: q.evidence ?? "" }]))),
+    ...(script?.length ? { _script: { a: [], t: "script", ex: "", ev: "", lines: script } } : {}),
+  },
 });
 const satRow = (id: string, questions: SatQuestion[]): KeyRow => ({
   ref: builtRef(id),
@@ -57,8 +67,8 @@ const satRow = (id: string, questions: SatQuestion[]): KeyRow => ({
 export function builtInKeys(): KeyRow[] {
   return [
     ...readingPassages.map((p) => ieltsRow(p.id, p.groups)),
-    ...listeningSections.map((s) => ieltsRow(s.id, s.groups)),
-    ...[...readingDrills, ...listeningDrills].map((d) => ieltsRow(d.id, d.groups)),
+    ...listeningSections.map((s) => ieltsRow(s.id, s.groups, s.script)),
+    ...[...readingDrills, ...listeningDrills].map((d) => ieltsRow(d.id, d.groups, d.listening?.script)),
     ...satModules.map((m) => satRow(m.id, m.questions)),
     ...satDrills.map((d) => satRow(d.id, d.questions)),
   ];

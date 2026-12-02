@@ -1,9 +1,10 @@
 "use client";
 // Xavfsiz tekshiruv: to'g'ri javoblar brauzerga yuborilmaydi. Javoblar serverga (Supabase "grade" funksiyasi)
 // jo'natiladi; u tekshirib, shundan keyingina to'g'ri javob, izoh va dalilni qaytaradi.
-import type { Question } from "@/content/types";
+import type { Question, ScriptLine } from "@/content/types";
 import type { RunnerPart } from "@/components/runner/types";
 import { supabase } from "./account";
+import { scriptLines } from "./custom";
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
 export interface GradeResult {
@@ -24,7 +25,12 @@ export interface GradeFinal {
 }
 
 /** Xato bo'lsa — o'quvchiga ko'rsatiladigan o'zbekcha matn bilan Error tashlaydi. */
-export async function gradeRemote(items: { ref: string; k: string; v: string }[], final?: GradeFinal): Promise<GradeResult[]> {
+export const gradeRemote = async (items: { ref: string; k: string; v: string }[], final?: GradeFinal): Promise<GradeResult[]> => (await gradeFull(items, final)).results;
+
+/** Listening skriptlari: test nomi (ref) -> replikalar ro'yxati yoki "Speaker: matn" ko'rinishidagi matn */
+export type GradeScripts = Record<string, ScriptLine[] | string>;
+
+export async function gradeFull(items: { ref: string; k: string; v: string }[], final?: GradeFinal): Promise<{ results: GradeResult[]; scripts: GradeScripts }> {
   const { data } = await supabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sessiya muddati tugagan. Sahifani yangilab, qayta kiring — javoblaringiz saqlanib turadi.");
@@ -41,20 +47,24 @@ export async function gradeRemote(items: { ref: string; k: string; v: string }[]
   if (res.status === 401) throw new Error("Sessiya muddati tugagan. Sahifani yangilab, qayta kiring — javoblaringiz saqlanib turadi.");
   if (res.status === 403) throw new Error("Bu test hali e'lon qilinmagan.");
   if (!res.ok) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
-  const j = (await res.json()) as { results?: GradeResult[] };
+  const j = (await res.json()) as { results?: GradeResult[]; scripts?: GradeScripts };
   if (!Array.isArray(j.results)) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
-  return j.results;
+  return { results: j.results, scripts: j.scripts ?? {} };
 }
 
 /** Serverga yuboriladigan ro'yxat: faqat kaliti bor (yopiq) savollar */
 export const gradeItems = (questions: Question[], answers: Record<string, string>) =>
   questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "" }));
 
+const toLines = (s: ScriptLine[] | string | undefined): ScriptLine[] =>
+  Array.isArray(s) ? s.filter((l) => l && typeof l.text === "string").map((l) => ({ speaker: String(l.speaker ?? "Speaker"), text: l.text })) : typeof s === "string" ? scriptLines(s) : [];
+
 /** Serverdan kelgan javob, izoh va dalilni savollarga joylaydi (shundan keyin natija va tahlil odatdagidek ishlaydi). */
-export function hydrateParts(parts: RunnerPart[], results: GradeResult[]): RunnerPart[] {
+export function hydrateParts(parts: RunnerPart[], results: GradeResult[], scripts: GradeScripts = {}): RunnerPart[] {
   const by = new Map(results.map((r) => [`${r.ref}|${r.k}`, r]));
   return parts.map((p) => ({
     ...p,
+    ...(p.listening && !p.listening.script.length ? { listening: { ...p.listening, script: toLines(scripts[p.groups[0]?.questions[0]?.gk?.ref ?? ""]) } } : {}),
     groups: p.groups.map((g) => ({
       ...g,
       questions: g.questions.map((q) => {

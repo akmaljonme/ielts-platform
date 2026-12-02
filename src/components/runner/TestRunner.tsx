@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlow } from "@/lib/exam-flow";
-import { gradeItems, gradeRemote, hydrateParts } from "@/lib/grade";
+import { gradeFull, gradeItems, hydrateParts } from "@/lib/grade";
 import {
   ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
 } from "lucide-react";
@@ -128,8 +128,8 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeRemote(gradeItems(allQuestions.map((x) => x.q), answers), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec });
-          finalParts = hydrateParts(cfg.parts, res);
+          const res = await gradeFull(gradeItems(allQuestions.map((x) => x.q), answers), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec });
+          finalParts = hydrateParts(cfg.parts, res.results, res.scripts);
           setParts(finalParts);
         } catch (e) {
           // Tekshirib bo'lmadi: test ochiq qoladi, javoblar saqlangan — o'quvchi qayta urinadi
@@ -182,8 +182,8 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeRemote(gradeItems(p.groups.flatMap((g) => g.questions), answers));
-          setParts((cur) => hydrateParts(cur, res));
+          const res = await gradeFull(gradeItems(p.groups.flatMap((g) => g.questions), answers));
+          setParts((cur) => hydrateParts(cur, res.results, res.scripts));
         } catch (e) {
           gradingRef.current = false;
           setGrading(false);
@@ -594,7 +594,7 @@ export function TestRunner(base: RunnerConfig) {
                   onFinished={onAudioFinished}
                   commonAudio={cfg.commonAudioUrl}
                 />
-                {mode === "practice" && !partRevealed && (
+                {mode === "practice" && !partRevealed && !!part.listening?.script.length && (
                   <button onClick={() => setShowScript((s) => !s)} className="mt-2 flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
                     {showScript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     {showScript ? "Skriptni yashirish" : "Skriptni ko'rsatish (yordam)"}

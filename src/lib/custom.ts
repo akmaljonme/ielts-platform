@@ -249,7 +249,7 @@ export function compileRunner(row: CustomRow): RunnerConfig | null {
   }
   if (row.kind === "listening") {
     const f = row.form as ListeningForm;
-    const script = scriptLines(f.script);
+    const script = scriptLines(f.script ?? "");
     const voices: Record<string, "male" | "female"> = {};
     [...new Set(script.map((s) => s.speaker))].forEach((sp, i) => (voices[sp] = i % 2 === 0 ? "female" : "male"));
     const groups = compileGroups(row.id, f.groups);
@@ -308,7 +308,7 @@ export function compileMockSkill(mock: CustomRow, skill: "reading" | "listening"
     const groups = compileGroups(r.id, f.groups, n);
     n += questionCount(f.groups);
     if (skill === "reading") return { id: r.id, label: `Passage ${i + 1}`, title: r.title, paragraphs: readingParagraphs(f), groups };
-    const script = scriptLines(f.script);
+    const script = scriptLines(f.script ?? "");
     const voices: Record<string, "male" | "female"> = {};
     [...new Set(script.map((s) => s.speaker))].forEach((sp, k) => (voices[sp] = k % 2 === 0 ? "female" : "male"));
     return { id: r.id, label: `Part ${i + 1}`, title: r.title, listening: { context: f.context.trim(), voices, accent: f.accent, script, audioUrl: f.audioUrl || undefined }, groups };

@@ -195,6 +195,15 @@ export const ListeningPlayer = forwardRef<
       </div>
     );
 
+  // Mashq rejimi, qismning o'z audiosi: oddiy pleyer — to'xtatish, orqaga qaytarish va surish mumkin
+  if (L?.audioUrl)
+    return (
+      <div className="rounded-xl border border-violet-200 bg-violet-50 px-3 py-2">
+        <div className="mb-1 text-xs font-semibold text-violet-800">{parts[current]?.label}</div>
+        <audio key={L.audioUrl} controls preload="metadata" src={L.audioUrl} className="w-full" />
+      </div>
+    );
+
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2">
       <button

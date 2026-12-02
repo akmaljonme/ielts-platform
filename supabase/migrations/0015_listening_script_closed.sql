@@ -1,0 +1,8 @@
+-- Listening skripti ham yopiq: undan javobni topish mumkin, shuning uchun brauzerga tekshiruvdan keyingina beriladi.
+-- Tayyor testlar: skript answer_keys.items._script.lines da (ro'yxat); audio — public/audio/listening/<id>.mp3
+--   (oldindan yaratilgan fayllar; skript o'zgarsa, audio qayta yaratilishi va kalitlar yangilanishi kerak).
+-- Ustoz testlari: audio fayl biriktirilgan bo'lsa, split_custom_answers() skriptni ham formadan olib,
+--   answer_keys.items._script.lines ga (matn) ko'chiradi. Audio yo'q bo'lsa, skript formada qoladi —
+--   chunki uni brauzer ovozga aylantirib o'qiydi.
+-- "grade" funksiyasi javob bilan birga scripts: { ref: skript } ni qaytaradi.
+-- (Funksiya bazaga MCP orqali "split_custom_listening_script" migratsiyasi bilan qo'llangan.)

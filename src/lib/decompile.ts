@@ -8,6 +8,7 @@ import type { SatQuestion } from "@/content/sat/types";
 import type { Paragraph, QuestionGroup, ScriptLine, WritingPrompt } from "@/content/types";
 import { writingPrompts } from "@/content/writing";
 import { speakingMocks } from "@/content/speaking";
+import { builtAudio } from "./secure-content";
 import {
   LETTERS, ROMAN, TYPE_META,
   type CustomKind, type GroupForm, type GroupType, type ListeningForm, type MockForm, type ReadingForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
@@ -87,10 +88,10 @@ export function copyBuiltIn(ref: string): Copy | null {
   const passage = readingPassages.find((p) => p.id === ref);
   if (passage) return { parts: [{ kind: "reading", title: passage.title, form: readingForm(passage.paragraphs, passage.groups, passage.difficulty) }] };
   const section = listeningSections.find((s) => s.id === ref);
-  if (section) return { parts: [{ kind: "listening", title: section.title, form: listeningForm(section, section.groups) }] };
+  if (section) return { parts: [{ kind: "listening", title: section.title, form: listeningForm({ ...section, audioUrl: section.audioUrl ?? builtAudio(section.id) }, section.groups) }] };
   const drill = [...readingDrills, ...listeningDrills].find((d) => d.id === ref);
   if (drill?.passage) return { parts: [{ kind: "reading", title: drill.title, form: readingForm(drill.passage.paragraphs, drill.groups) }] };
-  if (drill?.listening) return { parts: [{ kind: "listening", title: drill.title, form: listeningForm(drill.listening, drill.groups) }] };
+  if (drill?.listening) return { parts: [{ kind: "listening", title: drill.title, form: listeningForm({ ...drill.listening, audioUrl: drill.listening.audioUrl ?? builtAudio(drill.id) }, drill.groups) }] };
   const writing = writingPrompts.find((w) => w.id === ref);
   if (writing) return { parts: [{ kind: "writing", title: writing.topic, form: writingForm(writing) }] };
 
@@ -119,7 +120,7 @@ export function copyBuiltIn(ref: string): Copy | null {
   if (lMock) {
     const ss = lMock.sectionIds.flatMap((id) => listeningSections.filter((s) => s.id === id));
     return {
-      parts: ss.map((s) => ({ kind: "listening" as const, title: `${lMock.title} — ${s.title}`, form: listeningForm(s, s.groups) })),
+      parts: ss.map((s) => ({ kind: "listening" as const, title: `${lMock.title} — ${s.title}`, form: listeningForm({ ...s, audioUrl: s.audioUrl ?? builtAudio(s.id) }, s.groups) })),
       mock: { kind: "mock", title: lMock.title, skill: "listening" },
     };
   }
