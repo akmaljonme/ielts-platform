@@ -17,7 +17,7 @@ import { dayKey, usePlan, useSatData } from "./useSatData";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
-interface Focus { id: string; text: string; side: "left" | "right" }
+interface Focus { id: string; text: string; side: "left" | "right"; below: boolean }
 
 /**
  * SAT bosh sahifasi. Chapda bugungi reja, mock va kunlik sinov; o'ngda kalendar, olimpiada va oxirgi mock;
@@ -81,12 +81,14 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
   const catRef = useRef<HTMLDivElement>(null);
   const [onLadder, setOnLadder] = useState(false);
   const [focus, setFocus] = useState<Focus | null>(null);
+  const [moving, setMoving] = useState(false);
   useEffect(() => {
     const ladder = ladderRef.current, cat = catRef.current, wrap = wrapRef.current;
     if (!ladder || !cat || !wrap) return;
     let raf = 0;
     let stop: ReturnType<typeof setTimeout> | undefined;
     let catY = 0;
+    let catTop = 0;
     const progress = () => Math.min(Math.max(window.scrollY / Math.max(document.documentElement.scrollHeight - window.innerHeight, 1), 0), 1);
     const place = () => {
       raf = 0;
@@ -97,8 +99,10 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
       const y = Math.min(Math.max(window.innerHeight * (0.24 + 0.46 * progress()) - r.top - mh / 2, 0), Math.max(r.height - mh, 0));
       cat.style.transform = `translate(-50%, ${y}px)`;
       catY = r.top + y + mh / 2;
+      catTop = y;
     };
     const settle = () => {
+      setMoving(false);
       if (!ladder.offsetParent || window.scrollY <= 30) return setFocus(null);
       const mid = ladder.getBoundingClientRect().left + ladder.offsetWidth / 2;
       const cards = [...wrap.querySelectorAll<HTMLElement>("[data-mascot]")].map((el) => ({ el, r: el.getBoundingClientRect() }));
@@ -107,12 +111,13 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
       const hit = atEnd ?? cards.filter((c) => c.r.top <= catY && c.r.bottom >= catY).sort((a, b) => Math.abs((a.r.top + a.r.bottom) / 2 - catY) - Math.abs((b.r.top + b.r.bottom) / 2 - catY))[0]
         ?? cards.sort((a, b) => Math.abs((a.r.top + a.r.bottom) / 2 - catY) - Math.abs((b.r.top + b.r.bottom) / 2 - catY))[0];
       if (!hit) return setFocus(null);
-      setFocus({ id: hit.el.dataset.mascotId ?? "", text: hit.el.dataset.mascot ?? "", side: (hit.r.left + hit.r.right) / 2 < mid ? "left" : "right" });
+      setFocus({ id: hit.el.dataset.mascotId ?? "", text: hit.el.dataset.mascot ?? "", side: (hit.r.left + hit.r.right) / 2 < mid ? "left" : "right", below: catTop < 70 });
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(place);
       setOnLadder(window.scrollY > 30);
       setFocus(null);
+      setMoving(true);
       clearTimeout(stop);
       stop = setTimeout(settle, 280);
     };
@@ -135,27 +140,20 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
   return (
     <Container className="max-w-7xl">
       {/* ---------- Salomlashuv ---------- */}
-      <header className="relative pb-4 pt-[clamp(64px,8vw,110px)]">
-        <h1 className="flex flex-wrap items-end gap-x-[0.2em] lg:flex-nowrap" aria-label={`Good ${part}`}>
-          <span className="relative">
-            <span className="hero-word block text-[clamp(84px,13vw,190px)]">GOOD</span>
-            {/* Maskot harflar ustida o'tiradi; sahifa surilganda zinaga o'tadi */}
-            <span className={cn("pointer-events-none absolute bottom-[80%] right-[2%] block transition-all duration-300", onLadder && "lg:-translate-y-4 lg:scale-75 lg:opacity-0")}>
-              <span className="speech absolute bottom-[58%] left-[92%] hidden w-max max-w-[200px] sm:block" style={{ fontFamily: "var(--font-sans)", letterSpacing: 0 }}>{d.name ? `Salom, ${d.name}!` : "Salom!"}</span>
-              <span className="mascot-wobble block"><Mascot pose="wave" className="h-[clamp(72px,9vw,128px)] w-[clamp(72px,9vw,128px)]" /></span>
-            </span>
-          </span>
-          <span className="hero-word pb-[0.1em] text-[clamp(40px,6.2vw,92px)]">{part}</span>
-        </h1>
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            {date && <div className="text-2xl font-bold sm:text-3xl">{MONTHS[date.getMonth()]} {date.getDate()}, <span className="text-ink-500">{DAYS[date.getDay()]}</span></div>}
-            <p className="mt-1 text-[15px] text-ink-600">
-              {nextTask ? `Bugun ${tasks.length - doneCount} ta vazifa kutmoqda — birinchisidan boshlang.` : "Bugungi vazifalar bajarildi. Barakalla!"}
-              {d.daysLeft !== null && d.daysLeft >= 0 && ` Imtihongacha ${d.daysLeft} kun.`}
-            </p>
-          </div>
+      <header className="glass-3 relative mb-4 mt-[clamp(64px,8vw,104px)] px-6 py-6 sm:px-9 sm:py-8">
+        {/* Maskot blok ustida yotadi va salom beradi; sahifa surilganda zinaga o'tadi */}
+        <div className={cn("pointer-events-none absolute bottom-full right-[6%] transition-all duration-300 sm:right-[9%]", onLadder && "lg:translate-y-3 lg:scale-75 lg:opacity-0")}>
+          <div className="absolute bottom-[30%] right-[90%]"><div className="speech speech-side w-max max-w-[200px]">{d.name ? `Salom, ${d.name}!` : "Salom!"}</div></div>
+          <div className="mascot-wobble translate-y-[23%]"><Mascot pose="lie" className="h-[clamp(120px,14vw,190px)] w-[clamp(120px,14vw,190px)]" /></div>
         </div>
+        {date && <div className="eyebrow text-ink-500">{DAYS[date.getDay()]} · {MONTHS[date.getMonth()]} {date.getDate()}</div>}
+        <h1 className="mt-2 text-[clamp(40px,6.4vw,88px)] font-black leading-[0.95] tracking-[-0.035em]">
+          Good {part}{d.name ? "," : "!"} {d.name && <span className="text-crystal">{d.name}</span>}
+        </h1>
+        <p className="mt-3 max-w-2xl text-[15px] text-ink-600 sm:text-base">
+          {nextTask ? `Bugun ${tasks.length - doneCount} ta vazifa kutmoqda — birinchisidan boshlang.` : "Bugungi vazifalar bajarildi. Barakalla!"}
+          {d.daysLeft !== null && d.daysLeft >= 0 && ` Imtihongacha ${d.daysLeft} kun.`}
+        </p>
       </header>
 
       <BoardTop exam="sat" />
@@ -224,15 +222,16 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
                 <Flag className="h-4 w-4" fill="currentColor" /> {current}
               </div>
             )}
-            <div ref={catRef} className="absolute left-1/2 top-0 z-20 w-[104px] will-change-transform" style={{ transform: "translate(-50%, 0px)" }}>
+            <div ref={catRef} className="absolute left-1/2 top-0 z-20 w-[120px] will-change-transform" style={{ transform: "translate(-50%, 0px)" }}>
               {/* Kirish animatsiyasi ichki blokda: tashqi blokning joylashuvini (transform) buzmasligi uchun */}
               <div className={onLadder ? "mascot-hop" : "opacity-0"}>
+                {/* Gap pufagi: maskot zinaning tepasida bo'lsa pastida chiqadi — maqsad ballni to'smasin */}
                 {focus && (
-                  <div className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2">
-                    <div className="speech w-max max-w-[190px] animate-fade-up">{focus.text}</div>
+                  <div className={cn("absolute left-1/2 z-10 -translate-x-1/2", focus.below ? "top-full mt-2" : "bottom-full mb-1")}>
+                    <div className={cn("speech w-max max-w-[190px] animate-fade-up", focus.below && "speech-up")}>{focus.text}</div>
                   </div>
                 )}
-                <Mascot pose={focus ? "point" : "climb"} flip={focus?.side === "left"} className="h-[104px] w-[104px]" />
+                <Mascot pose={focus ? "point" : "climb"} flip={focus?.side === "left"} moving={moving} className="h-[120px] w-[120px]" />
               </div>
             </div>
           </div>

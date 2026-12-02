@@ -67,7 +67,7 @@ export function SatDaily() {
           <h1 className="mt-2 text-4xl sm:text-5xl">Bugungi qiyin savollar</h1>
           <p className="mt-2 text-[15px] text-ink-600">Har kuni ikkita savol: bitta Math, bitta Reading &amp; Writing. Birinchi javobingiz hisobga olinadi.</p>
         </div>
-        <Mascot pose="wave" className="hidden h-24 w-24 shrink-0 sm:block" />
+        <Mascot pose={!r ? "wave" : r.ok ? "cheer" : "think"} className="hidden h-28 w-28 shrink-0 sm:block" />
       </div>
 
       <div className="mt-6 flex gap-2">

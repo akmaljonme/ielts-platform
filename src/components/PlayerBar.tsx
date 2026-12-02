@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
-import { playerAudio, playerClose, playerNext, playerPrev, playerToggle, usePlayer } from "@/lib/player";
+import { useRouter } from "next/navigation";
+import { Music, Pause, Play, SkipBack, SkipForward, X } from "lucide-react";
+import { supabase } from "@/lib/account";
+import { listOwnTracks, playerAudio, playerClose, playerNext, playerPrev, playerToggle, playTracks, usePlayer, type Track } from "@/lib/player";
 import { fmtTime } from "@/lib/utils";
 
 /** Telegram uslubidagi bir qatorli pleyer: sahifa tepasida turadi, qo'shiq nomi va boshqaruv tugmalari. */
@@ -17,7 +19,35 @@ export function PlayerBar() {
     a.addEventListener("timeupdate", on);
     return () => a.removeEventListener("timeupdate", on);
   }, [t]);
-  if (!t) return null;
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  /** Hech narsa qo'yilmagan: butun playlist (umumiy + o'quvchining o'zi) boshidan qo'yiladi; bo'sh bo'lsa — playlist sahifasi ochiladi */
+  async function start() {
+    if (busy) return;
+    setBusy(true);
+    const [shared, own] = await Promise.all([
+      supabase().from("playlist_tracks").select("id,title,artist,url").order("sort").order("created_at").then(({ data }) => (data as Track[]) ?? []),
+      listOwnTracks().catch(() => [] as Track[]),
+    ]);
+    setBusy(false);
+    const all = [...shared, ...own];
+    if (all.length) playTracks(all, 0);
+    else router.push("/playlist");
+  }
+  if (!t)
+    return (
+      <div className="sticky top-[4.5rem] z-20 mx-3 mb-1 lg:top-3 lg:mx-6">
+        <div className="glass-panel mx-auto flex h-11 max-w-7xl items-center gap-1 rounded-full px-2 text-sm" role="region" aria-label="Musiqa pleyeri">
+          <span className="grid h-8 w-8 shrink-0 place-items-center text-ink-400" aria-hidden><SkipBack className="h-4 w-4" fill="currentColor" /></span>
+          <button onClick={() => void start()} disabled={busy} aria-label="Playlistni qo'yish" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900 text-white"><Play className="ml-0.5 h-4 w-4" fill="currentColor" /></button>
+          <span className="grid h-8 w-8 shrink-0 place-items-center text-ink-400" aria-hidden><SkipForward className="h-4 w-4" fill="currentColor" /></span>
+          <Link href="/playlist" className="flex min-w-0 flex-1 items-center justify-center gap-2 truncate px-2 font-bold text-ink-600 hover:text-ink-900">
+            <Music className="h-4 w-4 shrink-0" /> <span className="truncate">My Playlist — qo&apos;shiq tanlang</span>
+          </Link>
+          <span className="w-8 shrink-0" />
+        </div>
+      </div>
+    );
   return (
     <div className="sticky top-[4.5rem] z-20 mx-3 mb-1 lg:top-3 lg:mx-6">
       <div className="glass-panel mx-auto flex h-11 max-w-7xl items-center gap-1 rounded-full px-2 text-sm" role="region" aria-label="Musiqa pleyeri">
