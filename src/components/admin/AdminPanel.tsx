@@ -433,6 +433,22 @@ export function Essays({ exam }: { exam: Exam }) {
 
 interface AttemptAll { user_id: string; email: string | null; name: string | null; attempt_id: string; kind: string; title: string; mode: string | null; score: number | null; total: number | null; band: number | null; sat_score: number | null; at: string }
 const ATT_PAGE = 15;
+/** Server (grade funksiyasi) yozgan natija — o'quvchi uni o'zgartira olmaydi */
+interface Verified { id: string; user_id: string; kind: string; title: string; score: number; total: number; first_try: boolean; created_at: string }
+/**
+ * O'quvchi brauzeri yozgan urinishga mos server yozuvini topadi: o'sha o'quvchi, o'sha tur, vaqt farqi 5 daqiqagacha.
+ * Topilsa va ball bir xil bo'lsa — "tasdiqlangan"; ball farq qilsa — ogohlantirish.
+ */
+function matchVerified(a: AttemptAll, list: Verified[]): { v: Verified; same: boolean } | null {
+  const t = new Date(a.at).getTime();
+  let best: Verified | null = null;
+  for (const v of list) {
+    if (v.user_id !== a.user_id || v.kind !== a.kind) continue;
+    const d = Math.abs(new Date(v.created_at).getTime() - t);
+    if (d < 5 * 60_000 && (!best || d < Math.abs(new Date(best.created_at).getTime() - t))) best = v;
+  }
+  return best ? { v: best, same: best.score === a.score && best.total === a.total } : null;
+}
 
 function Attempts({ exam }: { exam: Exam }) {
   const [rows, setRows] = useState<AttemptAll[] | null>(null);
@@ -440,16 +456,19 @@ function Attempts({ exam }: { exam: Exam }) {
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("all");
   const [page, setPage] = useState(0);
+  const [verified, setVerified] = useState<Verified[]>([]);
+  const [onlyVerified, setOnlyVerified] = useState(false);
 
   useEffect(() => {
     let on = true;
-    void supabase()
-      .rpc("admin_attempts", { p_exam: exam })
-      .then(({ data, error }) => {
-        if (!on) return;
-        if (error) setError(true);
-        else setRows((data as AttemptAll[]) ?? []);
-      });
+    const db = supabase();
+    void Promise.all([db.rpc("admin_attempts", { p_exam: exam }), db.rpc("admin_verified_attempts", { p_exam: exam })]).then(([a, v]) => {
+      if (!on) return;
+      if (a.error) setError(true);
+      else setRows((a.data as AttemptAll[]) ?? []);
+      // Tasdiqlangan natijalar yuklanmasa ham ro'yxat ko'rsatiladi (belgisiz)
+      setVerified((v.data as Verified[]) ?? []);
+    });
     return () => {
       on = false;
     };
@@ -459,7 +478,9 @@ function Attempts({ exam }: { exam: Exam }) {
   if (!rows) return <Spinner />;
   const kinds = [...new Set(rows.map((r) => r.kind))];
   const s = q.trim().toLowerCase();
-  const shown = rows.filter((r) => (kind === "all" || r.kind === kind) && (!s || `${r.name ?? ""} ${r.email ?? ""} ${r.title}`.toLowerCase().includes(s)));
+  const marks = new Map(rows.map((r) => [`${r.user_id}-${r.attempt_id}`, matchVerified(r, verified)]));
+  const markOf = (r: AttemptAll) => marks.get(`${r.user_id}-${r.attempt_id}`) ?? null;
+  const shown = rows.filter((r) => (kind === "all" || r.kind === kind) && (!s || `${r.name ?? ""} ${r.email ?? ""} ${r.title}`.toLowerCase().includes(s)) && (!onlyVerified || markOf(r)));
   const pages = Math.max(1, Math.ceil(shown.length / ATT_PAGE));
   const cur = Math.min(page, pages - 1);
 
@@ -476,11 +497,20 @@ function Attempts({ exam }: { exam: Exam }) {
             <option key={k} value={k}>{KIND[k] ?? k}</option>
           ))}
         </select>
+        {verified.length > 0 && (
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" checked={onlyVerified} onChange={(e) => { setOnlyVerified(e.target.checked); setPage(0); }} className="h-4 w-4 accent-[var(--accent)]" />
+            Faqat server tasdiqlagan
+          </label>
+        )}
         <span className="text-sm font-semibold text-ink-500">{shown.length} ta</span>
         <CsvButton
           onClick={() =>
-            downloadCsv(`${exam}-urinishlar`, ["Sana", "Ism", "Email", "Test", "Turi", "Rejim", "To'g'ri", "Jami", "Band", "SAT ball"],
-              shown.map((a) => [a.at.slice(0, 10), a.name, a.email, a.title, KIND[a.kind] ?? a.kind, a.mode, a.score, a.total, a.band, a.sat_score]))
+            downloadCsv(`${exam}-urinishlar`, ["Sana", "Ism", "Email", "Test", "Turi", "Rejim", "To'g'ri", "Jami", "Band", "SAT ball", "Server tasdig'i", "Server bali", "Birinchi urinish"],
+              shown.map((a) => {
+                const m = markOf(a);
+                return [a.at.slice(0, 10), a.name, a.email, a.title, KIND[a.kind] ?? a.kind, a.mode, a.score, a.total, a.band, a.sat_score, m ? (m.same ? "tasdiqlangan" : "ball mos kelmadi") : "", m ? `${m.v.score}/${m.v.total}` : "", m ? (m.v.first_try ? "ha" : "yo'q") : ""];
+              }))
           }
         />
       </div>
@@ -488,7 +518,7 @@ function Attempts({ exam }: { exam: Exam }) {
         <p className="mt-6 text-sm text-ink-600">Hali hech kim {LABEL[exam]} mashqi yechmagan. Hisobga kirgan o&apos;quvchilar mashq yechganda shu yerda ko&apos;rinadi.</p>
       ) : (
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="text-xs font-bold uppercase tracking-wider text-ink-500">
               <tr>
                 <th className="px-3 py-2">Sana</th>
@@ -496,6 +526,7 @@ function Attempts({ exam }: { exam: Exam }) {
                 <th className="px-3 py-2">Test</th>
                 <th className="px-3 py-2">Turi</th>
                 <th className="px-3 py-2 text-right">Natija</th>
+                <th className="px-3 py-2">Server tekshiruvi</th>
               </tr>
             </thead>
             <tbody>
@@ -513,6 +544,18 @@ function Attempts({ exam }: { exam: Exam }) {
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-right font-bold">
                     {a.sat_score !== null ? Math.round(a.sat_score) : a.band !== null ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—"}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2.5 text-xs font-bold">
+                    {(() => {
+                      const m = markOf(a);
+                      if (!m) return <span className="font-medium text-ink-400" title="Bu natijani o'quvchining brauzeri hisoblagan; server yozuvi yo'q">—</span>;
+                      if (!m.same) return <span className="rounded-full bg-red-500/15 px-2.5 py-1 text-red-700" title="O'quvchi tomonidagi ball server hisoblagan balldan farq qiladi">Mos kelmadi · server: {m.v.score}/{m.v.total}</span>;
+                      return (
+                        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-emerald-700" title={m.v.first_try ? "Server tekshirgan, birinchi urinish" : "Server tekshirgan; o'quvchi bu test javoblarini avval ko'rgan (mashqda tekshirgan yoki qayta topshirgan)"}>
+                          ✓ {m.v.score}/{m.v.total}{m.v.first_try ? "" : " · qayta"}
+                        </span>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}

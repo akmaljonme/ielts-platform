@@ -6,3 +6,4 @@
 --                                    dalilni answer_keys'ga ko'chiradi ('custom:<id>', kalit "g<guruh>-q<savol>")
 -- drop_custom_answers()            — test o'chirilganda kaliti ham o'chadi
 -- Edge funksiya: supabase/functions/grade
+-- admin_verified_attempts(p_exam) — admin/ustoz uchun attempt_records ro'yxati (can_view_student bo'yicha)
