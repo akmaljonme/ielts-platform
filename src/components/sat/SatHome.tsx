@@ -140,17 +140,17 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
   return (
     <Container className="max-w-7xl">
       {/* ---------- Salomlashuv ---------- */}
-      <header className="glass-3 relative mb-4 mt-[clamp(64px,8vw,104px)] px-6 py-6 sm:px-9 sm:py-8">
+      <header className="glass-3 relative mb-4 mt-[clamp(66px,6.6vw,92px)] px-5 py-5 sm:px-8 sm:py-6">
         {/* Maskot blok ustida yotadi va salom beradi; sahifa surilganda zinaga o'tadi */}
         <div className={cn("pointer-events-none absolute bottom-full right-[6%] transition-all duration-300 sm:right-[9%]", onLadder && "lg:translate-y-3 lg:scale-75 lg:opacity-0")}>
           <div className="absolute bottom-[30%] right-[90%]"><div className="speech speech-side w-max max-w-[200px]">{d.name ? `Salom, ${d.name}!` : "Salom!"}</div></div>
-          <div className="mascot-wobble translate-y-[23%]"><Mascot pose="lie" className="h-[clamp(120px,14vw,190px)] w-[clamp(120px,14vw,190px)]" /></div>
+          <div className="mascot-wobble translate-y-[23%]"><Mascot pose="lie" className="h-[clamp(96px,9.4vw,132px)] w-[clamp(96px,9.4vw,132px)]" /></div>
         </div>
         {date && <div className="eyebrow text-ink-500">{DAYS[date.getDay()]} · {MONTHS[date.getMonth()]} {date.getDate()}</div>}
-        <h1 className="mt-2 text-[clamp(40px,6.4vw,88px)] font-black leading-[0.95] tracking-[-0.035em]">
+        <h1 className="mt-1.5 pr-2 text-[clamp(32px,4.4vw,60px)] font-black leading-[1] tracking-[-0.03em]">
           Good {part}{d.name ? "," : "!"} {d.name && <span className="text-crystal">{d.name}</span>}
         </h1>
-        <p className="mt-3 max-w-2xl text-[15px] text-ink-600 sm:text-base">
+        <p className="mt-2 max-w-2xl text-[15px] text-ink-600">
           {nextTask ? `Bugun ${tasks.length - doneCount} ta vazifa kutmoqda — birinchisidan boshlang.` : "Bugungi vazifalar bajarildi. Barakalla!"}
           {d.daysLeft !== null && d.daysLeft >= 0 && ` Imtihongacha ${d.daysLeft} kun.`}
         </p>

@@ -78,6 +78,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const name = profile.name.trim() || "O'quvchi";
   const onTutor = path.startsWith("/tutor");
   const [menu, setMenu] = useState(false);
+  // Uzun menyu (SAT) zichroq chiziladi — past ekranda ham hamma bo'lim surmasdan sig'adi
+  const dense = nav.length > 12;
   // Telefonning pastki qatorida turadigan asosiy bo'limlar
   const quick = (exam === "sat" ? ["/sat", "/sat/mock", "/videos", "/tutor"] : ["/dashboard", "/mocks", "/videos", "/tutor"]).flatMap((h) => all.filter((n) => n.href === h));
 
@@ -87,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}
-      <aside className="glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-[clamp(9px,1.66vh,14px)] text-ink-900 lg:flex">
+      <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", dense ? "text-[clamp(8px,1.47vh,13px)]" : "text-[clamp(9px,1.66vh,14px)]")}>
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} />
           <ThemeToggle onDark />
@@ -95,22 +97,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="shrink-0">
           <ExamSwitch exam={exam} onSwitch={switchTo} />
         </div>
-        <nav className="mt-[0.9em] flex min-h-0 flex-1 flex-col gap-[0.1em] overflow-y-auto [scrollbar-width:none]">
+        <nav className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]", dense ? "mt-[0.6em] gap-0" : "mt-[0.9em] gap-[0.1em]")}>
           {nav.map((n, i) => {
             const on = active(n);
             return (
               <Fragment key={n.href}>
-                {n.group && n.group !== nav[i - 1]?.group && <div className="px-[0.9em] pb-[0.4em] pt-[1em] text-[0.72em] font-semibold uppercase tracking-[0.14em] text-ink-400">{n.group}</div>}
+                {n.group && n.group !== nav[i - 1]?.group && <div className={cn("shrink-0 px-[0.9em] text-[0.72em] font-semibold uppercase tracking-[0.14em] text-ink-400", dense ? "pb-[0.2em] pt-[0.7em]" : "pb-[0.4em] pt-[1em]")}>{n.group}</div>}
                 {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-ink-200" />}
                 <Link
                   href={n.href}
                   data-tour={`nav:${n.href}`}
                   className={cn(
-                    "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] p-[0.35em] pr-[1em] text-[1em] font-bold transition-colors",
+                    "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] pr-[1em] text-[1em] font-bold transition-colors", dense ? "p-[0.22em]" : "p-[0.35em]",
                     on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
                   )}
                 >
-                  <span className="grid h-[2.2em] w-[2.2em] shrink-0 place-items-center rounded-[0.8em]" style={{ backgroundColor: n.color, color: "#ffffff" }}>
+                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2em] w-[2em]" : "h-[2.2em] w-[2.2em]")} style={{ backgroundColor: n.color, color: "#ffffff" }}>
                     <n.icon className="h-[1.2em] w-[1.2em]" strokeWidth={2.4} />
                   </span>
                   {n.label}
