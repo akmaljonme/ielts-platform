@@ -16,6 +16,7 @@ import { QUESTION_TYPE_LABELS } from "../skills";
 import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
 import { HomeHero } from "./HomeHero";
+import { useIeltsDailyLog } from "./IeltsDaily";
 
 type Skill = "listening" | "reading" | "writing" | "speaking";
 // Imtihon kunidagi tartib: Listening -> Reading -> Writing -> Speaking
@@ -67,7 +68,10 @@ export function IeltsHome() {
   const active = useMemo(() => new Set(all.map((a) => dayKey(a.at))), [all]);
   const marks = useMemo(() => (profile.examDate ? { [profile.examDate]: "IELTS imtihoni kuni" } : {}), [profile.examDate]);
   const streakDays = now ? streak(all, now) : 0;
-  const points = attempts.reduce((n, a) => n + (a.score ?? 0), 0) * 10;
+  const [daily] = useIeltsDailyLog();
+  const todayDaily = (now ? daily[dayKey(now)] : undefined) ?? {};
+  // Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
+  const points = attempts.reduce((n, a) => n + (a.score ?? 0), 0) * 10 + Object.values(daily).reduce((n, d) => n + (d.reading ? 1 : 0) + (d.listening ? 1 : 0), 0) * 50;
 
   // ---------- Yo'l va maskot ----------
   const rows = ORDER.length + 1; // 4 bekat + imtihon kuni
@@ -272,9 +276,31 @@ export function IeltsHome() {
           <section className="glass-3 p-5">
             <div className="mb-4 flex items-center justify-between gap-2 border-b border-ink-900/10 pb-3 text-sm font-bold">
               <span className="flex items-center gap-1.5" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi"><Flame className="h-5 w-5 text-red-600" /> {streakDays} {streakDays === 1 ? "day" : "days"}</span>
-              <span className="flex items-center gap-1.5" title="Ochko: har bir to'g'ri javob — 10"><Coins className="h-5 w-5 text-amber-500" /> <span className="num">{points}</span></span>
+              <span className="flex items-center gap-1.5" title="Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50"><Coins className="h-5 w-5 text-amber-500" /> <span className="num">{points}</span></span>
             </div>
             <MiniCalendar now={now} active={active} marks={marks} />
+          </section>
+
+          <section className="glass-3 p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-2xl">Daily Challenge</h2>
+              <span className="glass-badge py-1.5 text-xs">+50 ochko</span>
+            </div>
+            <p className="mt-1 text-sm text-ink-600">Har kuni bitta Reading va bitta Listening savoli.</p>
+            <div className="mt-3 grid gap-2">
+              {(["reading", "listening"] as const).map((k) => {
+                const r = todayDaily[k];
+                return (
+                  <Link key={k} href="/daily" className="flex items-center justify-between gap-3 rounded-[18px] bg-white/60 px-4 py-3 transition hover:bg-white">
+                    <span className="text-lg font-bold">{LABEL[k]}</span>
+                    <span className="flex items-center gap-2">
+                      {r !== undefined && <span className={cn("chip", r ? "bg-emerald-500/20 text-emerald-800" : "bg-red-500/15 text-red-700")}>{r ? "Solved" : "Missed"}</span>}
+                      <ArrowRight className="h-4 w-4 text-ink-500" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </section>
 
           <section data-tour="level" className="glass-3 p-5">
