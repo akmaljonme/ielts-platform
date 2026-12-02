@@ -1,0 +1,4 @@
+-- Haqiqiy DDL MCP orqali qo'llangan: delete_my_account
+-- public.delete_my_account() — SECURITY DEFINER, search_path = ''. Kirgan o'quvchi o'z hisobini o'chiradi
+-- (auth.users qatori; profiles, user_state, premium_users, user_numbers, ai_usage, teacher_feedback — ON DELETE CASCADE).
+-- user_roles'da roli bor xodimlar uchun 'staff' xatosi qaytadi. EXECUTE faqat authenticated uchun.

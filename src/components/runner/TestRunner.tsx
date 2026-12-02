@@ -120,6 +120,8 @@ export function TestRunner(cfg: RunnerConfig) {
       total,
       band: cfg.isMock ? result.band : undefined,
       byType: result.byType,
+      durationSec: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
+      wrong: result.wrong,
     });
   }, [cfg, mode, result, total]);
 

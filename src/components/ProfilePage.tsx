@@ -17,6 +17,26 @@ export function ProfilePage() {
   const [words] = useSavedWords();
   const [confirm, setConfirm] = useState(false);
   const [cleared, setCleared] = useState(false);
+  // Hisobni o'chirish: bazadagi delete_my_account funksiyasi hisobni va unga bog'liq hamma ma'lumotni o'chiradi
+  const [delOpen, setDelOpen] = useState(false);
+  const [delText, setDelText] = useState("");
+  const [delBusy, setDelBusy] = useState(false);
+  const [delErr, setDelErr] = useState<string | null>(null);
+  async function deleteAccount() {
+    setDelBusy(true);
+    setDelErr(null);
+    const { error } = await supabase().rpc("delete_my_account");
+    if (error) {
+      setDelBusy(false);
+      return setDelErr(/staff/.test(error.message) ? "Xodim (admin yoki ustoz) hisobi bu yerdan o'chirilmaydi. Super Admin'ga murojaat qiling." : "Hisobni o'chirib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.");
+    }
+    // Sessiya endi yaroqsiz: brauzerdagi ma'lumot ham tozalanadi va bosh sahifaga qaytiladi
+    await supabase().auth.signOut({ scope: "local" }).catch(() => {});
+    clearAll();
+    // To'liq qayta yuklash ataylab: xotiradagi eski hisob holati ham tozalansin
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.href = "/";
+  }
   const user = useUser();
   const pro = useProStatus();
   const [pw, setPw] = useState("");
@@ -165,6 +185,35 @@ export function ProfilePage() {
             </button>
           )}
         </div>
+
+        {user && (
+          <div className="card p-6 md:col-span-2">
+            <div className="eyebrow text-red-600">Xavfli amal</div>
+            <h2 className="mt-1.5 text-2xl">Hisobni o&apos;chirish</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
+              Hisobingiz, barcha natijalar, saqlangan so&apos;zlar, ID raqamingiz va Pro obunangiz butunlay o&apos;chiriladi. Buni qaytarib bo&apos;lmaydi; shu email bilan keyin qaytadan ro&apos;yxatdan o&apos;tish mumkin.
+            </p>
+            {!delOpen ? (
+              <button onClick={() => setDelOpen(true)} className="btn-secondary mt-5 text-red-600">
+                <Trash2 className="h-4 w-4" /> Hisobni o&apos;chirish
+              </button>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-red-500/40 bg-red-500/10 p-4">
+                <label className="block text-sm font-semibold">
+                  Tasdiqlash uchun <b>O&apos;CHIRISH</b> deb yozing
+                  <input value={delText} onChange={(e) => setDelText(e.target.value)} autoComplete="off" className="input mt-2 max-w-xs" />
+                </label>
+                {delErr && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{delErr}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button onClick={() => { setDelOpen(false); setDelText(""); setDelErr(null); }} className="btn-secondary btn-sm">Bekor qilish</button>
+                  <button disabled={delBusy || delText.trim().toUpperCase().replace(/[‘’`ʻ]/g, "'") !== "O'CHIRISH"} onClick={() => void deleteAccount()} className="btn btn-sm text-white disabled:opacity-50" style={{ backgroundColor: "#dc2626" }}>
+                    {delBusy ? "O'chirilmoqda…" : "Hisobimni butunlay o'chirish"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </Container>
   );

@@ -104,6 +104,8 @@ export function SatRunner(cfg: SatRunnerConfig) {
       satScore: isDrill ? undefined : result.total,
       satSections: isDrill ? undefined : { rw: result.rw, math: result.math },
       byType: result.byType,
+      durationSec: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
+      wrong: result.wrong,
     });
   }, [cfg, mode, result, total, isDrill]);
 

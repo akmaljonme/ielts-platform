@@ -35,18 +35,23 @@ export function Progress() {
   const shown = attempts.filter((a) => filter === "all" || a.kind.startsWith(filter));
 
   // O'sish grafigi: IELTS — band berilgan urinishlar; SAT — mock ballari
-  const scored = [...shown].reverse().filter((a) => (sat ? a.satScore : a.band));
+  // SAT'da faqat to'liq mock (400–1600): bitta bo'lim balli (200–800) grafikda "pasayish" bo'lib ko'rinmasin
+  const scored = [...shown].reverse().filter((a) => (sat ? a.kind === "sat-mock" && a.satScore : a.band));
   const points = scored.map((a) => ({ at: a.at, value: sat ? a.satScore! : a.band! }));
 
   const answered = attempts.reduce((n, a) => n + (a.total ?? 0), 0);
   const correct = attempts.reduce((n, a) => n + (a.score ?? 0), 0);
-  const best = sat ? Math.max(0, ...attempts.map((a) => a.satScore ?? 0)) : Math.max(0, ...attempts.map((a) => a.band ?? 0));
+  const best = sat ? Math.max(0, ...attempts.filter((a) => a.kind === "sat-mock").map((a) => a.satScore ?? 0)) : Math.max(0, ...attempts.map((a) => a.band ?? 0));
+  // O'qish vaqti: testlarga haqiqatan sarflangan vaqt yig'indisi
+  const sec = attempts.reduce((n, a) => n + (a.durationSec ?? 0), 0);
+  const studied = sec >= 3600 ? `${Math.floor(sec / 3600)} soat ${Math.round((sec % 3600) / 60)} daq` : sec >= 60 ? `${Math.round(sec / 60)} daq` : "—";
   const stats = [
     { label: "Bajarilgan mashq", value: String(attempts.length) },
     { label: "Yechilgan savol", value: String(answered) },
     { label: "O'rtacha aniqlik", value: answered ? `${Math.round((correct / answered) * 100)}%` : "—" },
     { label: sat ? "Eng yaxshi ball" : "Eng yaxshi band", value: best ? (sat ? String(best) : formatBand(best)) : "—" },
     { label: "Ketma-ket kun", value: String(streak(attempts, now)) },
+    { label: "Testlarga sarflangan vaqt", value: studied },
   ];
   const acc = accuracyByType(attempts);
   const labels = sat ? SAT_DOMAIN_LABELS : QUESTION_TYPE_LABELS;
@@ -56,7 +61,7 @@ export function Progress() {
       <PageHeader image="/brand/icons/results.webp" eyebrow={sat ? "Digital SAT" : "IELTS Academic"} title="Natijalar va o'sish" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
 
       <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
-        <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-5 sm:divide-x lg:col-span-12">
+        <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-3 sm:divide-x lg:col-span-12 lg:grid-cols-6">
           {stats.map((s) => (
             <div key={s.label} className="p-5">
               <div className="text-3xl num">{s.value}</div>

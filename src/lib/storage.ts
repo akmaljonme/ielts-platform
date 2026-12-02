@@ -111,7 +111,20 @@ export interface Attempt {
   feedback?: unknown;
   /** Savol turi bo'yicha natija (zaif joylarni topish uchun) */
   byType?: Record<string, { correct: number; total: number }>;
+  /** Testga sarflangan vaqt, soniyada (o'qish vaqti statistikasi uchun) */
+  durationSec?: number;
+  /** Xato qilingan savollar ("Xatolar daftari" uchun). Faqat oxirgi urinishlarda saqlanadi. */
+  wrong?: WrongItem[];
 }
+export interface WrongItem {
+  n: number;
+  type: string;
+  prompt: string;
+  yours: string;
+  correct: string;
+}
+/** Xatolar ro'yxati shuncha oxirgi urinishda saqlanadi (xotira to'lib ketmasligi uchun) */
+const KEEP_WRONG = 60;
 
 export function useAttempts() {
   return useStore<Attempt[]>("attempts", []);
@@ -123,7 +136,12 @@ export function useSavedWords() {
 
 export function addAttempt(a: Omit<Attempt, "id" | "at">) {
   const list = readStore<Attempt[]>("attempts", []);
-  writeStore("attempts", [{ ...a, id: crypto.randomUUID(), at: Date.now() }, ...list].slice(0, 500));
+  // Daftarga faqat noto'g'ri javob berilgan savollar yoziladi (javobsiz qoldirilganlari emas)
+  const wrong = a.wrong?.filter((w) => w.yours.trim()).slice(0, 40).map((w) => ({ ...w, prompt: w.prompt.slice(0, 220), yours: w.yours.slice(0, 80), correct: w.correct.slice(0, 120) }));
+  const next = [{ ...a, wrong, id: crypto.randomUUID(), at: Date.now() }, ...list].slice(0, 500);
+  // Eski urinishlardan xatolar ro'yxati olib tashlanadi, ball va boshqa ma'lumot qoladi
+  let withWrong = 0;
+  writeStore("attempts", next.map((x) => (x.wrong && ++withWrong > KEEP_WRONG ? { ...x, wrong: undefined } : x)));
 }
 
 export function saveWord(w: Omit<SavedWord, "addedAt" | "level" | "nextReview">) {

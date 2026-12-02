@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, X } from "lucide-react";
@@ -16,7 +16,7 @@ import { Snowfall } from "@/components/Snowfall";
 
 export type Exam = "ielts" | "sat";
 
-const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/profile"];
+const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile"];
 
 /** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
 export function useExam(): [Exam, (e: Exam) => void] {
@@ -24,10 +24,15 @@ export function useExam(): [Exam, (e: Exam) => void] {
   const [stored, setStored] = useStore<Exam>("exam", "ielts");
   const shared = SHARED.some((p) => path.startsWith(p));
   const fromPath: Exam | null = shared ? null : path.startsWith("/sat") ? "sat" : "ielts";
-  // Imtihonga xos sahifaga kirilganda tanlov eslab qolinadi (umumiy sahifalar shunga qaraydi)
+  // Imtihonga xos sahifaga kirilganda tanlov eslab qolinadi (umumiy sahifalar shunga qaraydi).
+  // Faqat sahifa almashganda yoziladi: aks holda IELTS va SAT ikki vkladkada ochiq tursa,
+  // ular bir-birini to'xtovsiz qayta yozib, saqlashni to'xtatib qo'yardi.
+  const seen = useRef<string | null>(null);
   useEffect(() => {
+    if (seen.current === path) return;
+    seen.current = path;
     if (fromPath && fromPath !== stored) setStored(fromPath);
-  }, [fromPath, stored, setStored]);
+  }, [path, fromPath, stored, setStored]);
   return [fromPath ?? stored, setStored];
 }
 

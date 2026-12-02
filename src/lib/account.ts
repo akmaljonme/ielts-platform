@@ -30,6 +30,10 @@ function start() {
     if (user && user.id !== prev?.id) setTimeout(() => void pull(), 0);
     if (event === "SIGNED_OUT") {
       synced = null;
+      // Yuborilmay qolgan yozuvlar keyingi kirgan odamning hisobiga tushib qolmasin
+      pending.clear();
+      if (timer) clearTimeout(timer);
+      timer = null;
       clearAll();
     }
   });
@@ -52,7 +56,9 @@ export function useUser() {
 }
 
 export async function signOut() {
+  // Saqlanmagan natija yo'qolmasligi uchun: birinchi urinish o'tmasa, yana bir marta
   await flush();
+  if (pending.size) await flush();
   await supabase().auth.signOut();
 }
 
@@ -115,6 +121,9 @@ async function pull() {
       if (merged.length !== ((value as SavedWord[]) ?? []).length) pending.set(key, merged);
     } else {
       writeStore(key, value, true);
+      // Bulutda bor sozlama (profil, maqsad, kurs) ustun: yuklanish paytida brauzerda yozilgan
+      // standart qiymatlar uni bosib ketmasin
+      pending.delete(key);
     }
   }
   // Mehmon sifatida to'plangan, bulutda hali yo'q ma'lumot
@@ -127,6 +136,25 @@ export async function flush() {
   timer = null;
   const u = user;
   if (!u || !pending.size) return;
+  // Natijalar va lug'at ro'yxat bo'lgani uchun: yuborishdan oldin bulutdagi nusxa bilan birlashtiriladi.
+  // Aks holda ikki qurilmada ishlaganda oxirgi yozgan qurilma ikkinchisining natijalarini o'chirib yuborardi.
+  const lists = [...pending.keys()].filter((k) => k === "attempts" || k === "vocab");
+  if (lists.length) {
+    const { data } = await supabase().from("user_state").select("key,value").in("key", lists);
+    for (const r of data ?? []) {
+      if (!pending.has(r.key as string)) continue;
+      if (r.key === "attempts") {
+        const merged = mergeAttempts(pending.get("attempts") as Attempt[], (r.value as Attempt[]) ?? []);
+        pending.set("attempts", merged);
+        writeStore("attempts", merged, true);
+      } else {
+        const merged = mergeWords(pending.get("vocab") as SavedWord[], (r.value as SavedWord[]) ?? []);
+        pending.set("vocab", merged);
+        writeStore("vocab", merged, true);
+      }
+    }
+  }
+  if (user?.id !== u.id) return;
   const rows = [...pending].map(([key, value]) => ({ user_id: u.id, key, value, updated_at: new Date().toISOString() }));
   pending.clear();
   const { error } = await supabase().from("user_state").upsert(rows);
