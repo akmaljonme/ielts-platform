@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Check, Coins, Flag, Flame } from "lucide-react";
 import { accuracyByType, doneToday, forExam, streak } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
-import { useAttempts, useProfile, useSavedWords, type Attempt } from "@/lib/storage";
+import { useProStatus } from "@/lib/pro";
+import { useAttempts, useProfile, useSavedWords, useStore, type Attempt } from "@/lib/storage";
 import { cn, daysUntil } from "@/lib/utils";
 import { Container } from "../AppShell";
 import { BoardTop } from "../dash/StudentBoard";
@@ -17,6 +18,8 @@ import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
 import { HomeHero } from "./HomeHero";
 import { useIeltsDailyLog } from "./IeltsDaily";
+import { Passport, STAMP_ICONS, type Stamp } from "./Passport";
+import { PlanRows } from "../sat/PlanRows";
 
 type Skill = "listening" | "reading" | "writing" | "speaking";
 // Imtihon kunidagi tartib: Listening -> Reading -> Writing -> Speaking
@@ -73,6 +76,27 @@ export function IeltsHome() {
   // Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
   const points = attempts.reduce((n, a) => n + (a.score ?? 0), 0) * 10 + Object.values(daily).reduce((n, d) => n + (d.reading ? 1 : 0) + (d.listening ? 1 : 0), 0) * 50;
 
+  // ---------- Ko'rinish: yo'l yoki pasport ----------
+  const [view, setView] = useStore<"road" | "passport">("ielts-home-view", "road");
+  const { no } = useProStatus();
+  const dailyWins = Object.values(daily).reduce((n, d) => n + (d.reading ? 1 : 0) + (d.listening ? 1 : 0), 0);
+  const has = (pred: (a: Attempt) => boolean) => (attempts.some(pred) ? 1 : 0);
+  const I = STAMP_ICONS;
+  const stamps: Stamp[] = [
+    { id: "first", title: "Birinchi qadam", desc: "Birinchi mashqni bajaring", icon: I.Rocket, progress: Math.min(attempts.length, 1) },
+    { id: "listening", title: "Listening", desc: "Listening mock yeching", icon: I.Headphones, progress: has((a) => a.kind === "listening-mock") },
+    { id: "reading", title: "Reading", desc: "Reading mock yeching", icon: I.BookOpen, progress: has((a) => a.kind === "reading-mock") },
+    { id: "writing", title: "Writing", desc: "Birinchi esseni AI'ga tekshirtiring", icon: I.PenLine, progress: has((a) => a.kind === "writing") },
+    { id: "speaking", title: "Speaking", desc: "Speaking mock topshiring", icon: I.Mic, progress: has((a) => a.kind === "speaking") },
+    { id: "ten", title: "10 mashq", desc: "10 ta mashq bajaring", icon: I.Zap, progress: Math.min(attempts.length / 10, 1) },
+    { id: "streak7", title: "7 kun", desc: "7 kun uzluksiz mashq qiling", icon: I.Flame, progress: Math.min(streakDays / 7, 1) },
+    { id: "daily5", title: "Daily ×5", desc: "5 ta kunlik sinovni to'g'ri yeching", icon: I.CalendarCheck, progress: Math.min(dailyWins / 5, 1) },
+    { id: "words", title: "25 so'z", desc: "Lug'atga 25 ta so'z saqlang", icon: I.Library, progress: Math.min(words.length / 25, 1) },
+    { id: "perfect", title: "Bexato", desc: "Biror mashqda hamma savolga to'g'ri javob bering", icon: I.Star, progress: has((a) => !!a.total && a.total >= 5 && a.score === a.total) },
+    { id: "band65", title: "Band 6.5", desc: "Overall 6.5 yoki undan yuqori oling", icon: I.Trophy, progress: overall === null ? 0 : Math.min(overall / 6.5, 1) },
+    { id: "target", title: "Maqsad", desc: `Overall ${formatBand(profile.target)} ga yeting`, icon: I.Target, progress: overall === null ? 0 : Math.min(overall / profile.target, 1) },
+  ];
+
   // ---------- Yo'l va maskot ----------
   const rows = ORDER.length + 1; // 4 bekat + imtihon kuni
   const height = ROW * rows;
@@ -109,6 +133,7 @@ export function IeltsHome() {
   useEffect(() => {
     const rail = railRef.current, cat = catRef.current;
     if (!rail || !cat) return;
+    const reset = requestAnimationFrame(() => { setOnRoad(window.scrollY > 30); setFocus(null); });
     let raf = 0;
     let stop: ReturnType<typeof setTimeout> | undefined;
     let center = 0;
@@ -147,9 +172,10 @@ export function IeltsHome() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(reset);
       clearTimeout(stop);
     };
-  }, [roadEnd]);
+  }, [roadEnd, view]);
 
   const left = tasks.filter((t) => !plan.isDone(t)).length;
   const ring = (id: string) => (focus?.id === id ? "outline outline-[3px] outline-offset-2 outline-brand-500" : "");
@@ -159,15 +185,35 @@ export function IeltsHome() {
       <HomeHero
         now={now}
         name={name}
-        away={onRoad}
-        note={`${left ? `Bugungi yo'lda ${left} ta bekat kutmoqda — Listening'dan boshlang.` : "Bugungi yo'l bosib o'tildi. Barakalla!"}${daysLeft !== null && daysLeft >= 0 ? ` Imtihongacha ${daysLeft} kun.` : ""}`}
+        away={view === "road" && onRoad}
+        note={`${left ? (view === "road" ? `Bugungi yo'lda ${left} ta bekat kutmoqda — birinchisidan boshlang.` : `Bugun ${left} ta vazifa kutmoqda — birinchisidan boshlang.`) : "Bugungi vazifalar bajarildi. Barakalla!"}${daysLeft !== null && daysLeft >= 0 ? ` Imtihongacha ${daysLeft} kun.` : ""}`}
       />
 
       <BoardTop exam="ielts" />
       <TeacherNotes exam="ielts" className="mb-3" />
 
+      <div className="mb-3 inline-grid grid-cols-2 rounded-full bg-white/60 p-1 text-sm font-bold" role="tablist" aria-label="Bosh sahifa ko'rinishi">
+        {([["road", "Yo'l"], ["passport", "Pasport"]] as const).map(([k, label]) => (
+          <button key={k} role="tab" aria-selected={view === k} onClick={() => setView(k)} className={cn("rounded-full px-5 py-1.5 transition-colors", view === k ? "bg-brand-500 text-white" : "text-ink-600 hover:text-ink-900")}>{label}</button>
+        ))}
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,340px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        {/* ================= Yo'l va bekatlar ================= */}
+        {view === "passport" ? (
+          /* ================= Pasport va bugungi reja ================= */
+          <div className="flex min-w-0 flex-col gap-4 sm:pt-16">
+            <Passport name={name} no={no ? String(no) : ""} overall={overall} target={profile.target} examDate={profile.examDate} daysLeft={daysLeft} stamps={stamps} />
+            <section data-tour="plan" className="glass-3 p-5 sm:p-6">
+              <h2 className="text-3xl">Today&apos;s plan</h2>
+              <div className="mt-4"><PlanRows tasks={tasks.map((t) => ({ ...t, title: `${LABEL[t.skill]}: ${t.title}` }))} isDone={plan.isDone} toggle={plan.toggle} doneCount={tasks.length - left} /></div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/mocks" className="btn-primary">To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>
+                <Link href="/profile" className="btn-secondary">Maqsad va imtihon sanasi</Link>
+              </div>
+            </section>
+          </div>
+        ) : (
+        /* ================= Yo'l va bekatlar ================= */
         <section data-tour="plan" className="relative grid grid-cols-[72px_minmax(0,1fr)] sm:grid-cols-[112px_minmax(0,1fr)]" aria-label="Bugungi yo'l">
           <div ref={railRef} className="relative" style={{ height }}>
             <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="absolute inset-0" aria-hidden>
@@ -270,6 +316,7 @@ export function IeltsHome() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ================= O'ng ustun ================= */}
         <div className="flex min-w-0 flex-col gap-4 lg:pt-2">

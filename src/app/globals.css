@@ -927,3 +927,18 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 @media (prefers-reduced-motion: reduce) {
   .mascot .mascot-f1, .mascot .mascot-f2, .mascot .mascot-poke, .mascot-wobble, .mascot-hop { animation: none; }
 }
+
+/* ---------- IELTS "pasport" ---------- */
+.passport { border: 1px solid var(--glass-edge-strong); }
+.passport-page { background:
+  repeating-linear-gradient(135deg, transparent 0 14px, var(--glass-tint) 14px 15px),
+  linear-gradient(160deg, var(--glass-strong), var(--glass)); backdrop-filter: blur(18px); }
+/* O'rtadagi buklanish soyasi */
+.passport-fold { box-shadow: inset 22px 0 26px -22px var(--shadow-tint); border-left: 1px dashed var(--glass-edge-strong); }
+@media (max-width: 767px) { .passport-fold { box-shadow: inset 0 22px 26px -22px var(--shadow-tint); border-left: 0; border-top: 1px dashed var(--glass-edge-strong); } }
+.stamp { border: 3px double currentColor; outline: 1.5px dashed currentColor; outline-offset: -8px; }
+.stamp-on { opacity: 0.9; background: color-mix(in srgb, currentColor 7%, transparent); }
+.stamp-off { color: var(--text); opacity: 0.26; border-style: dashed; border-width: 2px; outline: none; }
+.stamp-new { animation: stamp-in 0.7s var(--ease-spring) 0.25s both; }
+@keyframes stamp-in { 0% { scale: 2.4; opacity: 0; } 55% { scale: 0.92; opacity: 1; } 100% { scale: 1; opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { .stamp-new { animation: none; } }
