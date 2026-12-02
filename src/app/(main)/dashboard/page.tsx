@@ -1,5 +1,5 @@
-import { Dashboard } from "@/components/Dashboard";
+import { IeltsHome } from "@/components/home/IeltsHome";
 export const metadata = { title: "Bosh sahifa" };
 export default function Page() {
-  return <Dashboard />;
+  return <IeltsHome />;
 }

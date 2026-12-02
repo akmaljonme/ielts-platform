@@ -9,13 +9,12 @@ import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
 import { BoardTop } from "../dash/StudentBoard";
 import { TeacherNotes } from "../TeacherNotes";
+import { HomeHero } from "../home/HomeHero";
 import { Mascot } from "./Mascot";
 import { MiniCalendar } from "./MiniCalendar";
 import { PlanRows } from "./PlanRows";
 import { dayKey, usePlan, useSatData } from "./useSatData";
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 interface Focus { id: string; text: string; side: "left" | "right"; below: boolean }
 
@@ -132,34 +131,17 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
     };
   }, []);
 
-  const date = now ? new Date(now) : null;
-  const hour = date?.getHours() ?? 9;
-  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const ring = (id: string) => (focus?.id === id ? "outline outline-[3px] outline-offset-2 outline-brand-500" : "");
 
   return (
     <Container className="max-w-7xl">
-      {/* ---------- Salomlashuv: qog'ozdagi kabi yirik "GOOD morning", maskot so'z ustida yotadi ---------- */}
-      <header className="relative pb-3 pt-[clamp(48px,6vw,84px)]">
-        <h1 className="flex flex-wrap items-end gap-x-[clamp(10px,1.6vw,26px)] gap-y-1" aria-label={`Good ${part}`}>
-          <span className="hero-word text-[clamp(84px,13.5vw,196px)]">GOOD</span>
-          <span className="relative mb-[0.5vw]">
-            {/* Maskot so'z ustida yotib salom beradi; sahifa surilganda zinaga o'tadi */}
-            <span className={cn("pointer-events-none absolute bottom-[50%] left-[14%] block transition-all max-sm:bottom-[-12%] max-sm:left-[104%] duration-300", onLadder && "lg:translate-y-3 lg:scale-75 lg:opacity-0")}>
-              <span className="absolute bottom-[34%] left-[92%] block max-sm:hidden"><span className="speech speech-left block w-max max-w-[200px]">{d.name ? `Salom, ${d.name}!` : "Salom!"}</span></span>
-              <span className="mascot-wobble block"><Mascot pose="lie" className="h-[clamp(92px,10.5vw,150px)] w-[clamp(92px,10.5vw,150px)]" /></span>
-            </span>
-            <span className="hero-word block text-[clamp(44px,6.6vw,96px)]">{part}</span>
-          </span>
-        </h1>
-        <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t-2 border-ink-900/80 pt-3">
-          {date && <div className="text-2xl font-bold sm:text-3xl">{MONTHS[date.getMonth()]} {date.getDate()}, <span className="text-ink-500">{DAYS[date.getDay()]}</span></div>}
-          <p className="text-[15px] text-ink-600">
-            {nextTask ? `Bugun ${tasks.length - doneCount} ta vazifa kutmoqda — birinchisidan boshlang.` : "Bugungi vazifalar bajarildi. Barakalla!"}
-            {d.daysLeft !== null && d.daysLeft >= 0 && ` Imtihongacha ${d.daysLeft} kun.`}
-          </p>
-        </div>
-      </header>
+      <HomeHero
+        now={now}
+        name={d.name}
+        away={onLadder}
+        awayClass="lg:translate-y-3 lg:scale-75 lg:opacity-0"
+        note={`${nextTask ? `Bugun ${tasks.length - doneCount} ta vazifa kutmoqda — birinchisidan boshlang.` : "Bugungi vazifalar bajarildi. Barakalla!"}${d.daysLeft !== null && d.daysLeft >= 0 ? ` Imtihongacha ${d.daysLeft} kun.` : ""}`}
+      />
 
       <BoardTop exam="sat" />
       <TeacherNotes exam="sat" className="mb-3" />

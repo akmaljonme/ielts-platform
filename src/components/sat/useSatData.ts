@@ -78,9 +78,9 @@ export function useSatData() {
 }
 
 /** Bugungi rejadagi belgilar: avtomatik bajarilganlar + qo'lda belgilanganlar (kun almashganda tozalanadi) */
-export function usePlan(tasks: PlanTask[], now: number) {
+export function usePlan(tasks: PlanTask[], now: number, key = "plan:sat") {
   const today = now ? new Date(now).toDateString() : "";
-  const [plan, setPlan] = useStore<{ date: string; done: string[] }>("plan:sat", { date: "", done: [] });
+  const [plan, setPlan] = useStore<{ date: string; done: string[] }>(key, { date: "", done: [] });
   const manual = plan.date === today ? plan.done : [];
   const isDone = (t: PlanTask) => !!t.auto || manual.includes(t.id);
   const toggle = (id: string) => setPlan({ date: today, done: manual.includes(id) ? manual.filter((x) => x !== id) : [...manual, id] });
