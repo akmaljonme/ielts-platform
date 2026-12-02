@@ -64,3 +64,25 @@ export function hydrateParts(parts: RunnerPart[], results: GradeResult[]): Runne
     })),
   }));
 }
+
+// ---------- SAT ----------
+import type { SatModule, SatQuestion } from "@/content/sat/types";
+
+/** Test yopiqmi: hamma savolda kalit bor va javoblar bo'sh */
+export const satIsSecure = (modules: SatModule[]) => {
+  const qs = modules.flatMap((m) => m.questions);
+  return qs.length > 0 && qs.every((q) => q.gk && q.answer.every((a) => !a));
+};
+export const satGradeItems = (questions: SatQuestion[], answers: Record<string, string>) =>
+  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "" }));
+
+export function hydrateSat(modules: SatModule[], results: GradeResult[]): SatModule[] {
+  const by = new Map(results.map((r) => [`${r.ref}|${r.k}`, r]));
+  return modules.map((m) => ({
+    ...m,
+    questions: m.questions.map((q) => {
+      const r = q.gk ? by.get(`${q.gk.ref}|${q.gk.k}`) : undefined;
+      return r ? { ...q, answer: r.a, explanation: r.ex, ...(r.ev ? { evidence: r.ev } : {}) } : q;
+    }),
+  }));
+}

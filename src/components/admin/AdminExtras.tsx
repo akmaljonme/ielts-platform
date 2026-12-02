@@ -1,12 +1,11 @@
 "use client";
-import { speakingMocks } from "@/content/speaking";
-import { copyBuiltIn } from "@/lib/decompile";
+import type { Copy } from "@/lib/decompile";
+import type { TestOption } from "@/lib/builtin-list";
+import type { MockForm, SatMockForm } from "@/lib/custom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, Pencil, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
-import { supabase } from "@/lib/account";
+import { aiFetch, supabase } from "@/lib/account";
 import { cn, fmtDate } from "@/lib/utils";
-import { listeningDrills, listeningMocks, listeningSections, readingDrills, readingMocks, readingPassages, writingPrompts } from "@/content";
-import { satDrills, satMocks, satModules } from "@/content/sat";
 
 type Exam = "ielts" | "sat";
 const LABEL = { ielts: "IELTS", sat: "SAT" } as const;
@@ -45,25 +44,29 @@ function RowActions({ published, onToggle, onDelete }: { published: boolean; onT
 // ---------------- Topshiriqlar ----------------
 
 interface Assignment { id: string; title: string; note: string | null; href: string; ref_id: string; due_date: string | null; published: boolean; created_at: string }
-interface TestOption { label: string; href: string; ref: string; group: string }
+/**
+ * Saytdagi tayyor testlar ro'yxati. Testlarning o'zi (savol va javoblari bilan) brauzer kodiga kiritilmaydi —
+ * ro'yxat ham, tahrirlash uchun nusxa ham serverdan (/api/admin/builtin) olinadi.
+ */
+function useBuiltInTests(exam: Exam): TestOption[] | null {
+  const [state, setState] = useState<{ exam: Exam; list: TestOption[] } | null>(null);
+  useEffect(() => {
+    let on = true;
+    void aiFetch("/api/admin/builtin", { exam })
+      .then((r) => (r.ok ? r.json() : { tests: [] }))
+      .then((j: { tests?: TestOption[] }) => on && setState({ exam, list: j.tests ?? [] }))
+      .catch(() => on && setState({ exam, list: [] }));
+    return () => {
+      on = false;
+    };
+  }, [exam]);
+  return state && state.exam === exam ? state.list : null;
+}
 
-export function builtInTests(exam: Exam): TestOption[] {
-  if (exam === "sat")
-    return [
-      ...satMocks.map((m) => ({ group: "To'liq mock", label: m.title, href: `/sat/test/${m.id}`, ref: m.id })),
-      ...satModules.map((m) => ({ group: "Modullar", label: m.title, href: `/sat/module/${m.id}`, ref: m.id })),
-      ...satDrills.map((d) => ({ group: d.section === "math" ? "Math ko'nikmalari" : "R&W ko'nikmalari", label: d.title, href: `/sat/practice/${d.id}`, ref: d.id })),
-    ];
-  return [
-    ...readingMocks.map((m) => ({ group: "Reading mock", label: m.title, href: `/reading/mock/${m.id}`, ref: m.id })),
-    ...listeningMocks.map((m) => ({ group: "Listening mock", label: m.title, href: `/listening/mock/${m.id}`, ref: m.id })),
-    ...readingPassages.map((p) => ({ group: "Reading passage", label: p.title, href: `/reading/passages/${p.id}`, ref: p.id })),
-    ...listeningSections.map((s) => ({ group: "Listening bo'lim", label: s.title, href: `/listening/sections/${s.id}`, ref: s.id })),
-    ...readingDrills.map((d) => ({ group: "Reading savol turi", label: d.title, href: `/reading/types/${d.id}`, ref: d.id })),
-    ...listeningDrills.map((d) => ({ group: "Listening savol turi", label: d.title, href: `/listening/types/${d.id}`, ref: d.id })),
-    ...writingPrompts.map((w) => ({ group: `Writing Task ${w.task}`, label: w.topic, href: `/writing/${w.id}`, ref: w.id })),
-    ...speakingMocks.map((m) => ({ group: "Speaking mock", label: m.title, href: `/speaking/mock/${m.id}`, ref: m.id })),
-  ];
+/** Qismlar bazaga saqlangach, ularning id lari bilan mock formasini yasaydi */
+function mockFormOf(mock: NonNullable<Copy["mock"]>, ids: string[]): MockForm | SatMockForm {
+  if (mock.kind === "sat-mock") return { rw: ids.slice(0, mock.rwCount ?? 0), math: ids.slice(mock.rwCount ?? 0) };
+  return { listening: mock.skill === "listening" ? ids : [], reading: mock.skill === "reading" ? ids : [], writing1: "", writing2: "", speaking: "" };
 }
 
 export function AssignmentsAdmin({ exam, students }: { exam: Exam; students: number | null }) {
@@ -77,7 +80,8 @@ export function AssignmentsAdmin({ exam, students }: { exam: Exam; students: num
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const options = useMemo(() => [...custom, ...builtInTests(exam)], [custom, exam]);
+  const builtIn = useBuiltInTests(exam);
+  const options = useMemo(() => [...custom, ...(builtIn ?? [])], [custom, builtIn]);
   const groups = useMemo(() => [...new Set(options.map((o) => o.group))], [options]);
 
   const load = useCallback(async () => {
@@ -477,7 +481,8 @@ export function AnnouncementsAdmin({ exam }: { exam?: Exam }) {
 /** `onEdit` — tayyor testdan tahrirlanadigan nusxa olingach chaqiriladi (yangi testning id si bilan) */
 export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: string) => void }) {
   const [note, setNote] = useState<string | null>(null);
-  const all = useMemo(() => builtInTests(exam), [exam]);
+  const builtIn = useBuiltInTests(exam);
+  const all = useMemo(() => builtIn ?? [], [builtIn]);
   const [hidden, setHidden] = useState<Set<string> | null>(null);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -515,11 +520,17 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
   /** Tayyor test kod ichida turadi: tahrirlash uchun nusxasi bazaga yoziladi, asl nusxa yashiriladi */
   async function edit(t: TestOption) {
     if (!hidden) return;
-    const copy = copyBuiltIn(t.ref);
-    if (!copy) return setNote("Bu testni tahrirlab bo'lmaydi.");
     if (!window.confirm(`"${t.label}" testidan tahrirlanadigan nusxa olinadi. Asl nusxa o'quvchilardan yashiriladi, o'rniga siz tahrirlagan nusxa ko'rinadi. Davom etilsinmi?`)) return;
     setBusy(t.ref);
     setNote(null);
+    const copy = await aiFetch("/api/admin/builtin", { ref: t.ref })
+      .then((r) => (r.ok ? (r.json() as Promise<{ copy?: Copy }>) : null))
+      .then((j) => j?.copy ?? null)
+      .catch(() => null);
+    if (!copy) {
+      setBusy(null);
+      return setNote("Bu testni tahrirlab bo'lmadi. Qayta urinib ko'ring.");
+    }
     const db = supabase();
     const ids: string[] = [];
     for (const p of copy.parts) {
@@ -533,7 +544,7 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
     }
     let open = ids[0];
     if (copy.mock) {
-      const { data } = await db.from("custom_tests").insert({ exam, kind: copy.mock.kind, title: copy.mock.title, form: copy.mock.build(ids), published: true }).select("id").single();
+      const { data } = await db.from("custom_tests").insert({ exam, kind: copy.mock.kind, title: copy.mock.title, form: mockFormOf(copy.mock, ids), published: true }).select("id").single();
       if (data) open = data.id as string;
     }
     if (!hidden.has(t.ref)) {
@@ -545,7 +556,7 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
     onEdit?.(open);
   }
 
-  if (!hidden) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
+  if (!hidden || !builtIn) return <div className="card grid h-40 place-items-center"><Loader2 className="h-5 w-5 animate-spin text-ink-500" /></div>;
   const s = q.trim().toLowerCase();
   const shown = all.filter((t) => !s || `${t.group} ${t.label}`.toLowerCase().includes(s));
   const live = shown.filter((t) => !hidden.has(t.ref));
@@ -572,6 +583,16 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
     setNote(`${chosen.length} ta test o'chirildi.`);
     setPicked(new Set());
   }
+  /** Tayyor testlarning javob kalitlarini serverdagi bazaga qayta yozadi */
+  async function reseed() {
+    setBulkBusy(true);
+    setNote(null);
+    const j = await aiFetch("/api/admin/seed-keys", {})
+      .then((r) => r.json() as Promise<{ count?: number; error?: string }>)
+      .catch(() => null);
+    setBulkBusy(false);
+    setNote(j?.count ? `${j.count} ta test qismining javob kalitlari yangilandi.` : (j?.error ?? "Kalitlarni yozib bo'lmadi. Qayta urinib ko'ring."));
+  }
   async function restoreAll() {
     if (!hidden || !gone.length) return;
     if (!window.confirm(`${gone.length} ta o'chirilgan test tiklansinmi? Ular yana o'quvchilarga ko'rinadi.`)) return;
@@ -595,8 +616,11 @@ export function BuiltInTests({ exam, onEdit }: { exam: Exam; onEdit?: (id: strin
             Saytda avvaldan bor {LABEL[exam]} testlari. Qalam belgisi testdan tahrirlanadigan nusxa oladi; savat belgisi testni o&apos;chiradi (o&apos;quvchilar ko&apos;rmaydi). O&apos;chirilgan testni pastdagi ro&apos;yxatdan tiklash mumkin.
           </p>
         </div>
-        <div className="text-sm font-semibold text-ink-500">
-          {all.length - hidden.size} ko&apos;rinmoqda · {hidden.size} o&apos;chirilgan
+        <div className="flex flex-wrap items-center gap-3 text-sm font-semibold text-ink-500">
+          <span>{all.length - hidden.size} ko&apos;rinmoqda · {hidden.size} o&apos;chirilgan</span>
+          <button onClick={() => void reseed()} disabled={bulkBusy} title="Tayyor testlarning to'g'ri javoblari serverda saqlanadi. Tekshiruv ishlamay qolsa yoki testlar yangilangan bo'lsa, shu tugma kalitlarni qayta yozadi." className="btn-secondary btn-sm">
+            Javob kalitlarini yangilash
+          </button>
         </div>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Test nomi bo'yicha qidirish" className="input mt-4 max-w-sm" />

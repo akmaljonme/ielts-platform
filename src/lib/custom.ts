@@ -281,7 +281,8 @@ export function compileSat(row: CustomRow): SatDrill {
     passage: q.passage.trim() || undefined, prompt: q.prompt.trim(), kind: q.kind,
     options: q.kind === "choice" ? (["A", "B", "C", "D"] as const).map((value, k) => ({ value, label: q.options[k].trim() })) : undefined,
     answer: q.kind === "choice" ? [q.answer] : q.answer.split("|").map((a) => a.trim()).filter(Boolean),
-    explanation: q.explanation.trim(),
+    explanation: (q.explanation ?? "").trim(),
+    gk: { ref: `custom:${row.id}`, k: `q${i}` },
   }));
   return { id: `custom:${row.id}`, section, domain: f.domain, skill: "custom", title: row.title, titleUz: "", strategy: [], questions };
 }

@@ -8,7 +8,7 @@ import {
   compileMockSkill, compileRunner, compileSat, compileSatMock, compileSpeaking, compileWriting, KIND_HOME, mockPartRef,
   type CustomRow, type MockForm, type SatMockForm,
 } from "@/lib/custom";
-import { drillAsModule } from "@/content/sat";
+import { drillAsModule } from "@/lib/sat";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";

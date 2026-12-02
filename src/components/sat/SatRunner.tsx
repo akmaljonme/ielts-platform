@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { SatModule, SatQuestion } from "@/content/sat/types";
 import { isSatCorrect, sectionScore } from "@/lib/sat";
+import { gradeRemote, hydrateSat, satGradeItems, satIsSecure } from "@/lib/grade";
 import { addAttempt, type Attempt } from "@/lib/storage";
 import { cn, fmtTime } from "@/lib/utils";
 import { Markdown } from "../Markdown";
@@ -33,7 +34,38 @@ type Phase = "intro" | "running" | "check" | "break" | "review";
 type Mode = "exam" | "practice";
 const BREAK_SEC = 10 * 60;
 
-export function SatRunner(cfg: SatRunnerConfig) {
+/** Natija: ball, bo'limlar va yo'nalishlar bo'yicha, xatolar ro'yxati */
+function calcSat(modules: SatModule[], answers: Record<string, string>) {
+  const all = modules.flatMap((m) => m.questions);
+  const sec = { rw: { c: 0, t: 0 }, math: { c: 0, t: 0 } };
+  const byType: Record<string, { correct: number; total: number }> = {};
+  let score = 0;
+  const wrong: ReviewInput["wrong"] = [];
+  all.forEach((qq, i) => {
+    const ok = isSatCorrect(qq, answers[qq.id]);
+    if (!ok) wrong.push({ n: i + 1, type: SAT_DOMAIN_LABELS[qq.domain] ?? qq.domain, prompt: qq.prompt, yours: answers[qq.id]?.trim() ?? "", correct: qq.kind === "choice" ? `${qq.answer[0]}) ${qq.options?.find((o) => o.value === qq.answer[0])?.label ?? ""}` : qq.answer.join(" / ") });
+    sec[qq.section].t++;
+    byType[qq.domain] ??= { correct: 0, total: 0 };
+    byType[qq.domain].total++;
+    if (ok) {
+      score++;
+      sec[qq.section].c++;
+      byType[qq.domain].correct++;
+    }
+  });
+  const rw = sec.rw.t ? sectionScore(sec.rw.c, sec.rw.t) : undefined;
+  const math = sec.math.t ? sectionScore(sec.math.c, sec.math.t) : undefined;
+  return { score, sec, byType, rw, math, wrong, total: (rw ?? 0) + (math ?? 0) };
+}
+
+export function SatRunner(base: SatRunnerConfig) {
+  // Yopiq testda javoblar serverdan tekshiruvdan keyin keladi va shu yerga joylanadi
+  const [modules, setModules] = useState(base.modules);
+  const cfg = useMemo(() => ({ ...base, modules }), [base, modules]);
+  const [secure] = useState(() => satIsSecure(base.modules));
+  const [grading, setGrading] = useState(false);
+  const [gradeError, setGradeError] = useState<string | null>(null);
+  const gradingRef = useRef(false);
   const isDrill = cfg.kind === "sat-drill";
   const isMock = cfg.kind === "sat-mock";
   const [phase, setPhase] = useState<Phase>("intro");
@@ -64,31 +96,35 @@ export function SatRunner(cfg: SatRunnerConfig) {
   const total = all.length;
 
   // ---------- Natija ----------
-  const result = useMemo(() => {
-    const sec = { rw: { c: 0, t: 0 }, math: { c: 0, t: 0 } };
-    const byType: Record<string, { correct: number; total: number }> = {};
-    let score = 0;
-    const wrong: ReviewInput["wrong"] = [];
-    all.forEach(({ q: qq }, i) => {
-      if (!isSatCorrect(qq, answers[qq.id])) wrong.push({ n: i + 1, type: SAT_DOMAIN_LABELS[qq.domain] ?? qq.domain, prompt: qq.prompt, yours: answers[qq.id]?.trim() ?? "", correct: qq.kind === "choice" ? `${qq.answer[0]}) ${qq.options?.find((o) => o.value === qq.answer[0])?.label ?? ""}` : qq.answer.join(" / ") });
-    });
-    for (const { q: qq } of all) {
-      const ok = isSatCorrect(qq, answers[qq.id]);
-      sec[qq.section].t++;
-      byType[qq.domain] ??= { correct: 0, total: 0 };
-      byType[qq.domain].total++;
-      if (ok) {
-        score++;
-        sec[qq.section].c++;
-        byType[qq.domain].correct++;
-      }
-    }
-    const rw = sec.rw.t ? sectionScore(sec.rw.c, sec.rw.t) : undefined;
-    const math = sec.math.t ? sectionScore(sec.math.c, sec.math.t) : undefined;
-    return { score, sec, byType, rw, math, wrong, total: (rw ?? 0) + (math ?? 0) };
-  }, [all, answers]);
+  const result = useMemo(() => calcSat(cfg.modules, answers), [cfg.modules, answers]);
 
-  const finish = useCallback(() => {
+  const finish = useCallback(async () => {
+    if (gradingRef.current) return;
+    const durationSec = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined;
+    let finalModules = cfg.modules;
+    if (secure) {
+      // Javoblar serverga yuboriladi; u tekshirib, to'g'ri javob va yechimlarni qaytaradi
+      gradingRef.current = true;
+      setGrading(true);
+      setGradeError(null);
+      try {
+        const res = await gradeRemote(satGradeItems(cfg.modules.flatMap((m) => m.questions), answers), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec });
+        finalModules = hydrateSat(cfg.modules, res);
+        setModules(finalModules);
+      } catch (e) {
+        // Tekshirib bo'lmadi: test ochiq qoladi, javoblar saqlangan — "Tekshirish" ekranidan qayta yuboriladi
+        gradingRef.current = false;
+        setGrading(false);
+        setGradeError(e instanceof Error ? e.message : "Javoblarni tekshirib bo'lmadi.");
+        setPhase("check");
+        // Vaqt tugagan bo'lsa, taymer har yarim soniyada qayta urinmasin — keyingi avtomatik urinish 20 soniyadan so'ng
+        if (endsAt.current <= Date.now()) endsAt.current = Date.now() + 20_000;
+        return;
+      }
+      gradingRef.current = false;
+      setGrading(false);
+    }
+    const final = calcSat(finalModules, answers);
     setPhase("review");
     setShowSummary(true);
     setMi(0);
@@ -99,15 +135,39 @@ export function SatRunner(cfg: SatRunnerConfig) {
       refId: cfg.refId,
       title: cfg.title,
       mode,
-      score: result.score,
+      score: final.score,
       total,
-      satScore: isDrill ? undefined : result.total,
-      satSections: isDrill ? undefined : { rw: result.rw, math: result.math },
-      byType: result.byType,
-      durationSec: startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined,
-      wrong: result.wrong,
+      satScore: isDrill ? undefined : final.total,
+      satSections: isDrill ? undefined : { rw: final.rw, math: final.math },
+      byType: final.byType,
+      durationSec,
+      wrong: final.wrong,
     });
-  }, [cfg, mode, result, total, isDrill]);
+  }, [cfg, mode, total, isDrill, secure, answers]);
+
+  /** Mashq rejimi: bitta savolni tekshirish. Yopiq testda shu savolning javobi serverdan olinadi. */
+  const checkOne = useCallback(
+    async (qq: SatQuestion) => {
+      if (gradingRef.current) return;
+      if (secure) {
+        gradingRef.current = true;
+        setGrading(true);
+        setGradeError(null);
+        try {
+          const res = await gradeRemote(satGradeItems([qq], answers));
+          setModules((cur) => hydrateSat(cur, res));
+        } catch (e) {
+          gradingRef.current = false;
+          setGrading(false);
+          return setGradeError(e instanceof Error ? e.message : "Javobni tekshirib bo'lmadi.");
+        }
+        gradingRef.current = false;
+        setGrading(false);
+      }
+      setChecked((s) => new Set(s).add(qq.id));
+    },
+    [secure, answers],
+  );
 
   const startModule = useCallback(
     (index: number) => {
@@ -397,6 +457,19 @@ export function SatRunner(cfg: SatRunnerConfig) {
         </div>
       </header>
 
+      {grading && (
+        <div role="status" className="mx-3 mt-2 flex items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-sm font-bold text-white">
+          <span className="loader-bar h-1.5 w-24 overflow-hidden rounded-full bg-white/25" /> Javoblar tekshirilmoqda…
+        </div>
+      )}
+      {gradeError && (
+        <div role="alert" className="mx-3 mt-2 flex items-center gap-3 rounded-2xl bg-red-600 px-4 py-2 text-sm text-white">
+          <ShieldAlert className="h-4 w-4 shrink-0" /> <span className="min-w-0 flex-1">{gradeError}</span>
+          <button onClick={() => setGradeError(null)} aria-label="Yopish">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
       {guard.warning && exam && (
         <div className="mx-3 mt-2 flex items-center gap-3 rounded-full bg-red-500 px-4 py-2 text-sm text-white">
           <ShieldAlert className="h-4 w-4 shrink-0" /> {guard.warning}
@@ -502,7 +575,7 @@ export function SatRunner(cfg: SatRunnerConfig) {
           )}
 
           {!review && mode === "practice" && !revealed && (
-            <button onClick={() => setChecked((s) => new Set(s).add(q.id))} disabled={!given?.trim()} className="btn-secondary mt-5">
+            <button onClick={() => void checkOne(q)} disabled={!given?.trim() || grading} className="btn-secondary mt-5">
               <Check className="h-4 w-4" /> Tekshirish
             </button>
           )}

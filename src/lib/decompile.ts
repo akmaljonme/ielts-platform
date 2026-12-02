@@ -22,7 +22,7 @@ export interface Draft {
 export interface Copy {
   parts: Draft[];
   /** Qismlar saqlangach, ularning id lari bilan mock formasi yasaladi */
-  mock?: { kind: "mock" | "sat-mock"; title: string; build: (ids: string[]) => MockForm | SatMockForm };
+  mock?: { kind: "mock" | "sat-mock"; title: string; skill?: "reading" | "listening"; rwCount?: number };
 }
 
 const isFixed = (g: QuestionGroup, fixed: string[]) => g.questions.every((q) => q.kind === "choice" && (q.options ?? []).map((o) => o.value).join("|") === fixed.join("|"));
@@ -112,7 +112,7 @@ export function copyBuiltIn(ref: string): Copy | null {
     const ps = rMock.passageIds.flatMap((id) => readingPassages.filter((p) => p.id === id));
     return {
       parts: ps.map((p) => ({ kind: "reading" as const, title: `${rMock.title} — ${p.title}`, form: readingForm(p.paragraphs, p.groups, p.difficulty) })),
-      mock: { kind: "mock", title: rMock.title, build: (ids) => ({ listening: [], reading: ids, writing1: "", writing2: "", speaking: "" }) },
+      mock: { kind: "mock", title: rMock.title, skill: "reading" },
     };
   }
   const lMock = listeningMocks.find((m) => m.id === ref);
@@ -120,7 +120,7 @@ export function copyBuiltIn(ref: string): Copy | null {
     const ss = lMock.sectionIds.flatMap((id) => listeningSections.filter((s) => s.id === id));
     return {
       parts: ss.map((s) => ({ kind: "listening" as const, title: `${lMock.title} — ${s.title}`, form: listeningForm(s, s.groups) })),
-      mock: { kind: "mock", title: lMock.title, build: (ids) => ({ listening: ids, reading: [], writing1: "", writing2: "", speaking: "" }) },
+      mock: { kind: "mock", title: lMock.title, skill: "listening" },
     };
   }
 
@@ -134,7 +134,7 @@ export function copyBuiltIn(ref: string): Copy | null {
     const rwCount = ms.filter((m) => m.section === "rw").length;
     return {
       parts: ms.map((m) => ({ ...satDraft(m), title: `${sMock.title} — ${m.title}` })),
-      mock: { kind: "sat-mock", title: sMock.title, build: (ids) => ({ rw: ids.slice(0, rwCount), math: ids.slice(rwCount) }) },
+      mock: { kind: "sat-mock", title: sMock.title, rwCount },
     };
   }
   return null;

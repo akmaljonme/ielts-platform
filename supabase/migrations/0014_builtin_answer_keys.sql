@@ -1,0 +1,6 @@
+-- Saytdagi tayyor (kod ichidagi) testlarning javob kalitlari ham answer_keys jadvalida saqlanadi (ref = 'b:<qism id>').
+-- Brauzerga faqat savollar yuboriladi; tekshiruvni "grade" funksiyasi bajaradi.
+-- seed_builtin_keys(rows jsonb): kalitlarni qayta yozadi — super admin yoki shu imtihon admini (can_admin) chaqira oladi.
+-- Admin panelida: "Tayyor testlar" -> "Javob kalitlarini yangilash" tugmasi (/api/admin/seed-keys).
+-- Kod ichidagi test savollari yoki javoblari o'zgartirilsa, shu tugmani bosish SHART.
+-- (Funksiya bazaga MCP orqali "seed_builtin_keys" migratsiyasi bilan qo'llangan.)

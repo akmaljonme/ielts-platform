@@ -1,4 +1,9 @@
-import type { SatQuestion } from "@/content/sat/types";
+import type { SatDrill, SatModule, SatQuestion } from "@/content/sat/types";
+
+/** Mashqni "modul" ko'rinishiga keltirish (test dvigateli bitta formatda ishlaydi). */
+export function drillAsModule(d: SatDrill): SatModule {
+  return { id: d.id, section: d.section, index: 1, title: d.title, minutes: 0, questions: d.questions };
+}
 
 /** "3/4", "0.75", ".75", "-1.5" kabi yozuvni songa aylantiradi. */
 function toNumber(s: string): number | null {

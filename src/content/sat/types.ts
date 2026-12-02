@@ -26,6 +26,8 @@ export interface SatOption {
 
 export interface SatQuestion {
   id: string;
+  /** Yopiq savol: to'g'ri javob brauzerga berilmagan, uni server shu kalit bo'yicha tekshiradi (lib/grade.ts) */
+  gk?: { ref: string; k: string };
   section: SatSection;
   domain: SatDomain;
   /** Ko'nikma slug'i, masalan "words-in-context", "linear-equations". */

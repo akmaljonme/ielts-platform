@@ -23,12 +23,44 @@ const json = (body: unknown, status = 200) =>
 const norm = (s: string) =>
   s.toLowerCase().replace(/[“”"'‘’`]/g, "").replace(/[.,;:!?]+$/g, "").replace(/\s+/g, " ").trim();
 
-interface KeyItem { a: string; t: string; ex?: string; ev?: string }
-const alternatives = (k: KeyItem) => (TEXT_TYPES.has(k.t) ? k.a.split("/").map((x) => x.trim()).filter(Boolean) : [k.a.trim()]);
+// Kalit yozuvi. a — to'g'ri javob(lar): matn (ustoz testlari) yoki ro'yxat (tayyor testlar).
+// t — solishtirish usuli: savol turi nomi, "norm" (normallashtirib), "sat-choice", "sat-text".
+interface KeyItem { a: string | string[]; t: string; ex?: string; ev?: string }
+
+function alternatives(k: KeyItem): string[] {
+  if (Array.isArray(k.a)) return k.a.map((x) => String(x).trim()).filter(Boolean);
+  if (k.t === "sat-text") return k.a.split("|").map((x) => x.trim()).filter(Boolean);
+  if (TEXT_TYPES.has(k.t)) return k.a.split("/").map((x) => x.trim()).filter(Boolean);
+  return [k.a.trim()];
+}
+
+/** "3/4", "0.75", ".75", "-1.5" kabi yozuvni songa aylantiradi (saytdagi lib/sat.ts bilan bir xil) */
+function toNumber(s: string): number | null {
+  const t = s.trim().replace(/\s+/g, "").replace(",", ".");
+  if (/^-?\d*\.?\d+$/.test(t)) return Number(t);
+  const m = t.match(/^(-?\d+)\/(\d+)$/);
+  if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
+  return null;
+}
+
 function correct(k: KeyItem, given: string): boolean {
   if (!given || !given.trim()) return false;
   const alts = alternatives(k);
-  return TEXT_TYPES.has(k.t) ? alts.some((a) => norm(a) === norm(given)) : alts[0] === given.trim();
+  if (k.t === "sat-choice") return alts.includes(given);
+  if (k.t === "sat-text") {
+    const g = given.trim().toLowerCase().replace(/\s+/g, "");
+    if (alts.some((a) => a.toLowerCase().replace(/\s+/g, "") === g)) return true;
+    // SAT kasr va o'nli yozuvni teng qabul qiladi (4 xonagacha yaxlitlash bilan)
+    const gn = toNumber(given);
+    if (gn === null) return false;
+    return alts.some((a) => {
+      const an = toNumber(a);
+      if (an === null) return false;
+      return Math.abs(an - gn) <= (Number.isInteger(an) ? 1e-9 : 6e-4);
+    });
+  }
+  if (k.t === "norm" || TEXT_TYPES.has(k.t)) return alts.some((a) => norm(a) === norm(given));
+  return alts[0] === given.trim();
 }
 
 Deno.serve(async (req: Request) => {

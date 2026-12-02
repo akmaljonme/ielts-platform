@@ -2,10 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Check, ChevronRight, Headphones, Mic, PenLine, Timer } from "lucide-react";
-import { listeningMocks } from "@/content/listening";
-import { readingMocks } from "@/content/reading";
-import { speakingMocks } from "@/content/speaking";
-import { writingPrompts } from "@/content/writing";
+import type { BuiltInMock } from "@/lib/builtin-list";
 import { supabase } from "@/lib/account";
 import { buildFlow } from "@/lib/exam-flow";
 import { mockPartRef, type MockForm } from "@/lib/custom";
@@ -21,7 +18,7 @@ interface Mock { id: string; title: string; note?: string; parts: Part[] }
 const ICON = { Listening: Headphones, Reading: BookOpen, Writing: PenLine, Speaking: Mic } as const;
 
 /** "Mock testlar" sahifasi: har bir test — alohida karta, ichidagi bo'limlarni birga yoki alohida ishlash mumkin. */
-export function MockCenter() {
+export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] }) {
   const hidden = useHidden();
   const hiddenReady = useHiddenReady();
   const [attempts] = useAttempts();
@@ -57,24 +54,22 @@ export function MockCenter() {
       };
     });
     // Saytdagi tayyor testlar: bir xil tartib raqamli bo'limlar bitta "Test"ga yig'iladi
-    const t1 = writingPrompts.filter((w) => w.task === 1);
-    const t2 = writingPrompts.filter((w) => w.task === 2);
-    const n = Math.max(readingMocks.length, listeningMocks.length, speakingMocks.length);
-    const builtIn: Mock[] = Array.from({ length: n }, (_, i) => {
-      const l = listeningMocks[i], r = readingMocks[i], s = speakingMocks[i], w1 = t1[i], w2 = t2[i];
+    const builtIn: Mock[] = builtInList.map((b, i) => {
+      const show = (id?: string) => (id && !hidden.has(id) ? id : null);
+      const l = show(b.l), r = show(b.r), s = show(b.s), w1 = show(b.w1), w2 = show(b.w2);
       return {
         id: `built-${i}`, title: `Test ${i + 1}`,
         parts: [
-          l && !hidden.has(l.id) ? { key: "l", label: "Listening", href: `/listening/mock/${l.id}`, ref: l.id } : null,
-          r && !hidden.has(r.id) ? { key: "r", label: "Reading", href: `/reading/mock/${r.id}`, ref: r.id } : null,
-          w1 && !hidden.has(w1.id) ? { key: "w1", label: "Writing Task 1", href: `/writing/${w1.id}`, ref: w1.id } : null,
-          w2 && !hidden.has(w2.id) ? { key: "w2", label: "Writing Task 2", href: `/writing/${w2.id}`, ref: w2.id } : null,
-          s && !hidden.has(s.id) ? { key: "s", label: "Speaking", href: `/speaking/mock/${s.id}`, ref: s.id } : null,
+          l ? { key: "l", label: "Listening", href: `/listening/mock/${l}`, ref: l } : null,
+          r ? { key: "r", label: "Reading", href: `/reading/mock/${r}`, ref: r } : null,
+          w1 ? { key: "w1", label: "Writing Task 1", href: `/writing/${w1}`, ref: w1 } : null,
+          w2 ? { key: "w2", label: "Writing Task 2", href: `/writing/${w2}`, ref: w2 } : null,
+          s ? { key: "s", label: "Speaking", href: `/speaking/mock/${s}`, ref: s } : null,
         ].filter(Boolean) as Part[],
       };
     });
     return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
-  }, [custom, hidden]);
+  }, [custom, hidden, builtInList]);
 
   /** Listening -> Reading -> Writing ketma-ket, imtihon rejimida (Speaking alohida). Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
   const flowOf = (m: Mock) => {

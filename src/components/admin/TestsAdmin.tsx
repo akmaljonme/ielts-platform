@@ -36,14 +36,20 @@ async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
   const db = supabase();
   const { data } = await db.from("custom_tests").select("*").eq("exam", exam).order("created_at", { ascending: false });
   const rows = (data as CustomRow[]) ?? [];
-  const refs = rows.filter((r) => r.kind === "reading" || r.kind === "listening").map((r) => `custom:${r.id}`);
+  const refs = rows.filter((r) => ["reading", "listening", "sat-rw", "sat-math"].includes(r.kind)).map((r) => `custom:${r.id}`);
   if (!refs.length) return rows;
   const { data: keys } = await db.from("answer_keys").select("ref,items").in("ref", refs);
   const byRef = new Map((keys ?? []).map((k) => [k.ref as string, k.items as Record<string, { a?: string; ex?: string; ev?: string }>]));
   return rows.map((r) => {
     const items = byRef.get(`custom:${r.id}`);
     const f = r.form as { groups?: GroupForm[] };
-    if (!items || !Array.isArray(f.groups)) return r;
+    if (!items) return r;
+    if (r.kind === "sat-rw" || r.kind === "sat-math") {
+      const sf = r.form as SatForm;
+      if (!Array.isArray(sf.questions)) return r;
+      return { ...r, form: { ...sf, questions: sf.questions.map((q, i) => (items[`q${i}`] && !q.answer ? { ...q, answer: items[`q${i}`].a ?? "", explanation: items[`q${i}`].ex ?? "" } : q)) } };
+    }
+    if (!Array.isArray(f.groups)) return r;
     const groups = f.groups.map((g, gi) => ({
       ...g,
       questions: g.questions.map((q, qi) => {
