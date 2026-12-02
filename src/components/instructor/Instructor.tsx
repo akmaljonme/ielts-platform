@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, History, Mic, MicOff, Plus, Square, Trash2, X } from "lucide-react";
+import { ArrowUp, History, Loader2, Mic, MicOff, Plus, Square, Trash2, Volume2, VolumeX, X } from "lucide-react";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { useExam } from "../AppShell";
 import { Markdown } from "../Markdown";
 import { useAIStream } from "../useAIStream";
 import { Panther, type Mood, type Persona } from "./Panther";
+import { useVoice } from "./useVoice";
 
 interface Msg { role: "user" | "assistant"; content: string; mood?: Mood }
 
@@ -54,6 +55,9 @@ export function Instructor() {
   const ai = useAIStream("/api/ai/tutor");
   const answerRef = useRef<HTMLDivElement>(null);
   const P = PERSONAS[persona];
+  // Ovoz: qahramon javobni ovoz chiqarib o'qiydi (o'chirib qo'yish mumkin — har bir ovozli javob AI limitidan sarflaydi)
+  const [voiceOn, setVoiceOn] = useStore<boolean>("instructor-voice", true);
+  const voice = useVoice();
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setCanListen(!!recognitionCtor()));
@@ -66,11 +70,15 @@ export function Instructor() {
   const live = split(ai.text);
   const answer = ai.loading ? live.text : (lastAnswer?.content ?? "");
   const mood: Mood = ai.loading ? (live.mood ?? "thinking") : ai.error ? "thinking" : (lastAnswer?.mood ?? "calm");
-  const talking = ai.loading && live.text.length > 0;
+  const talking = (ai.loading && live.text.length > 0) || voice.speaking;
 
+  const { feed } = voice;
   useEffect(() => {
-    if (ai.loading) answerRef.current?.scrollTo({ top: answerRef.current.scrollHeight });
-  }, [ai.text, ai.loading]);
+    if (!ai.loading) return;
+    answerRef.current?.scrollTo({ top: answerRef.current.scrollHeight });
+    // Birinchi gap tugashi bilan ovoz tayyorlana boshlaydi
+    if (voiceOn && live.text) feed(live.text);
+  }, [ai.text, ai.loading, voiceOn, live.text, feed]);
 
   const save = (next: Msg[]) => setChats((p) => ({ ...p, [persona]: next.slice(-40) }));
 
@@ -78,6 +86,8 @@ export function Instructor() {
     const t = text.trim();
     if (!t || ai.loading) return;
     rec.current?.stop();
+    if (voiceOn) voice.begin(persona);
+    else voice.stop();
     setMenu(false);
     const next: Msg[] = [...messages, { role: "user", content: t.slice(0, 4000) }];
     save(next);
@@ -89,8 +99,13 @@ export function Instructor() {
     });
     if (raw) {
       const r = split(raw);
-      if (r.text.trim()) save([...next, { role: "assistant", content: r.text.trim(), mood: r.mood ?? "calm" }]);
+      if (r.text.trim()) {
+        save([...next, { role: "assistant", content: r.text.trim(), mood: r.mood ?? "calm" }]);
+        if (voiceOn) void voice.finish(r.text);
+      }
     }
+    // Javob kelmadi yoki to'xtatildi — tayyorlanayotgan ovoz ham bekor qilinadi
+    if (!raw || !split(raw).text.trim()) voice.stop();
     ai.setText("");
   }
 
@@ -122,12 +137,28 @@ export function Instructor() {
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <div className="inline-grid grid-cols-2 rounded-full bg-white/60 p-1 text-sm font-bold" role="tablist" aria-label="Qahramon">
           {(Object.keys(PERSONAS) as Persona[]).map((k) => (
-            <button key={k} role="tab" aria-selected={persona === k} disabled={ai.loading} onClick={() => setPersona(k)} title={PERSONAS[k].tag} className={cn("rounded-full px-4 py-1.5 transition-colors", persona === k ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
+            <button key={k} role="tab" aria-selected={persona === k} disabled={ai.loading} onClick={() => { voice.stop(); setPersona(k); }} title={PERSONAS[k].tag} className={cn("rounded-full px-4 py-1.5 transition-colors", persona === k ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
               {PERSONAS[k].name}
             </button>
           ))}
         </div>
-        <button onClick={() => setHistory(true)} disabled={!messages.length} className="btn-ghost btn-sm"><History className="h-4 w-4" /> Suhbat tarixi</button>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={() => { if (voiceOn) voice.stop(); setVoiceOn(!voiceOn); }}
+            aria-pressed={voiceOn}
+            title={voiceOn ? "Ovozni o'chirish" : "Ovozni yoqish: qahramon javobni o'qib beradi"}
+            className={cn("btn-sm", voiceOn ? "btn-secondary" : "btn-ghost")}
+          >
+            {voice.preparing ? <Loader2 className="h-4 w-4 animate-spin" /> : voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            <span className="hidden sm:inline">{voice.preparing ? "Ovoz tayyorlanmoqda" : voiceOn ? "Ovoz yoqilgan" : "Ovoz o'chiq"}</span>
+          </button>
+          {lastAnswer && !ai.loading && (
+            <button onClick={() => (voice.speaking || voice.preparing ? voice.stop() : void voice.speak(lastAnswer.content, persona))} className="btn-ghost btn-sm" title="Oxirgi javobni ovoz chiqarib o'qish">
+              {voice.speaking || voice.preparing ? "To'xtatish" : "Qayta o'qi"}
+            </button>
+          )}
+          <button onClick={() => setHistory(true)} disabled={!messages.length} className="btn-ghost btn-sm"><History className="h-4 w-4" /> <span className="hidden sm:inline">Suhbat tarixi</span></button>
+        </div>
       </div>
 
       {/* ---------- Sahna ---------- */}
@@ -140,6 +171,7 @@ export function Instructor() {
             <span className="hidden text-xs text-ink-500 sm:inline">· {P.tag}</span>
           </div>
           <div ref={answerRef} className="min-h-0 flex-1 overflow-y-auto pb-3 pr-1 text-[15px] leading-relaxed [scrollbar-width:thin]">
+            {voice.note && <p role="status" className="mb-2 rounded-xl bg-amber-400/30 px-3 py-2 text-[13px] font-semibold">{voice.note}</p>}
             {ai.error ? (
               <p role="alert" className="rounded-2xl bg-red-500/10 p-3 text-sm font-semibold text-red-700">{ai.error}</p>
             ) : answer ? (

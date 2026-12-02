@@ -12,6 +12,15 @@ const DEFAULT_DAILY_LIMIT = 60;
 const MAX_BODY = 9_000_000;
 const MAX_OUTPUT_TOKENS = 32768;
 
+// ---------- Ovoz (AI Instructor qahramonlari gapiradi) ----------
+// So'rovni to'liq shu yerda yasaymiz: brauzer faqat matn va qahramon nomini yuboradi.
+const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
+const TTS_MAX_CHARS = 1400;
+const TTS_VOICES: Record<string, { voice: string; style: string }> = {
+  mafia: { voice: "Algenib", style: "Read the following text aloud in a low, gravelly, slow and confident voice, like an old movie crime boss giving advice. The text is in Uzbek (Latin script); pronounce it as natural Uzbek. Say only the text:" },
+  professor: { voice: "Charon", style: "Read the following text aloud in a calm, warm, clear and articulate voice, like a university professor explaining to a student. The text is in Uzbek (Latin script); pronounce it as natural Uzbek. Say only the text:" },
+};
+
 /**
  * So'rovdan faqat sayt ishlatadigan maydonlar olinadi. Asboblar (Google Search, kod bajarish),
  * keshlangan kontent va boshqa parametrlar tashlab yuboriladi; javob uzunligi cheklanadi.
@@ -62,7 +71,7 @@ Deno.serve(async (req: Request) => {
   const { data: key } = await admin.rpc("ai_provider_key");
   if (!key) return json({ error: "no_key" }, 503);
 
-  let payload: { stream?: boolean; body?: unknown };
+  let payload: { stream?: boolean; body?: unknown; tts?: { text?: unknown; persona?: unknown } };
   try {
     const raw = await req.text();
     // Eng katta qonuniy so'rov — Speaking audiosi (~4 MB, base64'da ~5.5 MB)
@@ -71,6 +80,40 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+  if (payload.tts) {
+    const cfg = TTS_VOICES[String(payload.tts.persona)];
+    const text = typeof payload.tts.text === "string" ? payload.tts.text.trim().slice(0, TTS_MAX_CHARS) : "";
+    if (!cfg || !text) return json({ error: "bad_request" }, 400);
+    const ttsBody = JSON.stringify({
+      contents: [{ parts: [{ text: `${cfg.style}\n\n${text}` }] }],
+      generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.voice } } } },
+    });
+    let status = 504;
+    let message = "timeout";
+    for (const model of TTS_MODELS) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 45000);
+      try {
+        const res = await fetch(`${BASE}/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key as string }, body: ttsBody, signal: ctrl.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const j = await res.json();
+          const part = (j?.candidates?.[0]?.content?.parts ?? []).find((p: { inlineData?: { data?: string } }) => p?.inlineData?.data);
+          if (part) return json({ audio: part.inlineData.data, mime: part.inlineData.mimeType ?? "audio/L16;rate=24000" }, 200);
+          status = 502;
+          message = "no_audio";
+          continue;
+        }
+        status = res.status;
+        message = await res.json().then((j) => String(j?.error?.message ?? "")).catch(() => "");
+        if (![400, 404, 429, 500, 503].includes(res.status)) break;
+      } catch (_e) {
+        clearTimeout(timer);
+      }
+    }
+    return json({ error: "upstream", status, message: message.slice(0, 300) }, 502);
+  }
+
   const body = sanitize(payload.body);
   if (!body) return json({ error: "bad_request" }, 400);
   const method = payload.stream ? "streamGenerateContent?alt=sse" : "generateContent";
