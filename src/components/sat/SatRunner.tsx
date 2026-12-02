@@ -19,6 +19,7 @@ import { SAT_DOMAIN_LABELS } from "../skills";
 import { SelectionTools } from "../runner/SelectionTools";
 import { useCandidate } from "../runner/ExamBriefing";
 import { useExamGuard } from "../runner/useExamGuard";
+import { SaveButton } from "../SaveButton";
 import { MathText } from "./MathText";
 
 export interface SatRunnerConfig {
@@ -784,6 +785,7 @@ function Explanation({ q, given, correct }: { q: SatQuestion; given?: string; co
           </>
         )}
       </div>
+      <SaveButton item={{ key: `sat:${q.id}`, exam: "sat", type: SAT_DOMAIN_LABELS[q.domain] ?? q.domain, prompt: q.prompt, yours: correct ? undefined : given, correct: q.kind === "choice" ? `${q.answer[0]}) ${q.options?.find((o) => o.value === q.answer[0])?.label ?? ""}` : q.answer.join(" yoki "), title: "SAT" }} />
       <div className="rounded-2xl border border-ink-900/10 bg-white/70 p-4 text-sm leading-relaxed text-ink-800">
         <div className="eyebrow mb-1.5 text-ink-500">Izoh</div>
         <MathText>{q.explanation}</MathText>

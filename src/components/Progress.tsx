@@ -53,12 +53,21 @@ export function Progress() {
     { label: "Ketma-ket kun", value: String(streak(attempts, now)) },
     { label: "Testlarga sarflangan vaqt", value: studied },
   ];
+  // Oxirgi 14 kun: har kuni yechilgan savollar va shundan to'g'risi
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date(now || 0);
+    d.setDate(d.getDate() - (13 - i));
+    const key = d.toDateString();
+    const mine = now ? attempts.filter((a) => new Date(a.at).toDateString() === key) : [];
+    return { label: d.getDate(), wd: ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"][d.getDay()], total: mine.reduce((n, a) => n + (a.total ?? 0), 0), correct: mine.reduce((n, a) => n + (a.score ?? 0), 0), sessions: mine.length };
+  });
+  const peak = Math.max(1, ...days.map((d) => d.total));
   const acc = accuracyByType(attempts);
   const labels = sat ? SAT_DOMAIN_LABELS : QUESTION_TYPE_LABELS;
 
   return (
     <Container>
-      <PageHeader image="/brand/icons/results.webp" eyebrow={sat ? "Digital SAT" : "IELTS Academic"} title="Natijalar va o'sish" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
+      <PageHeader image="/brand/icons/results.webp" eyebrow={sat ? "Digital SAT" : "IELTS Academic"} title="Analytics" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
 
       <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
         <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-3 sm:divide-x lg:col-span-12 lg:grid-cols-6">
@@ -132,6 +141,34 @@ export function Progress() {
               ))}
             </div>
           )}
+        </div>
+
+        <div className="card p-6 lg:col-span-12">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="eyebrow text-ink-500">Faollik</div>
+              <h2 className="mt-1.5 text-2xl">Oxirgi 14 kun</h2>
+            </div>
+            <div className="flex items-center gap-4 text-xs font-semibold text-ink-600">
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-brand-500" /> to&apos;g&apos;ri</span>
+              <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-900/20" /> xato</span>
+              <span className="num text-sm text-ink-900">{days.reduce((n, d) => n + d.total, 0)} savol</span>
+            </div>
+          </div>
+          <div className="mt-5 grid h-40 grid-cols-[repeat(14,minmax(0,1fr))] items-end gap-1.5 sm:gap-2.5" role="img" aria-label={`Oxirgi 14 kunda ${days.reduce((n, d) => n + d.total, 0)} ta savol yechilgan`}>
+            {days.map((d, i) => (
+              <div key={i} className="flex h-full flex-col justify-end" title={d.total ? `${d.total} savol, ${d.correct} tasi to'g'ri · ${d.sessions} mashq` : "Mashq qilinmagan"}>
+                {d.total > 0 && <div className="num mb-1 text-center text-[11px] text-ink-600">{d.total}</div>}
+                <div className="flex w-full flex-col justify-end overflow-hidden rounded-md bg-ink-900/[0.06]" style={{ height: `${Math.max((d.total / peak) * 100, 4)}%` }}>
+                  <div className="bg-ink-900/20" style={{ height: `${d.total ? ((d.total - d.correct) / d.total) * 100 : 0}%` }} />
+                  <div className="bg-brand-500" style={{ height: `${d.total ? (d.correct / d.total) * 100 : 0}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1.5 text-center text-[11px] text-ink-500 sm:gap-2.5">
+            {days.map((d, i) => <div key={i}><div className="font-bold text-ink-700">{d.label}</div><div className="hidden sm:block">{d.wd}</div></div>)}
+          </div>
         </div>
 
         <Achievements items={achievements(all, words, now)} className="lg:col-span-12" />

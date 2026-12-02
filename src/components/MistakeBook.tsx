@@ -1,4 +1,5 @@
 "use client";
+import { SaveButton } from "./SaveButton";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, RotateCcw } from "lucide-react";
@@ -22,13 +23,14 @@ interface Row {
  * Xatolar daftari: testlarda noto'g'ri javob berilgan savollar bir joyda.
  * Ma'lumot haqiqiy urinishlardan olinadi (attempts[].wrong); "O'zlashtirdim" belgilari hisobda saqlanadi.
  */
-export function MistakeBook() {
+export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
   const [navExam] = useExam();
   const [all] = useAttempts();
   // Qaysi imtihon xatolari: o'quvchi tanlamagan bo'lsa — oxirgi xatoli test qaysi imtihondan bo'lsa, o'sha
   const [pick, setPick] = useState<"ielts" | "sat" | null>(null);
   const latest = all.find((a) => a.wrong?.some((w) => w.yours.trim()));
-  const exam = pick ?? (latest ? (latest.kind.startsWith("sat") ? "sat" : "ielts") : navExam);
+  // Yorliq ichida — menyuda tanlangan imtihon (sahifaning boshqa yorliqlari bilan bir xil bo'lsin)
+  const exam = embedded ? navExam : (pick ?? (latest ? (latest.kind.startsWith("sat") ? "sat" : "ielts") : navExam));
   const counts = {
     ielts: forExam(all, "ielts").reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0),
     sat: forExam(all, "sat").reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0),
@@ -56,15 +58,19 @@ export function MistakeBook() {
 
   const toggle = (key: string) => setDone((d) => (d.includes(key) ? d.filter((x) => x !== key) : [key, ...d].slice(0, 3000)));
 
+  // `embedded` — "Saved & Mistakes" sahifasining yorlig'i ichida: sarlavhasiz va tashqi ramkasiz
+  const Wrap = embedded ? Bare : Container;
   return (
-    <Container>
-      <PageHeader
-        eyebrow={sat ? "Digital SAT" : "IELTS Academic"}
-        title="Xatolar daftari"
-        desc="Testlarda noto'g'ri javob bergan savollaringiz shu yerda to'planadi. Har birini qayta ko'rib chiqing va tushunganingizdan so'ng “O'zlashtirdim” deb belgilang."
-      />
+    <Wrap>
+      {!embedded && (
+        <PageHeader
+          eyebrow={sat ? "Digital SAT" : "IELTS Academic"}
+          title="Xatolar daftari"
+          desc="Testlarda noto'g'ri javob bergan savollaringiz shu yerda to'planadi. Har birini qayta ko'rib chiqing va tushunganingizdan so'ng “O'zlashtirdim” deb belgilang."
+        />
+      )}
 
-      {counts.ielts > 0 && counts.sat > 0 && (
+      {!embedded && counts.ielts > 0 && counts.sat > 0 && (
         <div className="mb-4 flex w-fit rounded-full bg-[var(--glass-strong)] p-1 text-sm font-bold">
           {(["ielts", "sat"] as const).map((e) => (
             <button key={e} onClick={() => { setPick(e); setType("all"); }} aria-pressed={exam === e} className={cn("rounded-full px-5 py-1.5 uppercase transition-colors", exam === e ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
@@ -141,7 +147,8 @@ export function MistakeBook() {
                     <div className="mt-0.5 font-semibold">{r.correct}</div>
                   </div>
                 </div>
-                <div className="mt-3 flex justify-end">
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  <SaveButton item={{ key: r.key, exam, type: r.type, prompt: r.prompt, yours: r.yours, correct: r.correct, title: `${r.title} · ${r.n}-savol` }} />
                   <button onClick={() => toggle(r.key)} className={doneSet.has(r.key) ? "btn-ghost btn-sm" : "btn-secondary btn-sm"}>
                     {doneSet.has(r.key) ? <RotateCcw className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
                     {doneSet.has(r.key) ? "Qayta ko'rib chiqishga qaytarish" : "O'zlashtirdim"}
@@ -154,6 +161,10 @@ export function MistakeBook() {
           {shown.length > 150 && <p className="mt-3 text-center text-xs text-ink-500">Oxirgi 150 ta ko&apos;rsatilmoqda.</p>}
         </>
       )}
-    </Container>
+    </Wrap>
   );
+}
+
+function Bare({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
 }

@@ -28,11 +28,14 @@ export function useExam(): [Exam, (e: Exam) => void] {
   // Imtihonga xos sahifaga kirilganda tanlov eslab qolinadi (umumiy sahifalar shunga qaraydi).
   // Faqat sahifa almashganda yoziladi: aks holda IELTS va SAT ikki vkladkada ochiq tursa,
   // ular bir-birini to'xtovsiz qayta yozib, saqlashni to'xtatib qo'yardi.
-  const seen = useRef<string | null>(null);
+  // Bitta sahifada ko'pi bilan ikki marta: birinchisi — kirganda, ikkinchisi — hisobdagi (bulutdan kelgan) eski
+  // tanlov uni bosib ketsa. Aks holda IELTS sahifasini yangilagach umumiy bo'limlar SAT menyusida ochilardi.
+  const seen = useRef<{ path: string; n: number } | null>(null);
   useEffect(() => {
-    if (seen.current === path) return;
-    seen.current = path;
-    if (fromPath && fromPath !== stored) setStored(fromPath);
+    if (seen.current?.path !== path) seen.current = { path, n: 0 };
+    if (!fromPath || fromPath === stored || seen.current.n >= 2) return;
+    seen.current.n++;
+    setStored(fromPath);
   }, [path, fromPath, stored, setStored]);
   return [fromPath ?? stored, setStored];
 }

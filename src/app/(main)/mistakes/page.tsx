@@ -1,5 +1,5 @@
-import { MistakeBook } from "@/components/MistakeBook";
-export const metadata = { title: "Xatolar daftari" };
+import { SavedMistakes } from "@/components/SavedMistakes";
+export const metadata = { title: "Saved & Mistakes" };
 export default function Page() {
-  return <MistakeBook />;
+  return <SavedMistakes />;
 }
