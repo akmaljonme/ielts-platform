@@ -13,10 +13,11 @@ import { useProfile, useStore } from "@/lib/storage";
 import { useUser } from "@/lib/account";
 import { ThemeToggle } from "./ThemeToggle";
 import { Snowfall } from "@/components/Snowfall";
+import { PlayerBar } from "./PlayerBar";
 
 export type Exam = "ielts" | "sat";
 
-const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile"];
+const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile", "/playlist"];
 
 /** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
 export function useExam(): [Exam, (e: Exam) => void] {
@@ -152,7 +153,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="pb-24 lg:pb-6 lg:pl-[264px]">{children}</main>
+      <main className="pb-24 lg:pb-6 lg:pl-[264px]">
+        <PlayerBar />
+        {children}
+      </main>
 
       {/* ---------- Pastki navigatsiya (telefon): 4 ta asosiy bo'lim + to'liq menyu ---------- */}
       <nav className="glass-panel fixed inset-x-2 bottom-2 z-30 flex rounded-[26px] p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] lg:hidden">

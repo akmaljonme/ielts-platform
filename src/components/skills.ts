@@ -1,4 +1,4 @@
-import { BookOpen, Headphones, PenLine, Mic, Library, MessageSquareText, LayoutDashboard, NotebookPen, Sigma, Timer, TrendingUp, PlayCircle, Crown } from "lucide-react";
+import { BookMarked, BookOpen, CalendarCheck, Crown, Database, GraduationCap, Headphones, LayoutDashboard, Library, MessageSquareText, Mic, Music, NotebookPen, PenLine, PlayCircle, Sigma, Timer, TrendingUp, Trophy } from "lucide-react";
 
 export const SKILLS = {
   reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-white", bg: "bg-brand-500", ring: "ring-sky-200", href: "/reading" },
@@ -24,16 +24,22 @@ export const NAV: { href: string; label: string; icon: typeof BookOpen; color: s
 ];
 
 export const SAT_NAV: typeof NAV = [
-  { href: "/sat", label: "Bosh sahifa", icon: LayoutDashboard, color: "#0d7650", exact: true },
+  { href: "/sat", label: "Home", icon: LayoutDashboard, color: "#0d7650", exact: true },
+  { href: "/sat/planner", label: "Study Planner", icon: CalendarCheck, color: "#127a5a" },
+  { href: "/progress", label: "Analytics", icon: TrendingUp, color: "#2f8f6e" },
+  { href: "/mistakes", label: "Saved & Mistakes", icon: NotebookPen, color: "#27997a" },
   { href: "/sat/rw", label: "Reading & Writing", icon: BookOpen, color: "#0d7650", group: "Bo'limlar" },
-  { href: "/sat/math", label: "Math", icon: Sigma, color: "#1f9e8f", group: "Bo'limlar" },
-  { href: "/sat/mock", label: "Mock test", icon: Timer, color: "#127a5a" },
-  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a" },
-  { href: "/vocab", label: "Lug'at", icon: Library, color: "#1fa88a" },
-  { href: "/progress", label: "Natijalar", icon: TrendingUp, color: "#2f8f6e" },
-  { href: "/mistakes", label: "Xatolar daftari", icon: NotebookPen, color: "#27997a" },
-  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#42c995" },
-  { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#0d7650" },
+  { href: "/sat/math", label: "Math & Desmos", icon: Sigma, color: "#1f9e8f", group: "Bo'limlar" },
+  { href: "/sat/course/math800", label: "Math 800", icon: GraduationCap, color: "#2fb57f", group: "Kurslar" },
+  { href: "/sat/course/ace-reading", label: "ACE the Reading", icon: BookMarked, color: "#42c995", group: "Kurslar" },
+  { href: "/sat/bank", label: "Question Bank", icon: Database, color: "#127a5a", group: "Mashq" },
+  { href: "/sat/mock", label: "Full-length Test", icon: Timer, color: "#0d7650", group: "Mashq" },
+  { href: "/vocab", label: "Vocab", icon: Library, color: "#1fa88a", group: "Mashq" },
+  { href: "/sat/olympiad", label: "Weekly Olympiad", icon: Trophy, color: "#3aa57a", group: "Mashq" },
+  { href: "/playlist", label: "My Playlist", icon: Music, color: "#2f8f6e", group: "Yana" },
+  { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a", group: "Yana" },
+  { href: "/pro", label: "Pro obuna", icon: Crown, color: "#42c995", group: "Yana" },
+  { href: "/tutor", label: "AI Instructor", icon: MessageSquareText, color: "#0d7650" },
 ];
 
 export const QUESTION_TYPE_LABELS: Record<string, string> = {

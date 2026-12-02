@@ -1,0 +1,10 @@
+-- SAT bosh sahifasi (maskot, zina, kunlik sinov) uchun server tomoni.
+-- (Bazaga MCP orqali "sat_home_olympiad_playlist_courses" migratsiyasi bilan qo'llangan.)
+--
+-- attempt_records.sat_score, sections  — "grade" funksiyasi hisoblagan SAT balli (bo'limlar bo'yicha)
+-- answer_keys.items._meta.section      — tayyor SAT testining bo'limi (rw | math)
+-- custom_tests.course                  — kurs bo'limi: 'math800' | 'ace-reading' (admin: "Kurslar")
+-- olympiads                            — haftalik olimpiada: test, boshlanish va tugash vaqti (admin: "Olimpiada")
+-- olympiad_board(p_id)                 — reyting: har bir o'quvchining shu oraliqdagi birinchi imtihon rejimidagi
+--                                        urinishi; dastlabki 10 o'rin + so'rovchining o'z o'rni (faqat ism ko'rinadi)
+-- playlist_tracks                      — admin qo'ygan umumiy qo'shiqlar (admin: "Playlist"); fayllar "media" saqlash joyida

@@ -46,7 +46,8 @@ export interface KeyRow {
   ref: string;
   exam: "ielts" | "sat";
   /** "_script" — Listening skripti: tekshiruvdan keyin o'quvchiga beriladi */
-  items: Record<string, { a: string[]; t: string; ex: string; ev: string; lines?: ScriptLine[] }>;
+  /** "_meta" — SAT bo'limi (ballni bo'limlar bo'yicha hisoblash uchun) */
+  items: Record<string, { a: string[]; t: string; ex: string; ev: string; lines?: ScriptLine[]; section?: "rw" | "math" }>;
 }
 
 const ieltsRow = (id: string, groups: QuestionGroup[], script?: ScriptLine[]): KeyRow => ({
@@ -60,7 +61,10 @@ const ieltsRow = (id: string, groups: QuestionGroup[], script?: ScriptLine[]): K
 const satRow = (id: string, questions: SatQuestion[]): KeyRow => ({
   ref: builtRef(id),
   exam: "sat",
-  items: Object.fromEntries(questions.map((q) => [q.id, { a: q.answer, t: q.kind === "choice" ? "sat-choice" : "sat-text", ex: q.explanation ?? "", ev: q.evidence ?? "" }])),
+  items: {
+    ...Object.fromEntries(questions.map((q) => [q.id, { a: q.answer, t: q.kind === "choice" ? "sat-choice" : "sat-text", ex: q.explanation ?? "", ev: q.evidence ?? "" }])),
+    ...(questions[0] ? { _meta: { a: [], t: "meta", ex: "", ev: "", section: questions[0].section } } : {}),
+  },
 });
 
 /** Barcha tayyor testlarning javob kalitlari — bazaga yozish uchun */

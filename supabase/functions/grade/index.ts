@@ -93,8 +93,11 @@ Deno.serve(async (req: Request) => {
 
   // Ustoz testi hali e'lon qilinmagan bo'lsa, uni faqat xodimlar tekshira oladi
   const customIds = refs.filter((r) => r.startsWith("custom:")).map((r) => r.slice(7));
+  // SAT bo'limi (rw | math) — ballni bo'limlar bo'yicha hisoblash uchun
+  const sectionOf = new Map<string, string>();
   if (customIds.length) {
-    const { data: tests } = await admin.from("custom_tests").select("id,published").in("id", customIds);
+    const { data: tests } = await admin.from("custom_tests").select("id,published,kind").in("id", customIds);
+    for (const t of tests ?? []) if (t.kind === "sat-rw" || t.kind === "sat-math") sectionOf.set(`custom:${t.id}`, t.kind === "sat-math" ? "math" : "rw");
     if ((tests ?? []).some((t) => !t.published) || (tests ?? []).length !== customIds.length) {
       const { data: role } = await admin.from("user_roles").select("role").eq("user_id", uid).maybeSingle();
       if (!role) return json({ error: "forbidden" }, 403);
@@ -106,12 +109,21 @@ Deno.serve(async (req: Request) => {
   const byRef = new Map((keys ?? []).map((r) => [r.ref as string, r]));
   if (byRef.size !== refs.length) return json({ error: "no_key" }, 404);
 
+  for (const [ref, row] of byRef) {
+    const sec = (row.items as Record<string, { section?: unknown }>)._meta?.section;
+    if (sec === "rw" || sec === "math") sectionOf.set(ref, sec);
+  }
+  const sec: Record<string, { c: number; t: number }> = { rw: { c: 0, t: 0 }, math: { c: 0, t: 0 } };
+
   let score = 0;
   const results = items.map((it) => {
     const k = (byRef.get(it.ref)!.items as Record<string, KeyItem>)[it.k];
+    const s = sec[sectionOf.get(it.ref) ?? ""];
+    if (s) s.t++;
     if (!k) return { ref: it.ref, k: it.k, ok: false, a: [] as string[], ex: "", ev: "" };
     const ok = correct(k, it.v);
     if (ok) score++;
+    if (ok && s) s.c++;
     return { ref: it.ref, k: it.k, ok, a: alternatives(k), ex: k.ex ?? "", ev: k.ev ?? "" };
   });
 
@@ -127,6 +139,12 @@ Deno.serve(async (req: Request) => {
     if (sc && sc.lines) scripts[ref] = sc.lines;
   }
 
+  // SAT balli (saytdagi lib/sat.ts bilan bir xil chiziqli taxmin): bo'lim 200–800, umumiy — ikkalasining yig'indisi
+  const sectionScore = (c: number, t: number) => Math.round((200 + (600 * c) / t) / 10) * 10;
+  const rw = sec.rw.t ? sectionScore(sec.rw.c, sec.rw.t) : undefined;
+  const math = sec.math.t ? sectionScore(sec.math.c, sec.math.t) : undefined;
+  const satScore = rw === undefined && math === undefined ? null : (rw ?? 0) + (math ?? 0);
+
   const f = payload.final;
   if (f && typeof f === "object" && typeof f.refId === "string" && typeof f.kind === "string" && KINDS.has(f.kind)) {
     await admin.from("attempt_records").insert({
@@ -140,6 +158,8 @@ Deno.serve(async (req: Request) => {
       total: items.length,
       duration_sec: Number.isFinite(Number(f.durationSec)) ? Math.max(0, Math.min(Math.round(Number(f.durationSec)), 6 * 3600)) : null,
       first_try: firstTry,
+      sat_score: satScore,
+      sections: satScore === null ? null : { rw: rw ?? null, math: math ?? null },
     });
   }
   return json({ results, score, total: items.length, firstTry, scripts });
