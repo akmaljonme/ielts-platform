@@ -9,6 +9,7 @@ import { BRAND } from "@/lib/brand";
 import { TryIt, type TryItem } from "@/components/TryIt";
 import { CountUp } from "@/components/CountUp";
 import { MathText } from "@/components/sat/MathText";
+import { tryIelts, trySat } from "@/lib/try-items";
 import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
 import { satDrills, satModules } from "@/content/sat";
 import { Snowfall } from "@/components/Snowfall";
@@ -36,40 +37,30 @@ const FAQ: [string, string][] = [
   ["Imtihon rejimi nimasi bilan farq qiladi?", "Imtihon rejimida taymer bor, vaqt tugasa test o'zi topshiriladi, javoblar faqat oxirida ko'rinadi, lug'at va AI yordami o'chirilgan. Mashq rejimida har bir javobni darhol tekshirish mumkin."],
 ];
 
-/** "Sinab ko'ring" bloki uchun platformadagi haqiqiy savollar. */
+/** "Sinab ko'ring" bloki uchun platformadagi haqiqiy savollar (javobsiz — javobni /api/try beradi). */
 function tryItems(): TryItem[] {
   const items: TryItem[] = [];
-  const drill = readingDrills.find((d) => d.type === "tfng");
-  const group = drill?.groups[0];
-  const q = group?.questions[0];
-  if (drill && group && q) {
-    const opts = q.options ?? group.sharedOptions ?? [];
+  const i = tryIelts();
+  if (i)
     items.push({
       key: "ielts",
       label: "IELTS · Reading",
-      passage: drill.passage?.paragraphs[0]?.text,
-      prompt: q.prompt,
-      options: opts.map((o) => ({ value: o.value, node: o.label })),
-      answer: q.answer[0],
-      explanation: q.explanation,
-      href: `/reading/types/${drill.id}`,
+      passage: i.drill.passage?.paragraphs[0]?.text,
+      prompt: i.q.prompt,
+      options: i.options.map((o) => ({ value: o.value, node: o.label })),
+      href: `/reading/types/${i.drill.id}`,
       more: "Shu mashqni davom ettirish",
     });
-  }
-  const sd = satDrills.find((d) => d.id === "sd-m-quadratics") ?? satDrills.find((d) => d.section === "math");
-  const sq = sd?.questions.find((x) => x.kind === "choice");
-  if (sd && sq?.options) {
+  const s = trySat();
+  if (s)
     items.push({
       key: "sat",
       label: "SAT · Math",
-      prompt: <MathText>{sq.prompt}</MathText>,
-      options: sq.options.map((o) => ({ value: o.value, node: <MathText>{o.label}</MathText> })),
-      answer: sq.answer[0],
-      explanation: <MathText>{sq.explanation}</MathText>,
-      href: `/sat/practice/${sd.id}`,
+      prompt: <MathText>{s.q.prompt}</MathText>,
+      options: s.options.map((o) => ({ value: o.value, node: <MathText>{o.label}</MathText> })),
+      href: `/sat/practice/${s.drill.id}`,
       more: "Shu mashqni davom ettirish",
     });
-  }
   return items;
 }
 
