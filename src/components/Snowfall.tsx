@@ -2,8 +2,8 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Qishki mavsumda (html[data-season=winter]) sahifa ustida yengil qor yog'adi.
- * Bitta canvas, ekranga qarab 45–130 ta parcha; tab yashirilganda to'xtaydi,
+ * Qishki mavsumda (html[data-season=winter]) sahifa ustida siyrak, xira qor yog'adi (matn o'qilishiga xalaqit bermaydigan darajada).
+ * Bitta canvas, ekranga qarab 12–32 ta parcha; tab yashirilganda to'xtaydi,
  * "kamroq harakat" sozlamasi yoqilgan bo'lsa umuman chizilmaydi.
  * Imtihon sahifalarida ishlatilmaydi — diqqatni chalg'itmasligi uchun.
  */
@@ -23,8 +23,8 @@ export function Snowfall() {
     type Flake = { x: number; y: number; r: number; vy: number; sway: number; ph: number; a: number };
     let flakes: Flake[] = [];
     const make = (top: boolean): Flake => {
-      const r = 1.2 + Math.random() * 3;
-      return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r, vy: 0.25 + r * 0.22, sway: 0.3 + Math.random() * 0.8, ph: Math.random() * 6.28, a: 0.6 + Math.random() * 0.4 };
+      const r = 0.8 + Math.random() * 1.6;
+      return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r, vy: 0.25 + r * 0.22, sway: 0.3 + Math.random() * 0.8, ph: Math.random() * 6.28, a: 0.25 + Math.random() * 0.35 };
     };
     const resize = () => {
       w = window.innerWidth;
@@ -34,7 +34,7 @@ export function Snowfall() {
       cv.style.width = `${w}px`;
       cv.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(130, Math.max(45, (w * h) / 9000)));
+      const n = Math.round(Math.min(32, Math.max(12, (w * h) / 42000)));
       flakes = Array.from({ length: n }, () => make(false));
     };
     resize();
@@ -47,8 +47,10 @@ export function Snowfall() {
       ctx.clearRect(0, 0, w, h);
       const dark = document.documentElement.dataset.theme === "dark";
       ctx.fillStyle = dark ? "#e9fff6" : "#ffffff";
-      ctx.shadowColor = dark ? "rgba(0,0,0,0)" : "rgba(11,61,44,0.45)";
-      ctx.shadowBlur = dark ? 0 : 4;
+      // Soya (shadowBlur) ishlatilmaydi: u har parcha uchun xiralashtirish hisoblaydi va sahifani qotiradi.
+      // Yorug' fonda oq parcha ko'rinishi uchun ingichka, xira halqa chiziladi.
+      ctx.strokeStyle = "rgba(11,61,44,0.22)";
+      ctx.lineWidth = 0.6;
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.ph += 0.012 * dt;
@@ -59,6 +61,7 @@ export function Snowfall() {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, 6.283);
         ctx.fill();
+        if (!dark) ctx.stroke();
       }
       raf = requestAnimationFrame(tick);
     };

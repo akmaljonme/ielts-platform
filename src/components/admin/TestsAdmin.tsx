@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PdfImport } from "./PdfImport";
-import { supabase } from "@/lib/account";
+import { aiFetch, supabase } from "@/lib/account";
 import { applyAnswerKey, parseAnswerKey } from "@/lib/answer-key";
 import { AUDIO_MAX_MB, isAudioUrl, uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
@@ -741,7 +741,35 @@ function AnswerKeyImport({ groups, set }: { groups: GroupForm[]; set: (g: GroupF
   const [text, setText] = useState("");
   const [start, setStart] = useState(1);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [reading, setReading] = useState(false);
   const total = groups.reduce((n, g) => n + g.questions.length, 0);
+
+  /** PDF: fayl yopiq saqlash joyiga yuklanadi, AI undan kalitni o'qiydi (skanerlangan PDF ham bo'ladi), so'ng fayl o'chiriladi */
+  async function readPdf(f: File) {
+    if (f.size > 15 * 1024 * 1024) return setMsg({ ok: false, text: "PDF juda katta (15 MB dan oshmasin). Faqat javoblar sahifasini alohida PDF qilib yuklang." });
+    setReading(true);
+    setMsg(null);
+    const path = `keys/${crypto.randomUUID()}.pdf`;
+    const store = supabase().storage.from("imports");
+    try {
+      const up = await store.upload(path, f, { contentType: "application/pdf" });
+      if (up.error) throw new Error("PDF yuklanmadi. Fayl PDF ekanini tekshiring.");
+      const res = await aiFetch("/api/ai/answer-key", { path });
+      const j = (await res.json().catch(() => ({}))) as { error?: string; found?: boolean; answers?: { n: number; answer: string }[] };
+      if (!res.ok) throw new Error(j.error ?? "PDF'ni o'qib bo'lmadi.");
+      if (!j.found || !j.answers?.length) throw new Error("Bu PDF'da javoblar kaliti topilmadi.");
+      setText(j.answers.map((a) => `${a.n}. ${a.answer}`).join("\n"));
+      // Kalit 11 yoki 21 dan boshlansa (Part 2, Passage 2...), boshlang'ich raqam o'zi qo'yiladi
+      const first = j.answers[0].n;
+      if (first > 1 && j.answers.length <= total + 2) setStart(first);
+      setMsg({ ok: true, text: `PDF'dan ${j.answers.length} ta javob o'qildi. Ro'yxatni ko'zdan kechiring, keyin "Javoblarni qo'yish"ni bosing.` });
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : "PDF'ni o'qib bo'lmadi." });
+    } finally {
+      void store.remove([path]);
+      setReading(false);
+    }
+  }
   const key = parseAnswerKey(text);
 
   function apply() {
@@ -780,15 +808,17 @@ function AnswerKeyImport({ groups, set }: { groups: GroupForm[]; set: (g: GroupF
           />
           <div className="flex flex-wrap items-center gap-3">
             <label className="btn-secondary btn-sm cursor-pointer">
-              <Upload className="h-3.5 w-3.5" /> Fayldan (.txt, .csv)
+              {reading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />} {reading ? "PDF o'qilmoqda…" : "Fayldan (PDF, .txt, .csv)"}
               <input
                 type="file"
-                accept=".txt,.csv,.tsv,.md,text/plain,text/csv"
+                accept=".pdf,application/pdf,.txt,.csv,.tsv,.md,text/plain,text/csv"
                 className="hidden"
+                disabled={reading}
                 onChange={async (e) => {
                   const f = e.target.files?.[0];
                   e.target.value = "";
                   if (!f) return;
+                  if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return void readPdf(f);
                   if (f.size > 200_000) return setMsg({ ok: false, text: "Fayl juda katta. Javoblar kaliti oddiy matn fayli bo'lishi kerak." });
                   setText(await f.text());
                   setMsg(null);
@@ -809,6 +839,7 @@ function AnswerKeyImport({ groups, set }: { groups: GroupForm[]; set: (g: GroupF
           <p className="text-xs leading-relaxed text-ink-500">
             Har javob yangi satrda: <b>raqam</b> va <b>javob</b> (1. sawdust, 2) TRUE, 3 - B). T/F/NG va Y/N/NG qisqartmalari tushuniladi. Bir nechta to&apos;g&apos;ri yozilish bo&apos;lsa &quot; / &quot; bilan ajrating.
             Listening Part 2 kabi qismlarda &quot;Birinchi savol raqami&quot;ni 11 qilib qo&apos;ying. Avval savollar va variantlarni kiriting, keyin kalitni qo&apos;llang.
+            PDF yuklasangiz (skanerlangan bo&apos;lsa ham), AI undan javoblarni o&apos;qib shu maydonga yozadi — qo&apos;llashdan oldin tekshirib chiqing.
           </p>
           {msg && <p role="status" className={cn("rounded-xl px-3 py-2 text-sm font-semibold", msg.ok ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-800")}>{msg.text}</p>}
         </div>
