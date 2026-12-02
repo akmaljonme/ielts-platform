@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
+import { Fredoka, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -10,6 +10,8 @@ import { EscapeCloses, NavProgress } from "@/components/Loading";
 const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], preload: false });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"], preload: false });
+// Yumaloq "pufak" harflar — SAT bosh sahifasidagi yirik salomlashuv uchun
+const bubble = Fredoka({ variable: "--font-bubble", subsets: ["latin"], weight: ["700"], preload: false });
 
 const TITLE = `${BRAND.name} — IELTS va SAT tayyorgarlik`;
 const DESCRIPTION =
@@ -38,7 +40,7 @@ const THEME_SCRIPT = `try{var t=localStorage.getItem("theme");if(t!=="light"&&t!
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" suppressHydrationWarning className={`${body.variable} ${mono.variable} ${serif.variable} h-full`}>
+    <html lang="uz" suppressHydrationWarning className={`${body.variable} ${mono.variable} ${serif.variable} ${bubble.variable} h-full`}>
       <head>
         {/* Mavzuni birinchi chizishdan oldin o'rnatadi (miltillash bo'lmasligi uchun) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />

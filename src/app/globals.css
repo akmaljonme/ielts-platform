@@ -913,6 +913,7 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 .speech { position: relative; border-radius: 18px; background: var(--text); color: var(--bg); padding: 0.5rem 0.8rem; font-size: 13px; font-weight: 700; line-height: 1.3; box-shadow: var(--shadow-lg); }
 .speech::after { content: ""; position: absolute; left: 50%; bottom: -5px; z-index: -1; width: 12px; height: 12px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
 .speech.speech-up::after { bottom: auto; top: -5px; }
+.speech.speech-left::after { left: -5px; bottom: 50%; transform: translateY(50%) rotate(45deg); }
 .speech.speech-side::after { left: auto; right: -5px; bottom: 50%; transform: translateY(50%) rotate(45deg); }
 /* Zina: ikki yon tayanch va pog'onalar */
 .ladder { background:
@@ -920,7 +921,8 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
   linear-gradient(var(--text), var(--text)) right 14px top 0 / 5px 100% no-repeat,
   repeating-linear-gradient(to bottom, transparent 0 30px, var(--text) 30px 35px) center / calc(100% - 28px) 100% no-repeat;
   opacity: 0.85; border-radius: 6px; }
-.hero-word { font-weight: 900; letter-spacing: -0.04em; line-height: 0.82; color: transparent; -webkit-text-stroke: 3px var(--text); }
+/* Qog'ozdagi "pufak" harflar: ichi oq, qalin kontur. Kontur avval chiziladi, ichi ustidan — harflar ichida ortiqcha chiziq qolmaydi */
+.hero-word { font-family: var(--font-bubble), var(--font-sans); font-weight: 700; letter-spacing: 0.01em; line-height: 0.9; color: var(--bg); -webkit-text-stroke: 0.075em var(--text); paint-order: stroke fill; stroke-linejoin: round; filter: drop-shadow(0 0.04em 0 var(--shadow-tint)); }
 @media (prefers-reduced-motion: reduce) {
   .mascot .mascot-f1, .mascot .mascot-f2, .mascot .mascot-poke, .mascot-wobble, .mascot-hop { animation: none; }
 }
