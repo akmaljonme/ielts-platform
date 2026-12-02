@@ -4,7 +4,7 @@ export const metadata = { title: "AI Ustoz" };
 
 export default function Page() {
   return (
-    <div className="mx-auto flex h-[calc(100vh-10rem)] max-w-3xl flex-col px-4 py-6 lg:h-screen">
+    <div className="mx-auto flex h-[calc(100dvh-10rem)] max-w-3xl flex-col px-4 py-6 lg:h-dvh">
       <div className="mb-4 flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/icons/ai-tutor.webp" alt="" className="h-14 w-14 shrink-0 object-contain" />

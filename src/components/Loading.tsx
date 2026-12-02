@@ -113,3 +113,20 @@ export function NavProgress() {
     </Suspense>
   );
 }
+
+/**
+ * Escape tugmasi eng ustidagi ochiq oynani (aria-modal) yopadi: uning fonini bosish bilan bir xil ish qiladi.
+ * Oynalar har xil komponentlarda bo'lgani uchun bitta umumiy tinglovchi ishlatiladi.
+ */
+export function EscapeCloses() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const top = [...document.querySelectorAll<HTMLElement>('[aria-modal="true"]')].pop();
+      top?.click();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return null;
+}

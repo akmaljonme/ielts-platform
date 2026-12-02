@@ -26,3 +26,13 @@ export function fmtDate(ts: number | string, withYear = false) {
   const d = new Date(ts);
   return `${d.getDate()}-${MONTHS[d.getMonth()]}${withYear ? ` ${d.getFullYear()}` : ""}`;
 }
+
+/** Sanagacha (YYYY-MM-DD) necha kun qolgani — mahalliy kalendar kunlari bo'yicha (bugun = 0). */
+export function daysUntil(date: string, now: number): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
+  if (!m) return null;
+  const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  const t = new Date(now);
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
+  return Math.round((target - today) / 86400000);
+}

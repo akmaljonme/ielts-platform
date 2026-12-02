@@ -39,17 +39,23 @@ export const proLink = (text: string) => `https://t.me/${PRO_TELEGRAM}?text=${en
 /** Pro tariflari (admin sozlaydi). Yuklanmaguncha null. `all` — yashirilganlari bilan (admin uchun). */
 export function usePlans(all = false): ProPlan[] | null {
   const [plans, setPlans] = useState<ProPlan[] | null>(null);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     let on = true;
     void supabase()
       .from("pro_plans")
       .select("*")
       .order("position")
-      .then(({ data }) => on && setPlans(((data as ProPlan[]) ?? []).filter((p) => all || p.published !== false).map((p) => ({ ...p, perks: Array.isArray(p.perks) ? p.perks : [] }))));
+      .then(({ data, error }) => {
+        if (!on) return;
+        // Tarmoq xatosi: 3 soniyadan keyin qayta uriniladi (bo'sh ro'yxat deb ko'rsatilmaydi)
+        if (error) return void setTimeout(() => on && setTick((t) => t + 1), 3000);
+        setPlans(((data as ProPlan[]) ?? []).filter((p) => all || p.published !== false).map((p) => ({ ...p, perks: Array.isArray(p.perks) ? p.perks : [] })));
+      });
     return () => {
       on = false;
     };
-  }, [all]);
+  }, [all, tick]);
   return plans;
 }
 

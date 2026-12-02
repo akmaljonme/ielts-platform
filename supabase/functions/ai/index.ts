@@ -9,6 +9,33 @@ const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 // Tartib tezlik bo'yicha: birinchisi javob bermasa yoki band bo'lsa, keyingisiga o'tiladi.
 const MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
 const DEFAULT_DAILY_LIMIT = 60;
+const MAX_BODY = 9_000_000;
+const MAX_OUTPUT_TOKENS = 32768;
+
+/**
+ * So'rovdan faqat sayt ishlatadigan maydonlar olinadi. Asboblar (Google Search, kod bajarish),
+ * keshlangan kontent va boshqa parametrlar tashlab yuboriladi; javob uzunligi cheklanadi.
+ * Shu bilan kalit "umumiy Gemini proksi" sifatida ishlatilmaydi.
+ */
+function sanitize(input: unknown): Record<string, unknown> | null {
+  if (!input || typeof input !== "object") return null;
+  const b = input as Record<string, unknown>;
+  if (!Array.isArray(b.contents) || b.contents.length === 0 || b.contents.length > 80) return null;
+  const gc = (b.generationConfig && typeof b.generationConfig === "object" ? b.generationConfig : {}) as Record<string, unknown>;
+  const generationConfig: Record<string, unknown> = {
+    maxOutputTokens: Math.min(Math.max(Number(gc.maxOutputTokens) || 4096, 1), MAX_OUTPUT_TOKENS),
+  };
+  const tc = gc.thinkingConfig as { thinkingBudget?: unknown } | undefined;
+  if (tc && typeof tc === "object" && Number.isFinite(Number(tc.thinkingBudget)))
+    generationConfig.thinkingConfig = { thinkingBudget: Math.min(Math.max(Number(tc.thinkingBudget), 0), 16384) };
+  if (gc.responseMimeType === "application/json") {
+    generationConfig.responseMimeType = "application/json";
+    if (gc.responseJsonSchema && typeof gc.responseJsonSchema === "object") generationConfig.responseJsonSchema = gc.responseJsonSchema;
+  }
+  const out: Record<string, unknown> = { contents: b.contents, generationConfig };
+  if (b.systemInstruction && typeof b.systemInstruction === "object") out.systemInstruction = b.systemInstruction;
+  return out;
+}
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -37,10 +64,15 @@ Deno.serve(async (req: Request) => {
 
   let payload: { stream?: boolean; body?: unknown };
   try {
-    payload = await req.json();
+    const raw = await req.text();
+    // Eng katta qonuniy so'rov — Speaking audiosi (~4 MB, base64'da ~5.5 MB)
+    if (raw.length > MAX_BODY) return json({ error: "too_large" }, 413);
+    payload = JSON.parse(raw);
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+  const body = sanitize(payload.body);
+  if (!body) return json({ error: "bad_request" }, 400);
   const method = payload.stream ? "streamGenerateContent?alt=sse" : "generateContent";
   // Javob boshlanishini kutish chegarasi: oqimda sarlavhalar tez keladi,
   // oddiy so'rovda esa butun javob tayyor bo'lguncha kutiladi.
@@ -55,7 +87,7 @@ Deno.serve(async (req: Request) => {
       const res = await fetch(`${BASE}/${model}:${method}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": key as string },
-        body: JSON.stringify(payload.body),
+        body: JSON.stringify(body),
         signal: ctrl.signal,
       });
       clearTimeout(timer);

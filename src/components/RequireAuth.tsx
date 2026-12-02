@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   const path = usePathname();
 
   useEffect(() => {
-    if (user === null) router.replace(`/login?new=1&next=${encodeURIComponent(path + window.location.search)}`);
+    if (user === null) router.replace(`/login?next=${encodeURIComponent(path + window.location.search)}`);
   }, [user, router, path]);
 
   if (!user)

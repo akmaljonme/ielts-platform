@@ -370,10 +370,10 @@ export function TestRunner(cfg: RunnerConfig) {
       <header className={cn("glass m-3 mb-0 flex h-14 shrink-0 items-center gap-3 rounded-full px-4", exam && "hidden")}>
         {exam ? (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-red-600">
-            <Lock className="h-4 w-4" /> EXAM
+            <Lock className="h-4 w-4" /> IMTIHON
           </div>
         ) : (
-          <Link href={cfg.backHref} className="btn-ghost btn-sm">
+          <Link href={cfg.backHref} aria-label="Orqaga" className="btn-ghost btn-sm">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         )}
@@ -578,7 +578,7 @@ export function TestRunner(cfg: RunnerConfig) {
                           key={q.id}
                           onClick={() => goTo(q.number)}
                           className={cn(
-                            "relative h-7 min-w-7 rounded-md border px-1 text-xs font-semibold transition",
+                            "relative h-8 min-w-8 rounded-md border px-1 text-xs font-semibold transition",
                             rev
                               ? ok
                                 ? "border-emerald-500 bg-emerald-500 text-white"

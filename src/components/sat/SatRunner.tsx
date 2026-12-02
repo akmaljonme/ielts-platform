@@ -305,10 +305,10 @@ export function SatRunner(cfg: SatRunnerConfig) {
         <div className="glass mx-auto flex h-14 items-center gap-3 rounded-full px-4">
           {exam ? (
             <span className="chip bg-red-500/15 text-red-700">
-              <Lock className="h-3 w-3" /> Exam
+              <Lock className="h-3 w-3" /> Imtihon
             </span>
           ) : (
-            <Link href={cfg.backHref} className="btn-ghost btn-sm !px-2">
+            <Link href={cfg.backHref} aria-label="Orqaga" className="btn-ghost btn-sm !px-2">
               <ArrowLeft className="h-4 w-4" />
             </Link>
           )}
@@ -373,11 +373,11 @@ export function SatRunner(cfg: SatRunnerConfig) {
       <div className={cn("exam-main mx-auto grid min-h-0 w-full flex-1 gap-3 p-3", hasLeft ? "lg:grid-cols-2" : "max-w-3xl")}>
         {hasLeft && (
           <div ref={passageRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)] p-6 sm:p-8">
-            {q.passage2 && <div className="eyebrow mb-2 text-ink-500">Text 1</div>}
+            {q.passage2 && <div className="eyebrow mb-2 text-ink-500">1-matn</div>}
             {q.passage && <Passage text={q.passage} evidence={revealed ? q.evidence : undefined} />}
             {q.passage2 && (
               <>
-                <div className="eyebrow mb-2 mt-6 text-ink-500">Text 2</div>
+                <div className="eyebrow mb-2 mt-6 text-ink-500">2-matn</div>
                 <Passage text={q.passage2} evidence={revealed ? q.evidence : undefined} />
               </>
             )}

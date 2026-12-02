@@ -5,6 +5,7 @@ import { SAT_DOMAIN_LABELS } from "../skills";
 import { useNow } from "../useNow";
 import { SimpleDash } from "../dash/Simple";
 import type { PlanTask } from "../dash/blocks";
+import { daysUntil } from "@/lib/utils";
 
 const MATH_DOMAINS = new Set(["algebra", "advanced-math", "data-analysis", "geometry-trig"]);
 
@@ -16,7 +17,7 @@ export function SatDashboard() {
   const now = useNow();
   const attempts = forExam(all, "sat");
   const lastMock = attempts.find((a) => a.kind === "sat-mock" && a.satScore);
-  const daysLeft = profile.examDate && now ? Math.ceil((new Date(profile.examDate).getTime() - now) / 86400000) : null;
+  const daysLeft = profile.examDate && now ? daysUntil(profile.examDate, now) : null;
   const weak = accuracyByType(attempts).filter((w) => w.total >= 3);
   const due = now ? words.filter((w) => w.level < 5 && w.nextReview <= now).length : 0;
 

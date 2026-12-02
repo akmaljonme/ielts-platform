@@ -57,9 +57,12 @@ export const ListeningPlayer = forwardRef<
         audioRef.current = a;
         a.src = L.audioUrl;
         a.playbackRate = mode === "practice" ? rateRef.current / 0.95 : 1;
-        await a.play().catch(() => {});
+        // Audio ochilmasa yoki yuklanmasa, test "eshittirilmoqda" holatida qotib qolmasin — keyingi qismga o'tiladi
+        const played = await a.play().then(() => true).catch(() => false);
+        if (!played) return;
         await new Promise<void>((res) => {
           a.onended = () => res();
+          a.onerror = () => res();
           const iv = setInterval(() => {
             if (my !== token.current) {
               clearInterval(iv);

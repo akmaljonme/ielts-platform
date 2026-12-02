@@ -44,7 +44,16 @@ export function AuthForm() {
   /** Kirgach qaytiladigan sahifa (?next=...). Faqat sayt ichidagi yo'l qabul qilinadi. */
   const nextPath = () => {
     const n = new URLSearchParams(window.location.search).get("next") ?? "";
-    return n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : course === "sat" ? "/sat" : "/dashboard";
+    const home = course === "sat" ? "/sat" : "/dashboard";
+    // "/\\evil.com" kabi manzillar brauzerda boshqa saytga aylanadi — manzil shu saytniki ekani aniq tekshiriladi
+    if (!n.startsWith("/") || n.includes("\\") || /[\u0000-\u001f]/.test(n)) return home;
+    try {
+      const u = new URL(n, window.location.origin);
+      if (u.origin !== window.location.origin || u.pathname.startsWith("/login")) return home;
+      return u.pathname + u.search + u.hash;
+    } catch {
+      return home;
+    }
   };
   useEffect(() => {
     if (user) router.replace(nextPath());
@@ -191,8 +200,8 @@ export function AuthForm() {
             )}
             </>
             )}
-            {error && <p className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
-            {sent && <p className="rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-700">{sent}</p>}
+            {error && <p role="alert" className="rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
+            {sent && <p role="status" className="rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-medium text-emerald-700">{sent}</p>}
             <button disabled={busy} className="btn-primary w-full py-3.5 text-[15px]">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {mode === "in" ? "Kirish" : mode === "up" ? (step === 1 ? "Davom etish" : "Hisob ochish") : "Havola yuborish"}

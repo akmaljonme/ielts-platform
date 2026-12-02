@@ -89,7 +89,8 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
         return setMsg(`Video yuklanmadi. MP4, WebM yoki MOV, ${MAX_MB} MB gacha bo'lsin.`);
       }
     }
-    let thumb: string | null = kind === "link" ? youtubeThumb(url) : null;
+    // Pro darsda YouTube muqovasi saqlanmaydi: uning manzilida video ID turadi va Pro'siz ochib ko'rish mumkin bo'lardi
+    let thumb: string | null = kind === "link" && free ? youtubeThumb(url) : null;
     if (kind === "file" && file) {
       const frame = await grabFrame(file);
       if (frame) {
@@ -122,13 +123,18 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
   }
 
   async function patch(v: VideoRow, change: Partial<VideoRow>) {
-    await supabase().from("videos").update(change).eq("id", v.id);
+    // Dars Pro'ga o'tkazilsa, YouTube muqovasi olib tashlanadi (video ID oshkor bo'lmasin)
+    const safe = change.is_free === false && v.thumb?.includes("ytimg.com") ? { ...change, thumb: null } : change;
+    const { error } = await supabase().from("videos").update(safe).eq("id", v.id);
+    if (error) setMsg("O'zgarish saqlanmadi. Qayta urinib ko'ring.");
     await reload();
   }
   async function remove(v: VideoRow) {
     if (!confirm(`"${v.title}" o'chirilsinmi? Buni qaytarib bo'lmaydi.`)) return;
     const { data } = await supabase().from("video_sources").select("path").eq("video_id", v.id).maybeSingle();
-    await supabase().from("videos").delete().eq("id", v.id);
+    // Avval yozuv o'chiriladi; u o'chmasa fayl ham qoladi (aks holda dars ro'yxatda turib, videosi yo'qolardi)
+    const { error } = await supabase().from("videos").delete().eq("id", v.id);
+    if (error) return setMsg("Darsni o'chirib bo'lmadi. Qayta urinib ko'ring.");
     if (data?.path) await supabase().storage.from("videos").remove([data.path as string]);
     await reload();
   }

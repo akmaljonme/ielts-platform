@@ -98,10 +98,11 @@ export default function Landing() {
             <a key={href} href={href} className="rounded-full px-4 py-2 transition-colors hover:bg-white/70 hover:text-ink-900">{label}</a>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
-          <Link href="/login" className="btn-secondary hidden sm:inline-flex">Kirish</Link>
-          <Link href="/login?new=1" className="btn-primary px-5 py-2.5">Boshlash</Link>
+          <Link href="/login" className="btn-secondary px-3.5 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-[15px]">Kirish</Link>
+          {/* Telefonda pastda doim "Bepul boshlash" tugmasi bor — tepada joy tejash uchun faqat "Kirish" qoladi */}
+          <Link href="/login?new=1" className="btn-primary hidden px-5 py-2.5 sm:inline-flex">Boshlash</Link>
         </div>
       </GlassNavbar>
 
@@ -469,13 +470,15 @@ function Slide({
   art?: string;
 }) {
   const i = (n: number) => ({ "--i": n }) as React.CSSProperties;
+  // Sahifada bitta asosiy sarlavha (h1) bo'ladi — birinchi slayd; qolganlari h2
+  const H = art === "hero-main" ? "h1" : "h2";
   return (
     <div className={`relative flex h-full min-h-[520px] flex-col justify-between overflow-hidden rounded-[36px] p-7 pb-24 sm:min-h-[580px] sm:p-12 sm:pb-12 ${bg}`}>
       <div className="anim eyebrow" style={i(0)}>{eyebrow}</div>
-      <h1 className={`relative z-[1] [overflow-wrap:anywhere] ${art ? "text-[clamp(2.6rem,9vw,7.5rem)]" : "text-[clamp(2.6rem,10.5vw,9.25rem)]"}`}>
+      <H className={`relative z-[1] [overflow-wrap:anywhere] ${art ? "text-[clamp(2.6rem,9vw,7.5rem)]" : "text-[clamp(2.6rem,10.5vw,9.25rem)]"}`}>
         <span className="anim block" style={i(1)}>{a}</span>
         <span className={`anim block ${bClass}`} style={i(2)}>{b}</span>
-      </h1>
+      </H>
       {art && (
         // Telefonda sarlavha va matn orasida; kompyuterda o'ng pastda (matn bilan ustma-ust tushmaydi)
         <div className="slide-art pointer-events-none relative mx-auto my-2 h-40 w-full max-w-[260px] sm:h-48 md:absolute md:bottom-24 md:right-6 md:my-0 md:h-auto md:w-[40%] md:max-w-[340px] lg:right-10">

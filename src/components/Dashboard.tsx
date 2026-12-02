@@ -6,6 +6,7 @@ import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
 import { useNow } from "./useNow";
 import { SimpleDash } from "./dash/Simple";
 import type { PlanTask } from "./dash/blocks";
+import { daysUntil } from "@/lib/utils";
 
 // Savol turi qaysi ko'nikmaga tegishli (zaif joy havolasi uchun)
 const LISTENING_TYPES = new Set(["form-completion", "note-completion", "table-completion", "map-labelling"]);
@@ -21,7 +22,7 @@ export function Dashboard() {
   const bands = { reading: lastBand("reading"), listening: lastBand("listening"), writing: lastBand("writing"), speaking: lastBand("speaking") };
   const known = Object.values(bands).filter((b): b is number => b !== null);
   const avg = known.length ? Math.round((known.reduce((a, b) => a + b, 0) / known.length) * 2) / 2 : null;
-  const daysLeft = profile.examDate && now ? Math.ceil((new Date(profile.examDate).getTime() - now) / 86400000) : null;
+  const daysLeft = profile.examDate && now ? daysUntil(profile.examDate, now) : null;
   const due = now ? words.filter((w) => w.level < 5 && w.nextReview <= now).length : 0;
   const weak = accuracyByType(attempts).filter((w) => w.total >= 3);
 

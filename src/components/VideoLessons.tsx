@@ -41,6 +41,8 @@ export function VideoLessons() {
   const user = useUser();
   const [attempts] = useAttempts();
   const [videos, setVideos] = useState<VideoRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [reload, setReload] = useState(0);
   const [premium, setPremium] = useState(false);
   const [section, setSection] = useState<VideoSection | null>(null);
   const sections = SECTIONS[exam];
@@ -55,11 +57,15 @@ export function VideoLessons() {
       .eq("published", true)
       .order("position")
       .order("created_at")
-      .then(({ data }) => on && setVideos((data as VideoRow[]) ?? []));
+      .then(({ data, error }) => {
+        if (!on) return;
+        setFailed(Boolean(error));
+        if (!error) setVideos((data as VideoRow[]) ?? []);
+      });
     return () => {
       on = false;
     };
-  }, [exam]);
+  }, [exam, reload]);
   useEffect(() => {
     let on = true;
     if (!user) return;
@@ -134,7 +140,13 @@ export function VideoLessons() {
         })}
       </div>
 
-      {!videos ? (
+      {failed ? (
+        <div role="alert" className="card p-10 text-center">
+          <div className="text-lg font-extrabold">Darslarni yuklab bo&apos;lmadi</div>
+          <p className="mt-2 text-sm text-ink-600">Internet aloqasini tekshiring.</p>
+          <button onClick={() => { setFailed(false); setReload((n) => n + 1); }} className="btn-primary mt-4">Qayta urinish</button>
+        </div>
+      ) : !videos ? (
         <SkeletonCards n={6} />
       ) : !first ? (
         <div className="card p-10 text-center">

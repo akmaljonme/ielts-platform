@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* To'liq menyu (telefon): hamma bo'limlar nomi bilan */}
       {menu && (
-        <div className="fixed inset-0 z-20 overflow-y-auto px-4 pb-28 pt-[5rem] text-ink-900 lg:hidden" style={{ background: "rgba(238,243,250,0.82)", backdropFilter: "blur(30px) saturate(170%)", WebkitBackdropFilter: "blur(30px) saturate(170%)" }}>
+        <div className="fixed inset-0 z-20 overflow-y-auto px-4 pb-28 pt-[5rem] text-ink-900 lg:hidden" style={{ background: "color-mix(in srgb, var(--bg) 86%, transparent)", backdropFilter: "blur(30px) saturate(170%)", WebkitBackdropFilter: "blur(30px) saturate(170%)" }}>
           <div className="grid grid-cols-2 gap-2">
             {all.map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900 shadow-md" : "bg-white/55")}>

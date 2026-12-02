@@ -31,7 +31,7 @@ export function TryIt({ items }: { items: TryItem[] }) {
   const solved = items.filter((x) => picked[x.key] === x.answer).length;
 
   return (
-    <div className={cn("rounded-[36px] p-6 transition-colors duration-500 sm:p-10", !done ? "bg-ink-100" : correct ? "bg-emerald-400" : "bg-red-500")}>
+    <div className={cn("rounded-[36px] p-6 transition-colors duration-500 sm:p-10", !done ? "bg-ink-100" : correct ? "bg-emerald-400" : "")} style={done && !correct ? { backgroundColor: "rgb(239 68 68 / 0.22)", boxShadow: "inset 0 0 0 2px rgb(239 68 68 / 0.55)" } : undefined}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-2">
           {items.map((x, k) => (
