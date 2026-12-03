@@ -1,0 +1,7 @@
+-- AI Instructor ovozi: ixtiyoriy Azure Speech (o'zbekcha tabiiy ovoz, tez).
+-- (Bazaga MCP orqali "tts_provider" migratsiyasi bilan qo'llangan.)
+-- tts_provider(): Vault'dagi 'azure_speech_key' va 'azure_speech_region' sirlarini qaytaradi (faqat server roli).
+-- Sirlar bo'lmasa null — unda "ai" funksiyasi Gemini ovozini ishlatadi (bepul kalitda daqiqasiga va kuniga sanoqli so'rov).
+-- Yoqish: Supabase -> Project Settings -> Vault -> New secret:
+--   azure_speech_key    = Azure Speech resursining kaliti
+--   azure_speech_region = resurs hududi (masalan westeurope)

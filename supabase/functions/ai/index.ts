@@ -15,11 +15,21 @@ const MAX_OUTPUT_TOKENS = 32768;
 // ---------- Ovoz (AI Instructor qahramonlari gapiradi) ----------
 // So'rovni to'liq shu yerda yasaymiz: brauzer faqat matn va qahramon nomini yuboradi.
 const TTS_MODELS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"];
-const TTS_MAX_CHARS = 1400;
+const TTS_MAX_CHARS = 700;
+/** Ovoz bo'laklari uchun qisqa muddatli cheklov (funksiya nusxasi xotirasida): foydalanuvchi -> so'rov vaqtlari */
+const ttsRecent = new Map<string, number[]>();
 const TTS_VOICES: Record<string, { voice: string; style: string }> = {
-  mafia: { voice: "Algenib", style: "Read the following text aloud in a low, gravelly, slow and confident voice, like an old movie crime boss giving advice. The text is in Uzbek (Latin script); pronounce it as natural Uzbek. Say only the text:" },
-  professor: { voice: "Charon", style: "Read the following text aloud in a calm, warm, clear and articulate voice, like a university professor explaining to a student. The text is in Uzbek (Latin script); pronounce it as natural Uzbek. Say only the text:" },
+  mafia: { voice: "Algenib", style: "You are a native Uzbek speaker. Read the following text aloud in a low, gravelly, confident voice, like an old movie crime boss giving advice. Speak fluently at a natural conversational pace with no long pauses between words or sentences. The text is Uzbek written in Latin script (the letters oʻ and gʻ are single Uzbek sounds, not pauses); English terms inside it are pronounced in English. Say only the text:" },
+  professor: { voice: "Charon", style: "You are a native Uzbek speaker. Read the following text aloud in a calm, warm, clear voice, like a university professor explaining to a student. Speak fluently at a natural conversational pace with no long pauses between words or sentences. The text is Uzbek written in Latin script (the letters oʻ and gʻ are single Uzbek sounds, not pauses); English terms inside it are pronounced in English. Say only the text:" },
 };
+
+// Azure Speech (ixtiyoriy): o'zbekcha tabiiy ovozlar, tez javob beradi. Vault'da 'azure_speech_key' bo'lsa ishlatiladi,
+// bo'lmasa yoki xato bersa — Gemini ovozi. Ikkala qahramon ham erkak ovozida, ohangi bilan farqlanadi.
+const AZURE_VOICES: Record<string, { voice: string; rate: string; pitch: string }> = {
+  mafia: { voice: "uz-UZ-SardorNeural", rate: "-6%", pitch: "-14%" },
+  professor: { voice: "uz-UZ-SardorNeural", rate: "+2%", pitch: "+0%" },
+};
+const xml = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
  * So'rovdan faqat sayt ishlatadigan maydonlar olinadi. Asboblar (Google Search, kod bajarish),
@@ -63,15 +73,7 @@ Deno.serve(async (req: Request) => {
   const { data: setting } = await admin.from("app_settings").select("value").eq("key", "ai_daily_limit").maybeSingle();
   const limit = Number(setting?.value) > 0 ? Number(setting?.value) : DEFAULT_DAILY_LIMIT;
 
-  const asUser = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
-  const { data: used, error: usageError } = await asUser.rpc("bump_ai_usage");
-  if (usageError) return json({ error: "auth" }, 401);
-  if ((used as number) > limit) return json({ error: "limit", limit }, 429);
-
-  const { data: key } = await admin.rpc("ai_provider_key");
-  if (!key) return json({ error: "no_key" }, 503);
-
-  let payload: { stream?: boolean; body?: unknown; tts?: { text?: unknown; persona?: unknown } };
+  let payload: { stream?: boolean; body?: unknown; tts?: { text?: unknown; persona?: unknown; head?: unknown } };
   try {
     const raw = await req.text();
     // Eng katta qonuniy so'rov — Speaking audiosi (~4 MB, base64'da ~5.5 MB)
@@ -80,10 +82,56 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: "bad_request" }, 400);
   }
+
+  // Ovoz: bitta javob bir necha bo'lakda o'qiladi. Limitdan faqat birinchi bo'lak (head) sanaladi;
+  // qolganlari hisobga kirgan foydalanuvchi uchun qisqa muddatli cheklov bilan o'tadi.
+  const ttsTail = !!payload.tts && payload.tts.head !== true;
+  if (ttsTail) {
+    const { data: who, error } = await admin.auth.getUser(auth.slice(7));
+    const uid = who?.user?.id;
+    if (error || !uid) return json({ error: "auth" }, 401);
+    const now = Date.now();
+    const recent = (ttsRecent.get(uid) ?? []).filter((t) => now - t < 10 * 60_000);
+    if (recent.length >= 60) return json({ error: "limit", limit }, 429);
+    recent.push(now);
+    ttsRecent.set(uid, recent);
+  } else {
+    const asUser = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+    const { data: used, error: usageError } = await asUser.rpc("bump_ai_usage");
+    if (usageError) return json({ error: "auth" }, 401);
+    if ((used as number) > limit) return json({ error: "limit", limit }, 429);
+  }
+
+  const { data: key } = await admin.rpc("ai_provider_key");
+  if (!key) return json({ error: "no_key" }, 503);
+
   if (payload.tts) {
     const cfg = TTS_VOICES[String(payload.tts.persona)];
     const text = typeof payload.tts.text === "string" ? payload.tts.text.trim().slice(0, TTS_MAX_CHARS) : "";
     if (!cfg || !text) return json({ error: "bad_request" }, 400);
+    // 1) Azure (sozlangan bo'lsa): xom PCM (24 kHz, 16 bit) qaytadi
+    const { data: az } = await admin.rpc("tts_provider");
+    const azure = az as { key?: string; region?: string } | null;
+    if (azure?.key) {
+      const v = AZURE_VOICES[String(payload.tts.persona)];
+      const ssml = `<speak version="1.0" xml:lang="uz-UZ"><voice name="${v.voice}"><prosody rate="${v.rate}" pitch="${v.pitch}">${xml(text)}</prosody></voice></speak>`;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 15000);
+      try {
+        const res = await fetch(`https://${String(azure.region ?? "westeurope").replace(/[^a-z0-9]/gi, "")}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+          method: "POST",
+          headers: { "Ocp-Apim-Subscription-Key": azure.key, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "raw-24khz-16bit-mono-pcm", "User-Agent": "bandup-tts" },
+          body: ssml,
+          signal: ctrl.signal,
+        });
+        clearTimeout(timer);
+        if (res.ok && res.body) return new Response(res.body, { headers: { "Content-Type": "audio/L16;rate=24000", "X-Voice-Mode": "fast", "Cache-Control": "no-store" } });
+      } catch (_e) {
+        clearTimeout(timer);
+      }
+    }
+
+    // 2) Gemini ovozi (sekinroq; bepul kalitda daqiqasiga sanoqli so'rov)
     const ttsBody = JSON.stringify({
       contents: [{ parts: [{ text: `${cfg.style}\n\n${text}` }] }],
       generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.voice } } } },
@@ -92,18 +140,12 @@ Deno.serve(async (req: Request) => {
     let message = "timeout";
     for (const model of TTS_MODELS) {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 45000);
+      const timer = setTimeout(() => ctrl.abort(), 20000);
       try {
-        const res = await fetch(`${BASE}/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key as string }, body: ttsBody, signal: ctrl.signal });
+        // Oqim: audio bo'lak-bo'lak keladi — brauzer birinchi bo'lak kelishi bilan o'ynay boshlaydi
+        const res = await fetch(`${BASE}/${model}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key as string }, body: ttsBody, signal: ctrl.signal });
         clearTimeout(timer);
-        if (res.ok) {
-          const j = await res.json();
-          const part = (j?.candidates?.[0]?.content?.parts ?? []).find((p: { inlineData?: { data?: string } }) => p?.inlineData?.data);
-          if (part) return json({ audio: part.inlineData.data, mime: part.inlineData.mimeType ?? "audio/L16;rate=24000" }, 200);
-          status = 502;
-          message = "no_audio";
-          continue;
-        }
+        if (res.ok && res.body) return new Response(res.body, { headers: { "Content-Type": "text/event-stream", "X-Voice-Mode": "slow", "Cache-Control": "no-store" } });
         status = res.status;
         message = await res.json().then((j) => String(j?.error?.message ?? "")).catch(() => "");
         if (![400, 404, 429, 500, 503].includes(res.status)) break;
