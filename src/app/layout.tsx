@@ -1,3 +1,4 @@
+import { SiteStyle } from "@/components/SiteStyle";
 import type { Metadata } from "next";
 import { Fredoka, Geist_Mono, Inter, Source_Serif_4 } from "next/font/google";
 import { BRAND } from "@/lib/brand";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <SiteStyle />
         <AmbientBackground />
         <NavProgress />
         <EscapeCloses />

@@ -1,8 +1,9 @@
 "use client";
+import { useSite } from "@/lib/site.client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Crown, Loader2, Send, X } from "lucide-react";
-import { hasPrice, PRO_TELEGRAM, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
+import { hasPrice, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
 import { useProfile } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
 import { Container, PageHeader, useExam } from "./AppShell";
@@ -44,6 +45,7 @@ export function PlanCards({ plans, onPick }: { plans: ProPlan[]; onPick?: (p: Pr
 /** Pro obuna sahifasi: tariflar. Tarif bosilganda so'rov oynasi ochiladi — ID raqam, tayyor xabar va Telegram tugmasi. */
 export function ProPage() {
   const { user, ready, no, pro, until } = useProStatus();
+  const site = useSite();
   const plans = usePlans();
   const [exam] = useExam();
   const [profile] = useProfile();
@@ -141,8 +143,8 @@ export function ProPage() {
                   <div className="text-sm font-bold"><span className="num mr-2 text-ink-400">2</span>Adminga shu xabarni yuboring</div>
                   <div className="mt-2 whitespace-pre-line rounded-2xl bg-ink-100 p-4 text-sm leading-relaxed">{message}</div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <a href={proLink(message)} target="_blank" rel="noreferrer" className="btn-primary">
-                      <Send className="h-4 w-4" /> Telegramda yozish (@{PRO_TELEGRAM})
+                    <a href={proLink(message, site.telegram)} target="_blank" rel="noreferrer" className="btn-primary">
+                      <Send className="h-4 w-4" /> Telegramda yozish (@{site.telegram})
                     </a>
                     <button onClick={() => copy("msg", message)} className="btn-secondary">
                       {copied === "msg" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied === "msg" ? "Nusxalandi" : "Matnni nusxalash"}

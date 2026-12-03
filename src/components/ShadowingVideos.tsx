@@ -3,6 +3,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Loader2, Video } from "lucide-react";
 import { useVideoClips } from "@/lib/shadowing";
+import { useSite } from "@/lib/site.client";
+import { isVideoFile, toEmbed } from "@/lib/utils";
 import { Shadowing } from "./Shadowing";
 
 /** Speaking sahifasida: admin qo'shgan videoli shadowing kliplari. Bo'lmasa, hech narsa ko'rsatmaydi. */
@@ -42,4 +44,26 @@ export function ShadowingVideoPage() {
       </div>
     );
   return <Shadowing clip={clips[0]} />;
+}
+
+/** "Shadowing qanday qilinadi" qo'llanma videosi (havolasi sayt sozlamalarida). */
+export function ShadowingIntro() {
+  const { shadowingVideo } = useSite();
+  return (
+    <div className="card mb-6 overflow-hidden">
+      {shadowingVideo ? (
+        <div className="aspect-video">
+          {isVideoFile(shadowingVideo) ? <video src={shadowingVideo} controls className="h-full w-full" /> : <iframe src={toEmbed(shadowingVideo)} className="h-full w-full" allowFullScreen title="Shadowing qanday qilinadi" />}
+        </div>
+      ) : (
+        <div className="flex items-center gap-4 bg-amber-400/25 p-5">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-900 text-white"><Video className="h-6 w-6" /></div>
+          <div>
+            <div className="font-semibold">Shadowing&apos;ni qanday to&apos;g&apos;ri qilish kerak?</div>
+            <div className="text-sm text-ink-800">Video qo&apos;llanma tez orada shu yerda paydo bo&apos;ladi.</div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

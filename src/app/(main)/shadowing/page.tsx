@@ -1,10 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, AudioLines, PlayCircle, Video } from "lucide-react";
+import { ArrowRight, AudioLines, PlayCircle } from "lucide-react";
 import { shadowingClips } from "@/content";
 import { Container, PageHeader } from "@/components/AppShell";
-import { ShadowingVideoList } from "@/components/ShadowingVideos";
-import { BRAND } from "@/lib/brand";
-import { isVideoFile, toEmbed } from "@/lib/utils";
+import { ShadowingIntro, ShadowingVideoList } from "@/components/ShadowingVideos";
 
 export const metadata = { title: "Shadowing" };
 
@@ -21,27 +19,7 @@ export default function Page() {
         </Link>
       </PageHeader>
 
-      <div className="card mb-6 overflow-hidden">
-        {BRAND.shadowingIntroVideo ? (
-          <div className="aspect-video">
-            {isVideoFile(BRAND.shadowingIntroVideo) ? (
-              <video src={BRAND.shadowingIntroVideo} controls className="h-full w-full" />
-            ) : (
-              <iframe src={toEmbed(BRAND.shadowingIntroVideo)} className="h-full w-full" allowFullScreen title="Shadowing qanday qilinadi" />
-            )}
-          </div>
-        ) : (
-          <div className="flex items-center gap-4 bg-amber-400/25 p-5">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
-              <Video className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="font-semibold">Shadowing&apos;ni qanday to&apos;g&apos;ri qilish kerak?</div>
-              <div className="text-sm text-ink-800">Video qo&apos;llanma tez orada shu yerda paydo bo&apos;ladi.</div>
-            </div>
-          </div>
-        )}
-      </div>
+      <ShadowingIntro />
 
       <ShadowingVideoList />
 

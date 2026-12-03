@@ -1,8 +1,8 @@
 "use client";
+import { useSite } from "@/lib/site.client";
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { BRAND } from "@/lib/brand";
 
 /** Kontent yuklanguncha uning o'rnida turadigan kulrang, yaltirab turadigan blok. */
 export function Skeleton({ className }: { className?: string }) {
@@ -49,7 +49,7 @@ export function PageSkeleton() {
 
 /** To'liq ekranli brend yuklagich: hisob tekshirilayotganda va test tayyorlanayotganda. */
 export function BrandLoader({ label = "Yuklanmoqda…" }: { label?: string }) {
-  const name = BRAND.name;
+  const { name } = useSite();
   return (
     <div role="status" className="grid min-h-screen place-items-center p-6">
       <div className="flex flex-col items-center gap-5">

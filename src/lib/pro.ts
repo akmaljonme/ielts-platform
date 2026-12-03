@@ -34,7 +34,7 @@ export function proMessage(o: { no: number | null; plan?: ProPlan | null; course
   if (o.email) lines.push(`Email: ${o.email}`);
   return lines.join("\n");
 }
-export const proLink = (text: string) => `https://t.me/${PRO_TELEGRAM}?text=${encodeURIComponent(text)}`;
+export const proLink = (text: string, username: string = PRO_TELEGRAM) => `https://t.me/${username}?text=${encodeURIComponent(text)}`;
 
 /** Pro tariflari (admin sozlaydi). Yuklanmaguncha null. `all` — yashirilganlari bilan (admin uchun). */
 export function usePlans(all = false): ProPlan[] | null {

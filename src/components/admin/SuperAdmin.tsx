@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Activity, Ban, BarChart3, Bot, ChevronLeft, Crown, ChevronRight, ExternalLink, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, ScrollText, Search, ShieldCheck, Users, X,
+  Activity, Ban, BarChart3, Bot, ChevronLeft, Crown, Palette, ChevronRight, ExternalLink, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, ScrollText, Search, ShieldCheck, Users, X,
 } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { signOut, supabase, useUser } from "@/lib/account";
@@ -14,12 +14,14 @@ import { ThemeToggle } from "../ThemeToggle";
 import { AiLimitEditor, AnnouncementsAdmin, CsvButton, downloadCsv, useAiLimit } from "./AdminExtras";
 import { PlansAdmin } from "./PlansAdmin";
 import { ProGrant } from "./ProGrant";
+import { SiteSettings } from "./SiteSettings";
 
-type Section = "dashboard" | "users" | "pro" | "announcements" | "roles" | "ai" | "audit";
+type Section = "dashboard" | "users" | "pro" | "site" | "announcements" | "roles" | "ai" | "audit";
 const NAV: { key: Section; label: string; icon: typeof Users }[] = [
   { key: "dashboard", label: "Boshqaruv paneli", icon: LayoutDashboard },
   { key: "users", label: "Foydalanuvchilar", icon: Users },
   { key: "pro", label: "Pro berish", icon: Crown },
+  { key: "site", label: "Sayt sozlamalari", icon: Palette },
   { key: "announcements", label: "E'lonlar", icon: Megaphone },
   { key: "roles", label: "Rollar va ruxsatlar", icon: ShieldCheck },
   { key: "ai", label: "AI nazorati", icon: Bot },
@@ -157,6 +159,7 @@ export function SuperAdmin() {
             <PlansAdmin />
           </div>
         )}
+        {section === "site" && <SiteSettings />}
         {section === "announcements" && <AnnouncementsAdmin />}
         {section === "roles" && <RolesSection />}
         {section === "ai" && <AiSection />}

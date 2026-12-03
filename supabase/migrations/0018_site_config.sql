@@ -1,0 +1,4 @@
+-- Sayt sozlamalari: nom, logo, asosiy rang, Telegram, qishki bezak (Super Admin -> "Sayt sozlamalari").
+-- (Bazaga MCP orqali "site_config" migratsiyasi bilan qo'llangan.)
+-- site_config: bitta qator (id = 1), data jsonb. O'qish — hamma (kirmaganlar ham); o'zgartirish — faqat Super Admin.
+-- Logo rasmi "certificates" saqlash joyiga yuklanadi (ielts/site-logo-*.png).
