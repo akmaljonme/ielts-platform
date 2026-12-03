@@ -1,3 +1,4 @@
+import { ShadowingVideoList } from "@/components/ShadowingVideos";
 import Link from "next/link";
 import { CustomList } from "@/components/CustomList";
 import { ArrowRight, AudioLines, PlayCircle, Video } from "lucide-react";
@@ -46,6 +47,8 @@ export default function Page() {
           </div>
         )}
       </div>
+
+      <ShadowingVideoList />
 
       <div className="mb-12 grid gap-6 lg:grid-cols-2">
         {accents.map((a) => (

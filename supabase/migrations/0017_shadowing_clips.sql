@@ -1,0 +1,4 @@
+-- Shadowing videolari: admin qo'shadi (native speaker gapirgan video havolasi + matni).
+-- (Bazaga MCP orqali "shadowing_clips" migratsiyasi bilan qo'llangan.)
+-- shadowing_clips: title, speaker, accent, level, video_url, script (har gap alohida qatorda), focus, published
+-- O'qish: hisobga kirgan har kim (e'lon qilinganlarini); yozish: IELTS admini (can_admin('ielts')).

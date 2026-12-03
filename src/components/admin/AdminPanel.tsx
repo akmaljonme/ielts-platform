@@ -16,7 +16,7 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
-import { CoursesAdmin, OlympiadAdmin, PlaylistAdmin } from "./AdminSat";
+import { CoursesAdmin, OlympiadAdmin, PlaylistAdmin, ShadowingAdmin } from "./AdminSat";
 import { VideosAdmin } from "./VideosAdmin";
 import { TeacherNote } from "./TeacherNote";
 import { ProGrant } from "./ProGrant";
@@ -25,12 +25,12 @@ import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvB
 import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "olympiad" | "courses" | "playlist";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "olympiad" | "courses" | "playlist" | "shadowing";
 const TAB_LABEL: Record<Tab, string> = {
   dashboard: "Boshqaruv paneli", students: "O'quvchilar", teachers: "O'qituvchilar", attempts: "Hamma urinishlar", essays: "Insho va Speaking",
   content: "Mening testlarim", builtin: "Tayyor testlar", assignments: "Topshiriqlar", videos: "Video darslar", materials: "Materiallar",
   announcements: "E'lonlar", results: "Natijalarimiz", plans: "Pro tariflari", ai: "AI nazorati", roles: "Rollar va ruxsatlar", audit: "Audit jurnali",
-  olympiad: "Olimpiada", courses: "Kurslar", playlist: "Playlist",
+  olympiad: "Olimpiada", courses: "Kurslar", playlist: "Playlist", shadowing: "Shadowing videolari",
 };
 /** Yon menyu: yaqin bo'limlar bitta guruhga yig'ilgan, ichidagilari sahifa tepasidagi yorliqlar bilan almashtiriladi */
 const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
@@ -38,7 +38,7 @@ const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "O'quvchilar", icon: Users, tabs: ["students", "teachers"] },
   { label: "Natijalar va ishlar", icon: ClipboardList, tabs: ["attempts", "essays"] },
   { label: "Testlar", icon: FileText, tabs: ["content", "builtin", "assignments", "courses", "olympiad"] },
-  { label: "Darslar", icon: PlayCircle, tabs: ["videos", "materials", "playlist"] },
+  { label: "Darslar", icon: PlayCircle, tabs: ["videos", "shadowing", "materials", "playlist"] },
   { label: "E'lonlar va sayt", icon: Megaphone, tabs: ["announcements", "results"] },
   { label: "Sozlamalar", icon: ShieldCheck, tabs: ["plans", "ai", "roles", "audit"] },
 ];
@@ -120,7 +120,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
     );
 
   const t = THEME[exam];
-  const hasTab = (k: Tab) => (exam === "ielts" ? k !== "olympiad" && k !== "courses" : k !== "essays");
+  const hasTab = (k: Tab) => (exam === "ielts" ? k !== "olympiad" && k !== "courses" : k !== "essays" && k !== "shadowing");
   const group = NAV.find((n) => n.tabs.includes(tab))!;
   const subTabs = group.tabs.filter(hasTab);
   const title = group.label;
@@ -238,6 +238,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "olympiad" && <OlympiadAdmin exam={exam} />}
         {tab === "courses" && <CoursesAdmin />}
         {tab === "playlist" && <PlaylistAdmin exam={exam} />}
+        {tab === "shadowing" && <ShadowingAdmin />}
       </div>
     </div>
   );
