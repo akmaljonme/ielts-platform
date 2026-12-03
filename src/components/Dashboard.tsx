@@ -49,7 +49,7 @@ export function Dashboard() {
       : { id: "speaking", title: "Shadowing: bitta klip", sub: "Tinglang, takrorlang, solishtiring", href: "/speaking" },
   ];
 
-  const BLOCK = { reading: "bg-brand-500 text-white", listening: "bg-red-500 text-ink-900", writing: "bg-amber-500 text-ink-900", speaking: "bg-ink-900 text-white" } as const;
+  const BLOCK = { reading: "bg-brand-500 text-white", listening: "bg-amber-500 text-white", writing: "bg-amber-500 text-ink-900", speaking: "bg-ink-900 text-white" } as const;
   const HINT = {
     reading: "Oxirgi Reading mock testingiz natijasi.",
     listening: "Oxirgi Listening mock testingiz natijasi.",

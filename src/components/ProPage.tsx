@@ -29,7 +29,7 @@ export function PlanCards({ plans, onPick }: { plans: ProPlan[]; onPick?: (p: Pr
             <ul className="mt-5 flex-1 space-y-2.5">
               {p.perks.map((x) => (
                 <li key={x} className="flex gap-2.5 text-[15px] font-semibold leading-snug">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#16865d", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#17907f", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
                   {x}
                 </li>
               ))}
@@ -112,7 +112,7 @@ export function ProPage() {
           <div className="card w-full max-w-lg rounded-b-none p-6 sm:rounded-b-[20px] sm:p-7" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="eyebrow text-red-600">{course} · Pro</div>
+                <div className="eyebrow track-eyebrow">{course} · Pro</div>
                 <h2 className="mt-1 text-3xl">{open.title}</h2>
                 <div className="mt-1 text-sm font-bold text-ink-600">{open.months} oy · {hasPrice(open) ? open.price : "narx hali e'lon qilinmagan"}</div>
               </div>

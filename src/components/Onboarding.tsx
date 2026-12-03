@@ -139,7 +139,7 @@ export function ProPromo() {
             <img src="/brand/icons/pro.webp" alt="" className="page-art hidden h-24 w-24 shrink-0 object-contain sm:block" />
             <div>
             <div className="glass-badge inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider">
-              <Crown className="h-3.5 w-3.5 text-brand-600" /> BandUp Pro
+              <Crown className="h-3.5 w-3.5 text-brand-600" /> Xorazmiy Pro
             </div>
             <h2 className="mt-3 text-3xl sm:text-4xl">Xush kelibsiz! Natijaga tezroq yeting</h2>
             <p className="mt-2 max-w-2xl text-[15px] text-ink-600">Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Tarifni tanlang — adminga yuboriladigan tayyor xabar chiqadi.</p>

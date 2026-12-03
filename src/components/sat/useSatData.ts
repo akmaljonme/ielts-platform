@@ -18,7 +18,7 @@ export const dayKey = (ts: number) => {
 export type DailyLog = Record<string, { math?: boolean; rw?: boolean }>;
 export const useDailyLog = () => useStore<DailyLog>("sat-daily", {});
 
-/** SAT kabineti uchun umumiy ma'lumot: ballar, bugungi vazifalar, ketma-ket kunlar, ochkolar. */
+/** SAT kabineti uchun umumiy ma'lumot: ballar, bugungi vazifalar, ketma-ket kunlar, dinarlar (ochko). */
 export function useSatData() {
   const [profile, setProfile] = useSatProfile();
   const [base] = useProfile();
@@ -64,7 +64,7 @@ export function useSatData() {
       : { id: "first", title: "Birinchi mock testni yeching", sub: "Hozirgi darajangizni ko'rsatadi", href: "/sat/mock", auto: false },
   ];
 
-  // Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
+  // Dinar (ochko): har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
   const correct = attempts.reduce((n, a) => n + (a.score ?? 0), 0);
   const dailyWins = Object.values(daily).reduce((n, d) => n + (d.math ? 1 : 0) + (d.rw ? 1 : 0), 0);
 

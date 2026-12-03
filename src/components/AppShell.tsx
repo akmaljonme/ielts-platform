@@ -59,7 +59,7 @@ function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) 
           aria-current={shown === e ? "page" : undefined}
           className={cn(
             "rounded-full px-4 py-1.5 text-center uppercase tracking-wide transition-colors",
-            shown === e ? "bg-brand-500 text-white" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
+            shown === e ? "track-chip" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
           )}
         >
           {e}
@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const quick = (exam === "sat" ? ["/sat", "/sat/mock", "/videos", "/tutor"] : ["/dashboard", "/mocks", "/videos", "/tutor"]).flatMap((h) => all.filter((n) => n.href === h));
 
   return (
-    <div className="min-h-screen bg-ink-100">
+    <div data-exam={exam} className="min-h-screen bg-ink-100">
       <Snowfall />
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
@@ -140,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-[0.8em] rounded-full p-[0.35em] pr-[1em] transition-colors hover:bg-white/60", path.startsWith("/profile") && "bg-white/70")}>
-            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-red-500 text-[1em] font-bold uppercase text-ink-900">{name[0]}</span>
+            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-amber-500 text-[1em] font-bold uppercase text-white">{name[0]}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[1em] font-semibold">{name}</span>
               <span className="block truncate text-[0.85em] text-ink-500">{user === null ? "Kirish" : (user?.email ?? "Profil")}</span>
@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2">
           <ExamSwitch exam={exam} onSwitch={switchTo} />
           <ThemeToggle onDark />
-          <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-red-500 text-sm font-bold uppercase text-ink-900">
+          <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-amber-500 text-sm font-bold uppercase text-white">
             {name[0]}
           </Link>
         </div>
@@ -211,7 +211,7 @@ export function PageHeader({ eyebrow, title, desc, children, image }: { eyebrow?
           <img src={image} alt="" aria-hidden width={112} height={112} className="page-art h-20 w-20 shrink-0 object-contain sm:h-28 sm:w-28" />
         )}
         <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-2 text-red-600">{eyebrow}</div>}
+        {eyebrow && <div className="eyebrow track-eyebrow mb-2">{eyebrow}</div>}
         <h1 className="text-4xl sm:text-5xl">{title}</h1>
         {desc && <p className="mt-3 max-w-2xl text-[15px] font-medium leading-relaxed text-ink-600">{desc}</p>}
         </div>

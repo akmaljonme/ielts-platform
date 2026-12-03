@@ -53,3 +53,14 @@ export async function saveSite(patch: Partial<SiteConfig>): Promise<string | nul
   set(mergeSite(data));
   return null;
 }
+
+/** Super Admin: hamma sozlamani o'chiradi — sayt koddagi standart nom va ranglarga qaytadi. */
+export async function resetSite(): Promise<string | null> {
+  const { error, count } = await supabase().from("site_config").update({ data: {}, updated_at: new Date().toISOString() }, { count: "exact" }).eq("id", 1);
+  if (error || !count) return "Saqlab bo'lmadi. Bu amal faqat Super Admin uchun.";
+  try {
+    localStorage.removeItem(KEY);
+  } catch {}
+  set(SITE_DEFAULTS);
+  return null;
+}

@@ -16,7 +16,7 @@ export function Mascot({ pose = "wave", flip, moving, className }: { pose?: Masc
   const frames = FRAMES[pose];
   const single = pose === "point" ? (flip ? "point-left" : "point-right") : pose;
   return (
-    <span className={cn("mascot relative inline-block select-none", className)} role="img" aria-label="BandUp mushukchasi">
+    <span className={cn("mascot relative inline-block select-none", className)} role="img" aria-label="Xorazmiy mushukchasi">
       {frames ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -23,7 +23,7 @@ export const hasPrice = (p: ProPlan) => Boolean(p.price.trim()) && p.price.trim(
 
 /** Adminga yuboriladigan tayyor xabar: tarif, muddat, narx, ID va kim ekani */
 export function proMessage(o: { no: number | null; plan?: ProPlan | null; course?: string; name?: string; email?: string | null }) {
-  const lines = ["Assalomu alaykum! BandUp platformasida Pro obunani yoqtirmoqchiman.", ""];
+  const lines = ["Assalomu alaykum! Xorazmiy platformasida Pro obunani yoqtirmoqchiman.", ""];
   if (o.course) lines.push(`Kurs: ${o.course}`);
   if (o.plan) {
     lines.push(`Tarif: ${o.plan.title} (${o.plan.months} oy)`);

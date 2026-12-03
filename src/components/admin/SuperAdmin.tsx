@@ -214,7 +214,7 @@ function Confirm({ title, text, action, danger, onYes, onNo }: { title: string; 
         <p className="mt-3 text-sm leading-relaxed text-ink-700">{text}</p>
         <div className="mt-6 flex justify-end gap-2">
           <button onClick={onNo} className="btn-secondary">Bekor qilish</button>
-          <button onClick={onYes} className={danger ? "btn bg-red-500 text-ink-900 hover:bg-red-400" : "btn-primary"}>{action}</button>
+          <button onClick={onYes} className={danger ? "btn bg-amber-500 text-white hover:bg-red-400" : "btn-primary"}>{action}</button>
         </div>
       </div>
     </div>
@@ -270,7 +270,7 @@ function Dashboard() {
                 <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
                 <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
                 <Tooltip {...TIP} />
-                <Area type="monotone" dataKey="signups" name="Yangi hisoblar" stroke="#0d7650" fill="#0d7650" fillOpacity={0.18} strokeWidth={2.5} />
+                <Area type="monotone" dataKey="signups" name="Yangi hisoblar" stroke="#0f7b6c" fill="#0f7b6c" fillOpacity={0.18} strokeWidth={2.5} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -286,8 +286,8 @@ function Dashboard() {
                 <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
                 <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="ielts" name="IELTS" stackId="a" fill="#0d7650" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="sat" name="SAT" stackId="a" fill="#0b6143" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="ielts" name="IELTS" stackId="a" fill="#0f7b6c" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="sat" name="SAT" stackId="a" fill="#0c6457" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -432,7 +432,7 @@ function UsersSection() {
                     {self ? (
                       <span className="text-xs text-ink-500">—</span>
                     ) : (
-                      <button onClick={() => setAsk({ kind: "ban", u })} className={cn("btn btn-sm", u.banned ? "bg-red-500 text-ink-900 hover:bg-red-400" : "btn-secondary")}>
+                      <button onClick={() => setAsk({ kind: "ban", u })} className={cn("btn btn-sm", u.banned ? "bg-amber-500 text-white hover:bg-red-400" : "btn-secondary")}>
                         <Ban className="h-3.5 w-3.5" /> {u.banned ? "Bloklangan" : "Bloklash"}
                       </button>
                     )}
@@ -591,7 +591,7 @@ function AiSection() {
               <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
               <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
               <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
-              <Bar dataKey="ai" name="So'rovlar" fill="#42c995" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#3bb5a3" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

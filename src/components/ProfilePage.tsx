@@ -72,7 +72,7 @@ export function ProfilePage() {
                 </form>
                 {pwMsg && <p className="mt-2 text-sm text-white/70">{pwMsg}</p>}
               </div>
-              <button onClick={() => void signOut()} className="btn btn-sm bg-red-500 text-ink-900 hover:bg-red-400">Chiqish</button>
+              <button onClick={() => void signOut()} className="btn btn-sm bg-amber-500 text-white hover:bg-red-400">Chiqish</button>
             </div>
           ) : (
             <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -123,7 +123,7 @@ export function ProfilePage() {
         </div>
 
         <div className="card p-6">
-          <div className="eyebrow text-red-600">SAT</div>
+          <div className="eyebrow track-eyebrow">SAT</div>
           <h2 className="mt-1.5 text-2xl">Maqsad va sana</h2>
           <div className="mt-5 flex items-baseline justify-between text-sm text-ink-600">
             Maqsad ball <span className="text-3xl num text-ink-900">{sat.target}</span>
@@ -188,7 +188,7 @@ export function ProfilePage() {
 
         {user && (
           <div className="card p-6 md:col-span-2">
-            <div className="eyebrow text-red-600">Xavfli amal</div>
+            <div className="eyebrow track-eyebrow">Xavfli amal</div>
             <h2 className="mt-1.5 text-2xl">Hisobni o&apos;chirish</h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-600">
               Hisobingiz, barcha natijalar, saqlangan so&apos;zlar, ID raqamingiz va Pro obunangiz butunlay o&apos;chiriladi. Buni qaytarib bo&apos;lmaydi; shu email bilan keyin qaytadan ro&apos;yxatdan o&apos;tish mumkin.

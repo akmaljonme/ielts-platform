@@ -819,7 +819,7 @@ function AnswerKeyImport({ groups, set }: { groups: GroupForm[]; set: (g: GroupF
     <div className="card p-5 sm:p-6">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
         <div>
-          <div className="eyebrow text-red-600">Tezkor kiritish</div>
+          <div className="eyebrow track-eyebrow">Tezkor kiritish</div>
           <h3 className="plain-heading mt-1 text-xl">Javoblar kalitini yuklash</h3>
           <p className="mt-1 text-sm text-ink-600">Hamma savolning to&apos;g&apos;ri javobini bittalab emas, ro&apos;yxat bilan kiriting.</p>
         </div>
@@ -897,7 +897,7 @@ function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: 
     <div className="card space-y-4 p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="eyebrow text-red-600">{n}-guruh</div>
+          <div className="eyebrow track-eyebrow">{n}-guruh</div>
           <h3 className="plain-heading mt-1 text-xl">{meta.label}</h3>
         </div>
         {remove && (

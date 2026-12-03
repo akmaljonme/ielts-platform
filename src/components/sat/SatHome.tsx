@@ -167,7 +167,7 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
           <section data-mascot-id="daily" data-mascot="Daily Challenge'ni ishlab ko'r — bugungi qiyin savol!" className={cn("glass-3 p-5 transition-shadow sm:p-6", ring("daily"))}>
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-3xl">Daily Challenge</h2>
-              <span className="glass-badge py-1.5 text-xs">+50 ochko</span>
+              <span className="glass-badge py-1.5 text-xs">+50 dinar</span>
             </div>
             <p className="mt-1 text-sm text-ink-600">Har kuni bitta qiyin Math va bitta qiyin English savoli. Ishlay olasizmi?</p>
             <div className="mt-4 grid gap-2.5">
@@ -230,8 +230,8 @@ export function SatHome({ mocks: builtIn }: { mocks: { id: string; title: string
         <div className="flex min-w-0 flex-col gap-4">
           <section data-mascot-id="calendar" data-mascot={d.streakDays > 0 ? `${d.streakDays} kun ketma-ket! Bugun ham uzmaylik.` : "Bugun bitta mashq — va streak boshlanadi!"} className={cn("glass-3 p-5 transition-shadow", ring("calendar"))}>
             <div className="mb-4 flex items-center justify-between gap-2 border-b border-ink-900/10 pb-3 text-sm font-bold">
-              <span className="flex items-center gap-1.5" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi"><Flame className="h-5 w-5 text-red-600" /> {d.streakDays} {d.streakDays === 1 ? "day" : "days"}</span>
-              <span className="flex items-center gap-1.5" title="Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50"><Coins className="h-5 w-5 text-amber-500" /> <span className="num">{d.points}</span></span>
+              <span className="flex items-center gap-1.5" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi"><Flame className="h-5 w-5 text-amber-600" /> {d.streakDays} {d.streakDays === 1 ? "day" : "days"}</span>
+              <span className="flex items-center gap-1.5" title="Dinar: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50"><Coins className="h-5 w-5 text-amber-600" /> <span className="num">{d.points}</span></span>
             </div>
             <MiniCalendar now={now} active={active} marks={marks} />
             <div className="mt-3 space-y-1.5 border-t border-ink-900/10 pt-3 text-[13px] text-ink-700">

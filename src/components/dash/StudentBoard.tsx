@@ -65,7 +65,7 @@ export function BoardTop({ exam }: { exam: Exam }) {
 
       {asg.length > 0 && (
         <section className="card p-5 sm:p-6">
-          <div className="eyebrow text-red-600">Ustozdan</div>
+          <div className="eyebrow track-eyebrow">Ustozdan</div>
           <h2 className="mt-2 text-3xl">Topshiriqlar</h2>
           <p className="mt-2 text-sm text-ink-600">Ustozingiz bergan testlar. Yechganingizdan so&apos;ng o&apos;zi bajarilgan deb belgilanadi.</p>
           <ul className="mt-4 space-y-2">

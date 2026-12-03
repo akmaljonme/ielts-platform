@@ -11,24 +11,24 @@ import { Container, PageHeader, useExam } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 
 const TILE: Record<VideoSection, string> = {
-  reading: "#0d7650", listening: "#74d6ac", writing: "#42c995", speaking: "#16865d", "sat-rw": "#0d7650", "sat-math": "#74d6ac",
+  reading: "#0f7b6c", listening: "#6fc9bb", writing: "#3bb5a3", speaking: "#17907f", "sat-rw": "#0f7b6c", "sat-math": "#6fc9bb",
 };
 const watch = (v: VideoRow) => `/videos/watch?id=${v.id}`;
 
 /** Muqova: rasm bo'lsa — rasm, bo'lmasa bo'lim rangidagi katak. Ustida tartib raqami va ijro belgisi. */
 function Cover({ v, n, locked, big }: { v: VideoRow; n: number; locked: boolean; big?: boolean }) {
   return (
-    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[20px]" style={{ backgroundImage: `linear-gradient(135deg, ${TILE[v.section]}, #42c995)` }}>
+    <div className="relative grid aspect-video place-items-center overflow-hidden rounded-[20px]" style={{ backgroundImage: `linear-gradient(135deg, ${TILE[v.section]}, #3bb5a3)` }}>
       {v.thumb && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={v.thumb} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className={cn("absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105", locked && "brightness-50")} />
       )}
       <span className="absolute inset-x-0 bottom-0 h-1/2" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55), transparent)" }} />
       <span className="num absolute left-3 top-3 rounded-lg px-2 py-0.5 text-sm" style={{ backgroundColor: "rgba(0,0,0,0.6)", color: "#ffffff" }}>{String(n).padStart(2, "0")}</span>
-      <span className={cn("absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-extrabold")} style={v.is_free ? { backgroundColor: "#16865d", color: "#ffffff" } : { backgroundColor: "#123d2b", color: "#a6e8c8" }}>
+      <span className={cn("absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-extrabold")} style={v.is_free ? { backgroundColor: "#17907f", color: "#ffffff" } : { backgroundColor: "#1c1b18", color: "#a6dcd2" }}>
         {v.is_free ? "Tekin" : "Pro"}
       </span>
-      <span className={cn("relative grid place-items-center rounded-full transition-transform group-hover:scale-110", big ? "h-20 w-20" : "h-14 w-14")} style={{ backgroundColor: "rgba(255,255,255,0.95)", color: "#0d7650" }}>
+      <span className={cn("relative grid place-items-center rounded-full transition-transform group-hover:scale-110", big ? "h-20 w-20" : "h-14 w-14")} style={{ backgroundColor: "rgba(255,255,255,0.95)", color: "#0f7b6c" }}>
         {locked ? <Lock className={big ? "h-8 w-8" : "h-6 w-6"} /> : <PlayCircle className={big ? "h-11 w-11" : "h-8 w-8"} />}
       </span>
     </div>
@@ -159,7 +159,7 @@ export function VideoLessons() {
           <Link href={watch(first)} className="card group grid gap-5 p-4 md:grid-cols-5 md:items-center md:p-5">
             <div className="md:col-span-3"><Cover v={first} n={1} locked={locked(first)} big /></div>
             <div className="p-1 md:col-span-2 md:p-2">
-              <div className="eyebrow text-red-600">{rest.length ? "Shundan boshlang" : SECTION_LABEL[cur]}</div>
+              <div className="eyebrow track-eyebrow">{rest.length ? "Shundan boshlang" : SECTION_LABEL[cur]}</div>
               <h2 className="mt-2 text-2xl leading-tight sm:text-3xl">{first.title}</h2>
               {first.topic && <div className="mt-2 text-sm font-bold text-ink-500">{topicLabel(first.section, first.topic)}</div>}
               {first.description && <p className="mt-2 text-[15px] leading-relaxed text-ink-600">{first.description}</p>}

@@ -26,7 +26,7 @@ const FEATURES = [
 const STEPS = [
   { n: "1", t: "Savol turlari", d: "Har bir turni strategiyasi bilan alohida mashq qilasiz.", bg: "bg-brand-500 text-white" },
   { n: "2", t: "Bo'lim va modullar", d: "Bitta passage yoki modul — har javobning izohi bilan.", bg: "bg-amber-500 text-ink-900" },
-  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy ball.", bg: "bg-red-500 text-ink-900" },
+  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy ball.", bg: "bg-amber-500 text-white" },
 ];
 
 const FAQ: [string, string][] = [
@@ -72,7 +72,7 @@ function facts() {
   return [
     { value: ieltsQs, label: "IELTS Reading va Listening savoli", bg: "bg-brand-500 text-white" },
     { value: satQs, label: "SAT savoli, yechimi bilan", bg: "bg-amber-500 text-ink-900" },
-    { value: readingDrills.length + listeningDrills.length + satDrills.length, label: "savol turi va ko'nikma mashqi", bg: "bg-red-500 text-ink-900" },
+    { value: readingDrills.length + listeningDrills.length + satDrills.length, label: "savol turi va ko'nikma mashqi", bg: "bg-amber-500 text-white" },
     { value: vocabTopics.reduce((n, t) => n + t.words.length, 0), label: "mavzuli lug'at so'zi", bg: "bg-ink-900 text-white" },
   ];
 }
@@ -104,9 +104,9 @@ export default function Landing() {
             className="h-full"
             slides={[
               { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#b8e8d0]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#a6dcd2]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
               { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondek" b="modullar." bClass="text-crystal" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" art="hero-sat" /> },
-              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6e8c8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
+              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6dcd2]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
             ]}
           />
           <Link prefetch={false} href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
@@ -347,7 +347,7 @@ export default function Landing() {
           </div>
         </div>
         <div className="rounded-[32px] bg-ink-100 p-6 sm:p-10 lg:col-span-7">
-          <div className="eyebrow text-red-600">Savol-javob</div>
+          <div className="eyebrow track-eyebrow">Savol-javob</div>
           <div className="mt-4 divide-y-2 divide-white">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group">
@@ -406,7 +406,7 @@ export default function Landing() {
 function SectionHead({ eyebrow, a, b }: { eyebrow: string; a: string; b: string }) {
   return (
     <div>
-      <div className="eyebrow text-red-600">{eyebrow}</div>
+      <div className="eyebrow track-eyebrow">{eyebrow}</div>
       <h2 className="mt-3 text-5xl sm:text-7xl">
         {a}
         <br />

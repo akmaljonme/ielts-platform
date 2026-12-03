@@ -18,7 +18,7 @@ export interface Stamp {
 export const STAMP_ICONS = { BookOpen, CalendarCheck, Flame, Headphones, Library, Mic, PenLine, Rocket, Star, Target, Trophy, Zap };
 
 // Muhr siyohi ranglari va burilishi — haqiqiy pasportdagidek har xil
-const INK = ["#0d7650", "#b4442f", "#1f5fa8", "#7a4aa0", "#0d7650", "#b4442f"];
+const INK = ["#0f7b6c", "#b4442f", "#1f5fa8", "#7a4aa0", "#0f7b6c", "#b4442f"];
 const TILT = [-8, 5, -3, 9, -6, 4, 7, -5, 3, -9, 6, -4];
 
 /**
@@ -60,7 +60,7 @@ export function Passport({ name, no, overall, target, examDate, daysLeft, stamps
         <div className="passport-page relative flex flex-col gap-4 p-5 sm:p-6">
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.2em] text-ink-500">
             <span>Passport</span>
-            <span>IELTS · BandUp</span>
+            <span>IELTS · Xorazmiy</span>
           </div>
           <div className="flex items-center gap-4">
             <div className="grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-ink-900/15 bg-white/70">

@@ -79,7 +79,7 @@ export function Playlist() {
       <PageHeader eyebrow="Musiqa" title="My Playlist" desc="Dars qilayotganda fonda musiqa eshiting. Qo'shiq tanlasangiz, sahifa tepasida bir qatorli pleyer chiqadi va boshqa bo'limlarga o'tganingizda ham to'xtamaydi." />
 
       <section className="glass-3 p-5 sm:p-6">
-        <h2 className="text-2xl">BandUp playlist</h2>
+        <h2 className="text-2xl">Xorazmiy playlist</h2>
         {shared === null ? (
           <div className="mt-4 h-24 animate-pulse rounded-2xl bg-white/50" />
         ) : shared.length ? (

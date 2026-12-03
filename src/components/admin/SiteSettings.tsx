@@ -2,14 +2,14 @@
 import { useRef, useState } from "react";
 import { Loader2, Sparkles, Upload } from "lucide-react";
 import { aiFetch, supabase } from "@/lib/account";
-import { accentUsable, cleanSite, SITE_DEFAULTS, type SiteConfig } from "@/lib/site-config";
-import { saveSite, useSite } from "@/lib/site.client";
+import { accentUsable, cleanSite, type SiteConfig } from "@/lib/site-config";
+import { resetSite, saveSite, useSite } from "@/lib/site.client";
 import { cn } from "@/lib/utils";
 import { Logo } from "../Logo";
 
 const LABEL: Record<keyof SiteConfig, string> = { name: "Sayt nomi", tagline: "Shior", logoUrl: "Logo", accent: "Asosiy rang", telegram: "Telegram", shadowingVideo: "Shadowing qo'llanma videosi", winter: "Qishki bezak" };
 const WINTER = { auto: "Avtomatik (1-dekabr – 15-yanvar)", on: "Doim yoqilgan", off: "O'chirilgan" } as const;
-const PRESETS = ["#0d7650", "#1d4ed8", "#7c3aed", "#b91c1c", "#c2410c", "#0f766e", "#be185d", "#1e293b"];
+const PRESETS = ["#0f7b6c", "#1d4ed8", "#7c3aed", "#b91c1c", "#c2410c", "#0f766e", "#be185d", "#1e293b"];
 const show = (k: keyof SiteConfig, v: unknown) => (k === "winter" ? WINTER[v as keyof typeof WINTER] : v === "" ? "(bo'sh — standart)" : String(v));
 
 /** Super Admin: sayt nomi, logosi, rangi va aloqa ma'lumotlari + oddiy gap bilan o'zgartiradigan AI yordamchi. */
@@ -38,6 +38,17 @@ export function SiteSettings() {
     setDraft({});
     setAi(null);
     setMsg("Saqlandi. O'quvchilarda sahifa yangilanganda ko'rinadi.");
+  }
+
+  /** Sozlamalar o'chiriladi (standart qiymatlar yozib qo'yilmaydi) — keyin kodda nom yoki rang o'zgarsa, sayt shunga ergashadi */
+  async function reset() {
+    setBusy(true);
+    setMsg(null);
+    const err = await resetSite();
+    setBusy(false);
+    setDraft({});
+    setAi(null);
+    setMsg(err ?? "Boshlang'ich holatga qaytarildi.");
   }
 
   async function uploadLogo(f: File | null) {
@@ -158,7 +169,7 @@ export function SiteSettings() {
           <div className="flex flex-wrap items-center gap-2 border-t border-ink-200 pt-4">
             <button disabled={busy || !dirty.length || accentBad} onClick={() => void apply(Object.fromEntries(dirty.map((k) => [k, draft[k]])) as Partial<SiteConfig>)} className="btn-primary">{busy && <Loader2 className="h-4 w-4 animate-spin" />} Saqlash{dirty.length ? ` (${dirty.length})` : ""}</button>
             {dirty.length > 0 && <button onClick={() => setDraft({})} className="btn-ghost">Bekor qilish</button>}
-            <button disabled={busy} onClick={() => window.confirm("Hamma sozlamalar boshlang'ich holatga qaytarilsinmi?") && void apply(SITE_DEFAULTS)} className="btn-ghost ml-auto text-red-700">Boshlang&apos;ich holatga qaytarish</button>
+            <button disabled={busy} onClick={() => window.confirm("Hamma sozlamalar boshlang'ich holatga qaytarilsinmi?") && void reset()} className="btn-ghost ml-auto text-red-700">Boshlang&apos;ich holatga qaytarish</button>
           </div>
           {msg && <p role="status" className="text-sm font-semibold text-ink-700">{msg}</p>}
         </div>

@@ -73,7 +73,7 @@ export function IeltsHome() {
   const streakDays = now ? streak(all, now) : 0;
   const [daily] = useIeltsDailyLog();
   const todayDaily = (now ? daily[dayKey(now)] : undefined) ?? {};
-  // Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
+  // Dinar (ochko): har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50
   const points = attempts.reduce((n, a) => n + (a.score ?? 0), 0) * 10 + Object.values(daily).reduce((n, d) => n + (d.reading ? 1 : 0) + (d.listening ? 1 : 0), 0) * 50;
 
   // ---------- Ko'rinish: yo'l yoki pasport ----------
@@ -309,7 +309,7 @@ export function IeltsHome() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/mocks" className="btn btn-sm hover:opacity-90" style={{ background: "#ffffff", color: "#0b5a3e" }}>To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>
+                  <Link href="/mocks" className="btn btn-sm hover:opacity-90" style={{ background: "#ffffff", color: "#0b5d52" }}>To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>
                   <Link href="/profile" className="btn btn-sm hover:opacity-90" style={{ background: "rgba(255,255,255,0.18)", color: "#ffffff" }}>{daysLeft !== null && daysLeft >= 0 ? "Maqsadni o'zgartirish" : "Sanani belgilash"}</Link>
                 </div>
               </article>
@@ -322,8 +322,8 @@ export function IeltsHome() {
         <div className="flex min-w-0 flex-col gap-4 lg:pt-2">
           <section className="glass-3 p-5">
             <div className="mb-4 flex items-center justify-between gap-2 border-b border-ink-900/10 pb-3 text-sm font-bold">
-              <span className="flex items-center gap-1.5" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi"><Flame className="h-5 w-5 text-red-600" /> {streakDays} {streakDays === 1 ? "day" : "days"}</span>
-              <span className="flex items-center gap-1.5" title="Ochko: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50"><Coins className="h-5 w-5 text-amber-500" /> <span className="num">{points}</span></span>
+              <span className="flex items-center gap-1.5" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi"><Flame className="h-5 w-5 text-amber-600" /> {streakDays} {streakDays === 1 ? "day" : "days"}</span>
+              <span className="flex items-center gap-1.5" title="Dinar: har bir to'g'ri javob — 10, to'g'ri yechilgan kunlik sinov — 50"><Coins className="h-5 w-5 text-amber-600" /> <span className="num">{points}</span></span>
             </div>
             <MiniCalendar now={now} active={active} marks={marks} />
           </section>
@@ -331,7 +331,7 @@ export function IeltsHome() {
           <section className="glass-3 p-5">
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-2xl">Daily Challenge</h2>
-              <span className="glass-badge py-1.5 text-xs">+50 ochko</span>
+              <span className="glass-badge py-1.5 text-xs">+50 dinar</span>
             </div>
             <p className="mt-1 text-sm text-ink-600">Har kuni bitta Reading va bitta Listening savoli.</p>
             <div className="mt-3 grid gap-2">

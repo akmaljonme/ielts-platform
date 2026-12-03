@@ -110,7 +110,7 @@ export function TryIt({ items }: { items: TryItem[] }) {
           {error && <p role="alert" className="mt-1 text-sm font-semibold text-red-700">{error}</p>}
           {done && (
             <div className="mt-2 rounded-[24px] bg-white p-5 animate-fade-up">
-              <div className="eyebrow text-red-600">AI ustoz izohi</div>
+              <div className="eyebrow track-eyebrow">AI ustoz izohi</div>
               <div className="mt-2 text-[15px] font-medium leading-relaxed text-ink-800">
                 {result.explanation.map((p, i) => (p.t === "math" ? <span key={i} dangerouslySetInnerHTML={{ __html: p.html }} /> : <span key={i}>{p.v}</span>))}
               </div>

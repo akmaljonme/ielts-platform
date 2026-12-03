@@ -85,7 +85,7 @@ export function ActivityCard({ attempts, now }: { attempts: Attempt[]; now: numb
             <span className="pb-1 text-sm font-semibold text-white/70">kun ketma-ket</span>
           </div>
         </div>
-        <span className={cn("grid h-11 w-11 place-items-center rounded-full", s > 0 ? "bg-red-500 text-ink-900" : "bg-white/10 text-white/50")}>
+        <span className={cn("grid h-11 w-11 place-items-center rounded-full", s > 0 ? "bg-amber-500 text-white" : "bg-white/10 text-white/50")}>
           <Flame className="h-5 w-5" />
         </span>
       </div>
@@ -121,7 +121,7 @@ export function DailyPlan({ exam, tasks, now, className }: { exam: string; tasks
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-red-600">Bugungi reja</div>
+          <div className="eyebrow track-eyebrow">Bugungi reja</div>
           <h2 className="mt-1.5 text-3xl">{count === tasks.length ? "Bugun hammasi bajarildi" : "Bugun nima qilamiz?"}</h2>
         </div>
         <div className="text-right">
@@ -171,7 +171,7 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-red-600">Yutuqlar</div>
+          <div className="eyebrow track-eyebrow">Yutuqlar</div>
           <h2 className="mt-1.5 text-3xl">
             {done} <span className="text-ink-500">/ {items.length}</span>
           </h2>
@@ -211,7 +211,7 @@ export function Achievements({ items, limit, className }: { items: Achievement[]
 export function WeakSpots({ rows, labels, href, className }: { rows: { type: string; pct: number; correct: number; total: number }[]; labels: Record<string, string>; href: (type: string) => string; className?: string }) {
   return (
     <div className={cn("card p-6", className)}>
-      <div className="eyebrow text-red-600">Tahlil</div>
+      <div className="eyebrow track-eyebrow">Tahlil</div>
       <h2 className="mt-1.5 text-3xl">Zaif joylaringiz</h2>
       {rows.length === 0 ? (
         <p className="mt-6 text-sm leading-relaxed text-ink-500">Bir nechta mashq bajarganingizdan so&apos;ng qaysi savol turlarida oqsayotganingiz shu yerda ko&apos;rinadi.</p>
@@ -240,7 +240,7 @@ export function RecentList({ attempts, labelOf, valueOf, className }: { attempts
     <div className={cn("card p-6", className)}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow text-red-600">Tarix</div>
+          <div className="eyebrow track-eyebrow">Tarix</div>
           <h2 className="mt-1.5 text-3xl">So&apos;nggi faoliyat</h2>
         </div>
         <Link href="/progress" className="btn-ghost btn-sm">

@@ -63,7 +63,7 @@ export function SatDaily() {
       <Link href="/sat" className="btn-ghost btn-sm mb-4"><ArrowLeft className="h-4 w-4" /> Home</Link>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <div className="eyebrow text-red-600">Daily Challenge</div>
+          <div className="eyebrow track-eyebrow">Daily Challenge</div>
           <h1 className="mt-2 text-4xl sm:text-5xl">Bugungi qiyin savollar</h1>
           <p className="mt-2 text-[15px] text-ink-600">Har kuni ikkita savol: bitta Math, bitta Reading &amp; Writing. Birinchi javobingiz hisobga olinadi.</p>
         </div>
