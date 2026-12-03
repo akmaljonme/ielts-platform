@@ -48,7 +48,7 @@ export function Passport({ name, no, overall, target, examDate, daysLeft, stamps
   );
 
   return (
-    <section className="relative" aria-label="IELTS pasporti">
+    <section data-tour="level" className="relative" aria-label="IELTS pasporti">
       {/* Maskot pasport chetida: yangi muhrda xursand, bo'lmasa keyingi muhrni ko'rsatadi */}
       <div className="pointer-events-none absolute -top-[74px] right-3 z-10 hidden items-end gap-1 sm:flex">
         <div className="mb-8"><div className="speech speech-side w-max max-w-[230px]">{fresh.length ? `Yangi muhr: ${fresh[0].title}! Barakalla!` : next ? `Keyingi muhr: ${next.title} — ${next.desc.toLowerCase()}` : "Hamma muhr yig'ildi. Zo'r!"}</div></div>

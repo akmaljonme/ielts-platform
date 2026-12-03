@@ -5,6 +5,8 @@ import { isCorrect } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
 import type { Answers } from "./types";
 import { Explain } from "./Explain";
+import { SaveButton } from "../SaveButton";
+import { QUESTION_TYPE_LABELS } from "../skills";
 
 export interface GroupViewProps {
   group: QuestionGroup;
@@ -207,6 +209,10 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
           <span className="chip bg-emerald-50 text-emerald-700">To&apos;g&apos;ri javob: {q.answer[0]}</span>
         </>
       )}
+      <SaveButton
+        className="!px-2 !py-1 text-xs"
+        item={{ key: `ielts:${q.id}`, exam: "ielts", type: QUESTION_TYPE_LABELS[p.group.type] ?? p.group.type, prompt: q.prompt, yours: correct ? undefined : given, correct: q.answer.join(" / "), title: `${p.skill === "reading" ? "Reading" : "Listening"} · ${q.number}-savol` }}
+      />
       {p.showExplain && (
         <button onClick={() => p.setOpenExplain(p.openExplain === q.number ? null : q.number)} className="ml-auto flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-800">
           {p.openExplain === q.number ? "Yopish" : "Izohni ko'rish"}

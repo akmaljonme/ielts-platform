@@ -240,8 +240,8 @@ export function IeltsHome() {
               {/* Kirish animatsiyasi ichki blokda: tashqi blokning joylashuvini (transform) buzmasligi uchun */}
               <div className={onRoad ? "mascot-hop" : "opacity-0"}>
                 {focus && (
-                  <div className={cn("absolute left-[35%] z-10", focus.below ? "top-full mt-1" : "bottom-full mb-1")}>
-                    <div className={cn("speech speech-start w-max max-w-[210px] animate-fade-up", focus.below && "speech-up")}>{focus.text}</div>
+                  <div className={cn("absolute left-0 z-10", focus.below ? "top-full mt-1" : "bottom-full mb-1")}>
+                    <div className={cn("speech speech-start w-max max-w-[168px] animate-fade-up", focus.below && "speech-up")}>{focus.text}</div>
                   </div>
                 )}
                 <Mascot pose={focus ? "point" : "climb"} moving={moving} className="h-[84px] w-[84px] sm:h-[112px] sm:w-[112px]" />
@@ -292,7 +292,7 @@ export function IeltsHome() {
 
             {/* Marra: imtihon kuni */}
             <div className="flex items-center py-2" style={{ height: ROW }}>
-              <article className={cn("flex h-full w-full min-w-0 flex-col justify-between rounded-[28px] p-4 transition-shadow sm:p-5", ring("exam"))} style={{ backgroundImage: "var(--block-deep)", color: "#ffffff" }}>
+              <article data-tour={view === "road" ? "level" : undefined} className={cn("flex h-full w-full min-w-0 flex-col justify-between rounded-[28px] p-4 transition-shadow sm:p-5", ring("exam"))} style={{ backgroundImage: "var(--block-deep)", color: "#ffffff" }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="eyebrow text-white/60">Marra</div>
@@ -350,7 +350,7 @@ export function IeltsHome() {
             </div>
           </section>
 
-          <section data-tour="level" className="glass-3 p-5">
+          <section data-tour="skills" className="glass-3 p-5">
             <Link href="/progress" className="flex items-center justify-between gap-2">
               <h2 className="text-2xl">Last results</h2>
               <ArrowRight className="h-5 w-5 text-ink-500" />
