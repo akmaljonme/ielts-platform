@@ -38,7 +38,7 @@ export function ShadowingVideoPage() {
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <p className="text-lg font-bold">Video topilmadi</p>
         <p className="mt-1 text-sm text-ink-600">U o&apos;chirilgan yoki yashirilgan bo&apos;lishi mumkin.</p>
-        <Link href="/speaking" className="btn-primary mt-4">Speaking bo&apos;limiga qaytish</Link>
+        <Link href="/shadowing" className="btn-primary mt-4">Shadowing bo&apos;limiga qaytish</Link>
       </div>
     );
   return <Shadowing clip={clips[0]} />;

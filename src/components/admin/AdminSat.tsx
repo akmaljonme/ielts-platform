@@ -342,7 +342,7 @@ export function ShadowingAdmin() {
     setBusy(false);
     if (error) return setMsg("Saqlab bo'lmadi. Qayta urinib ko'ring.");
     setF({ title: "", speaker: "", accent: f.accent, level: f.level, video_url: "", script: "", focus: "" });
-    setMsg("Video qo'shildi. O'quvchilar uni Speaking bo'limida ko'radi.");
+    setMsg("Video qo'shildi. O'quvchilar uni Shadowing bo'limida ko'radi.");
     await load();
   }
   async function toggle(r: ClipRow) {

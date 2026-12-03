@@ -84,7 +84,7 @@ export function Shadowing({ clip }: { clip: ShadowingClip }) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <Link href="/speaking" className="btn-ghost btn-sm -ml-2 mb-4">
+      <Link href="/shadowing" className="btn-ghost btn-sm -ml-2 mb-4">
         <ArrowLeft className="h-4 w-4" /> Speaking
       </Link>
       <div className="mb-1 flex items-center gap-2">

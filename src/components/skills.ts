@@ -1,4 +1,4 @@
-import { BookMarked, BookOpen, CalendarCheck, Crown, Database, GraduationCap, Headphones, LayoutDashboard, Library, MessageSquareText, Mic, Music, NotebookPen, PenLine, PlayCircle, Sigma, Timer, TrendingUp, Trophy } from "lucide-react";
+import { AudioLines, BookMarked, BookOpen, CalendarCheck, Crown, Database, GraduationCap, Headphones, LayoutDashboard, Library, MessageSquareText, Mic, Music, NotebookPen, PenLine, PlayCircle, Sigma, Timer, TrendingUp, Trophy } from "lucide-react";
 
 export const SKILLS = {
   reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-white", bg: "bg-brand-500", ring: "ring-sky-200", href: "/reading" },
@@ -14,6 +14,7 @@ export const NAV: { href: string; label: string; icon: typeof BookOpen; color: s
   { href: "/listening", label: "Listening", icon: Headphones, color: "#1f9e8f", group: "Bo'limlar" },
   { href: "/writing", label: "Writing", icon: PenLine, color: "#42c995", group: "Bo'limlar" },
   { href: "/speaking", label: "Speaking", icon: Mic, color: "#2fb57f", group: "Bo'limlar" },
+  { href: "/shadowing", label: "Shadowing", icon: AudioLines, color: "#3aa57a", group: "Bo'limlar" },
   { href: "/mocks", label: "Mock testlar", icon: Timer, color: "#127a5a" },
   { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a" },
   { href: "/vocab", label: "Lug'at", icon: Library, color: "#1fa88a" },
@@ -35,6 +36,7 @@ export const SAT_NAV: typeof NAV = [
   { href: "/sat/bank", label: "Question Bank", icon: Database, color: "#127a5a", group: "Mashq" },
   { href: "/sat/mock", label: "Full-length Test", icon: Timer, color: "#0d7650", group: "Mashq" },
   { href: "/vocab", label: "Vocab", icon: Library, color: "#1fa88a", group: "Mashq" },
+  { href: "/shadowing", label: "Shadowing", icon: AudioLines, color: "#2fb57f", group: "Mashq" },
   { href: "/sat/olympiad", label: "Weekly Olympiad", icon: Trophy, color: "#3aa57a", group: "Mashq" },
   { href: "/playlist", label: "My Playlist", icon: Music, color: "#2f8f6e", group: "Yana" },
   { href: "/videos", label: "Video darslar", icon: PlayCircle, color: "#3aa57a", group: "Yana" },

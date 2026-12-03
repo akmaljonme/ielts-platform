@@ -17,7 +17,7 @@ import { PlayerBar } from "./PlayerBar";
 
 export type Exam = "ielts" | "sat";
 
-const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile", "/playlist"];
+const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile", "/playlist", "/shadowing"];
 
 /** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
 export function useExam(): [Exam, (e: Exam) => void] {
@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const onTutor = path.startsWith("/tutor");
   const [menu, setMenu] = useState(false);
   // Uzun menyu (SAT) zichroq chiziladi — past ekranda ham hamma bo'lim surmasdan sig'adi
-  const dense = nav.length > 12;
+  const dense = nav.length >= 12;
   // Telefonning pastki qatorida turadigan asosiy bo'limlar
   const quick = (exam === "sat" ? ["/sat", "/sat/mock", "/videos", "/tutor"] : ["/dashboard", "/mocks", "/videos", "/tutor"]).flatMap((h) => all.filter((n) => n.href === h));
 
@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}
-      <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", dense ? "text-[clamp(8px,1.47vh,13px)]" : "text-[clamp(9px,1.66vh,14px)]")}>
+      <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", nav.length > 14 ? "text-[clamp(8px,1.4vh,13px)]" : dense ? "text-[clamp(8.5px,1.56vh,14px)]" : "text-[clamp(9px,1.66vh,14px)]")}>
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} />
           <ThemeToggle onDark />
