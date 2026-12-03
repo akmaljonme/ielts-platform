@@ -189,7 +189,7 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
       aria-pressed={flagged}
       aria-label={`${q.number}-savolni keyinroq qaytish uchun belgilash`}
       title="Keyinroq qaytish uchun belgilash"
-      className={cn("q-flag grid h-8 w-8 shrink-0 place-items-center transition", flagged ? "text-amber-500 opacity-100" : "text-ink-500")}
+      className={cn("q-flag grid h-8 w-8 shrink-0 place-items-center transition", flagged ? "text-yellow-500 opacity-100" : "text-ink-500")}
     >
       <Flag className="h-4 w-4" fill={flagged ? "currentColor" : "none"} />
     </button>

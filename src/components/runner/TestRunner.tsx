@@ -682,7 +682,7 @@ export function TestRunner(base: RunnerConfig) {
                           )}
                         >
                           {q.number}
-                          {flagged.has(q.number) && !rev && <Flag className="absolute -right-1 -top-1.5 h-3 w-3 fill-amber-400 text-amber-500" />}
+                          {flagged.has(q.number) && !rev && <Flag className="absolute -right-1 -top-1.5 h-3 w-3 fill-yellow-400 text-yellow-500" />}
                         </button>
                       );
                     })}

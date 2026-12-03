@@ -503,7 +503,7 @@ export function SatRunner(base: SatRunnerConfig) {
             <span className="chip bg-ink-900/[0.06] text-ink-600">{SAT_DOMAIN_LABELS[q.domain]}</span>
             {!review && (
               <>
-                <button onClick={toggleMark} className={cn("btn-sm ml-auto", marked.has(q.id) ? "btn bg-amber-400/40 text-amber-900" : "btn-ghost")}>
+                <button onClick={toggleMark} className={cn("btn-sm ml-auto", marked.has(q.id) ? "btn bg-yellow-400/50 text-ink-900" : "btn-ghost")}>
                   <Bookmark className="h-4 w-4" fill={marked.has(q.id) ? "currentColor" : "none"} /> <span className="hidden sm:inline">Belgilash</span>
                 </button>
                 {q.kind === "choice" && (

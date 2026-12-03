@@ -140,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
           <Link href={user === null ? "/login" : "/profile"} className={cn("flex items-center gap-[0.8em] rounded-full p-[0.35em] pr-[1em] transition-colors hover:bg-white/60", path.startsWith("/profile") && "bg-white/70")}>
-            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-amber-500 text-[1em] font-bold uppercase text-white">{name[0]}</span>
+            <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center rounded-full bg-amber-500 text-[1em] font-bold uppercase text-white" style={{ background: "#b5834a", color: "#ffffff" }}>{name[0]}</span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[1em] font-semibold">{name}</span>
               <span className="block truncate text-[0.85em] text-ink-500">{user === null ? "Kirish" : (user?.email ?? "Profil")}</span>
@@ -155,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-2">
           <ExamSwitch exam={exam} onSwitch={switchTo} />
           <ThemeToggle onDark />
-          <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full bg-amber-500 text-sm font-bold uppercase text-white">
+          <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full text-sm font-bold uppercase" style={{ background: "#b5834a", color: "#ffffff" }}>
             {name[0]}
           </Link>
         </div>
