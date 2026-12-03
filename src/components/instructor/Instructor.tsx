@@ -202,7 +202,7 @@ export function Instructor() {
             )}
           </div>
           <div className="relative min-h-[150px] flex-1">
-            <Panther persona={persona} mood={mood} talking={talking} className="absolute bottom-0 left-1/2 h-full max-h-[440px] w-auto -translate-x-1/2 md:left-[56%]" />
+            <Panther persona={persona} mood={mood} talking={talking} className="absolute bottom-[-6%] left-1/2 h-[106%] max-h-[480px] -translate-x-1/2 md:left-[56%]" />
           </div>
         </section>
       </div>
