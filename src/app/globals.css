@@ -957,9 +957,15 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 @keyframes panther-in { from { opacity: 0.35; transform: scale(0.985); } to { opacity: 1; transform: scale(1); } }
 @keyframes panther-talk { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
 @keyframes panther-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-1.5deg); } 75% { transform: translateX(5px) rotate(1.5deg); } }
-/* Stol: oldinga qarab kengayadi */
-.instructor-desk { clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%); background: linear-gradient(180deg, #5a3d2b 0%, #3f2a1d 100%); }
-.instructor-desk.is-professor { background: linear-gradient(180deg, #24483a 0%, #173327 100%); }
+/* Stol: oldinga qarab kengayadi. Shakl ::before'da: clip-path element ichidagi hamma narsani
+   ham qirqadi — "+" menyusi stol chetidan yuqoriga chiqqanda ko'rinmay qolardi. */
+.instructor-desk { position: relative; isolation: isolate; }
+.instructor-desk::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #5a3d2b 0%, #3f2a1d 100%);
+}
+.instructor-desk.is-professor::before { background: linear-gradient(180deg, #24483a 0%, #173327 100%); }
 @media (prefers-reduced-motion: reduce) { .panther, .panther * { animation: none !important; } .panther .panther-talk { opacity: 0; } }
 
 /* Yozish qatori: oq kapsula ichida — umumiy maydon bezagi (fon, hoshiya, halqa) bu yerda kerak emas */
