@@ -484,7 +484,13 @@ function Slide({
       )}
       <div className={`anim relative z-[1] max-w-md sm:pr-4 ${art ? "md:max-w-[52%]" : ""}`} style={i(3)}>
         <p className="text-[17px] font-medium leading-snug sm:text-lg">{text}</p>
-        <Link prefetch={false} href={href} className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-white text-ink-900" : "btn-primary"}`}>
+        <Link
+          prefetch={false}
+          href={href}
+          /* Token ranglar ishlatilmaydi: bg-ink-900 ichida --color-ink-900 oq rangga almashadi,
+             bg-white esa global shisha qoidasi bilan shaffoflashadi (globals.css). */
+          className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-[#f6f5f0] text-[#1c1b18] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.45)] hover:bg-[#a6dcd2] hover:text-[#1c1b18]" : "btn-primary"}`}
+        >
           {cta} <ArrowRight className="h-5 w-5" />
         </Link>
         <div className="mt-3 text-sm font-semibold opacity-75">Ro&apos;yxatdan o&apos;tish bepul</div>

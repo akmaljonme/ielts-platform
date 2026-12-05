@@ -16,7 +16,9 @@ export function Panther({ persona, mood, talking, className }: { persona: Person
   const pair = mood === "angry" ? "angry" : "calm";
   const still = talking ? pair : mood;
   return (
-    <span className={cn("panther relative inline-block aspect-square select-none", mood === "angry" && !talking && "panther-shake", className)} role="img" aria-label={persona === "mafia" ? "Don Pantera" : "Professor Pantera"}>
+    /* Pozitsiyani chaqiruvchi beradi (Instructor: absolute + bottom). Bu yerda `relative` qo'shilsa,
+       u `absolute`ni bosib ketadi (cn oddiy birlashtirish, Tailwind'da relative keyin keladi). */
+    <span className={cn("panther inline-block aspect-square select-none", mood === "angry" && !talking && "panther-shake", className)} role="img" aria-label={persona === "mafia" ? "Don Pantera" : "Professor Pantera"}>
       {/* key — kayfiyat almashganda rasm yumshoq paydo bo'ladi */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img key={`${persona}-${still}`} src={src(persona, still)} alt="" draggable={false} className="panther-in absolute inset-0 h-full w-full object-contain object-bottom" />
