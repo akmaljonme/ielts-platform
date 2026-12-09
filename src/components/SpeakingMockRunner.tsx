@@ -75,6 +75,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
+  const failedSaved = useRef(false);
   const [showText, setShowText] = useState(true);
   /** Qat'iy rejim: savol matni ko'rsatilmaydi (haqiqiy imtihondagidek) */
   const [strict, setStrict] = useState(true);
@@ -157,13 +158,18 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       const items = done.filter((d) => d.sec >= 1 && !d.label.includes("Tanishuv"));
       if (!items.length) throw new Error("Baholash uchun yozuv yo'q.");
       const answers = await Promise.all(items.map(async (d) => ({ label: d.label, question: d.question, mime: d.blob.type || "audio/webm", audio: await toBase64(d.blob) })));
-      const res = await aiFetch("/api/ai/speaking/assess", { title: mock.title, answers });
+      const res = await aiFetch("/api/ai/speaking/assess", { title: mock.title, answers }, AbortSignal.timeout(115_000));
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Xatolik");
       setAi(j as SpeakingAssessmentT);
       addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title, band: j.overall, feedback: j });
     } catch (e) {
-      setAiError((e as Error).message);
+      // Baholash o'tmasa ham urinish tarixda qoladi — "Boshlash" bo'lib turmaydi
+      if (!failedSaved.current) {
+        failedSaved.current = true;
+        addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title });
+      }
+      setAiError(e instanceof Error && e.name === "TimeoutError" ? "AI 2 daqiqada javob bermadi. Qayta baholash tugmasini bosing." : (e as Error).message);
     } finally {
       setAiBusy(false);
     }

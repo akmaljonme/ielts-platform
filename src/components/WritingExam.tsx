@@ -51,6 +51,8 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
       const targets = only ? tasks.filter((t) => only.includes(t.id)) : tasks;
       const bands: Record<string, number> = {};
       const errs: string[] = [];
+      // Baholash o'tmasa ham javob tarixda qoladi — "Boshlash" bo'lib turmaydi, "Baholanmagan" ko'rinadi
+      const keep = (t: WritingPrompt, essay: string) => addAttempt({ kind: "writing", refId: t.id, title: `Task ${t.task}: ${t.topic}`, essay });
       await Promise.all(
         targets.map(async (t) => {
           const essay = essays[t.id] ?? "";
@@ -59,16 +61,18 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
             return;
           }
           try {
-            const res = await aiFetch("/api/ai/writing/assess", { task: t.task, prompt: t.prompt, visual: visualOf(t), essay });
+            const res = await aiFetch("/api/ai/writing/assess", { task: t.task, prompt: t.prompt, visual: visualOf(t), essay }, AbortSignal.timeout(115_000));
             const j = (await res.json().catch(() => ({}))) as { overall?: number; error?: string };
             if (!res.ok || typeof j.overall !== "number") {
               errs.push(`Task ${t.task}: ${j.error ?? "AI javobini o'qib bo'lmadi."}`);
+              keep(t, essay);
               return;
             }
             bands[t.id] = j.overall;
             addAttempt({ kind: "writing", refId: t.id, title: `Task ${t.task}: ${t.topic}`, band: j.overall, essay, feedback: j });
           } catch (e) {
-            errs.push(`Task ${t.task}: ${e instanceof Error ? e.message : "Tarmoq xatosi."}`);
+            errs.push(`Task ${t.task}: ${e instanceof Error && e.name === "TimeoutError" ? "AI 2 daqiqada javob bermadi. Qayta urinib ko'ring." : e instanceof Error ? e.message : "Tarmoq xatosi."}`);
+            keep(t, essay);
           }
         }),
       );

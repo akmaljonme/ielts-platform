@@ -149,23 +149,26 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   // Umumiy ko'rinish: bo'limlar va natijalar (faqat mock yaratilgandan keyingi urinishlar hisoblanadi)
   const since = new Date(row.created_at).getTime();
   const band = (ref: string) => attempts.find((a) => a.refId === ref && a.at >= since && typeof a.band === "number")?.band ?? null;
+  const tried = (ref: string) => attempts.some((a) => a.refId === ref && a.at >= since);
   const bL = listening.length ? band(mockPartRef(row.id, "listening")) : null;
   const bR = reading.length ? band(mockPartRef(row.id, "reading")) : null;
   const b1 = w1 ? band(`custom:${w1.id}`) : null;
   const b2 = w2 ? band(`custom:${w2.id}`) : null;
   // Writing: Task 2 ikki baravar og'irroq; bittasi baholangan bo'lsa ham ko'rsatiladi
   const bW = b1 !== null && b2 !== null ? roundHalf((b1 + 2 * b2) / 3) : (b1 ?? b2);
+  const wTried = Boolean((w1 && tried(`custom:${w1.id}`)) || (w2 && tried(`custom:${w2.id}`)));
   const bS = sp ? band(`custom:${sp.id}`) : null;
+  const sTried = sp ? tried(`custom:${sp.id}`) : false;
 
   const sections = [
     listening.length && { key: "listening", icon: Headphones, name: "Listening", note: `${listening.length} ta qism · avtomatik tekshiriladi`, band: bL, block: "bg-amber-500 text-white", steps: [{ href: `${back}&part=listening`, label: "Boshlash", done: bL !== null }] },
     reading.length && { key: "reading", icon: BookOpen, name: "Reading", note: `${reading.length} ta matn · 60 daqiqa · avtomatik tekshiriladi`, band: bR, block: "bg-brand-500 text-white", steps: [{ href: `${back}&part=reading`, label: "Boshlash", done: bR !== null }] },
     (w1 || w2) && {
-      key: "writing", icon: PenLine, name: "Writing", note: `Task 1 va Task 2 · 60 daqiqa · AI baholaydi`, band: bW, block: "bg-amber-500 text-ink-900",
-      steps: [{ href: `${back}&part=writing`, label: "Boshlash", done: bW !== null }],
+      key: "writing", icon: PenLine, name: "Writing", note: `Task 1 va Task 2 · 60 daqiqa · AI baholaydi`, band: bW, attempted: wTried, block: "bg-amber-500 text-ink-900",
+      steps: [{ href: `${back}&part=writing`, label: "Boshlash", done: bW !== null || wTried }],
     },
-    sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null }] },
-  ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; block: string; steps: { href: string; label: string; done: boolean }[] }[];
+    sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, attempted: sTried, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null || sTried }] },
+  ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; attempted?: boolean; block: string; steps: { href: string; label: string; done: boolean }[] }[];
 
   // To'liq imtihon oqimi: Listening -> Reading -> Writing (Task 1 va Task 2 bitta bo'limda, Speaking alohida)
   const flowParts = [
@@ -238,7 +241,11 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
               <div className="text-lg font-extrabold">{s.name}</div>
               <div className="text-sm text-ink-600">{s.note}</div>
             </div>
-            {s.band !== null && <div className="num text-4xl">{formatBand(s.band)}</div>}
+            {s.band !== null ? (
+              <div className="num text-4xl">{formatBand(s.band)}</div>
+            ) : s.attempted ? (
+              <span className="chip bg-ink-100 text-ink-600">Baholanmagan</span>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               {s.steps.map((st) => (
                 <Link key={st.href} href={st.href} className={st.done ? "btn-secondary" : "btn-primary"}>
