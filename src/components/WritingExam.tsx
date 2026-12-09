@@ -63,8 +63,10 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
       await Promise.all(
         targets.map(async (t) => {
           const essay = essays[t.id] ?? "";
-          if (wordCount(essay) < 30) {
-            errs.push(`Task ${t.task}: kamida 30 so'z kerak (hozir ${wordCount(essay)}).`);
+          // Server ham 20 belgidan qisqa javobni qabul qilmaydi; qisqa javob baribir baholanadi
+          // (AI hajm yetarli emasligi uchun past band qo'yadi — haqiqiy IELTS'dagidek)
+          if (essay.trim().length < 20) {
+            errs.push(`Task ${t.task}: javob juda qisqa (${wordCount(essay)} so'z).`);
             return;
           }
           try {
@@ -315,7 +317,7 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
             <ul className="mt-2 text-sm opacity-80">
               {tasks.map((t) => (
                 <li key={t.id}>
-                  Task {t.task}: {wordCount(essays[t.id] ?? "")} so&apos;z {wordCount(essays[t.id] ?? "") < 30 ? "(baholanmaydi)" : ""}
+                  Task {t.task}: {wordCount(essays[t.id] ?? "")} so&apos;z {(essays[t.id] ?? "").trim().length < 20 ? "(juda qisqa)" : ""}
                 </li>
               ))}
             </ul>

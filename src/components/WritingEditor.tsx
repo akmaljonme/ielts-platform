@@ -81,7 +81,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
     setError(null);
     setTimerOn(false);
     try {
-      const res = await aiFetch("/api/ai/writing/assess", { task: prompt.task, prompt: prompt.prompt, visual, essay });
+      const res = await aiFetch("/api/ai/writing/assess", { task: prompt.task, prompt: prompt.prompt, visual, essay }, AbortSignal.timeout(115_000));
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Xatolik");
       setFb(j);
@@ -89,7 +89,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
       band8.setText("");
       addAttempt({ kind: "writing", refId: prompt.id, title: `Task ${prompt.task}: ${prompt.topic}`, band: j.overall, essay, feedback: j });
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof Error && e.name === "TimeoutError" ? "AI 2 daqiqada javob bermadi. Qayta urinib ko'ring." : (e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -175,7 +175,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
               onClick={async () => {
                 if (flow.next) {
                   // Oqimda: baho fonda olinadi, so'ng keyingi bo'lim ochiladi
-                  if (wc >= 30) {
+                  if (essay.trim().length >= 20) {
                     setExam("grading");
                     await assess();
                   }
@@ -183,8 +183,8 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
                   return;
                 }
                 setExam(null);
-                if (wc >= 30) void assess();
-                else setError("Javob juda qisqa — baholash uchun kamida 30 so'z kerak.");
+                if (essay.trim().length >= 20) void assess();
+                else setError("Javob juda qisqa — baholash uchun kamida bir necha gap yozing.");
               }}
               className="exam-btn mt-7 px-7 py-3 text-base"
             >
@@ -360,7 +360,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
                 <AlertCircle className="h-4 w-4" /> {error}
               </div>
             )}
-            <button onClick={assess} disabled={loading || wc < 30} className="btn-primary ml-auto">
+            <button onClick={assess} disabled={loading || essay.trim().length < 20} className="btn-primary ml-auto">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquareText className="h-4 w-4" />}
               {loading ? "AI tekshirmoqda (30-60 soniya)..." : "AI tekshiruviga yuborish"}
             </button>
