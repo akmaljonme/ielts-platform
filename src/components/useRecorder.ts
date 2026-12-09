@@ -28,8 +28,11 @@ export function useRecorder() {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      // Past bitreyt: nutq uchun yetarli, AI tekshiruviga yuborishda fayl kichik bo'ladi
-      const r = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+      // Past bitreyt: nutq uchun yetarli, AI tekshiruviga yuborishda fayl kichik bo'ladi.
+      // Formatni o'zimiz tanlaymiz: ba'zi brauzerlar standart holda qabul qilinmaydigan
+      // turda (masalan Safari "audio/mp4") yozishi mumkin.
+      const mimeType = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"].find((m) => MediaRecorder.isTypeSupported(m));
+      const r = new MediaRecorder(stream, { audioBitsPerSecond: 24000, ...(mimeType ? { mimeType } : {}) });
       chunks.current = [];
       r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
       r.onstop = () => {

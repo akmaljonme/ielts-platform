@@ -73,6 +73,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const [done, setDone] = useState<{ label: string; question: string; url: string; sec: number; blob: Blob }[]>([]);
   const [ai, setAi] = useState<SpeakingAssessmentT | null>(null);
   const [aiBusy, setAiBusy] = useState(false);
+  const [aiProgress, setAiProgress] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
   const failedSaved = useRef(false);
@@ -157,8 +158,56 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       // Tanishuv savollari (ism, qayerdan) baholanmaydi — haqiqiy imtihonda ham shunday
       const items = done.filter((d) => d.sec >= 1 && !d.label.includes("Tanishuv"));
       if (!items.length) throw new Error("Baholash uchun yozuv yo'q.");
-      const answers = await Promise.all(items.map(async (d) => ({ label: d.label, question: d.question, mime: d.blob.type || "audio/webm", audio: await toBase64(d.blob) })));
-      const res = await aiFetch("/api/ai/speaking/assess", { title: mock.title, answers }, AbortSignal.timeout(115_000));
+      type Graded = {
+        label: string;
+        question: string;
+        transcript: string;
+        comment: string;
+        fluency: number;
+        lexical: number;
+        grammar: number;
+        pronunciation: number;
+      };
+      // Har bir yozuv alohida, kichik so'rovda baholanadi: so'rov tez qaytadi va
+      // serverning vaqt chegarasiga urilmaydi. Keyin transkriptlar asosida yakuniy baho olinadi.
+      const graded: (Graded | null)[] = new Array(items.length).fill(null);
+      let firstError: Error | null = null;
+      const BATCH = 4;
+      for (let i = 0; i < items.length; i += BATCH) {
+        setAiProgress(`Yozuvlar tinglanmoqda: ${Math.min(i + 1, items.length)}–${Math.min(i + BATCH, items.length)} / ${items.length}`);
+        await Promise.all(
+          items.slice(i, i + BATCH).map(async (d, k) => {
+            try {
+              const audio = await toBase64(d.blob);
+              const res = await aiFetch(
+                "/api/ai/speaking/assess",
+                { mode: "answer", label: d.label, question: d.question, mime: d.blob.type || "audio/webm", audio },
+                AbortSignal.timeout(75_000),
+              );
+              const j = await res.json();
+              if (!res.ok) throw new Error(j.error ?? "Xatolik");
+              graded[i + k] = {
+                label: d.label,
+                question: d.question,
+                transcript: String(j.transcript ?? ""),
+                comment: String(j.comment ?? ""),
+                fluency: Number(j.fluency) || 0,
+                lexical: Number(j.lexical) || 0,
+                grammar: Number(j.grammar) || 0,
+                pronunciation: Number(j.pronunciation) || 0,
+              };
+            } catch (e) {
+              firstError ??= e as Error;
+            }
+          }),
+        );
+      }
+      const heard = graded.filter((g): g is Graded => g !== null);
+      if (!heard.length) throw firstError ?? new Error("AI yozuvlarni baholay olmadi.");
+      // Tushunilmagan yozuvlar ham ro'yxatda qoladi (tartib buzilmasin), lekin bahoga ta'sir qilmaydi
+      const answers = graded.map((g, i) => g ?? { label: items[i].label, question: items[i].question, transcript: "", comment: "Yozuvni tinglab bo'lmadi.", fluency: 0, lexical: 0, grammar: 0, pronunciation: 0 });
+      setAiProgress("Yakuniy baho hisoblanmoqda…");
+      const res = await aiFetch("/api/ai/speaking/assess", { mode: "overall", title: mock.title, answers }, AbortSignal.timeout(115_000));
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Xatolik");
       setAi(j as SpeakingAssessmentT);
@@ -172,6 +221,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       setAiError(e instanceof Error && e.name === "TimeoutError" ? "AI 2 daqiqada javob bermadi. Qayta baholash tugmasini bosing." : (e as Error).message);
     } finally {
       setAiBusy(false);
+      setAiProgress(null);
     }
   }
 
@@ -270,7 +320,9 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             <div className="mt-6 rounded-3xl bg-ink-100 p-5">
               <div className="font-bold">{aiBusy ? "AI javoblaringizni tinglamoqda…" : "AI bahosi"}</div>
               <p className="mt-1 text-sm leading-relaxed text-ink-600">
-                AI yozuvlarni tinglaydi, aytganlaringizni matnga aylantiradi va IELTS&apos;ning to&apos;rt mezoni bo&apos;yicha band qo&apos;yadi. Bu 1–2 daqiqa olishi mumkin — sahifani yopmang.
+                {aiBusy && aiProgress
+                  ? aiProgress
+                  : "AI yozuvlarni tinglaydi, aytganlaringizni matnga aylantiradi va IELTS'ning to'rt mezoni bo'yicha band qo'yadi. Bu 1–2 daqiqa olishi mumkin — sahifani yopmang."}
               </p>
               {aiError && <div className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm font-medium text-red-700">{aiError}</div>}
               <button onClick={() => void assess()} disabled={aiBusy || done.length === 0} className="btn-primary mt-4">
