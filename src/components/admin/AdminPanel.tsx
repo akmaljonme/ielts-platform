@@ -22,7 +22,7 @@ import { TeacherNote } from "./TeacherNote";
 import { ProGrant } from "./ProGrant";
 import { PlansAdmin } from "./PlansAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
-import { AuditSection, AXIS, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
+import { AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
 
 type Exam = "ielts" | "sat";
 type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "olympiad" | "courses" | "playlist" | "shadowing";
@@ -263,6 +263,34 @@ function AssignmentsTab({ exam }: { exam: Exam }) {
 
 interface Daily { day: string; attempts: number; active: number; signups: number; ai: number }
 
+/** Oxirgi `days` kun uchun kunlik seriya: urinishlar soni, faol o'quvchilar va ro'yxatdan o'tishlar. */
+function buildDaily(attempts: AttemptAll[], students: Student[], days = 30): Daily[] {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (days - 1));
+  const bucket = new Map<string, { attempts: number; active: Set<string>; signups: number }>();
+  for (let i = 0; i < days; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    bucket.set(dayKey(d.getTime()), { attempts: 0, active: new Set(), signups: 0 });
+  }
+  for (const a of attempts) {
+    const t = a.at ? new Date(a.at).getTime() : NaN;
+    if (!Number.isFinite(t)) continue;
+    const b = bucket.get(dayKey(t));
+    if (b) {
+      b.attempts++;
+      if (a.user_id) b.active.add(a.user_id);
+    }
+  }
+  for (const s of students) {
+    if (!s.created_at) continue;
+    const b = bucket.get(dayKey(new Date(s.created_at).getTime()));
+    if (b) b.signups++;
+  }
+  return [...bucket].map(([day, v]) => ({ day, attempts: v.attempts, active: v.active.size, signups: v.signups, ai: 0 }));
+}
+
 function useExamData(exam: Exam) {
   const [students, setStudents] = useState<Student[] | null>(null);
   const [daily, setDaily] = useState<(Daily & { label: string })[] | null>(null);
@@ -270,12 +298,21 @@ function useExamData(exam: Exam) {
   useEffect(() => {
     let on = true;
     const db = supabase();
-    void Promise.all([db.rpc("admin_students", { p_exam: exam }), db.rpc("admin_daily", { p_exam: exam })]).then(([s, d]) => {
+    void (async () => {
+      const [s, d] = await Promise.all([db.rpc("admin_students", { p_exam: exam }), db.rpc("admin_daily", { p_exam: exam })]);
       if (!on) return;
-      if (s.error || d.error) return setError(true);
-      setStudents((s.data as Student[]) ?? []);
-      setDaily(((d.data as Daily[]) ?? []).map((x) => ({ ...x, label: shortDay(x.day) })));
-    });
+      if (s.error) return setError(true);
+      const list = (s.data as Student[]) ?? [];
+      let series = !d.error && Array.isArray(d.data) ? (d.data as Daily[]) : null;
+      // Kunlik statistik RPC xato bersa yoki bo'sh qaytsa — urinishlar ro'yxatidan o'zimiz hisoblaymiz
+      if (!series?.length) {
+        const a = await db.rpc("admin_attempts", { p_exam: exam });
+        if (!on) return;
+        series = buildDaily(a.error ? [] : ((a.data as AttemptAll[]) ?? []), list);
+      }
+      setStudents(list);
+      setDaily(series.map((x) => ({ ...x, label: shortDay(x.day) })));
+    })();
     return () => {
       on = false;
     };
@@ -292,8 +329,8 @@ function ExamDashboard({ exam }: { exam: Exam }) {
 
   const week = now - 7 * 86400000;
   const active = students.filter((r) => r.last_active && new Date(r.last_active).getTime() >= week).length;
-  const started = students.filter((r) => r.attempts > 0).length;
-  const withScore = students.filter((r) => r.last_score !== null);
+  const started = students.filter((r) => Number(r.attempts) > 0).length;
+  const withScore = students.filter((r) => r.last_score !== null && r.last_score !== undefined && Number.isFinite(Number(r.last_score)));
   const avg = withScore.length ? withScore.reduce((a, r) => a + Number(r.last_score), 0) / withScore.length : null;
   const top = [...withScore].sort((a, b) => Number(b.best ?? 0) - Number(a.best ?? 0)).slice(0, 5);
 
@@ -302,7 +339,7 @@ function ExamDashboard({ exam }: { exam: Exam }) {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat value={students.length} label="Jami o'quvchi" hint={`Shundan ${started} tasi ${LABEL[exam]} mashqi yechgan`} />
         <Stat value={active} label="Faol, 7 kunda" hint={`Oxirgi hafta ${LABEL[exam]} mashqi yechganlar`} />
-        <Stat value={students.reduce((a, r) => a + r.attempts, 0)} label="Yechilgan mashqlar" hint={`${LABEL[exam]} bo'yicha jami`} />
+        <Stat value={students.reduce((a, r) => a + (Number(r.attempts) || 0), 0)} label="Yechilgan mashqlar" hint={`${LABEL[exam]} bo'yicha jami`} />
         <Stat value={fmtScore(exam, avg)} label={exam === "sat" ? "O'rtacha ball" : "O'rtacha band"} hint="O'quvchilarning oxirgi natijasi bo'yicha" />
       </div>
 

@@ -220,22 +220,114 @@ function Confirm({ title, text, action, danger, onYes, onNo }: { title: string; 
     </div>
   );
 }
-export const shortDay = (d: string) => `${Number(d.slice(8))}.${d.slice(5, 7)}`;
+/** "2026-12-09" -> "9.12" (kun oyi). Noto'g'ri/bo'sh qiymat diagrammani yiqitmasin. */
+export const shortDay = (d: string | null | undefined) => (d && d.length >= 10 ? `${Number(d.slice(8))}.${d.slice(5, 7)}` : "");
+/** Mahalliy vaqt bo'yicha "YYYY-MM-DD" kaliti */
+export const dayKey = (t: number) => {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
 export const AXIS = { fontSize: 11, fill: "var(--color-ink-500)" };
 export const TIP = { contentStyle: { background: "var(--surface)", border: "none", borderRadius: 14, fontSize: 12, color: "var(--color-ink-900)" }, labelStyle: { fontWeight: 700 } };
+
+/** RPC maydonlari yetishmasa ham sahifa yiqilmasin: hamma sonni 0, kunlikni massivga keltiramiz. */
+function normalizeOverview(o: Partial<Overview> | null | undefined): Overview {
+  const num = (v: unknown) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  };
+  return {
+    users: num(o?.users), new_7d: num(o?.new_7d), staff: num(o?.staff), active_7d: num(o?.active_7d),
+    attempts_ielts: num(o?.attempts_ielts), attempts_sat: num(o?.attempts_sat),
+    tests_ielts: num(o?.tests_ielts), tests_sat: num(o?.tests_sat), results: num(o?.results),
+    ai_today: num(o?.ai_today), ai_7d: num(o?.ai_7d),
+    daily: Array.isArray(o?.daily) ? o.daily.map((x) => ({ day: String(x?.day ?? ""), signups: num(x?.signups), ai: num(x?.ai), ielts: num(x?.ielts), sat: num(x?.sat) })) : [],
+  };
+}
+
+/** Zaxira: sa_overview yiqilsa, foydalanuvchilar ro'yxati va urinishlardan ko'rsatkichlarni o'zimiz yig'amiz. */
+async function overviewFallback(): Promise<Overview | null> {
+  const db = supabase();
+  const [u, ai, as, ti, ts, res] = await Promise.all([
+    db.rpc("sa_users"),
+    db.rpc("admin_attempts", { p_exam: "ielts" }),
+    db.rpc("admin_attempts", { p_exam: "sat" }),
+    db.from("custom_tests").select("id", { count: "exact", head: true }).eq("exam", "ielts"),
+    db.from("custom_tests").select("id", { count: "exact", head: true }).eq("exam", "sat"),
+    db.from("results").select("id", { count: "exact", head: true }),
+  ]);
+  if (u.error) return null;
+  const users = ((u.data as UserRow[]) ?? []).map((r) => ({
+    ...r,
+    ielts_attempts: Number(r.ielts_attempts) || 0,
+    sat_attempts: Number(r.sat_attempts) || 0,
+  }));
+  const DAYS = 30;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (DAYS - 1));
+  const bucket = new Map<string, { signups: number; ielts: number; sat: number }>();
+  for (let i = 0; i < DAYS; i++) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    bucket.set(dayKey(d.getTime()), { signups: 0, ielts: 0, sat: 0 });
+  }
+  for (const r of users) {
+    if (!r.created_at) continue;
+    const b = bucket.get(dayKey(new Date(r.created_at).getTime()));
+    if (b) b.signups++;
+  }
+  const addAttempts = (rows: unknown, key: "ielts" | "sat") => {
+    for (const a of (Array.isArray(rows) ? rows : []) as { at?: string }[]) {
+      const t = a.at ? new Date(a.at).getTime() : NaN;
+      if (!Number.isFinite(t)) continue;
+      const b = bucket.get(dayKey(t));
+      if (b) b[key]++;
+    }
+  };
+  addAttempts(ai.data, "ielts");
+  addAttempts(as.data, "sat");
+  const week = Date.now() - 7 * 86400000;
+  const since = (v: string | null | undefined) => !!v && new Date(v).getTime() >= week;
+  return {
+    users: users.length,
+    new_7d: users.filter((r) => since(r.created_at)).length,
+    staff: users.filter((r) => r.role !== "student").length,
+    active_7d: users.filter((r) => since(r.last_sign_in)).length,
+    attempts_ielts: users.reduce((n, r) => n + r.ielts_attempts, 0),
+    attempts_sat: users.reduce((n, r) => n + r.sat_attempts, 0),
+    tests_ielts: ti.error ? 0 : (ti.count ?? 0),
+    tests_sat: ts.error ? 0 : (ts.count ?? 0),
+    results: res.error ? 0 : (res.count ?? 0),
+    ai_today: 0,
+    ai_7d: 0,
+    daily: [...bucket].map(([day, v]) => ({ day, ...v, ai: 0 })),
+  };
+}
 
 function useOverview() {
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let on = true;
-    void supabase()
-      .rpc("sa_overview")
-      .then(({ data, error }) => {
-        if (!on) return;
-        if (error) setError(true);
-        else setData(data as Overview);
-      });
+    void (async () => {
+      const { data: raw, error: rpcError } = await supabase().rpc("sa_overview");
+      if (!on) return;
+      if (!rpcError && raw) {
+        const o = normalizeOverview(raw as Partial<Overview>);
+        // Kunlik qatorlar bo'sh bo'lsa-yu faollik bo'lsa — grafikni zaxira manbadan to'ldiramiz
+        if (o.daily.length === 0 && o.users > 0) {
+          const f = await overviewFallback();
+          if (!on) return;
+          if (f) return setData({ ...o, daily: f.daily });
+        }
+        return setData(o);
+      }
+      const f = await overviewFallback();
+      if (!on) return;
+      if (f) setData(f);
+      else setError(true);
+    })();
     return () => {
       on = false;
     };

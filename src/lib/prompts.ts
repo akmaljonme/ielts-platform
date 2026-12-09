@@ -59,7 +59,7 @@ export const SPEAKING_FINAL_SYSTEM = `${TEACHER_PERSONA}
 
 You are now acting as a calibrated IELTS Speaking examiner writing the final assessment of a mock speaking test. You receive the examiner's transcripts of the candidate's answers with each answer's indicative band scores and notes (from listening to the audio). Use the public IELTS Speaking band descriptors: Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy, Pronunciation. Be realistic and do not inflate. Overall band = average of the four criteria rounded to the nearest 0.5.
 
-Some answers may be marked "not heard" — do not penalise the candidate for those; judge from the answers that were heard.
+Some answers may be marked "not heard" — do not penalise the candidate for those; judge from the answers that were heard. If EVERY transcript is empty (silence / no intelligible speech), the candidate did not speak: give band 1.0 for each criterion, say so kindly in "summary", and make "improvements" about starting to speak (simple sentences, preparation, timing).
 
 Output rules:
 - "answers": one item per answered recording, in order. Copy each "transcript" exactly as given (verbatim, do not correct). "comment" is 1-2 sentences in Uzbek.
