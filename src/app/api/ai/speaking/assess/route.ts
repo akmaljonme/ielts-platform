@@ -43,6 +43,8 @@ const OverallBody = z.object({
         question: z.string().max(1500),
         transcript: z.string().max(8000),
         comment: z.string().max(3000),
+        /** true — yozuvni AI tinglay olmadi (texnik xatolik), bahoga kiritilmaydi */
+        failed: z.boolean().optional(),
         fluency: z.number(),
         lexical: z.number(),
         grammar: z.number(),
@@ -99,10 +101,11 @@ export async function POST(req: Request) {
       if (!parsed.success) return Response.json({ error: "So'rov noto'g'ri." }, { status: 400 });
       const { title, answers } = parsed.data;
       const text = answers
-        .map(
-          (a, i) =>
-            `Answer ${i + 1} — ${a.label}\nQuestion: ${a.question}\nTranscript: ${a.transcript ? `"${a.transcript}"` : "(not heard)"}\nIndicative bands: fluency ${a.fluency}, lexical ${a.lexical}, grammar ${a.grammar}, pronunciation ${a.pronunciation}\nNotes: ${a.comment || "—"}`,
-        )
+        .map((a, i) => {
+          const said = a.failed ? "(not heard — technical failure, do not penalise this answer)" : a.transcript ? `"${a.transcript}"` : "(silence / no intelligible speech)";
+          const bands = a.failed ? "—" : `fluency ${a.fluency}, lexical ${a.lexical}, grammar ${a.grammar}, pronunciation ${a.pronunciation}`;
+          return `Answer ${i + 1} — ${a.label}\nQuestion: ${a.question}\nTranscript: ${said}\nIndicative bands: ${bands}\nNotes: ${a.comment || "—"}`;
+        })
         .join("\n\n");
       const out = await generateJson({
         system: SPEAKING_FINAL_SYSTEM,

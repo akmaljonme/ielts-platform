@@ -205,7 +205,9 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       const heard = graded.filter((g): g is Graded => g !== null);
       if (!heard.length) throw firstError ?? new Error("AI yozuvlarni baholay olmadi.");
       // Tushunilmagan yozuvlar ham ro'yxatda qoladi (tartib buzilmasin), lekin bahoga ta'sir qilmaydi
-      const answers = graded.map((g, i) => g ?? { label: items[i].label, question: items[i].question, transcript: "", comment: "Yozuvni tinglab bo'lmadi.", fluency: 0, lexical: 0, grammar: 0, pronunciation: 0 });
+      const answers = graded.map((g, i) =>
+        g ?? { label: items[i].label, question: items[i].question, transcript: "", comment: "Yozuvni tinglab bo'lmadi.", failed: true, fluency: 0, lexical: 0, grammar: 0, pronunciation: 0 },
+      );
       setAiProgress("Yakuniy baho hisoblanmoqda…");
       const res = await aiFetch("/api/ai/speaking/assess", { mode: "overall", title: mock.title, answers }, AbortSignal.timeout(115_000));
       const j = await res.json();
