@@ -81,7 +81,7 @@ export function SimpleDash({
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="glass-badge py-2 text-sm" title="Har kuni kamida bitta mashq yechsangiz, hisob o'sadi">
-              <Flame className="h-4 w-4 text-brand-600" aria-hidden /> {streakDays > 0 ? `${streakDays} kun ketma-ket` : "Bugun boshlang"}
+              <Flame className="h-4 w-4 text-amber-600" aria-hidden /> {streakDays > 0 ? `${streakDays} kun ketma-ket` : "Bugun boshlang"}
             </span>
             <Link href="/profile" className="glass-badge py-2 text-sm transition-colors hover:text-brand-600">
               <Target className="h-4 w-4 text-brand-600" aria-hidden /> Maqsad {target}
