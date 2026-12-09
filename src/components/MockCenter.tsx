@@ -8,10 +8,12 @@ import { buildFlow } from "@/lib/exam-flow";
 import { mockPartRef, type MockForm } from "@/lib/custom";
 import { useHidden, useHiddenReady } from "@/lib/hidden";
 import { formatBand } from "@/lib/scoring";
-import { useAttempts } from "@/lib/storage";
+import { useAttempts, type Attempt } from "@/lib/storage";
 import { Container, PageHeader } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 import { cn } from "@/lib/utils";
+import { AiReview, type ReviewInput } from "./AiReview";
+import { QUESTION_TYPE_LABELS } from "./skills";
 
 interface Part { key: string; label: string; href: string; refs: string[] }
 interface Mock { id: string; title: string; note?: string; parts: Part[] }
@@ -92,6 +94,29 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     const known = bs.filter((b): b is number => b !== null);
     return known.length ? known[known.length - 1] : null;
   };
+  /** Mock ostidagi AI ustoz: shu mock bo'limlaridagi oxirgi urinishlarning xatolaridan tahlil tayyorlaydi */
+  const reviewOf = (m: Mock): ReviewInput | null => {
+    const hits = m.parts
+      .map((p) => ({ p, a: attempts.find((x) => p.refs.includes(x.refId) && (x.score !== undefined || x.band !== undefined)) }))
+      .filter((x): x is { p: Part; a: Attempt } => !!x.a);
+    if (!hits.length) return null;
+    const byType: Record<string, { correct: number; total: number }> = {};
+    for (const { a } of hits)
+      for (const [k, v] of Object.entries(a.byType ?? {})) {
+        byType[k] ??= { correct: 0, total: 0 };
+        byType[k].correct += v.correct;
+        byType[k].total += v.total;
+      }
+    const wrong = hits.flatMap(({ a }) => a.wrong ?? []);
+    if (!wrong.length && !Object.keys(byType).length) return null;
+    return {
+      exam: "ielts",
+      title: m.title,
+      score: hits.map(({ p, a }) => `${p.label}: ${typeof a.band === "number" ? `Band ${formatBand(a.band)}` : `${a.score ?? 0}/${a.total ?? 0}`}`).join(" · "),
+      byType: Object.entries(byType).slice(0, 20).map(([type, v]) => ({ type: QUESTION_TYPE_LABELS[type] ?? type, correct: v.correct, total: v.total })),
+      wrong: wrong.map((w) => ({ ...w, type: QUESTION_TYPE_LABELS[w.type] ?? w.type })),
+    };
+  };
 
   return (
     <Container>
@@ -136,6 +161,14 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                   </Link>
                 </div>
               )}
+              {(() => {
+                const r = reviewOf(m);
+                return r ? (
+                  <div className="px-3 pb-3">
+                    <AiReview input={r} />
+                  </div>
+                ) : null;
+              })()}
             </section>
           );
         })}
