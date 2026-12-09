@@ -5,6 +5,7 @@ import { Clock, Loader2, PenLine } from "lucide-react";
 import type { WritingPrompt } from "@/content/types";
 import { readFlow } from "@/lib/exam-flow";
 import { addAttempt } from "@/lib/storage";
+import { formatBand } from "@/lib/scoring";
 import { aiFetch } from "@/lib/account";
 import { cn, wordCount } from "@/lib/utils";
 import { Chart, chartToText } from "./Chart";
@@ -12,7 +13,9 @@ import { ThemeToggle } from "./ThemeToggle";
 import { ExamBriefing, useCandidate } from "./runner/ExamBriefing";
 import { useExamGuard } from "./runner/useExamGuard";
 
-type Phase = "brief" | "running" | "grading";
+type Phase = "brief" | "running" | "grading" | "done";
+
+const roundHalf = (n: number) => Math.round(n * 2) / 2;
 
 const visualOf = (t: WritingPrompt) =>
   [t.chart ? chartToText(t.chart) : "", ...(t.visualDescription ?? [])].filter(Boolean).join("\n") || undefined;
@@ -30,33 +33,57 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
   const [note, setNote] = useState<string | null>(null);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [results, setResults] = useState<Record<string, number>>({});
+  const [errors, setErrors] = useState<string[]>([]);
   const endsAt = useRef(0);
-  const finished = useRef(false);
+  const busy = useRef(false);
   const guard = useExamGuard(phase === "running");
   const task = tasks[active];
 
-  const submit = useCallback(
-    async () => {
-      if (finished.current) return;
-      finished.current = true;
-      setConfirmEnd(false);
+  /** Javoblarni baholaydi. `only` — faqat shu tasklar qayta baholanadi (muvaffaqiyatlilar takror yozilmaydi). */
+  const grade = useCallback(
+    async (only?: string[]) => {
+      if (busy.current) return;
+      busy.current = true;
       setPhase("grading");
-      await Promise.allSettled(
-        tasks.map(async (t) => {
+      setErrors([]);
+      if (!only) setResults({});
+      const targets = only ? tasks.filter((t) => only.includes(t.id)) : tasks;
+      const bands: Record<string, number> = {};
+      const errs: string[] = [];
+      await Promise.all(
+        targets.map(async (t) => {
           const essay = essays[t.id] ?? "";
-          if (wordCount(essay) < 30) return;
+          if (wordCount(essay) < 30) {
+            errs.push(`Task ${t.task}: kamida 30 so'z kerak (hozir ${wordCount(essay)}).`);
+            return;
+          }
           try {
             const res = await aiFetch("/api/ai/writing/assess", { task: t.task, prompt: t.prompt, visual: visualOf(t), essay });
-            const j = await res.json();
-            if (!res.ok) return;
+            const j = (await res.json().catch(() => ({}))) as { overall?: number; error?: string };
+            if (!res.ok || typeof j.overall !== "number") {
+              errs.push(`Task ${t.task}: ${j.error ?? "AI javobini o'qib bo'lmadi."}`);
+              return;
+            }
+            bands[t.id] = j.overall;
             addAttempt({ kind: "writing", refId: t.id, title: `Task ${t.task}: ${t.topic}`, band: j.overall, essay, feedback: j });
-          } catch {}
+          } catch (e) {
+            errs.push(`Task ${t.task}: ${e instanceof Error ? e.message : "Tarmoq xatosi."}`);
+          }
         }),
       );
-      router.push(flow.next ?? backHref);
+      setResults((prev) => ({ ...prev, ...bands }));
+      setErrors(errs);
+      setPhase("done");
+      busy.current = false;
     },
-    [tasks, essays, flow.next, backHref, router],
+    [tasks, essays],
   );
+
+  const submit = useCallback(async () => {
+    setConfirmEnd(false);
+    await grade();
+  }, [grade]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -116,11 +143,70 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
           <div className="p-6 text-center sm:p-10" role="status">
             <Loader2 className="mx-auto h-8 w-8 animate-spin" />
             <h1 className="exam-h mt-4 text-2xl">Javoblaringiz qabul qilinmoqda…</h1>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed">AI ikkala javobni baholayapti (30–60 soniya). Sahifani yopmang — keyingi bo&apos;lim o&apos;zi ochiladi.</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed">AI ikkala javobni baholayapti (30–60 soniya). Sahifani yopmang — natija shu yerda chiqadi.</p>
           </div>
         </div>
       </div>
     );
+
+  if (phase === "done") {
+    const t1 = tasks.find((t) => t.task === 1);
+    const t2 = tasks.find((t) => t.task === 2);
+    const b1 = t1 ? results[t1.id] : undefined;
+    const b2 = t2 ? results[t2.id] : undefined;
+    const overall = b1 !== undefined && b2 !== undefined ? roundHalf((b1 + 2 * b2) / 3) : (b1 ?? b2);
+    return (
+      <div className="exam-ui exam-brief fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4">
+        <div className="exam-panel w-full max-w-xl">
+          <div className="exam-bar flex items-center justify-between px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">
+            <span>Writing · Imtihon</span>
+            <ThemeToggle />
+          </div>
+          <div className="p-6 text-center sm:p-8">
+            <h1 className="exam-h text-2xl">{overall !== undefined ? "Javoblar baholandi" : "Baholab bo'lmadi"}</h1>
+            {overall !== undefined && (
+              <div className="mt-4 inline-block rounded-2xl bg-[var(--ex-panel)] px-8 py-4">
+                <div className="text-xs font-bold uppercase tracking-wider opacity-70">Taxminiy band</div>
+                <div className="num text-5xl font-extrabold">{formatBand(overall)}</div>
+              </div>
+            )}
+            <div className="mt-4 space-y-1.5 text-left text-sm">
+              {tasks.map((t) => (
+                <div key={t.id} className="flex items-center justify-between rounded-lg border border-[var(--ex-line)] px-3 py-2">
+                  <span className="font-semibold">Task {t.task}</span>
+                  {results[t.id] !== undefined ? (
+                    <span className="font-extrabold">Band {formatBand(results[t.id])}</span>
+                  ) : (
+                    <span className="opacity-60">baholanmadi</span>
+                  )}
+                </div>
+              ))}
+            </div>
+            {errors.length > 0 && (
+              <div className="mt-4 space-y-1 rounded-xl bg-red-500/10 p-3 text-left text-sm font-medium text-red-700">
+                {errors.map((e) => (
+                  <p key={e}>{e}</p>
+                ))}
+              </div>
+            )}
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              {errors.length > 0 && (
+                <button
+                  onClick={() => void grade(tasks.filter((t) => results[t.id] === undefined).map((t) => t.id))}
+                  className="exam-btn-ghost px-5 py-3"
+                >
+                  Qayta baholash
+                </button>
+              )}
+              <button onClick={() => router.push(flow.next ?? backHref)} className="exam-btn px-6 py-3">
+                {flow.next ? "Keyingi bo'lim" : "Davom etish"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const wc = wordCount(essays[task.id] ?? "");
   return (

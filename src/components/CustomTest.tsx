@@ -153,8 +153,8 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const bR = reading.length ? band(mockPartRef(row.id, "reading")) : null;
   const b1 = w1 ? band(`custom:${w1.id}`) : null;
   const b2 = w2 ? band(`custom:${w2.id}`) : null;
-  // Writing: Task 2 ikki baravar og'irroq
-  const bW = w1 && w2 ? (b1 !== null && b2 !== null ? roundHalf((b1 + 2 * b2) / 3) : null) : (b1 ?? b2);
+  // Writing: Task 2 ikki baravar og'irroq; bittasi baholangan bo'lsa ham ko'rsatiladi
+  const bW = b1 !== null && b2 !== null ? roundHalf((b1 + 2 * b2) / 3) : (b1 ?? b2);
   const bS = sp ? band(`custom:${sp.id}`) : null;
 
   const sections = [
