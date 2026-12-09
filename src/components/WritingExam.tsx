@@ -37,6 +37,8 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
   const [errors, setErrors] = useState<string[]>([]);
   const endsAt = useRef(0);
   const busy = useRef(false);
+  /** Baholanmagan javoblar bir marta yoziladi (qayta urinishda tarix takrorlanmaydi) */
+  const kept = useRef(new Set<string>());
   const guard = useExamGuard(phase === "running");
   const task = tasks[active];
 
@@ -52,7 +54,12 @@ export function WritingExam({ tasks, backHref }: { tasks: WritingPrompt[]; backH
       const bands: Record<string, number> = {};
       const errs: string[] = [];
       // Baholash o'tmasa ham javob tarixda qoladi — "Boshlash" bo'lib turmaydi, "Baholanmagan" ko'rinadi
-      const keep = (t: WritingPrompt, essay: string) => addAttempt({ kind: "writing", refId: t.id, title: `Task ${t.task}: ${t.topic}`, essay });
+      const keep = (t: WritingPrompt, essay: string) => {
+        const key = `${t.id}:${essay.length}`;
+        if (kept.current.has(key)) return;
+        kept.current.add(key);
+        addAttempt({ kind: "writing", refId: t.id, title: `Task ${t.task}: ${t.topic}`, essay });
+      };
       await Promise.all(
         targets.map(async (t) => {
           const essay = essays[t.id] ?? "";
