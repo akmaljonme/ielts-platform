@@ -210,6 +210,7 @@ export function WritingEditor({ prompt, backHref = "/writing" }: { prompt: Writi
             {examLeft > 60 ? `${Math.ceil(examLeft / 60)} daqiqa qoldi` : `${examLeft} soniya qoldi`}
           </div>
           <div className="flex flex-1 items-center justify-end gap-1.5">
+            <ThemeToggle />
             <div className="hidden items-center sm:flex" role="group" aria-label="Matn o'lchami">
               {[1, 1.15, 1.3].map((z, k) => (
                 <button key={z} type="button" onClick={() => setZoom(z)} aria-pressed={zoom === z} aria-label={`Matn o'lchami ${k + 1}`} className={cn("exam-tool grid h-8 w-8 place-items-center font-bold", zoom === z && "is-on")} style={{ fontSize: 12 + k * 3 }}>

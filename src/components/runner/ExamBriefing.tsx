@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Headphones, Volume2 } from "lucide-react";
+import { ThemeToggle } from "../ThemeToggle";
 import { useUser } from "@/lib/account";
 import { useProStatus } from "@/lib/pro";
 import { useProfile } from "@/lib/storage";
@@ -98,8 +99,11 @@ export function ExamBriefing({
       <div className="exam-panel w-full max-w-2xl">
         <div className="exam-bar flex items-center justify-between px-5 py-3">
           <div className="text-sm font-bold uppercase tracking-[0.18em]">{custom?.label ?? (listening ? "Listening" : "Reading")} · Imtihon</div>
-          <div className="text-xs font-semibold opacity-80">
-            {i + 1} / {steps.length}
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <div className="text-xs font-semibold opacity-80">
+              {i + 1} / {steps.length}
+            </div>
           </div>
         </div>
 

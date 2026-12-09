@@ -818,6 +818,11 @@ html[data-theme="dark"] .exam-btn { background: #e8edf0; color: #0e1317; }
 .exam-btn-ghost:hover { background: rgb(127 127 127 / 0.12); }
 .exam-arrow { background: var(--ex-bar); color: #ffffff; border-radius: 4px; }
 html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
+/* Imtihon panelidagi kunduzgi/tungi almashtirgich — to'q panel uchun */
+.exam-bar .theme-switch { background: transparent; border-color: rgb(255 255 255 / 0.3); box-shadow: none; }
+.exam-bar .theme-switch > span { color: rgb(255 255 255 / 0.75); }
+.exam-bar .theme-switch > span[data-on="true"] { background: #ffffff; color: #111827; }
+.exam-bar .theme-switch:hover { border-color: rgb(255 255 255 / 0.6); box-shadow: none; }
 
 /* Asosiy maydon: ikki panel orasida chiziq, soya va shisha yo'q */
 .exam-ui .glass {

@@ -339,7 +339,10 @@ export function TestRunner(base: RunnerConfig) {
     return (
       <div className="exam-ui exam-brief grid min-h-dvh place-items-center p-4">
         <div className="exam-panel w-full max-w-xl">
-          <div className="exam-bar px-5 py-3 text-sm font-bold uppercase tracking-[0.18em]">{isListening ? "Listening" : "Reading"} · Imtihon</div>
+          <div className="exam-bar flex items-center justify-between gap-3 px-5 py-3">
+            <span className="text-sm font-bold uppercase tracking-[0.18em]">{isListening ? "Listening" : "Reading"} · Imtihon</span>
+            <ThemeToggle />
+          </div>
           <div className="p-6 text-center sm:p-10">
             <h1 className="exam-h text-3xl">{ended === "time" ? "Vaqt tugadi" : flow.next ? `${isListening ? "Listening" : "Reading"} bo'limi yakunlandi` : "Test yakunlandi"}</h1>
             {flow.next ? (
@@ -417,6 +420,7 @@ export function TestRunner(base: RunnerConfig) {
             {hideTimer ? "Vaqtni ko'rsatish" : examClock}
           </button>
           <div className="flex flex-1 items-center justify-end gap-1.5">
+            <ThemeToggle />
             <div className="hidden items-center sm:flex" role="group" aria-label="Matn o'lchami">
               {[1, 1.15, 1.3].map((z, k) => (
                 <button key={z} type="button" onClick={() => setZoom(z)} aria-pressed={zoom === z} aria-label={`Matn o'lchami ${k + 1}`} className={cn("exam-tool grid h-8 w-8 place-items-center font-bold", zoom === z && "is-on")} style={{ fontSize: 12 + k * 3 }}>

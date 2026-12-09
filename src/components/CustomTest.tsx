@@ -16,6 +16,7 @@ import { TestRunner } from "./runner/TestRunner";
 import { SatRunner } from "./sat/SatRunner";
 import { SpeakingMockRunner } from "./SpeakingMockRunner";
 import { WritingEditor } from "./WritingEditor";
+import { WritingExam } from "./WritingExam";
 import { BrandLoader } from "./Loading";
 import { buildFlow } from "@/lib/exam-flow";
 
@@ -81,19 +82,19 @@ export function CustomTest() {
     );
   if (!row) return <NotFound />;
 
-  if (row.kind === "mock") return <IeltsMock row={row} part={part} />;
-  if (row.kind === "sat-mock") return <SatMock row={row} />;
-  if (row.kind === "writing") return <WritingEditor prompt={compileWriting(row)} backHref={KIND_HOME.writing} />;
+  if (row.kind === "mock") return <IeltsMock key={`${row.id}:${part ?? ""}`} row={row} part={part} />;
+  if (row.kind === "sat-mock") return <SatMock key={row.id} row={row} />;
+  if (row.kind === "writing") return <WritingEditor key={row.id} prompt={compileWriting(row)} backHref={KIND_HOME.writing} />;
   if (row.kind === "speaking") {
     const m = compileSpeaking(row);
-    return <SpeakingMockRunner mock={m} refId={m.id} />;
+    return <SpeakingMockRunner key={row.id} mock={m} refId={m.id} />;
   }
   if (row.kind === "sat-rw" || row.kind === "sat-math") {
     const d = compileSat(row);
-    return <SatRunner kind="sat-drill" refId={d.id} title={d.title} modules={[drillAsModule(d)]} backHref={KIND_HOME[row.kind]} />;
+    return <SatRunner key={row.id} kind="sat-drill" refId={d.id} title={d.title} modules={[drillAsModule(d)]} backHref={KIND_HOME[row.kind]} />;
   }
   const cfg = compileRunner(row);
-  return cfg ? <TestRunner {...cfg} /> : <NotFound />;
+  return cfg ? <TestRunner key={row.id} {...cfg} /> : <NotFound />;
 }
 
 // ---------------- To'liq SAT mock ----------------
@@ -130,12 +131,16 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const w1 = f.writing1 ? parts[f.writing1] : undefined;
   const w2 = f.writing2 ? parts[f.writing2] : undefined;
   const sp = f.speaking ? parts[f.speaking] : undefined;
+  const writingRows = [w1, w2].filter((r): r is CustomRow => Boolean(r));
 
   // Bo'limni ochish
-  if (part === "listening" && listening.length) return <TestRunner {...compileMockSkill(row, "listening", listening)} />;
-  if (part === "reading" && reading.length) return <TestRunner {...compileMockSkill(row, "reading", reading)} />;
-  if (part === "w1" && w1) return <WritingEditor prompt={compileWriting(w1)} backHref={back} />;
-  if (part === "w2" && w2) return <WritingEditor prompt={compileWriting(w2)} backHref={back} />;
+  if (part === "listening" && listening.length) return <TestRunner key="listening" {...compileMockSkill(row, "listening", listening)} />;
+  if (part === "reading" && reading.length) return <TestRunner key="reading" {...compileMockSkill(row, "reading", reading)} />;
+  if (part === "writing" && writingRows.length)
+    return <WritingExam key="writing" tasks={writingRows.map((r) => compileWriting(r))} backHref={back} />;
+  // Eski havolalar: Task 1 va Task 2 alohida sahifada ochilgan bo'lsa ham ishlaydi
+  if (part === "w1" && w1) return <WritingEditor key="w1" prompt={compileWriting(w1)} backHref={back} />;
+  if (part === "w2" && w2) return <WritingEditor key="w2" prompt={compileWriting(w2)} backHref={back} />;
   if (part === "speaking" && sp) {
     const m = compileSpeaking(sp);
     return <SpeakingMockRunner mock={m} refId={m.id} backHref={back} />;
@@ -156,18 +161,17 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
     listening.length && { key: "listening", icon: Headphones, name: "Listening", note: `${listening.length} ta qism · avtomatik tekshiriladi`, band: bL, block: "bg-amber-500 text-white", steps: [{ href: `${back}&part=listening`, label: "Boshlash", done: bL !== null }] },
     reading.length && { key: "reading", icon: BookOpen, name: "Reading", note: `${reading.length} ta matn · 60 daqiqa · avtomatik tekshiriladi`, band: bR, block: "bg-brand-500 text-white", steps: [{ href: `${back}&part=reading`, label: "Boshlash", done: bR !== null }] },
     (w1 || w2) && {
-      key: "writing", icon: PenLine, name: "Writing", note: "AI to'rt mezon bo'yicha baholaydi", band: bW, block: "bg-amber-500 text-ink-900",
-      steps: [w1 && { href: `${back}&part=w1`, label: "Task 1", done: b1 !== null }, w2 && { href: `${back}&part=w2`, label: "Task 2", done: b2 !== null }].filter(Boolean) as { href: string; label: string; done: boolean }[],
+      key: "writing", icon: PenLine, name: "Writing", note: `Task 1 va Task 2 · 60 daqiqa · AI baholaydi`, band: bW, block: "bg-amber-500 text-ink-900",
+      steps: [{ href: `${back}&part=writing`, label: "Boshlash", done: bW !== null }],
     },
     sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null }] },
   ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; block: string; steps: { href: string; label: string; done: boolean }[] }[];
 
-  // To'liq imtihon oqimi: Listening -> Reading -> Writing (Speaking haqiqiy imtihondagidek alohida)
+  // To'liq imtihon oqimi: Listening -> Reading -> Writing (Task 1 va Task 2 bitta bo'limda, Speaking alohida)
   const flowParts = [
     listening.length ? { href: `${back}&part=listening`, done: bL !== null, min: 32 } : null,
     reading.length ? { href: `${back}&part=reading`, done: bR !== null, min: 60 } : null,
-    w1 ? { href: `${back}&part=w1`, done: b1 !== null, min: 20 } : null,
-    w2 ? { href: `${back}&part=w2`, done: b2 !== null, min: 40 } : null,
+    w1 || w2 ? { href: `${back}&part=writing`, done: bW !== null, min: 60 } : null,
   ].filter(Boolean) as { href: string; done: boolean; min: number }[];
   const firstUndone = flowParts.findIndex((p) => !p.done);
   const flowFrom = firstUndone > 0 ? flowParts.slice(firstUndone) : flowParts;

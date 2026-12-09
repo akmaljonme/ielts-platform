@@ -13,7 +13,7 @@ import { Container, PageHeader } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 import { cn } from "@/lib/utils";
 
-interface Part { key: string; label: string; href: string; ref: string }
+interface Part { key: string; label: string; href: string; refs: string[] }
 interface Mock { id: string; title: string; note?: string; parts: Part[] }
 const ICON = { Listening: Headphones, Reading: BookOpen, Writing: PenLine, Speaking: Mic } as const;
 
@@ -45,11 +45,12 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       return {
         id: c.id, title: c.title, note: "Ustoz qo'shgan",
         parts: [
-          f.listening?.length ? { key: "l", label: "Listening", href: at("listening"), ref: mockPartRef(c.id, "listening") } : null,
-          f.reading?.length ? { key: "r", label: "Reading", href: at("reading"), ref: mockPartRef(c.id, "reading") } : null,
-          f.writing1 ? { key: "w1", label: f.writing2 ? "Writing Task 1" : "Writing", href: at("w1"), ref: `custom:${f.writing1}` } : null,
-          f.writing2 ? { key: "w2", label: f.writing1 ? "Writing Task 2" : "Writing", href: at("w2"), ref: `custom:${f.writing2}` } : null,
-          f.speaking ? { key: "s", label: "Speaking", href: at("speaking"), ref: `custom:${f.speaking}` } : null,
+          f.listening?.length ? { key: "l", label: "Listening", href: at("listening"), refs: [mockPartRef(c.id, "listening")] } : null,
+          f.reading?.length ? { key: "r", label: "Reading", href: at("reading"), refs: [mockPartRef(c.id, "reading")] } : null,
+          f.writing1 || f.writing2
+            ? { key: "w", label: "Writing", href: at("writing"), refs: [f.writing1 && `custom:${f.writing1}`, f.writing2 && `custom:${f.writing2}`].filter(Boolean) as string[] }
+            : null,
+          f.speaking ? { key: "s", label: "Speaking", href: at("speaking"), refs: [`custom:${f.speaking}`] } : null,
         ].filter(Boolean) as Part[],
       };
     });
@@ -60,11 +61,16 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       return {
         id: `built-${i}`, title: `Test ${i + 1}`,
         parts: [
-          l ? { key: "l", label: "Listening", href: `/listening/mock/${l}`, ref: l } : null,
-          r ? { key: "r", label: "Reading", href: `/reading/mock/${r}`, ref: r } : null,
-          w1 ? { key: "w1", label: "Writing Task 1", href: `/writing/${w1}`, ref: w1 } : null,
-          w2 ? { key: "w2", label: "Writing Task 2", href: `/writing/${w2}`, ref: w2 } : null,
-          s ? { key: "s", label: "Speaking", href: `/speaking/mock/${s}`, ref: s } : null,
+          l ? { key: "l", label: "Listening", href: `/listening/mock/${l}`, refs: [l] } : null,
+          r ? { key: "r", label: "Reading", href: `/reading/mock/${r}`, refs: [r] } : null,
+          w1 || w2
+            ? {
+                key: "w", label: "Writing",
+                href: `/writing/exam?${w1 ? `w1=${w1}` : ""}${w1 && w2 ? "&" : ""}${w2 ? `w2=${w2}` : ""}`,
+                refs: [w1, w2].filter(Boolean) as string[],
+              }
+            : null,
+          s ? { key: "s", label: "Speaking", href: `/speaking/mock/${s}`, refs: [s] } : null,
         ].filter(Boolean) as Part[],
       };
     });
@@ -78,7 +84,14 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
   };
   // Ikkala ro'yxat ham kelguncha skelet ko'rsatiladi (yashirilgan testlar bir lahza ko'rinib qolmasin)
   const ready = hiddenReady && custom !== null;
-  const bandOf = (ref: string) => attempts.find((a) => a.refId === ref && typeof a.band === "number")?.band ?? null;
+  const roundHalf = (n: number) => Math.round(n * 2) / 2;
+  /** Bo'lim bandi: bitta urinish yoki Writing'da Task 2 ikki baravar og'irroq */
+  const bandOfPart = (refs: string[]) => {
+    const bs = refs.map((r) => attempts.find((a) => a.refId === r && typeof a.band === "number")?.band ?? null);
+    if (bs.length === 2 && bs[0] !== null && bs[1] !== null) return roundHalf((bs[0] + 2 * bs[1]) / 3);
+    const known = bs.filter((b): b is number => b !== null);
+    return known.length ? known[known.length - 1] : null;
+  };
 
   return (
     <Container>
@@ -86,7 +99,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       {!ready && <SkeletonCards n={3} />}
       <div className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", !ready && "hidden")}>
         {mocks.map((m) => {
-          const bands = m.parts.map((p) => bandOf(p.ref));
+          const bands = m.parts.map((p) => bandOfPart(p.refs));
           const done = bands.filter((b) => b !== null).length;
           return (
             <section key={m.id} className="card flex flex-col p-0">

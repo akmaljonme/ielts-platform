@@ -41,12 +41,8 @@ export function readFlow(): Flow {
       ? "Listening"
       : /part=reading|\/reading\//.test(head)
         ? "Reading"
-        : /part=w1/.test(head)
-          ? "Writing Task 1"
-          : /part=w2/.test(head)
-            ? "Writing Task 2"
-            : /\/writing\//.test(head)
-              ? "Writing"
-              : "Keyingi bo'lim";
+        : /part=w(riting|1|2)\b|\/writing\//.test(head)
+          ? "Writing"
+          : "Keyingi bo'lim";
   return { auto, next, nextLabel };
 }

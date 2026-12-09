@@ -385,6 +385,7 @@ export function SatRunner(base: SatRunnerConfig) {
             </button>
           </div>
           <div className="flex flex-1 items-center justify-end gap-1.5">
+            <ThemeToggle />
             {q.section === "math" && (
               <>
                 <button onClick={() => setTool(tool === "calc" ? null : "calc")} aria-label="Kalkulyator" className={cn("exam-tool flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-bold", tool === "calc" && "is-on")}>
