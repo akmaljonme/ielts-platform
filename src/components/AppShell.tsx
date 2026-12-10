@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}
-      <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-60 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", nav.length > 14 ? "text-[clamp(8px,1.4vh,13px)]" : dense ? "text-[clamp(8.5px,1.56vh,14px)]" : "text-[clamp(9px,1.66vh,14px)]")}>
+      <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", nav.length > 14 ? "text-[clamp(9px,1.55vh,15px)]" : dense ? "text-[clamp(9.5px,1.7vh,16px)]" : "text-[clamp(10px,1.85vh,16px)]")}>
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} />
           <ThemeToggle onDark />
@@ -65,12 +65,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={n.href}
                   data-tour={`nav:${n.href}`}
                   className={cn(
-                    "flex shrink-0 items-center gap-[0.8em] rounded-[1.1em] pr-[1em] text-[1em] font-bold transition-colors", dense ? "p-[0.22em]" : "p-[0.35em]",
+                    "flex shrink-0 items-center gap-[0.9em] rounded-[1.2em] pr-[1em] text-[1em] font-bold transition-colors", dense ? "p-[0.32em]" : "p-[0.42em]",
                     on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
                   )}
                 >
-                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2em] w-[2em]" : "h-[2.2em] w-[2.2em]")} style={{ backgroundColor: tint ?? n.color, color: "#ffffff" }}>
-                    <n.icon className="h-[1.2em] w-[1.2em]" strokeWidth={2.4} />
+                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2.4em] w-[2.4em]" : "h-[2.6em] w-[2.6em]")} style={{ backgroundColor: tint ?? n.color, color: "#ffffff" }}>
+                    <n.icon className="h-[1.3em] w-[1.3em]" strokeWidth={2.4} />
                   </span>
                   {n.label}
                 </Link>
@@ -111,7 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="pb-24 lg:pb-6 lg:pl-[264px]">
+      <main className="pb-24 lg:pb-6 lg:pl-[280px]">
         <PlayerBar />
         {children}
       </main>
