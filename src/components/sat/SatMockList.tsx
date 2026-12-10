@@ -5,27 +5,11 @@ import type { SatHubData } from "@/content/sat";
 import { useAttempts } from "@/lib/storage";
 import { useHidden } from "@/lib/hidden";
 import { Container, PageHeader } from "../AppShell";
-import { AiReview, type ReviewInput } from "../AiReview";
-import { SAT_DOMAIN_LABELS } from "../skills";
 
 export function SatMockList({ data: all }: { data: SatHubData }) {
   const [attempts] = useAttempts();
   const hidden = useHidden();
   const data = { ...all, mocks: all.mocks.filter((m) => !hidden.has(m.id)) };
-  /** Mock ostidagi AI ustoz: oxirgi urinishning xatolaridan tahlil tayyorlaydi */
-  const reviewOf = (title: string, id: string): ReviewInput | null => {
-    const a = attempts.find((x) => x.refId === id && (x.satScore !== undefined || x.score !== undefined));
-    if (!a) return null;
-    const byType = Object.entries(a.byType ?? {}).slice(0, 20).map(([d, v]) => ({ type: SAT_DOMAIN_LABELS[d] ?? d, ...v }));
-    if (!a.wrong?.length && !byType.length) return null;
-    return {
-      exam: "sat",
-      title,
-      wrong: a.wrong ?? [],
-      score: a.satScore !== undefined ? `${a.satScore} (${a.score ?? 0}/${a.total ?? 0} to'g'ri)` : `${a.score ?? 0}/${a.total ?? 0}`,
-      byType,
-    };
-  };
   return (
     <Container className="max-w-5xl">
       <PageHeader image="/brand/icons/mock.webp" eyebrow="Digital SAT" title="To'liq mock testlar" desc="Haqiqiy imtihon tartibida: ikki Reading & Writing moduli, 10 daqiqa tanaffus, ikki Math moduli. Oxirida taxminiy 400–1600 ball va yo'nalishlar bo'yicha tahlil." />
@@ -68,14 +52,6 @@ export function SatMockList({ data: all }: { data: SatHubData }) {
                 {tries.length ? "Qayta yechish" : "Boshlash"} <ArrowRight className="h-4 w-4" />
               </Link>
               {tries.length > 0 && <div className="mt-2 text-center text-xs text-ink-500">{tries.length} marta urinilgan</div>}
-              {(() => {
-                const r = reviewOf(m.title, m.id);
-                return r ? (
-                  <div className="mt-4">
-                    <AiReview input={r} />
-                  </div>
-                ) : null;
-              })()}
             </div>
           );
         })}
