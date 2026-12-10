@@ -157,6 +157,12 @@ export interface SatMockForm {
   math: string[];
 }
 
+/** Mock formasida ishlatilgan qism id'lari (tartib muhim emas; IELTS va SAT mock'lar uchun) */
+export function mockRefs(form: unknown): string[] {
+  const f = form as Partial<MockForm & SatMockForm>;
+  return [...(f.listening ?? []), ...(f.reading ?? []), ...(f.rw ?? []), ...(f.math ?? []), f.writing1 ?? "", f.writing2 ?? "", f.speaking ?? ""].filter((x): x is string => Boolean(x));
+}
+
 export const emptyQ = (): QForm => ({ prompt: "", options: "", answer: "", explanation: "", evidence: "" });
 export const emptyGroup = (type: GroupType): GroupForm => ({ type, instructions: TYPE_META[type].instr, options: "", questions: [emptyQ()] });
 export const emptySatQ = (kind: "choice" | "text" = "choice"): SatQForm => ({ passage: "", prompt: "", kind, options: ["", "", "", ""], answer: kind === "choice" ? "A" : "", explanation: "", difficulty: 2 });

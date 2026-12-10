@@ -109,7 +109,19 @@ function SatMock({ row }: { row: CustomRow }) {
   const pick = (ids: string[]) => ids.map((i) => parts[i]).filter(Boolean);
   const modules = compileSatMock({ rw: pick(f.rw), math: pick(f.math) });
   if (!modules.length) return <NotFound />;
-  return <SatRunner kind="sat-mock" refId={`custom:${row.id}`} title={row.title} modules={modules} backHref="/sat" />;
+  const missing = [...f.rw, ...f.math].filter((i) => !parts[i]).length;
+  return (
+    <>
+      {missing > 0 && (
+        <div className="mx-auto mt-4 w-full max-w-3xl px-4">
+          <div className="rounded-[24px] bg-amber-500/15 px-5 py-4 text-sm font-medium leading-relaxed text-amber-900">
+            <b>Diqqat:</b> mock&apos;ning {missing} ta moduli bazada topilmadi — ular o&apos;chirilgan. Bu modullar ochilmaydi; administrator ularni qayta yuklashi kerak.
+          </div>
+        </div>
+      )}
+      <SatRunner kind="sat-mock" refId={`custom:${row.id}`} title={row.title} modules={modules} backHref="/sat" />
+    </>
+  );
 }
 
 // ---------------- To'liq IELTS mock ----------------
@@ -132,6 +144,14 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const w2 = f.writing2 ? parts[f.writing2] : undefined;
   const sp = f.speaking ? parts[f.speaking] : undefined;
   const writingRows = [w1, w2].filter((r): r is CustomRow => Boolean(r));
+
+  // Mock formadagi qismlar bazadan o'chirilgan bo'lsa, bo'lim jimgina yo'qolib qolmasin
+  const missing = [
+    { name: "Listening", n: f.listening.filter((i) => !parts[i]).length },
+    { name: "Reading", n: f.reading.filter((i) => !parts[i]).length },
+    { name: "Writing", n: [f.writing1, f.writing2].filter((i) => i && !parts[i]).length },
+    { name: "Speaking", n: f.speaking && !parts[f.speaking] ? 1 : 0 },
+  ].filter((x) => x.n > 0);
 
   // Bo'limni ochish
   if (part === "listening" && listening.length) return <TestRunner key="listening" {...compileMockSkill(row, "listening", listening)} />;
@@ -205,6 +225,12 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
           </p>
         </div>
       </div>
+
+      {missing.length > 0 && (
+        <div className="mt-4 rounded-[24px] bg-amber-500/15 px-5 py-4 text-sm font-medium leading-relaxed text-amber-900">
+          <b>Diqqat:</b> {missing.map((x) => `${x.name} (${x.n} ta qism)`).join(", ")} bazada topilmadi — ular o&apos;chirilgan. Bu bo&apos;limlar ochilmaydi; administrator ularni qayta yuklashi kerak.
+        </div>
+      )}
 
       {flowHref && (
         <div className="exam-ui exam-panel mt-4 overflow-hidden rounded-[4px]">

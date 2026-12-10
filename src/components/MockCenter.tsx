@@ -16,7 +16,7 @@ import { AiReview, type ReviewInput } from "./AiReview";
 import { QUESTION_TYPE_LABELS } from "./skills";
 
 interface Part { key: string; label: string; href: string; refs: string[] }
-interface Mock { id: string; title: string; note?: string; parts: Part[] }
+interface Mock { id: string; title: string; note?: string; missing?: number; parts: Part[] }
 const ICON = { Listening: Headphones, Reading: BookOpen, Writing: PenLine, Speaking: Mic } as const;
 
 /** "Mock testlar" sahifasi: har bir test — alohida karta, ichidagi bo'limlarni birga yoki alohida ishlash mumkin. */
@@ -25,6 +25,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
   const hiddenReady = useHiddenReady();
   const [attempts] = useAttempts();
   const [custom, setCustom] = useState<{ id: string; title: string; form: MockForm }[] | null>(null);
+  const [existing, setExisting] = useState<Set<string> | null>(null);
 
   useEffect(() => {
     let on = true;
@@ -40,19 +41,52 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     };
   }, []);
 
+  // Mock'lar ichidagi qismlarning bazada hali ham bor-yo'qligini tekshiramiz:
+  // o'chirilgan qismga havola bermaymiz, o'rniga kartada ogohlantirish chiqadi.
+  useEffect(() => {
+    if (!custom) return;
+    let on = true;
+    void (async () => {
+      const ids = custom
+        .flatMap((c) => [...(c.form.listening ?? []), ...(c.form.reading ?? []), c.form.writing1, c.form.writing2, c.form.speaking])
+        .filter((x): x is string => Boolean(x));
+      if (!ids.length) {
+        if (on) setExisting(new Set());
+        return;
+      }
+      const { data } = await supabase().from("custom_tests").select("id").in("id", ids);
+      if (on) setExisting(new Set(((data ?? []) as { id: string }[]).map((r) => r.id)));
+    })();
+    return () => {
+      on = false;
+    };
+  }, [custom]);
+
   const mocks = useMemo<Mock[]>(() => {
+    const has = existing ?? new Set<string>();
     const fromTeachers: Mock[] = (custom ?? []).map((c) => {
       const f = c.form;
       const at = (part: string) => `/custom?id=${c.id}&part=${part}`;
+      const l = (f.listening ?? []).filter((i) => has.has(i));
+      const r = (f.reading ?? []).filter((i) => has.has(i));
+      const w1 = Boolean(f.writing1 && has.has(f.writing1));
+      const w2 = Boolean(f.writing2 && has.has(f.writing2));
+      const sp = Boolean(f.speaking && has.has(f.speaking));
+      const missing =
+        (f.listening?.length ?? 0) - l.length +
+        ((f.reading?.length ?? 0) - r.length) +
+        (f.writing1 && !w1 ? 1 : 0) +
+        (f.writing2 && !w2 ? 1 : 0) +
+        (f.speaking && !sp ? 1 : 0);
       return {
-        id: c.id, title: c.title, note: "Ustoz qo'shgan",
+        id: c.id, title: c.title, note: "Ustoz qo'shgan", missing,
         parts: [
-          f.listening?.length ? { key: "l", label: "Listening", href: at("listening"), refs: [mockPartRef(c.id, "listening")] } : null,
-          f.reading?.length ? { key: "r", label: "Reading", href: at("reading"), refs: [mockPartRef(c.id, "reading")] } : null,
-          f.writing1 || f.writing2
-            ? { key: "w", label: "Writing", href: at("writing"), refs: [f.writing1 && `custom:${f.writing1}`, f.writing2 && `custom:${f.writing2}`].filter(Boolean) as string[] }
+          l.length ? { key: "l", label: "Listening", href: at("listening"), refs: [mockPartRef(c.id, "listening")] } : null,
+          r.length ? { key: "r", label: "Reading", href: at("reading"), refs: [mockPartRef(c.id, "reading")] } : null,
+          w1 || w2
+            ? { key: "w", label: "Writing", href: at("writing"), refs: [w1 && `custom:${f.writing1}`, w2 && `custom:${f.writing2}`].filter(Boolean) as string[] }
             : null,
-          f.speaking ? { key: "s", label: "Speaking", href: at("speaking"), refs: [`custom:${f.speaking}`] } : null,
+          sp ? { key: "s", label: "Speaking", href: at("speaking"), refs: [`custom:${f.speaking}`] } : null,
         ].filter(Boolean) as Part[],
       };
     });
@@ -77,7 +111,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       };
     });
     return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
-  }, [custom, hidden, builtInList]);
+  }, [custom, hidden, builtInList, existing]);
 
   /** Listening -> Reading -> Writing ketma-ket, imtihon rejimida (Speaking alohida). Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
   const flowOf = (m: Mock) => {
@@ -85,7 +119,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     return seq.length ? buildFlow(seq, m.id.startsWith("built-") ? "/mocks" : `/custom?id=${m.id}`) : null;
   };
   // Ikkala ro'yxat ham kelguncha skelet ko'rsatiladi (yashirilgan testlar bir lahza ko'rinib qolmasin)
-  const ready = hiddenReady && custom !== null;
+  const ready = hiddenReady && custom !== null && existing !== null;
   const roundHalf = (n: number) => Math.round(n * 2) / 2;
   /** Bo'lim bandi: bitta urinish yoki Writing'da Task 2 ikki baravar og'irroq */
   const bandOfPart = (refs: string[]) => {
@@ -133,6 +167,9 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                 <div className="mt-1 text-xs font-semibold text-ink-500">
                   {m.note ? `${m.note} · ` : ""}{done === 0 ? "Hali boshlanmagan" : done === m.parts.length ? "Hammasi bajarilgan" : `${done}/${m.parts.length} bo'lim bajarilgan`}
                 </div>
+                {m.missing ? (
+                  <div className="mt-1 text-xs font-semibold text-amber-700">{m.missing} ta qism topilmadi (o&apos;chirilgan) — ustozga xabar bering.</div>
+                ) : null}
               </div>
               <ul className="flex-1 p-2">
                 {m.parts.map((p, i) => {

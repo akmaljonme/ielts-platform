@@ -8,7 +8,7 @@ import { applyAnswerKey, parseAnswerKey } from "@/lib/answer-key";
 import { AUDIO_MAX_MB, isAudioUrl, uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
 import {
-  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, parseTable, sharedOptions, tableBlanks, TYPE_META, validate,
+  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, mockRefs, parseTable, sharedOptions, tableBlanks, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
   type MockForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
 } from "@/lib/custom";
@@ -25,6 +25,19 @@ const KIND_HINT: Record<CustomKind, string> = {
   "sat-rw": "Qisqa matnli savollar to'plami, har birida 4 ta variant.",
   "sat-math": "Matematik savollar: 4 variantli yoki javobi yoziladigan.",
 };
+
+/** Mock formadagi bazada yo'q (o'chirilgan) qism id'larini olib tashlaydi — o'lik havolalar saqlanib qolmasin */
+async function pruneMissingRefs(form: unknown): Promise<unknown> {
+  const f = form as Partial<MockForm & SatMockForm>;
+  const ids = mockRefs(form);
+  if (!ids.length) return form;
+  const { data } = await supabase().from("custom_tests").select("id").in("id", ids);
+  if (!data) return form;
+  const has = new Set((data as { id: string }[]).map((r) => r.id));
+  const prune = (arr?: string[]) => (arr ?? []).filter((i) => has.has(i));
+  const keep = (id?: string) => (id && has.has(id) ? id : "");
+  return { ...f, listening: prune(f.listening), reading: prune(f.reading), rw: prune(f.rw), math: prune(f.math), writing1: keep(f.writing1), writing2: keep(f.writing2), speaking: keep(f.speaking) };
+}
 
 /** `openId` — shu testni darhol tahrirlash uchun ochish (tayyor testdan nusxa olinganda) */
 /**
@@ -139,6 +152,14 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
     );
 
   const shown = (rows ?? []).filter((r) => (filter === "all" || r.kind === filter) && (!q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase())));
+  // Mock'lar o'chirilgan qismlarga havola qilib qolmasin: o'chirishdan oldin tekshiramiz va ro'yxatda belgilaymiz
+  const existingIds = new Set((rows ?? []).map((r) => r.id));
+  const mockRows = (rows ?? []).filter((r) => r.kind === "mock" || r.kind === "sat-mock");
+  const missingCount = (r: CustomRow) => mockRefs(r.form).filter((i) => !existingIds.has(i)).length;
+  const usedBy = (ids: string[]) => {
+    const del = new Set(ids);
+    return mockRows.map((r) => ({ title: r.title, n: mockRefs(r.form).filter((i) => del.has(i)).length })).filter((x) => x.n > 0);
+  };
   // Faqat hozir ro'yxatda ko'rinib turgan belgilanganlar hisobga olinadi (filtr o'zgarsa, yashiringanlari o'chirilmaydi)
   const chosen = shown.filter((r) => picked.has(r.id));
   const allOn = shown.length > 0 && chosen.length === shown.length;
@@ -154,7 +175,9 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
     if (!ids.length) return;
     if (action === "delete") {
       const names = chosen.slice(0, 5).map((r) => `• ${r.title}`).join("\n") + (chosen.length > 5 ? `\n… va yana ${chosen.length - 5} ta` : "");
-      if (!window.confirm(`${ids.length} ta test butunlay o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.\n\n${names}`)) return;
+      const used = usedBy(ids);
+      const warn = used.length ? `\n\nDIQQAT: bu testlar quyidagi mock'larda ishlatilgan. O'chirilsa, mock'dan o'sha bo'limlar yo'qoladi:\n${used.map((u) => `• ${u.title} (${u.n} ta qism)`).join("\n")}` : "";
+      if (!window.confirm(`${ids.length} ta test butunlay o'chirilsinmi? Bu amalni qaytarib bo'lmaydi.\n\n${names}${warn}`)) return;
     }
     setBulkBusy(true);
     setBulkMsg(null);
@@ -248,6 +271,9 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
                   <div className="text-xs text-ink-600">
                     {KIND_LABEL[r.kind]} · {fmtDate(r.created_at, true)} · {r.published ? "o'quvchilarga ko'rinadi" : "yashirilgan"}
                   </div>
+                  {missingCount(r) > 0 && (
+                    <div className="text-xs font-semibold text-amber-700">{missingCount(r)} ta qism topilmadi (o&apos;chirilgan) — tahrirlab qayta tanlang.</div>
+                  )}
                 </div>
                 <div className="flex shrink-0 gap-1">
                   <Link href={`/custom?id=${r.id}`} target="_blank" title="O'quvchi ko'rinishida ochish" className="grid h-9 w-9 place-items-center rounded-full text-ink-600 transition-colors hover:bg-white hover:text-ink-900">
@@ -276,7 +302,9 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
                   <button
                     title="O'chirish"
                     onClick={async () => {
-                      if (!window.confirm(`"${r.title}" testi o'chirilsinmi?`)) return;
+                      const used = usedBy([r.id]);
+                      const extra = used.length ? `\n\nDIQQAT: bu test "${used.map((u) => u.title).join('", "')}" mock tarkibida ishlatilgan. O'chirilsa, mock'dan bu bo'lim yo'qoladi.` : "";
+                      if (!window.confirm(`"${r.title}" testi o'chirilsinmi?${extra}`)) return;
                       await supabase().from("custom_tests").delete().eq("id", r.id);
                       await load();
                     }}
@@ -324,14 +352,21 @@ function Editor({
   const [busy, setBusy] = useState(false);
 
   async function save() {
-    const errs = validate(kind, title, form);
+    // Mock'larda o'chirilgan qismlarga qolgan havolalarni saqlashdan oldin tozalaymiz
+    const data = kind === "mock" || kind === "sat-mock" ? await pruneMissingRefs(form) : form;
+    const errs = validate(kind, title, data);
     setErrors(errs);
     if (errs.length) return;
     setBusy(true);
-    const payload = { exam, kind, title: title.trim(), form, published, updated_at: new Date().toISOString() };
+    const payload = { exam, kind, title: title.trim(), form: data, published, updated_at: new Date().toISOString() };
     const { error } = initial.id
       ? await supabase().from("custom_tests").update(payload).eq("id", initial.id)
       : await supabase().from("custom_tests").insert(payload);
+    // Mock o'quvchilarga ochilsa, uning qismlari ham ochilishi shart — aks holda bo'limlar o'quvchiga ko'rinmay qoladi
+    if (!error && published && (kind === "mock" || kind === "sat-mock")) {
+      const ids = mockRefs(data);
+      if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+    }
     setBusy(false);
     if (error) return setErrors(["Saqlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."]);
     onClose(true);
@@ -626,6 +661,8 @@ function useMyTests() {
 
 /** Bir nechta test tanlash: bosilgan tartibda raqamlanadi */
 function PickMany({ label, hint, options, value, onChange, max }: { label: string; hint: string; options: { id: string; title: string }[]; value: string[]; onChange: (v: string[]) => void; max: number }) {
+  // Bazada yo'q (o'chirilgan) id'lar limitni band qilmasin — faqat ro'yxatda ko'rinayotganlar sanaladi
+  const live = value.filter((v) => options.some((o) => o.id === v));
   return (
     <Field label={label} hint={hint} group>
       {options.length === 0 ? (
@@ -633,13 +670,13 @@ function PickMany({ label, hint, options, value, onChange, max }: { label: strin
       ) : (
         <div className="space-y-1.5">
           {options.map((o) => {
-            const i = value.indexOf(o.id);
+            const i = live.indexOf(o.id);
             const on = i >= 0;
             return (
               <button
                 key={o.id}
                 type="button"
-                disabled={!on && value.length >= max}
+                disabled={!on && live.length >= max}
                 onClick={() => onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id])}
                 className={cn("flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left text-sm font-semibold transition-colors disabled:opacity-40", on ? "border-brand-500 bg-brand-500/10" : "border-ink-200 bg-white hover:border-ink-300")}
               >
@@ -683,11 +720,21 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
   }
   if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
   const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
+  const has = new Set(tests.map((t) => t.id));
+  const dangling =
+    f.listening.filter((i) => !has.has(i)).length +
+    f.reading.filter((i) => !has.has(i)).length +
+    [f.writing1, f.writing2, f.speaking].filter((i) => i && !has.has(i)).length;
   return (
     <>
       <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
         To&apos;liq mock siz qo&apos;shgan testlardan yig&apos;iladi. O&apos;quvchi bo&apos;limlarni birma-bir topshiradi: Listening va Reading avtomatik tekshiriladi, Writing va Speaking&apos;ni AI baholaydi, oxirida umumiy band chiqadi.
       </p>
+      {dangling > 0 && (
+        <p className="rounded-2xl bg-amber-500/15 px-4 py-3 text-sm font-semibold leading-relaxed text-amber-800">
+          {dangling} ta tanlangan qism bazada topilmadi (o&apos;chirilgan) — saqlashda ular ro&apos;yxatdan olib tashlanadi. Avval ularni qayta import qiling, keyin pastdan qayta tanlang.
+        </p>
+      )}
       <PickMany label="Listening qismlari" hint="Haqiqiy imtihonda 4 ta. Bosilgan tartibda Part 1, 2, 3, 4 bo'ladi." options={of("listening")} value={f.listening} onChange={(listening) => set({ ...f, listening })} max={4} />
       <Field label="Listening audiosi" hint="Ikki usul bor. 1) Har bir qismning o'z audiosi — uni Listening testining o'zida yuklaysiz. 2) Butun Listening uchun bitta umumiy audio — shu yerga yuklang (masalan, Cambridge testining 30 daqiqalik to'liq yozuvi). Umumiy audio yuklansa, qismlarning o'z audiosi o'rniga shu eshittiriladi." group>
         {f.listeningAudio ? (
@@ -726,11 +773,18 @@ function SatMockFields({ f, set }: { f: SatMockForm; set: (f: SatMockForm) => vo
   const tests = useMyTests();
   if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
   const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
+  const has = new Set(tests.map((t) => t.id));
+  const dangling = f.rw.filter((i) => !has.has(i)).length + f.math.filter((i) => !has.has(i)).length;
   return (
     <>
       <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
         To&apos;liq SAT mock siz qo&apos;shgan testlardan yig&apos;iladi: har bir test bitta modul bo&apos;ladi (R&amp;W — 32 daqiqa, Math — 35 daqiqa), bo&apos;limlar orasida 10 daqiqa tanaffus. Oxirida 400–1600 oralig&apos;ida taxminiy ball chiqadi.
       </p>
+      {dangling > 0 && (
+        <p className="rounded-2xl bg-amber-500/15 px-4 py-3 text-sm font-semibold leading-relaxed text-amber-800">
+          {dangling} ta tanlangan modul bazada topilmadi (o&apos;chirilgan) — saqlashda ular ro&apos;yxatdan olib tashlanadi. Qayta import qilib, pastdan qayta tanlang.
+        </p>
+      )}
       <PickMany label="Reading & Writing modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 27 savol." options={of("sat-rw")} value={f.rw} onChange={(rw) => set({ ...f, rw })} max={2} />
       <PickMany label="Math modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 22 savol." options={of("sat-math")} value={f.math} onChange={(math) => set({ ...f, math })} max={2} />
     </>

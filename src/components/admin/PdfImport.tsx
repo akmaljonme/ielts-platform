@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucid
 import { aiFetch, supabase } from "@/lib/account";
 import { uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
-import { KIND_LABEL, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm } from "@/lib/custom";
+import { KIND_LABEL, mockRefs, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm } from "@/lib/custom";
 import { cn } from "@/lib/utils";
 
 type Scope = "mock" | "reading" | "listening" | "writing" | "speaking" | "sat-mock" | "sat-rw" | "sat-math";
@@ -91,6 +91,11 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
       if (kind === "listening" && !(form as ListeningForm).script.trim()) warn.unshift(NO_AUDIO);
       const { data, error } = await supabase().from("custom_tests").insert({ exam, kind, title: title.slice(0, 140), form, published: publish && warn.length === 0 }).select("id").single();
       if (error || !data) throw new Error("Testni saqlab bo'lmadi.");
+      // Mock o'quvchilarga ochilsa, qismlari ham ochilishi shart (Listening qismlar audiosiz ogohlantirish bilan yashirin qolgan bo'lishi mumkin)
+      if ((kind === "mock" || kind === "sat-mock") && publish && warn.length === 0) {
+        const ids = mockRefs(form);
+        if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+      }
       out.push({ id: data.id as string, kind, title, warn, form });
       setMade([...out]);
       return data.id as string;
