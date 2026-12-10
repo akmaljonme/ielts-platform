@@ -8,7 +8,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { PasswordInput } from "./PasswordInput";
 import { Snowfall } from "@/components/Snowfall";
 import { ProfileFields } from "./Onboarding";
-import { metadataFor, seedLocal, type Course } from "@/lib/onboarding";
+import { metadataFor, seedLocal } from "@/lib/onboarding";
 
 type Mode = "in" | "up" | "reset";
 
@@ -34,7 +34,6 @@ export function AuthForm() {
   const [step, setStep] = useState<1 | 2>(1);
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
-  const [course, setCourse] = useState<Course | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,7 +43,7 @@ export function AuthForm() {
   /** Kirgach qaytiladigan sahifa (?next=...). Faqat sayt ichidagi yo'l qabul qilinadi. */
   const nextPath = () => {
     const n = new URLSearchParams(window.location.search).get("next") ?? "";
-    const home = course === "sat" ? "/sat" : "/dashboard";
+    const home = "/dashboard";
     // "/\\evil.com" kabi manzillar brauzerda boshqa saytga aylanadi — manzil shu saytniki ekani aniq tekshiriladi
     if (!n.startsWith("/") || n.includes("\\") || /[\u0000-\u001f]/.test(n)) return home;
     try {
@@ -78,10 +77,6 @@ export function AuthForm() {
       setStep(2);
       return;
     }
-    if (mode === "up" && !course) {
-      setError("Qaysi kursni o'rganmoqchi ekaningizni tanlang.");
-      return;
-    }
     setBusy(true);
     setError(null);
     setSent(null);
@@ -95,13 +90,13 @@ export function AuthForm() {
       const { data, error } = await auth.signUp({
         email: mail,
         password,
-        options: { data: metadataFor({ first, last, course: course! }), emailRedirectTo: `${origin}${course === "sat" ? "/sat" : "/dashboard"}` },
+        options: { data: metadataFor({ first, last, course: "ielts" }), emailRedirectTo: `${origin}/dashboard` },
       });
       if (error) {
         setError(uz(error.message));
         // Email/parol bilan bog'liq xato bo'lsa — birinchi qadamga qaytaramiz
         if (!/rate limit|too many/i.test(error.message)) setStep(1);
-      } else if (data.session) seedLocal(first, course!);
+      } else if (data.session) seedLocal(first);
       else setSent(`${email} manziliga tasdiqlash havolasi yuborildi. Uni bosing va shu yerdan kiring.`);
     } else {
       const { error } = await auth.resetPasswordForEmail(mail, { redirectTo: `${origin}/profile` });
@@ -177,11 +172,9 @@ export function AuthForm() {
                 <ProfileFields
                   first={first}
                   last={last}
-                  course={course}
                   onChange={(v) => {
                     if (v.first !== undefined) setFirst(v.first);
                     if (v.last !== undefined) setLast(v.last);
-                    if (v.course) setCourse(v.course);
                   }}
                 />
               </>

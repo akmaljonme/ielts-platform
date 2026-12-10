@@ -1,17 +1,12 @@
 "use client";
-// Ro'yxatdan o'tgandan keyingi qisqa so'rovnoma: ism, familiya va qaysi kursni o'rganmoqchi.
+// Ro'yxatdan o'tgandan keyingi qisqa so'rovnoma: ism va familiya.
 // Javoblar hisobning user_metadata'sida saqlanadi (har qanday qurilmada bir xil) va
-// brauzerdagi profilga (salomlashish, IELTS/SAT tanlovi) ko'chiriladi.
+// brauzerdagi profilga (salomlashish) ko'chiriladi. Platforma faqat IELTS uchun.
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./account";
 import { readStore, writeStore, type Profile } from "./storage";
 
 export type Course = "ielts" | "sat" | "both";
-export const COURSES: { id: Course; title: string; sub: string }[] = [
-  { id: "ielts", title: "IELTS", sub: "Academic · band 1–9" },
-  { id: "sat", title: "SAT", sub: "Digital SAT · 400–1600" },
-  { id: "both", title: "Ikkalasi", sub: "IELTS va SAT" },
-];
 
 export interface OnboardingAnswers {
   first: string;
@@ -49,11 +44,11 @@ export const metadataFor = (a: OnboardingAnswers) => {
   return { first_name: first, last_name: last, full_name: [first, last].filter(Boolean).join(" "), course: a.course, onboarded: true };
 };
 
-/** Javoblarni brauzerdagi profilga yozadi (salomlashish va IELTS/SAT menyusi shundan olinadi). */
-export function seedLocal(first: string, course: Course) {
+/** Javoblarni brauzerdagi profilga yozadi (salomlashish shundan olinadi). */
+export function seedLocal(first: string) {
   const p = readStore<Profile>("profile", { name: "", target: 7, examDate: "" });
   writeStore("profile", { ...p, name: first.trim() });
-  writeStore("exam", course === "sat" ? "sat" : "ielts");
+  writeStore("exam", "ielts");
 }
 
 /** Hisobda javoblar bor, lekin shu brauzerda hali yo'q bo'lsa (yangi qurilma, email tasdiqlangandan keyin) — ko'chiradi. */
@@ -61,7 +56,7 @@ export function syncFromMetadata(u: User | null | undefined) {
   const m = meta(u);
   if (!m.onboarded || !m.first_name) return;
   if (readStore<Profile>("profile", { name: "", target: 7, examDate: "" }).name) return;
-  seedLocal(m.first_name as string, (m.course as Course) ?? "ielts");
+  seedLocal(m.first_name as string);
 }
 
 /** Google orqali kirganlar uchun: javoblarni hisobga va profilga saqlaydi. */
@@ -71,7 +66,7 @@ export async function saveOnboarding(u: User, a: OnboardingAnswers) {
   const { error } = await db.auth.updateUser({ data });
   if (error) throw error;
   await db.from("profiles").update({ name: data.full_name }).eq("id", u.id);
-  seedLocal(data.first_name, a.course);
+  seedLocal(data.first_name);
 }
 
 export async function markPromoSeen() {

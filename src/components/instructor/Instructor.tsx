@@ -3,7 +3,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, History, Mic, MicOff, Plus, Square, Trash2, X } from "lucide-react";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-import { useExam } from "../AppShell";
 import { Markdown } from "../Markdown";
 import { useAIStream } from "../useAIStream";
 import { Panther, type Mood, type Persona } from "./Panther";
@@ -14,10 +13,7 @@ const PERSONAS: Record<Persona, { name: string; tag: string; hello: string; plac
   mafia: { name: "Don Pantera", tag: "Qattiqqo'l, lekin o'rgatadi", hello: "Xo'sh, shogird. Nima muammo? Qisqa gapir — vaqt pul.", placeholder: "Tell me your problem…", thinking: "Hmm… bir daqiqa, shogird." },
   professor: { name: "Professor Pantera", tag: "Akademik va batafsil", hello: "Xush kelibsiz, hurmatli talaba. Qaysi mavzuni birga ko'rib chiqamiz?", placeholder: "You can ask me…", thinking: "Keling, buni tartib bilan ko'rib chiqaylik…" },
 };
-const STARTERS: Record<"ielts" | "sat", string[]> = {
-  ielts: ["Menga 6.5 band uchun 2 oylik reja tuzib ber", "True/False/Not Given'ni qanday yechaman?", "Task 2 opinion essay tuzilishini tushuntir", "Meni Speaking Part 1'dan sinab ko'r"],
-  sat: ["Menga 1400 uchun 2 oylik reja tuzib ber", "Words in Context savollarini qanday yechaman?", "Kvadrat tenglamani misol bilan tushuntir", "Meni Math'dan 3 ta savol bilan sinab ko'r"],
-};
+const STARTERS = ["Menga 6.5 band uchun 2 oylik reja tuzib ber", "True/False/Not Given'ni qanday yechaman?", "Task 2 opinion essay tuzilishini tushuntir", "Meni Speaking Part 1'dan sinab ko'r"];
 
 const TAG = /^\s*\[\[mood:(calm|happy|angry|thinking)\]\]\s*/i;
 /** Javob boshidagi kayfiyat belgisini ajratadi. Belgi hali to'liq kelmagan bo'lsa (oqim), yarim belgi ko'rsatilmaydi. */
@@ -41,7 +37,6 @@ const recognitionCtor = (): (new () => Recognition) | null => {
  * Qahramonning yuzi javob kayfiyatiga qarab o'zgaradi, javob kelayotganda gapiradi.
  */
 export function Instructor() {
-  const [exam] = useExam();
   const [persona, setPersona] = useStore<Persona>("instructor-persona", "mafia");
   const [chats, setChats] = useStore<Record<Persona, Msg[]>>("instructor-chats", { mafia: [], professor: [] });
   const messages = useMemo(() => chats[persona] ?? [], [chats, persona]);
@@ -85,7 +80,7 @@ export function Instructor() {
     setInput("");
     const raw = await ai.run({
       persona,
-      context: `The student is preparing for: ${exam === "sat" ? "Digital SAT" : "IELTS Academic"}.`,
+      context: "The student is preparing for: IELTS Academic.",
       messages: next.slice(-20).map((m) => ({ role: m.role, content: m.content })),
     });
     if (raw) {
@@ -155,7 +150,7 @@ export function Instructor() {
               <div className="animate-fade-up">
                 <p className="text-lg font-bold">{P.hello}</p>
                 <div className="mt-3 grid gap-2 sm:max-w-md">
-                  {STARTERS[exam].map((s) => (
+                  {STARTERS.map((s) => (
                     <button key={s} onClick={() => void send(s)} className="rounded-2xl bg-white/60 px-3.5 py-2.5 text-left text-sm font-medium transition hover:bg-white">{s}</button>
                   ))}
                 </div>
@@ -224,7 +219,7 @@ export function Instructor() {
 
           {menu && (
             <div className="absolute bottom-full left-0 mb-2 w-[min(22rem,90vw)] rounded-[22px] p-2 shadow-xl animate-fade-up" style={{ background: "#ffffff" }}>
-              {STARTERS[exam].map((s) => (
+              {STARTERS.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)} className="block w-full rounded-2xl px-3 py-2 text-left text-sm font-medium hover:bg-black/5">{s}</button>
               ))}
               {messages.length > 0 && (

@@ -11,19 +11,19 @@ import { EscapeCloses, NavProgress } from "@/components/Loading";
 const body = Inter({ variable: "--font-body", subsets: ["latin", "latin-ext"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"], preload: false });
 const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"], preload: false });
-// Yumaloq "pufak" harflar — SAT bosh sahifasidagi yirik salomlashuv uchun
+// Yumaloq "pufak" harflar — bosh sahifadagi yirik salomlashuv uchun
 const bubble = Fredoka({ variable: "--font-bubble", subsets: ["latin"], weight: ["700"], preload: false });
 
-const TITLE = `${BRAND.name} — IELTS va SAT tayyorgarlik`;
+const TITLE = `${BRAND.name} — IELTS tayyorgarlik`;
 const DESCRIPTION =
-  "IELTS va Digital SAT: bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.";
+  "IELTS Academic: bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: `%s · ${BRAND.name}` },
   description: DESCRIPTION,
   applicationName: BRAND.name,
-  keywords: ["IELTS", "SAT", "Digital SAT", "IELTS mock", "SAT mock", "IELTS tayyorgarlik", "SAT tayyorgarlik", "AI ustoz", "Reading", "Listening", "Writing", "Speaking", "Xorazmiy", "Khiva"],
+  keywords: ["IELTS", "IELTS Academic", "IELTS mock", "IELTS tayyorgarlik", "AI ustoz", "Reading", "Listening", "Writing", "Speaking", "Xorazmiy", "Khiva"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

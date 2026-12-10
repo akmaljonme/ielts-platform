@@ -9,7 +9,7 @@ export const ROLE_LABEL: Record<Role | "student", string> = {
 };
 /** Rolga mos panel manzili */
 export const ROLE_HOME: Record<Role, string | null> = {
-  super_admin: "/admin/super", sat_admin: "/admin/sat", ielts_admin: "/admin/ielts", sat_teacher: "/admin/teacher", ielts_teacher: "/admin/teacher",
+  super_admin: "/admin/super", sat_admin: "/admin/ielts", ielts_admin: "/admin/ielts", sat_teacher: "/admin/teacher", ielts_teacher: "/admin/teacher",
 };
 
 /** Joriy foydalanuvchining roli: undefined — tekshirilmoqda, null — rol yo'q (oddiy o'quvchi yoki kirmagan). */

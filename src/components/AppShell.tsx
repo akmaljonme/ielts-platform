@@ -1,15 +1,15 @@
 "use client";
-import { Fragment, useEffect, useState, useRef } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGrid, X } from "lucide-react";
 
 /** Pastki qatordagi qisqa nomlar */
-const SHORT: Record<string, string> = { "/dashboard": "Bosh sahifa", "/sat": "Bosh sahifa", "/mocks": "Mock", "/sat/mock": "Mock", "/videos": "Video", "/tutor": "AI Ustoz" };
-import { NAV, SAT_NAV } from "./skills";
+const SHORT: Record<string, string> = { "/dashboard": "Bosh sahifa", "/mocks": "Mock", "/videos": "Video", "/tutor": "AI Ustoz" };
+import { NAV } from "./skills";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
-import { useProfile, useStore } from "@/lib/storage";
+import { useProfile } from "@/lib/storage";
 import { useUser } from "@/lib/account";
 import { ThemeToggle } from "./ThemeToggle";
 import { Snowfall } from "@/components/Snowfall";
@@ -18,79 +18,33 @@ import { useSite } from "@/lib/site.client";
 
 export type Exam = "ielts" | "sat";
 
-const SHARED = ["/videos", "/pro", "/vocab", "/tutor", "/progress", "/mistakes", "/profile", "/playlist", "/shadowing"];
+const noopExam = () => {};
 
-/** Hozirgi imtihon: /sat ostida — SAT; umumiy sahifalarda — oxirgi tanlangani. */
+/** Sayt faqat IELTS uchun ixtisoslashgan: imtihon tanlovi yo'q. */
 export function useExam(): [Exam, (e: Exam) => void] {
-  const path = usePathname();
-  const [stored, setStored] = useStore<Exam>("exam", "ielts");
-  const shared = SHARED.some((p) => path.startsWith(p));
-  const fromPath: Exam | null = shared ? null : path.startsWith("/sat") ? "sat" : "ielts";
-  // Imtihonga xos sahifaga kirilganda tanlov eslab qolinadi (umumiy sahifalar shunga qaraydi).
-  // Faqat sahifa almashganda yoziladi: aks holda IELTS va SAT ikki vkladkada ochiq tursa,
-  // ular bir-birini to'xtovsiz qayta yozib, saqlashni to'xtatib qo'yardi.
-  // Bitta sahifada ko'pi bilan ikki marta: birinchisi — kirganda, ikkinchisi — hisobdagi (bulutdan kelgan) eski
-  // tanlov uni bosib ketsa. Aks holda IELTS sahifasini yangilagach umumiy bo'limlar SAT menyusida ochilardi.
-  const seen = useRef<{ path: string; n: number } | null>(null);
-  useEffect(() => {
-    if (seen.current?.path !== path) seen.current = { path, n: 0 };
-    if (!fromPath || fromPath === stored || seen.current.n >= 2) return;
-    seen.current.n++;
-    setStored(fromPath);
-  }, [path, fromPath, stored, setStored]);
-  return [fromPath ?? stored, setStored];
-}
-
-/** IELTS / SAT almashtirgich. Havola bo'lgani uchun sahifa oldindan yuklanadi va bosilganda darhol belgilanadi. */
-function ExamSwitch({ exam, onSwitch, dark }: { exam: Exam; onSwitch: (e: Exam) => void; dark?: boolean }) {
-  const [pending, setPending] = useState<Exam | null>(null);
-  const shown = pending && pending !== exam ? pending : exam;
-  return (
-    <div data-tour="exam" className={cn("grid grid-cols-2 rounded-full p-1 text-xs font-bold", dark ? "bg-white/10" : "bg-white/60")}>
-      {(["ielts", "sat"] as const).map((e) => (
-        <Link
-          key={e}
-          href={e === "sat" ? "/sat" : "/dashboard"}
-          prefetch
-          onClick={() => {
-            setPending(e);
-            onSwitch(e);
-          }}
-          aria-current={shown === e ? "page" : undefined}
-          className={cn(
-            "rounded-full px-4 py-1.5 text-center uppercase tracking-wide transition-colors",
-            shown === e ? "track-chip" : dark ? "text-white/60 hover:text-white" : "text-ink-500 hover:text-ink-900",
-          )}
-        >
-          {e}
-        </Link>
-      ))}
-    </div>
-  );
+  return ["ielts", noopExam];
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [exam, setExam] = useExam();
   const [profile] = useProfile();
   const user = useUser();
-  const all = exam === "sat" ? SAT_NAV : NAV;
+  const all = NAV;
   const nav = all.filter((n) => n.href !== "/tutor");
   const active = (n: { href: string; exact?: boolean }) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
-  const switchTo = (e: Exam) => setExam(e);
-  const home = exam === "sat" ? "/sat" : "/dashboard";
+  const home = "/dashboard";
   const name = profile.name.trim() || "O'quvchi";
   const onTutor = path.startsWith("/tutor");
   const [menu, setMenu] = useState(false);
   // Sayt sozlamalarida boshqa asosiy rang tanlangan bo'lsa, menyu belgilari ham shu rangda bo'ladi
   const tint = useSite().accent ? "var(--color-brand-600)" : null;
-  // Uzun menyu (SAT) zichroq chiziladi — past ekranda ham hamma bo'lim surmasdan sig'adi
+  // Uzun menyu zichroq chiziladi — past ekranda ham hamma bo'lim surmasdan sig'adi
   const dense = nav.length >= 12;
   // Telefonning pastki qatorida turadigan asosiy bo'limlar
-  const quick = (exam === "sat" ? ["/sat", "/sat/mock", "/videos", "/tutor"] : ["/dashboard", "/mocks", "/videos", "/tutor"]).flatMap((h) => all.filter((n) => n.href === h));
+  const quick = ["/dashboard", "/mocks", "/videos", "/tutor"].flatMap((h) => all.filter((n) => n.href === h));
 
   return (
-    <div data-exam={exam} className="min-h-screen bg-ink-100">
+    <div data-exam="ielts" className="min-h-screen bg-ink-100">
       <Snowfall />
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
@@ -99,9 +53,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} />
           <ThemeToggle onDark />
-        </div>
-        <div className="shrink-0">
-          <ExamSwitch exam={exam} onSwitch={switchTo} />
         </div>
         <nav className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]", dense ? "mt-[0.6em] gap-0" : "mt-[0.9em] gap-[0.1em]")}>
           {nav.map((n, i) => {
@@ -153,7 +104,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="glass-panel sticky top-2 z-30 mx-2 flex h-14 items-center justify-between rounded-full px-4 lg:hidden">
         <Logo href={home} />
         <div className="flex items-center gap-2">
-          <ExamSwitch exam={exam} onSwitch={switchTo} />
           <ThemeToggle onDark />
           <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full text-sm font-bold uppercase" style={{ background: "#b5834a", color: "#ffffff" }}>
             {name[0]}

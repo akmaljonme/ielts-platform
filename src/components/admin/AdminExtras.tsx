@@ -420,7 +420,6 @@ export function AnnouncementsAdmin({ exam }: { exam?: Exam }) {
             <select value={target} onChange={(e) => setTarget(e.target.value as Exam | "all")} className="input mt-1">
               <option value="all">Barcha o&apos;quvchilarga</option>
               <option value="ielts">Faqat IELTS bo&apos;limida</option>
-              <option value="sat">Faqat SAT bo&apos;limida</option>
             </select>
           </label>
         )}

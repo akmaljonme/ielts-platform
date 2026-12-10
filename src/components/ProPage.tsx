@@ -6,7 +6,7 @@ import { Check, Copy, Crown, Loader2, Send, X } from "lucide-react";
 import { hasPrice, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
 import { useProfile } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
-import { Container, PageHeader, useExam } from "./AppShell";
+import { Container, PageHeader } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 
 /** Tarif kartalari. Bosilganda `onPick` chaqiriladi (Pro sahifasida — so'rov oynasi ochiladi). */
@@ -47,10 +47,8 @@ export function ProPage() {
   const { user, ready, no, pro, until } = useProStatus();
   const site = useSite();
   const plans = usePlans();
-  const [exam] = useExam();
   const [profile] = useProfile();
-  const [coursePick, setCoursePick] = useState<"IELTS" | "SAT" | null>(null);
-  const course = coursePick ?? (exam === "sat" ? "SAT" : "IELTS");
+  const course = "IELTS";
   const [open, setOpen] = useState<ProPlan | null>(null);
   const [copied, setCopied] = useState<"id" | "msg" | null>(null);
   const copy = (what: "id" | "msg", text: string) => {
@@ -76,7 +74,7 @@ export function ProPage() {
 
   return (
     <Container>
-      <PageHeader image="/brand/icons/pro.webp" eyebrow="Pro obuna" title="Pro obuna" desc="Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Kurs va tarifni tanlang — adminga yozish uchun tayyor xabar chiqadi." />
+      <PageHeader image="/brand/icons/pro.webp" eyebrow="Pro obuna" title="Pro obuna" desc="Pro bilan barcha video darslar va ularning AI ustozi ochiladi. Tarifni tanlang — adminga yozish uchun tayyor xabar chiqadi." />
 
       {ready && pro && (
         <div className="mb-6 rounded-[28px] bg-amber-500 p-6 text-ink-900 sm:p-8">
@@ -88,15 +86,6 @@ export function ProPage() {
           <Link href="/videos" className="btn mt-5 bg-ink-900 text-white">Video darslarga o&apos;tish</Link>
         </div>
       )}
-
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <span className="text-sm font-extrabold">Qaysi kurs uchun?</span>
-        <div className="flex rounded-full bg-white p-1">
-          {(["IELTS", "SAT"] as const).map((c) => (
-            <button key={c} onClick={() => setCoursePick(c)} className={cn("rounded-full px-6 py-2 text-sm font-extrabold transition-colors", course === c ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>{c}</button>
-          ))}
-        </div>
-      </div>
 
       {!plans ? (
         <SkeletonCards n={3} card="h-40" />

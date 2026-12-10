@@ -61,7 +61,6 @@ export function achievements(attempts: Attempt[], words: SavedWord[], now: numbe
   const mocks = attempts.filter((a) => a.kind.endsWith("mock")).length;
   const essays = attempts.filter((a) => a.kind === "writing").length;
   const bestBand = Math.max(0, ...attempts.map((a) => a.band ?? 0));
-  const bestSat = Math.max(0, ...attempts.map((a) => a.satScore ?? 0));
   const perfect = attempts.some((a) => a.total && a.score === a.total && a.total >= 5);
   const mk = (id: string, title: string, desc: string, icon: Achievement["icon"], cur: number, goal: number): Achievement => ({
     id, title, desc, icon, progress: Math.min(cur / goal, 1), done: cur >= goal,
@@ -76,6 +75,5 @@ export function achievements(attempts: Attempt[], words: SavedWord[], now: numbe
     mk("words", "So'z boyligi", "Lug'atga 25 ta so'z saqlang", "book", words.length, 25),
     mk("essay", "Qalam egasi", "3 ta esseni AI'ga tekshirtiring", "pen", essays, 3),
     mk("band7", "Band 7.0+", "IELTS mock yoki esseda 7.0 va undan yuqori oling", "target", bestBand >= 7 ? 1 : 0, 1),
-    mk("sat1400", "SAT 1400+", "SAT mock testda 1400 va undan yuqori oling", "target", bestSat >= 1400 ? 1 : 0, 1),
   ];
 }

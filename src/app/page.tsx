@@ -8,10 +8,8 @@ import { Results } from "@/components/Results";
 import { BRAND } from "@/lib/brand";
 import { TryIt, type TryItem } from "@/components/TryIt";
 import { CountUp } from "@/components/CountUp";
-import { MathText } from "@/components/sat/MathText";
-import { tryIelts, trySat } from "@/lib/try-items";
+import { tryIelts } from "@/lib/try-items";
 import { listeningDrills, listeningSections, readingDrills, readingPassages, vocabTopics } from "@/content";
-import { satDrills, satModules } from "@/content/sat";
 import { Snowfall } from "@/components/Snowfall";
 
 const FEATURES = [
@@ -25,16 +23,23 @@ const FEATURES = [
 
 const STEPS = [
   { n: "1", t: "Savol turlari", d: "Har bir turni strategiyasi bilan alohida mashq qilasiz.", bg: "bg-brand-500 text-white" },
-  { n: "2", t: "Bo'lim va modullar", d: "Bitta passage yoki modul — har javobning izohi bilan.", bg: "bg-amber-500 text-ink-900" },
-  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy ball.", bg: "bg-amber-500 text-white" },
+  { n: "2", t: "Bo'limlar", d: "Bitta passage yoki Listening bo'limi — har javobning izohi bilan.", bg: "bg-amber-500 text-ink-900" },
+  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy band.", bg: "bg-amber-500 text-white" },
 ];
 
 const FAQ: [string, string][] = [
   ["Ro'yxatdan o'tish kerakmi?", "Ha, lekin bepul va bir daqiqalik ish: email yoki Google orqali hisob ochasiz. Natijalaringiz hisobingizda saqlanadi va telefon hamda kompyuterda bir xil ko'rinadi."],
-  ["Testlar haqiqiy imtihon savollarimi?", "Yo'q. Barcha matn va savollar platforma uchun maxsus yozilgan, lekin formati, savol turlari va vaqt tartibi haqiqiy IELTS va Digital SAT'ga mos."],
-  ["Ball qanday hisoblanadi?", "IELTS Reading va Listening'da to'g'ri javoblar soni band'ga aylantiriladi. Writing'da AI to'rt mezon bo'yicha taxminiy band beradi. SAT bali ham taxminiy: rasmiy shkala adaptiv va har bir test uchun alohida."],
-  ["AI ustoz nima qila oladi?", "Javob nega to'g'ri yoki xato ekanini matndagi dalil bilan tushuntiradi, Math'ni qadamma-qadam yechadi, esseni baholaydi, notanish so'zni kontekstda tarjima qiladi va o'quv reja tuzadi."],
+  ["Testlar haqiqiy imtihon savollarimi?", "Yo'q. Barcha matn va savollar platforma uchun maxsus yozilgan, lekin formati, savol turlari va vaqt tartibi haqiqiy IELTS'ga mos."],
+  ["Ball qanday hisoblanadi?", "Reading va Listening'da to'g'ri javoblar soni band'ga aylantiriladi. Writing'da AI to'rt mezon bo'yicha taxminiy band beradi, Speaking javoblari ham mezonlar bo'yicha baholanadi. Rasmiy natija faqat imtihon markazidan olinadi."],
+  ["AI ustoz nima qila oladi?", "Javob nega to'g'ri yoki xato ekanini matndagi dalil bilan tushuntiradi, grammatikani izohlaydi, esseni baholaydi, notanish so'zni kontekstda tarjima qiladi va o'quv reja tuzadi."],
   ["Imtihon rejimi nimasi bilan farq qiladi?", "Imtihon rejimida taymer bor, vaqt tugasa test o'zi topshiriladi, javoblar faqat oxirida ko'rinadi, lug'at va AI yordami o'chirilgan. Mashq rejimida har bir javobni darhol tekshirish mumkin."],
+];
+
+const EXAM_FORMAT: [string, string][] = [
+  ["Listening", "30 daqiqa · 40 savol"],
+  ["Reading", "60 daqiqa · 40 savol"],
+  ["Writing", "60 daqiqa · 2 vazifa"],
+  ["Speaking", "11–14 daqiqa · 3 qism"],
 ];
 
 /** "Sinab ko'ring" bloki uchun platformadagi haqiqiy savollar (javobsiz — javobni /api/try beradi). */
@@ -51,28 +56,17 @@ function tryItems(): TryItem[] {
       href: `/reading/types/${i.drill.id}`,
       more: "Shu mashqni davom ettirish",
     });
-  const s = trySat();
-  if (s)
-    items.push({
-      key: "sat",
-      label: "SAT · Math",
-      prompt: <MathText>{s.q.prompt}</MathText>,
-      options: s.options.map((o) => ({ value: o.value, node: <MathText>{o.label}</MathText> })),
-      href: `/sat/practice/${s.drill.id}`,
-      more: "Shu mashqni davom ettirish",
-    });
   return items;
 }
 
 /** Platformadagi haqiqiy hajm (kontentdan hisoblanadi). */
 function facts() {
   const count = (gs: { questions: unknown[] }[]) => gs.reduce((n, g) => n + g.questions.length, 0);
-  const satQs = satModules.reduce((n, m) => n + m.questions.length, 0) + satDrills.reduce((n, d) => n + d.questions.length, 0);
   const ieltsQs = [...readingDrills, ...listeningDrills, ...readingPassages, ...listeningSections].reduce((n, d) => n + count(d.groups), 0);
   return [
     { value: ieltsQs, label: "IELTS Reading va Listening savoli", bg: "bg-brand-500 text-white" },
-    { value: satQs, label: "SAT savoli, yechimi bilan", bg: "bg-amber-500 text-ink-900" },
-    { value: readingDrills.length + listeningDrills.length + satDrills.length, label: "savol turi va ko'nikma mashqi", bg: "bg-amber-500 text-white" },
+    { value: readingDrills.length + listeningDrills.length, label: "savol turi bo'yicha mashq", bg: "bg-amber-500 text-ink-900" },
+    { value: readingPassages.length + listeningSections.length, label: "passage va Listening bo'limi", bg: "bg-amber-500 text-white" },
     { value: vocabTopics.reduce((n, t) => n + t.words.length, 0), label: "mavzuli lug'at so'zi", bg: "bg-ink-900 text-white" },
   ];
 }
@@ -103,10 +97,9 @@ export default function Landing() {
           <HeroSlider
             className="h-full"
             slides={[
-              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS va Digital SAT" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
+              { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS Academic · band 1–9" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
               { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#a6dcd2]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
-              { key: "sat", label: "SAT", node: <Slide bg="bg-amber-500" eyebrow="Digital SAT · 400–1600 ball" a="Imtihondek" b="modullar." bClass="text-crystal" text="Reading & Writing va Math: ko'nikma mashqlari, taymerli modullar va to'liq mock. Har bir savolning yechimi qadamma-qadam." href="/sat" cta="SAT bo'limi" art="hero-sat" /> },
-              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6dcd2]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, Math'ni qadamma-qadam yechadi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
+              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6dcd2]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, esseni baholaydi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
             ]}
           />
           <Link prefetch={false} href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
@@ -130,10 +123,10 @@ export default function Landing() {
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
-          <Link href="/login?new=1&next=/sat" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors">
+          <Link href="/login?new=1&next=/listening" className="lift group flex min-h-40 items-end justify-between rounded-[32px] bg-amber-500 p-7 transition-colors">
             <div>
-              <div className="eyebrow">Digital · 400–1600</div>
-              <div className="num mt-2 text-7xl xl:text-8xl">SAT</div>
+              <div className="eyebrow">Listening · 4 bo&apos;lim</div>
+              <div className="num mt-2 text-7xl xl:text-8xl">30:00</div>
             </div>
             <ArrowUpRight className="h-7 w-7 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
           </Link>
@@ -151,7 +144,7 @@ export default function Landing() {
       <div className="ticker -mx-3 mt-4 overflow-hidden py-3 sm:-mx-6" aria-hidden>
         <div className="ticker-track flex w-max items-center gap-8">
           {Array.from({ length: 2 }).flatMap((_, k) =>
-            ["Reading", "Listening", "Writing", "Speaking", "Math", "Lug'at", "Mock test", "AI ustoz"].map((w, i) => (
+            ["Reading", "Listening", "Writing", "Speaking", "Lug'at", "Mock test", "AI ustoz", "Shadowing"].map((w, i) => (
               <span key={`${k}-${i}`} className="flex items-center gap-8">
                 <span className={`display text-6xl sm:text-8xl ${i % 2 ? "text-crystal" : "text-ink-900"}`}>{w}</span>
                 <span className="h-3 w-3 shrink-0 rounded-full sm:h-4 sm:w-4" style={{ backgroundColor: i % 2 ? "var(--accent)" : "var(--accent-2)" }} />
@@ -199,28 +192,37 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ---------- Imtihonlar ---------- */}
+      {/* ---------- IELTS bo'limlari ---------- */}
       <section id="exams" className="scroll-mt-24 pt-24">
-        <SectionHead eyebrow="Ikki imtihon" a="Bitta akkaunt." b="Ikki yo'nalish." />
-        <div className="mt-8 grid gap-3 lg:grid-cols-2 lg:gap-4">
+        <SectionHead eyebrow="IELTS Academic" a="To'rt ko'nikma." b="Bitta tizim." />
+        <div className="mt-8 grid items-stretch gap-3 lg:grid-cols-12 lg:gap-4">
           <ExamBlock
             name="IELTS"
             sub="Academic · band 1–9"
             href="/login?new=1"
-            className="bg-brand-500 text-white"
+            className="bg-brand-500 text-white lg:col-span-7"
             rule="border-white/30"
             art="/brand/landing/hero-ielts.webp"
             items={[["Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"], ["Listening", "4 bo'lim, skript va har bir javobning joyi"], ["Writing", "AI bahosi, xatolar va Band 8 namunasi"], ["Speaking", "Shadowing va Part 1–3 mock"]]}
           />
-          <ExamBlock
-            name="SAT"
-            sub="Digital · 400–1600 ball"
-            href="/sat"
-            className="bg-amber-500 text-ink-900"
-            rule="border-ink-900/25"
-            art="/brand/landing/hero-sat.webp"
-            items={[["Reading & Writing", "8 ko'nikma, 27 savolli modullar"], ["Math", "Algebra'dan trigonometriyagacha"], ["To'liq mock", "4 modul, tanaffus, taymerlar"], ["Tahlil", "Taxminiy ball va zaif joylar"]]}
-          />
+          <div className="flex flex-col rounded-[32px] bg-ink-900 p-6 text-white sm:p-10 lg:col-span-5">
+            <div className="eyebrow text-amber-400">Imtihon tartibi</div>
+            <h3 className="mt-3 text-4xl">Haqiqiy format.</h3>
+            <div className="mt-6">
+              {EXAM_FORMAT.map(([t, d]) => (
+                <div key={t} className="flex items-baseline justify-between gap-4 border-t-2 border-white/15 py-3.5">
+                  <span className="display text-2xl">{t}</span>
+                  <span className="text-sm font-medium text-white/70">{d}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-5 text-sm font-medium leading-relaxed text-white/60">
+              Taymer, bitta marta eshitiladigan audio va to&apos;liq ekran rejimi — imtihonda hech narsa yangilik bo&apos;lmasin.
+            </p>
+            <Link prefetch={false} href="/login?new=1" className="btn mt-auto bg-white py-3.5 text-[15px] text-ink-900 hover:bg-amber-500 max-lg:mt-6">
+              Hoziroq boshlash <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -238,7 +240,7 @@ export default function Landing() {
             <div key={s.n} className="relative flex-1">
               {i === STEPS.length - 1 && (
                 <span className="absolute -top-12 right-6 flex items-center gap-2 rounded-full bg-ink-900 px-4 py-2 text-sm font-bold text-white">
-                  <Flag className="h-4 w-4" /> Maqsad ball
+                  <Flag className="h-4 w-4" /> Maqsad band
                 </span>
               )}
               <div className={`flex flex-col justify-between rounded-[32px] p-8 ${s.bg}`} style={{ height: 260 + i * 110 }}>
@@ -279,7 +281,7 @@ export default function Landing() {
             <div className="eyebrow text-ink-500">Bepul</div>
             <div className="num mt-3 text-7xl sm:text-8xl">0 so&apos;m</div>
             <ul className="mt-8 space-y-3 text-[15px] font-medium">
-              {["IELTS va SAT savol turlari mashqlari", "Har imtihondan 1 ta to'liq mock", "Kuniga cheklangan AI izohlar", "Lug'at va flashcard"].map((x) => (
+              {["IELTS savol turlari mashqlari", "Har bo'limdan 1 ta to'liq mock", "Kuniga cheklangan AI izohlar", "Lug'at va flashcard"].map((x) => (
                 <li key={x} className="flex gap-3">
                   <Check className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={3} /> {x}
                 </li>
@@ -375,8 +377,8 @@ export default function Landing() {
           <Link prefetch={false} href="/reading/mock/rm-1" className="btn bg-ink-900 px-8 py-4 text-base text-white hover:bg-white hover:text-ink-900">
             IELTS mock <ArrowRight className="h-5 w-5" />
           </Link>
-          <Link prefetch={false} href="/sat/mock" className="btn-secondary px-8 py-4 text-base">
-            SAT mock <ArrowRight className="h-5 w-5" />
+          <Link prefetch={false} href="/login?new=1" className="btn-secondary px-8 py-4 text-base">
+            Bepul boshlash <ArrowRight className="h-5 w-5" />
           </Link>
         </div>
       </section>
@@ -394,7 +396,7 @@ export default function Landing() {
           <p className="mt-2 text-sm font-medium text-white/60">{BRAND.tagline}</p>
         </div>
         <p className="max-w-md text-xs leading-relaxed text-white/45">
-          IELTS — British Council, IDP va Cambridge&apos;ning; SAT — College Board&apos;ning ro&apos;yxatdan o&apos;tgan savdo belgisi. Platforma ular bilan bog&apos;liq emas.
+          IELTS — British Council, IDP va Cambridge&apos;ning ro&apos;yxatdan o&apos;tgan savdo belgisi. Platforma ular bilan bog&apos;liq emas.
         </p>
       </footer>
     </div>

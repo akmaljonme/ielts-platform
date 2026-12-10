@@ -5,14 +5,12 @@ import { clearRemote, signOut, supabase, useUser } from "@/lib/account";
 import Link from "next/link";
 import { useProStatus } from "@/lib/pro";
 import { PasswordInput } from "./PasswordInput";
-import { clearAll, useAttempts, useProfile, useSatProfile, useSavedWords } from "@/lib/storage";
+import { clearAll, useAttempts, useProfile, useSavedWords } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
-import { Container, PageHeader, useExam } from "./AppShell";
+import { Container, PageHeader } from "./AppShell";
 
 export function ProfilePage() {
-  const [exam] = useExam();
   const [profile, setProfile] = useProfile();
-  const [sat, setSat] = useSatProfile();
   const [attempts] = useAttempts();
   const [words] = useSavedWords();
   const [confirm, setConfirm] = useState(false);
@@ -122,23 +120,6 @@ export function ProfilePage() {
           </label>
         </div>
 
-        <div className="card p-6">
-          <div className="eyebrow track-eyebrow">SAT</div>
-          <h2 className="mt-1.5 text-2xl">Maqsad va sana</h2>
-          <div className="mt-5 flex items-baseline justify-between text-sm text-ink-600">
-            Maqsad ball <span className="text-3xl num text-ink-900">{sat.target}</span>
-          </div>
-          <input type="range" min={800} max={1600} step={10} value={sat.target} onChange={(e) => setSat({ ...sat, target: Number(e.target.value) })} className="mt-3 w-full accent-red-500" />
-          <div className="flex justify-between text-xs text-ink-500">
-            <span>800</span>
-            <span>1600</span>
-          </div>
-          <label className="mt-4 block text-sm text-ink-600">
-            Imtihon sanasi
-            <input type="date" value={sat.examDate} onChange={(e) => setSat({ ...sat, examDate: e.target.value })} className="input mt-2" />
-          </label>
-        </div>
-
         <div className="card flex flex-wrap items-center gap-4 p-6 md:col-span-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/icons/ai-tutor.webp" alt="" className="h-16 w-16 shrink-0 object-contain" />
@@ -147,7 +128,7 @@ export function ProfilePage() {
             <h2 className="mt-1 text-2xl">Platforma bilan tanishuv</h2>
             <p className="mt-1 text-sm text-ink-600">AI ustoz har bir bo&apos;lim nima uchun kerakligini qaytadan ko&apos;rsatib chiqadi.</p>
           </div>
-          <Link href={`${exam === "sat" ? "/sat" : "/dashboard"}?tour=1`} className="btn-secondary">Qayta ko&apos;rish</Link>
+          <Link href="/dashboard?tour=1" className="btn-secondary">Qayta ko&apos;rish</Link>
         </div>
 
         <div className="card p-6 md:col-span-2">

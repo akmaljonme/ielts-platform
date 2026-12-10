@@ -30,8 +30,9 @@ function load() {
   void fetch(`${SUPABASE_URL}/rest/v1/results?${q}`, { headers: { apikey: SUPABASE_KEY } })
     .then((r) => (r.ok ? (r.json() as Promise<Partial<ResultRow>[]>) : []))
     .then((rows) => {
-      if (!rows?.length) return;
-      data = rows.map((r) => ({
+      const list = (rows ?? []).filter((r) => r.exam !== "sat");
+      if (!list.length) return;
+      data = list.map((r) => ({
         name: r.name as string,
         exam: r.exam === "sat" ? "SAT" : "IELTS",
         score: r.score as string,

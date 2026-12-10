@@ -6,7 +6,7 @@ import { forExam } from "@/lib/progress";
 import { patchSaved, removeCollection, toggleSaved, useCollections, useSaved, type SavedQ } from "@/lib/saved";
 import { useAttempts } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
-import { Container, useExam } from "./AppShell";
+import { Container } from "./AppShell";
 import { MistakeBook } from "./MistakeBook";
 
 type Tab = "saved" | "mistakes" | "notes" | "collections";
@@ -14,7 +14,6 @@ const TITLE: Record<Tab, string> = { saved: "Saved Questions", mistakes: "Mistak
 
 /** Saved & Mistakes: saqlangan savollar, xatolar daftari, izohlar va to'plamlar — bitta sahifada, yorliqlar bilan. */
 export function SavedMistakes() {
-  const [exam] = useExam();
   const [tab, setTab] = useState<Tab>("saved");
   const [all] = useSaved();
   const [collections, setCollections] = useCollections();
@@ -22,11 +21,11 @@ export function SavedMistakes() {
   const [openCol, setOpenCol] = useState<string | null>(null);
   const [name, setName] = useState("");
 
-  const saved = all.filter((q) => q.exam === exam);
+  const saved = all.filter((q) => q.exam === "ielts");
   const notes = saved.filter((q) => q.note.trim());
-  const mistakes = forExam(attempts, exam).reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0);
+  const mistakes = forExam(attempts, "ielts").reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0);
   const count: Record<Tab, number> = { saved: saved.length, mistakes, notes: notes.length, collections: collections.length };
-  const bank = exam === "sat" ? "/sat/bank" : "/reading";
+  const bank = "/reading";
 
   function addCollection() {
     const n = name.trim();
@@ -109,7 +108,7 @@ export function SavedMistakes() {
           (saved.length ? (
             <ul className="space-y-3">{saved.map(card)}</ul>
           ) : (
-            empty(<Bookmark className="h-12 w-12" fill="currentColor" />, "Hali saqlangan savol yo'q", "Test tahlilida yoki xatolar ro'yxatida “Saqlash” tugmasini bosing — savol shu yerga tushadi va unga izoh yozishingiz mumkin.", <Link href={bank} className="btn-secondary">{exam === "sat" ? "Question Bank'ni ochish" : "Mashqlarga o'tish"}</Link>)
+            empty(<Bookmark className="h-12 w-12" fill="currentColor" />, "Hali saqlangan savol yo'q", "Test tahlilida yoki xatolar ro'yxatida “Saqlash” tugmasini bosing — savol shu yerga tushadi va unga izoh yozishingiz mumkin.", <Link href={bank} className="btn-secondary">Mashqlarga o&apos;tish</Link>)
           ))}
 
         {tab === "mistakes" && <MistakeBook embedded />}

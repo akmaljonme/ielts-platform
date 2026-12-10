@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
 import { needsOnboarding, needsProPromo } from "@/lib/onboarding";
 import { useProfile } from "@/lib/storage";
-import { useExam } from "./AppShell";
 
 interface Step {
   /** `data-tour` qiymatlari: ekranda ko'rinib turgan birinchisi yoritiladi; hech biri bo'lmasa — o'rtada chiqadi */
@@ -16,30 +15,26 @@ interface Step {
   viaMenu?: boolean;
 }
 
-function steps(exam: "ielts" | "sat", name: string): Step[] {
-  const sat = exam === "sat";
+function steps(name: string): Step[] {
   const hi = name ? `Salom, ${name}!` : "Salom!";
   return [
     { title: `${hi} Men AI ustozman`, text: "Bir daqiqada platformani ko'rsatib chiqaman: qayerda nima borligini bilib olasiz. Xohlasangiz, istalgan payt o'tkazib yuborishingiz mumkin." },
-    { targets: ["exam"], title: "IELTS yoki SAT", text: "Qaysi imtihonga tayyorlanayotganingizni shu yerdan almashtirasiz. Menyu va mashqlar tanlovingizga qarab o'zgaradi." },
     { targets: ["plan"], title: "Bugungi reja", text: "Har kuni uchta aniq vazifa. Natijalaringiz to'plangach, rejani men zaif joylaringizga qarab tuzaman. Bajarganingizni belgilab boring." },
-    { targets: ["level"], title: "Hozirgi darajangiz", text: sat ? "Oxirgi mock ballingiz va maqsadgacha qancha qolgani. Maqsad ballni Profil sahifasida o'zgartirasiz." : "Oxirgi natijalaringiz o'rtachasi va maqsad bandgacha qancha qolgani. Maqsadni Profil sahifasida o'zgartirasiz." },
+    { targets: ["level"], title: "Hozirgi darajangiz", text: "Oxirgi natijalaringiz o'rtachasi va maqsad bandgacha qancha qolgani. Maqsadni Profil sahifasida o'zgartirasiz." },
     {
       targets: ["skills"],
       title: "Bo'limlar",
-      text: sat
-        ? "Reading & Writing va Math: avval ko'nikmalar bo'yicha mashq, keyin taymerli modullar. Har bir savolning yechimi qadamma-qadam tushuntiriladi."
-        : "Reading, Listening, Writing va Speaking. Har birida avval savol turlari, keyin alohida bo'limlar. Writing'ni AI baholaydi, Speaking javoblaringiz yozib olinadi.",
+      text: "Reading, Listening, Writing va Speaking. Har birida avval savol turlari, keyin alohida bo'limlar. Writing'ni AI baholaydi, Speaking javoblaringiz yozib olinadi.",
     },
     {
-      targets: [sat ? "nav:/sat/mock" : "nav:/mocks"],
+      targets: ["nav:/mocks"],
       title: "Mock testlar",
-      text: "Haqiqiy imtihondek to'liq test: taymer bilan, pauzasiz. Tugatgach ballingiz chiqadi va har bir xato tushuntiriladi. Birinchi kuni bittasini yechib ko'ring — darajangiz aniqlanadi.",
+      text: "Haqiqiy imtihondek to'liq test: taymer bilan, pauzasiz. Tugatgach bandingiz chiqadi va har bir xato tushuntiriladi. Birinchi kuni bittasini yechib ko'ring — darajangiz aniqlanadi.",
     },
     { targets: ["nav:/videos"], title: "Video darslar", text: "Ustozlarning tushuntirishlari. Har bir video yonida men turaman: konspekt yozib beraman, savolingizga javob beraman va kichik test o'tkazaman." },
     { targets: ["nav:/vocab", "menu"], viaMenu: true, title: "Lug'at", text: "Matnda uchragan notanish so'zni bir bosishda saqlaysiz. Keyin u shu yerda kartochka bo'lib, takrorlash uchun chiqadi." },
-    { targets: ["nav:/progress", "menu"], viaMenu: true, title: "Natijalar", text: "Barcha urinishlaringiz, ball grafigi va qaysi savol turida ko'proq xato qilayotganingiz. O'sishingizni shu yerdan kuzatasiz." },
-    { targets: ["nav:/tutor"], title: "AI Ustoz — bu men", text: "Istalgan savolni o'zbek tilida so'rang: grammatika, esse rejasi, Math masalasi yoki o'quv reja. Kechayu kunduz shu yerdaman." },
+    { targets: ["nav:/progress", "menu"], viaMenu: true, title: "Natijalar", text: "Barcha urinishlaringiz, band grafigi va qaysi savol turida ko'proq xato qilayotganingiz. O'sishingizni shu yerdan kuzatasiz." },
+    { targets: ["nav:/tutor"], title: "AI Ustoz — bu men", text: "Istalgan savolni o'zbek tilida so'rang: grammatika, esse rejasi yoki o'quv reja. Kechayu kunduz shu yerdaman." },
     { targets: ["nav:/pro", "menu"], viaMenu: true, title: "Pro obuna", text: "Pro bilan barcha video darslar va ularning AI yordamchisi ochiladi. Mashqlar va mock testlarni bepul ham boshlashingiz mumkin." },
     { title: "Tayyor! Boshlaymizmi?", text: "Eng yaxshi birinchi qadam — bitta mock test: darajangizni bilib olamiz va reja tuzamiz. Bu yo'riqnomani keyin Profil sahifasidan qayta ko'rishingiz mumkin." },
   ];
@@ -65,9 +60,8 @@ function findTarget(targets?: string[]): { el: HTMLElement; key: string } | null
 export function Tour() {
   const user = useUser();
   const path = usePathname();
-  const [exam] = useExam();
   const [profile] = useProfile();
-  const home = exam === "sat" ? "/sat" : "/dashboard";
+  const home = "/dashboard";
   const [forced, setForced] = useState(false);
   const [closed, setClosed] = useState(false);
   const [i, setI] = useState(0);
@@ -94,7 +88,7 @@ export function Tour() {
 
   const seen = Boolean(user?.user_metadata?.tour_seen);
   const open = Boolean(user) && !closed && path === home && (forced || (!seen && !needsOnboarding(user) && !needsProPromo(user)));
-  const list = steps(exam, profile.name.trim());
+  const list = steps(profile.name.trim());
   const step = list[Math.min(i, list.length - 1)];
   const last = i >= list.length - 1;
 

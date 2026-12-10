@@ -1,25 +1,22 @@
 "use client";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { ArrowRight, Check, Crown, Loader2, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Crown, Loader2, X } from "lucide-react";
 import { useUser } from "@/lib/account";
-import { COURSES, guessName, markPromoSeen, needsOnboarding, needsProPromo, saveOnboarding, syncFromMetadata, type Course } from "@/lib/onboarding";
+import { guessName, markPromoSeen, needsOnboarding, needsProPromo, saveOnboarding, syncFromMetadata } from "@/lib/onboarding";
 import { usePlans } from "@/lib/pro";
-import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { PlanCards } from "./ProPage";
 
-/** Ism, familiya va kurs maydonlari — email bilan ro'yxatdan o'tishda ham, Google'dan keyin ham ishlatiladi. */
+/** Ism va familiya maydonlari — email bilan ro'yxatdan o'tishda ham, Google'dan keyin ham ishlatiladi. */
 export function ProfileFields({
   first,
   last,
-  course,
   onChange,
 }: {
   first: string;
   last: string;
-  course: Course | null;
-  onChange: (v: { first?: string; last?: string; course?: Course }) => void;
+  onChange: (v: { first?: string; last?: string }) => void;
 }) {
   return (
     <div className="space-y-3">
@@ -27,32 +24,12 @@ export function ProfileFields({
         <input required value={first} onChange={(e) => onChange({ first: e.target.value.slice(0, 30) })} placeholder="Ism" autoComplete="given-name" className="input" />
         <input required value={last} onChange={(e) => onChange({ last: e.target.value.slice(0, 30) })} placeholder="Familiya" autoComplete="family-name" className="input" />
       </div>
-      <div className="pt-1 text-sm font-bold text-ink-700">Nimani o&apos;rganmoqchisiz?</div>
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Kurs">
-        {COURSES.map((c) => {
-          const on = course === c.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onChange({ course: c.id })}
-              className={cn(
-                "relative rounded-[18px] border-2 px-2 py-3 text-center transition-colors",
-                on ? "border-brand-600 bg-[var(--glass-strong)]" : "border-ink-200 bg-[var(--glass)] hover:border-ink-400",
-              )}
-            >
-              {on && (
-                <span className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full text-white" style={{ backgroundImage: "var(--btn-grad)" }}>
-                  <Check className="h-3 w-3" strokeWidth={3.5} />
-                </span>
-              )}
-              <div className="display text-lg">{c.title}</div>
-              <div className="mt-0.5 text-[11px] font-semibold leading-tight text-ink-500">{c.sub}</div>
-            </button>
-          );
-        })}
+      <div className="flex items-center justify-between rounded-2xl border-2 border-brand-600 bg-[var(--glass-strong)] px-4 py-3">
+        <div>
+          <div className="display text-lg">IELTS</div>
+          <div className="text-[11px] font-semibold leading-tight text-ink-500">Academic · band 1–9</div>
+        </div>
+        <span className="chip bg-brand-500 text-white">Platforma kursi</span>
       </div>
     </div>
   );
@@ -74,12 +51,10 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
 
 function OnboardingScreen() {
   const user = useUser();
-  const router = useRouter();
-  const path = usePathname();
-  const [v, setV] = useState(() => ({ ...guessName(user), course: null as Course | null }));
+  const [v, setV] = useState(() => guessName(user));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ok = v.first.trim() && v.last.trim() && v.course;
+  const ok = v.first.trim() && v.last.trim();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,9 +62,7 @@ function OnboardingScreen() {
     setBusy(true);
     setError(null);
     try {
-      // SAT tanlangan bo'lsa — SAT bosh sahifasiga (IELTS sahifasi tanlovni IELTS'ga qaytarib qo'yadi)
-      if (v.course === "sat" && !path.startsWith("/sat")) router.replace("/sat");
-      await saveOnboarding(user, { first: v.first, last: v.last, course: v.course! });
+      await saveOnboarding(user, { first: v.first, last: v.last, course: "ielts" });
     } catch {
       setError("Saqlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.");
       setBusy(false);
@@ -102,9 +75,9 @@ function OnboardingScreen() {
         <Logo href="/" />
         <div className="eyebrow mt-6 text-ink-500">Oxirgi qadam</div>
         <h1 className="mt-1 text-3xl sm:text-4xl">Tanishib olaylik</h1>
-        <p className="mt-2 text-[15px] text-ink-600">Ismingiz va qaysi imtihonga tayyorlanayotganingizni yozing — platforma shunga moslashadi.</p>
+        <p className="mt-2 text-[15px] text-ink-600">Ismingizni yozing — platforma IELTS Academic bo&apos;yicha tayyorlanishga moslashadi.</p>
         <div className="mt-6">
-          <ProfileFields first={v.first} last={v.last} course={v.course} onChange={(p) => setV((s) => ({ ...s, ...p }))} />
+          <ProfileFields first={v.first} last={v.last} onChange={(p) => setV((s) => ({ ...s, ...p }))} />
         </div>
         {error && <p className="mt-3 rounded-2xl bg-red-500/15 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
         <button disabled={busy || !ok} className="btn-primary mt-6 w-full py-3.5 text-[15px] disabled:opacity-50">
