@@ -180,9 +180,10 @@ export function AuthForm() {
               </>
             ) : (
             <>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
+            <input type="email" name="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
             {mode !== "reset" && (
               <PasswordInput
+                name="password"
                 required
                 minLength={6}
                 value={password}

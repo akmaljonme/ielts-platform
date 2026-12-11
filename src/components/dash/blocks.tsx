@@ -85,7 +85,7 @@ export function ActivityCard({ attempts, now }: { attempts: Attempt[]; now: numb
             <span className="pb-1 text-sm font-semibold text-white/70">kun ketma-ket</span>
           </div>
         </div>
-        <span className={cn("grid h-11 w-11 place-items-center rounded-full", s > 0 ? "bg-amber-500 text-white" : "bg-white/10 text-white/50")}>
+        <span className={cn("grid h-11 w-11 place-items-center rounded-full", s > 0 ? "bg-amber-500 text-[color:var(--text)]" : "bg-white/10 text-white/50")}>
           <Flame className="h-5 w-5" />
         </span>
       </div>

@@ -181,7 +181,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const sTried = sp ? tried(`custom:${sp.id}`) : false;
 
   const sections = [
-    listening.length && { key: "listening", icon: Headphones, name: "Listening", note: `${listening.length} ta qism · avtomatik tekshiriladi`, band: bL, block: "bg-amber-500 text-white", steps: [{ href: `${back}&part=listening`, label: "Boshlash", done: bL !== null }] },
+    listening.length && { key: "listening", icon: Headphones, name: "Listening", note: `${listening.length} ta qism · avtomatik tekshiriladi`, band: bL, block: "bg-amber-500 text-ink-900", steps: [{ href: `${back}&part=listening`, label: "Boshlash", done: bL !== null }] },
     reading.length && { key: "reading", icon: BookOpen, name: "Reading", note: `${reading.length} ta matn · 60 daqiqa · avtomatik tekshiriladi`, band: bR, block: "bg-brand-500 text-white", steps: [{ href: `${back}&part=reading`, label: "Boshlash", done: bR !== null }] },
     (w1 || w2) && {
       key: "writing", icon: PenLine, name: "Writing", note: `Task 1 va Task 2 · 60 daqiqa · AI baholaydi`, band: bW, attempted: wTried, block: "bg-amber-500 text-ink-900",

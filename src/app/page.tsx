@@ -66,7 +66,7 @@ function facts() {
   return [
     { value: ieltsQs, label: "IELTS Reading va Listening savoli", bg: "bg-brand-500 text-white" },
     { value: readingDrills.length + listeningDrills.length, label: "savol turi bo'yicha mashq", bg: "bg-amber-500 text-ink-900" },
-    { value: readingPassages.length + listeningSections.length, label: "passage va Listening bo'limi", bg: "bg-amber-500 text-white" },
+    { value: readingPassages.length + listeningSections.length, label: "passage va Listening bo'limi", bg: "bg-amber-500 text-ink-900" },
     { value: vocabTopics.reduce((n, t) => n + t.words.length, 0), label: "mavzuli lug'at so'zi", bg: "bg-ink-900 text-white" },
   ];
 }

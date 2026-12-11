@@ -47,14 +47,14 @@ export function AdminLogin() {
 
         {notAdmin && user ? (
           <div className="mt-6 space-y-4">
-            <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-200">{user.email} hisobi uchun boshqaruv paneli yo&apos;q.</p>
+            <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-700">{user.email} hisobi uchun boshqaruv paneli yo&apos;q.</p>
             <button onClick={() => void signOut()} className="btn w-full bg-white text-ink-900 hover:bg-amber-400">Boshqa hisob bilan kirish</button>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-3">
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
-            <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoComplete="current-password" />
-            {error && <p className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-200">{error}</p>}
+            <input type="email" name="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="input" />
+            <PasswordInput name="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Parol" autoComplete="current-password" />
+            {error && <p role="alert" className="rounded-2xl bg-red-500/20 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
             <button disabled={busy || !!user} className="btn w-full bg-amber-500 py-3.5 text-[15px] text-ink-900 hover:bg-amber-400">
               {busy || user ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               Kirish {!busy && !user && <ArrowRight className="h-4 w-4" />}

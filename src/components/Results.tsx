@@ -69,12 +69,11 @@ function Shaft({ items, down, duration }: { items: StudentResult[]; down?: boole
 }
 
 function ResultCard({ r, hidden }: { r: StudentResult; hidden?: boolean }) {
-  const ielts = r.exam === "IELTS";
   return (
     <figure aria-hidden={hidden} className="shrink-0 rounded-[24px] bg-white p-5 text-ink-900">
       <div className="flex items-end justify-between gap-4">
         <div className="num text-7xl">{r.score}</div>
-        <span className={cn("chip mb-1 py-1", ielts ? "bg-brand-500 text-white" : "bg-amber-500 text-white")}>{r.exam}</span>
+        <span className="chip mb-1 bg-brand-500 py-1 text-white">{r.exam}</span>
       </div>
       {r.detail && <div className="mt-3 text-sm font-semibold text-ink-600">{r.detail}</div>}
       {r.quote && <blockquote className="mt-3 text-sm leading-relaxed text-ink-700">“{r.quote}”</blockquote>}
