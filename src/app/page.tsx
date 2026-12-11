@@ -24,7 +24,7 @@ const FEATURES = [
 const STEPS = [
   { n: "1", t: "Savol turlari", d: "Har bir turni strategiyasi bilan alohida mashq qilasiz.", bg: "bg-brand-500 text-white" },
   { n: "2", t: "Bo'limlar", d: "Bitta passage yoki Listening bo'limi — har javobning izohi bilan.", bg: "bg-amber-500 text-ink-900" },
-  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy band.", bg: "bg-amber-500 text-white" },
+  { n: "3", t: "To'liq mock", d: "Taymer va qat'iy qoidalar. Oxirida taxminiy band.", bg: "bg-amber-500 text-ink-900" },
 ];
 
 const FAQ: [string, string][] = [
