@@ -30,7 +30,7 @@ export function Certificate({ src, name, disabled }: { src: string; name: string
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt={`${name} — sertifikat`} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover/cert:scale-105" />
         <span className="absolute inset-0 grid place-items-center bg-black/0 transition group-hover/cert:bg-black/45">
-          <span className="flex translate-y-2 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink-900 opacity-0 transition group-hover/cert:translate-y-0 group-hover/cert:opacity-100">
+          <span className="flex translate-y-2 items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-ink-800 opacity-0 transition group-hover/cert:translate-y-0 group-hover/cert:opacity-100">
             <ZoomIn className="h-3.5 w-3.5" /> Kattalashtirish
           </span>
         </span>

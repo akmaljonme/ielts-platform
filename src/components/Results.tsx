@@ -26,7 +26,7 @@ export function Results() {
           </h2>
         </div>
         <div className="flex items-end gap-4">
-          {!live && RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-900">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
+          {!live && RESULTS_ARE_SAMPLE && <span className="chip bg-amber-500 py-1.5 text-ink-800">Namuna — haqiqiy natijalar bilan almashtiriladi</span>}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/landing/certificate.webp" alt="" loading="lazy" className="page-art hidden h-36 w-auto object-contain sm:block lg:h-44" />
         </div>
@@ -70,7 +70,7 @@ function Shaft({ items, down, duration }: { items: StudentResult[]; down?: boole
 
 function ResultCard({ r, hidden }: { r: StudentResult; hidden?: boolean }) {
   return (
-    <figure aria-hidden={hidden} className="shrink-0 rounded-[24px] bg-white p-5 text-ink-900">
+    <figure aria-hidden={hidden} className="shrink-0 rounded-[24px] bg-white p-5 text-ink-800">
       <div className="flex items-end justify-between gap-4">
         <div className="num text-7xl">{r.score}</div>
         <span className="chip mb-1 bg-brand-500 py-1 text-white">{r.exam}</span>
