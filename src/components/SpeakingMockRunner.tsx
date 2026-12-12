@@ -7,7 +7,7 @@ import type { SpeakingMock } from "@/content/types";
 import { loadVoices, pickVoice, speak } from "@/lib/tts";
 import { saveRecording } from "@/lib/recordings";
 import { aiFetch } from "@/lib/account";
-import { addAttempt } from "@/lib/storage";
+import { addAttempt, updateAttempt } from "@/lib/storage";
 import { formatBand } from "@/lib/scoring";
 import type { SpeakingAssessmentT } from "@/app/api/ai/speaking/assess/route";
 import { cn, fmtTime } from "@/lib/utils";
@@ -76,7 +76,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   const [aiProgress, setAiProgress] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
   const session = useRef("");
-  const failedSaved = useRef(false);
+  const attemptId = useRef<string | null>(null);
   const [showText, setShowText] = useState(true);
   /** Qat'iy rejim: savol matni ko'rsatilmaydi (haqiqiy imtihondagidek) */
   const [strict, setStrict] = useState(true);
@@ -224,13 +224,12 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
       // Jim rejimda AI "silence" izohini transkript deb qaytarishi mumkin — bo'sh qoldiramiz
       if (!items.length) assessment.answers = assessment.answers.map((a) => ({ ...a, transcript: "" }));
       setAi(assessment);
-      addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title, band: assessment.overall, feedback: assessment });
+      // Urinish imtihon tugashi bilan yozilgan — unga bahoni qo'shamiz
+      if (attemptId.current) updateAttempt(attemptId.current, { band: assessment.overall, feedback: assessment });
+      else attemptId.current = addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title, band: assessment.overall, feedback: assessment });
     } catch (e) {
       // Baholash o'tmasa ham urinish tarixda qoladi — "Boshlash" bo'lib turmaydi
-      if (!failedSaved.current) {
-        failedSaved.current = true;
-        addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title });
-      }
+      attemptId.current ??= addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title });
       setAiError(e instanceof Error && e.name === "TimeoutError" ? "AI 2 daqiqada javob bermadi. Qayta baholash tugmasini bosing." : (e as Error).message);
     } finally {
       setAiBusy(false);
@@ -245,6 +244,9 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
   useEffect(() => {
     if (!finished || autoRan.current) return;
     autoRan.current = true;
+    // Imtihon tugagan zahoti urinish yoziladi: baholash kechiksa yoki odam sahifadan
+    // chiqib ketsa ham mock'dagi bo'lim "topshirilgan" bo'lib turadi.
+    attemptId.current ??= addAttempt({ kind: "speaking", refId: refId ?? mock.id, title: mock.title });
     void speak("Thank you. That is the end of the speaking test.", { voice: voice.current, lang: "en-GB", rate: 0.95 });
     void Promise.resolve().then(() => assess());
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -372,6 +374,11 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
             <Link href="/speaking/recordings" className="btn-secondary flex-1">Yozuvlarim</Link>
             <Link href={backHref} className="btn-primary flex-1">Davom etish</Link>
           </div>
+          {aiBusy && (
+            <p className="mt-2 text-center text-xs font-semibold text-ink-500">
+              Baholash orqa fonda davom etadi: bo&apos;lim mock sahifasida &quot;topshirilgan&quot; holatda qoladi, band esa hisoblangach paydo bo&apos;ladi.
+            </p>
+          )}
         </div>
       </Shell>
     );

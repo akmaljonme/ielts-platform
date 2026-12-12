@@ -128,6 +128,8 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     const known = bs.filter((b): b is number => b !== null);
     return known.length ? known[known.length - 1] : null;
   };
+  /** Bo'lim topshirilganmi — band hali chiqmagan (baholanmagan) urinish ham hisoblanadi */
+  const takenOfPart = (refs: string[]) => attempts.some((a) => refs.includes(a.refId));
   /** Mock ostidagi AI ustoz: shu mock bo'limlaridagi oxirgi urinishlarning xatolaridan tahlil tayyorlaydi */
   const reviewOf = (m: Mock): ReviewInput | null => {
     const hits = m.parts
@@ -159,7 +161,8 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       <div className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", !ready && "hidden")}>
         {mocks.map((m) => {
           const bands = m.parts.map((p) => bandOfPart(p.refs));
-          const done = bands.filter((b) => b !== null).length;
+          const taken = m.parts.map((p) => takenOfPart(p.refs));
+          const done = taken.filter(Boolean).length;
           return (
             <section key={m.id} className="card flex flex-col p-0">
               <div className="border-b-2 border-ink-100 p-5">
@@ -182,6 +185,8 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                         <span className="flex-1 font-bold">{p.label}</span>
                         {band !== null ? (
                           <span className="chip bg-emerald-500/15 font-bold text-emerald-700"><Check className="h-3 w-3" strokeWidth={3} /> {formatBand(band)}</span>
+                        ) : taken[i] ? (
+                          <span className="chip bg-ink-100 font-bold text-ink-600">Baholanmagan</span>
                         ) : (
                           <span className="text-xs font-bold text-ink-500 group-hover:text-ink-900">Boshlash</span>
                         )}

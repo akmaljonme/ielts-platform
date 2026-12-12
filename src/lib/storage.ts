@@ -138,10 +138,19 @@ export function addAttempt(a: Omit<Attempt, "id" | "at">) {
   const list = readStore<Attempt[]>("attempts", []);
   // Daftarga faqat noto'g'ri javob berilgan savollar yoziladi (javobsiz qoldirilganlari emas)
   const wrong = a.wrong?.filter((w) => w.yours.trim()).slice(0, 40).map((w) => ({ ...w, prompt: w.prompt.slice(0, 220), yours: w.yours.slice(0, 80), correct: w.correct.slice(0, 120) }));
-  const next = [{ ...a, wrong, id: crypto.randomUUID(), at: Date.now() }, ...list].slice(0, 500);
+  const item = { ...a, wrong, id: crypto.randomUUID(), at: Date.now() };
+  const next = [item, ...list].slice(0, 500);
   // Eski urinishlardan xatolar ro'yxati olib tashlanadi, ball va boshqa ma'lumot qoladi
   let withWrong = 0;
   writeStore("attempts", next.map((x) => (x.wrong && ++withWrong > KEEP_WRONG ? { ...x, wrong: undefined } : x)));
+  return item.id;
+}
+
+/** Keyinroq kelgan natijani mavjud urinishga yozish (masalan, AI bahosi kechiksa). */
+export function updateAttempt(id: string, patch: Partial<Omit<Attempt, "id" | "at">>) {
+  const list = readStore<Attempt[]>("attempts", []);
+  if (!list.some((a) => a.id === id)) return;
+  writeStore("attempts", list.map((a) => (a.id === id ? { ...a, ...patch } : a)));
 }
 
 export function saveWord(w: Omit<SavedWord, "addedAt" | "level" | "nextReview">) {

@@ -194,7 +194,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const flowParts = [
     listening.length ? { href: `${back}&part=listening`, done: bL !== null, min: 32 } : null,
     reading.length ? { href: `${back}&part=reading`, done: bR !== null, min: 60 } : null,
-    w1 || w2 ? { href: `${back}&part=writing`, done: bW !== null, min: 60 } : null,
+    w1 || w2 ? { href: `${back}&part=writing`, done: bW !== null || wTried, min: 60 } : null,
   ].filter(Boolean) as { href: string; done: boolean; min: number }[];
   const firstUndone = flowParts.findIndex((p) => !p.done);
   const flowFrom = firstUndone > 0 ? flowParts.slice(firstUndone) : flowParts;
@@ -203,7 +203,8 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
 
   const bands = sections.map((s) => s.band);
   const overall = bands.length && bands.every((b) => b !== null) ? roundHalf((bands as number[]).reduce((a, b) => a + b, 0) / bands.length) : null;
-  const doneCount = bands.filter((b) => b !== null).length;
+  // Baholanmagan urinish ham "topshirilgan" hisoblanadi — bo'lim "Boshlash" bo'lib qolmaydi
+  const doneCount = sections.filter((s) => s.band !== null || s.attempted).length;
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
@@ -221,7 +222,11 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
         <div>
           <div className="eyebrow text-amber-400">Umumiy band</div>
           <p className="mt-1 text-sm font-semibold text-white/75">
-            {overall !== null ? "IELTS qoidasi bo'yicha: to'rt bo'lim (Listening, Reading, Writing, Speaking) bandlarining o'rtachasi, eng yaqin 0.5 ga yaxlitlangan. Writing va Speaking'ni AI baholagani uchun bu taxminiy natija." : `${doneCount} / ${sections.length} bo'lim topshirildi. Qolganlarini tugatsangiz, umumiy band chiqadi.`}
+            {overall !== null
+              ? "IELTS qoidasi bo'yicha: to'rt bo'lim (Listening, Reading, Writing, Speaking) bandlarining o'rtachasi, eng yaqin 0.5 ga yaxlitlangan. Writing va Speaking'ni AI baholagani uchun bu taxminiy natija."
+              : doneCount === sections.length
+                ? "Barcha bo'limlar topshirilgan, lekin ba'zilari hali baholanmagan. Band chiqqach umumiy natija avtomatik hisoblanadi."
+                : `${doneCount} / ${sections.length} bo'lim topshirildi. Qolganlarini tugatsangiz, umumiy band chiqadi.`}
           </p>
         </div>
       </div>
