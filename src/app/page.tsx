@@ -73,7 +73,7 @@ function facts() {
 
 export default function Landing() {
   return (
-    <div className="mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
+    <div className="landing mx-auto w-full min-w-0 max-w-[1320px] px-3 pb-3 sm:px-6 sm:pb-6">
       <Snowfall />
       {/* ---------- Navigatsiya: suzuvchi shisha ---------- */}
       <GlassNavbar className="mb-6 sm:mb-10">

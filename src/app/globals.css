@@ -996,3 +996,28 @@ html[data-theme="dark"] .track-chip { color: #10110f; }
 /* Havola orqali o'tilganda (#bo'lim) sarlavha pleyer ostida qolmasin */
 html { scroll-padding-top: 8.5rem; }
 @media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
+
+/* Landing, tungi rejim: sariqroq-yashil "chiroq" nuri (boshqa sahifalarga tegmaydi) */
+html[data-theme="dark"] .landing {
+  --accent: #c6f432;
+  --accent-2: #eaff9a;
+  --mint: #dcff70;
+  --color-brand-500: #b8ea2a;
+  --color-brand-600: #c6f432;
+  --color-brand-700: #dcff70;
+  --btn-grad: linear-gradient(135deg, #e4ff6b 0%, #c6f432 55%, #a5da1c 100%);
+  --btn-glow: rgba(198, 244, 50, 0.75);
+}
+html[data-theme="dark"] .landing .btn-primary {
+  color: #16210a;
+  box-shadow: 0 0 14px rgba(198, 244, 50, 0.7), 0 0 40px rgba(198, 244, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+html[data-theme="dark"] .landing [class~="bg-brand-500"],
+html[data-theme="dark"] .landing [class~="bg-brand-500"] :not(.btn, .btn *) { color: #16210a; }
+html[data-theme="dark"] .landing [class~="bg-brand-500"] {
+  box-shadow: 0 0 24px rgba(198, 244, 50, 0.5), 0 0 70px rgba(198, 244, 50, 0.25);
+}
+html[data-theme="dark"] .landing [class*="text-[#a6dcd2]"] { color: #dcff70; }
+html[data-theme="dark"] .landing :is(.text-crystal, [class*="text-[#a6dcd2]"]) {
+  filter: drop-shadow(0 0 10px rgba(198, 244, 50, 0.65));
+}
