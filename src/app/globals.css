@@ -1057,3 +1057,37 @@ html[data-theme="dark"] .landing .card {
 html[data-theme="dark"] .landing [class~="bg-brand-600"],
 html[data-theme="dark"] .landing [class~="bg-brand-600"] * { color: #16210a; }
 html[data-theme="dark"] .landing [class~="bg-brand-600"] { box-shadow: 0 0 16px rgba(198, 244, 50, 0.6); }
+
+/* Landing va dashboard, yorug' rejim: "quyoshli" sariq-yashil. Lime faqat fon sifatida, matn uchun to'q zaytun. */
+html:not([data-theme="dark"]) .landing {
+  --bg: #f8fce8;
+  --color-ink-100: #f3f9dc;
+  --accent: #4d6b00;
+  --accent-2: #658a06;
+  --mint: #dcff70;
+  --color-brand-500: #c6f432;
+  --color-brand-600: #4d6b00;
+  --color-brand-700: #3f5800;
+  --color-amber-400: #dcff70;
+  --color-amber-500: #e4ff6b;
+  --color-red-500: #c6f432;
+  --btn-grad: linear-gradient(135deg, #e4ff6b 0%, #c6f432 60%, #b0e422 100%);
+  --btn-glow: rgba(140, 190, 10, 0.5);
+  background-color: #f8fce8;
+}
+html:not([data-theme="dark"]) .landing :is(.btn-primary, [class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) {
+  color: #16210a;
+  background-color: #c6f432; background-image: var(--btn-grad);
+  box-shadow: 0 10px 30px -10px rgba(140, 190, 10, 0.65);
+}
+html:not([data-theme="dark"]) .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) :not(.btn, .btn *, [class~="bg-ink-900"], [class~="bg-ink-900"] *) { color: #16210a; }
+/* to'q (siyoh) bloklar ichidagi ajratilgan matn lime bo'lib qoladi */
+html:not([data-theme="dark"]) .landing [class~="bg-ink-900"] :is(.eyebrow, [class*="text-[#a6dcd2]"]) { color: #dcff70; }
+html:not([data-theme="dark"]) .landing .text-crystal { background: #4d6b00; -webkit-background-clip: text; background-clip: text; }
+html:not([data-theme="dark"]) .landing [class~="bg-brand-500"] .text-crystal { background: #16210a; -webkit-background-clip: text; background-clip: text; }
+html:not([data-theme="dark"]) .landing :is(.card, [class*="rounded-[32px]"], [class*="rounded-[36px]"]) {
+  box-shadow: 0 14px 40px -18px rgba(140, 190, 10, 0.55);
+}
+html:not([data-theme="dark"]) .landing [class~="bg-brand-600"],
+html:not([data-theme="dark"]) .landing [class~="bg-brand-600"] * { color: #ffffff; }
+html:not([data-theme="dark"]) .landing [class~="bg-brand-600"] { background-image: none; background-color: #4d6b00; }
