@@ -8,6 +8,7 @@ import { useAttempts } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
 import { Container } from "./AppShell";
 import { MistakeBook } from "./MistakeBook";
+import { MistakeReview } from "./MistakeReview";
 
 type Tab = "saved" | "mistakes" | "notes" | "collections";
 const TITLE: Record<Tab, string> = { saved: "Saved Questions", mistakes: "Mistakes Log", notes: "Notes", collections: "Collections" };
@@ -111,7 +112,12 @@ export function SavedMistakes() {
             empty(<Bookmark className="h-12 w-12" fill="currentColor" />, "Hali saqlangan savol yo'q", "Test tahlilida yoki xatolar ro'yxatida “Saqlash” tugmasini bosing — savol shu yerga tushadi va unga izoh yozishingiz mumkin.", <Link href={bank} className="btn-secondary">Mashqlarga o&apos;tish</Link>)
           ))}
 
-        {tab === "mistakes" && <MistakeBook embedded />}
+        {tab === "mistakes" && (
+          <>
+            <MistakeReview />
+            <MistakeBook embedded />
+          </>
+        )}
 
         {tab === "notes" &&
           (notes.length ? (

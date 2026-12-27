@@ -14,6 +14,8 @@ begin
   begin perform save_mistake_review(i,'','trap','check all'); failed := false; exception when others then failed := true; end;
   perform chk(failed, 'empty thought rejected');
   perform chk(save_mistake_review(i,'I read vegetables','trap','check the word all') = t + 1, 'review -> due day 1');
+  perform record_mistake(u,'r','q1','reading','tfng','TRUE',true,false);
+  perform chk((select status from mistakes where id = i) = 'open', 'same answer resubmitted keeps review');
   m := apply_recall(i,u,true,true,t);      perform chk(m.step = 1 and m.due_on = t + 1, 'early answer ignored');
   m := apply_recall(i,u,true,true,t + 1);  perform chk(m.step = 2 and m.due_on = t + 3, 'day 1 ok -> day 3');
   m := apply_recall(i,u,true,true,t + 1);  perform chk(m.step = 2, 'double submit ignored');

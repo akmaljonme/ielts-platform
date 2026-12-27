@@ -25,12 +25,22 @@ export interface GradeFinal {
 }
 
 /** Xato bo'lsa — o'quvchiga ko'rsatiladigan o'zbekcha matn bilan Error tashlaydi. */
-export const gradeRemote = async (items: { ref: string; k: string; v: string }[], final?: GradeFinal): Promise<GradeResult[]> => (await gradeFull(items, final)).results;
+export interface GradeItem {
+  ref: string;
+  k: string;
+  v: string;
+  /** "Ishonchim komil" belgisi (mashq rejimi) */
+  s?: boolean;
+  /** Savol matni (xatolar daftari uchun) */
+  p?: string;
+}
+
+export const gradeRemote = async (items: GradeItem[], final?: GradeFinal): Promise<GradeResult[]> => (await gradeFull(items, final)).results;
 
 /** Listening skriptlari: test nomi (ref) -> replikalar ro'yxati yoki "Speaker: matn" ko'rinishidagi matn */
 export type GradeScripts = Record<string, ScriptLine[] | string>;
 
-export async function gradeFull(items: { ref: string; k: string; v: string }[], final?: GradeFinal): Promise<{ results: GradeResult[]; scripts: GradeScripts }> {
+export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: string): Promise<{ results: GradeResult[]; scripts: GradeScripts }> {
   const { data } = await supabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sessiya muddati tugagan. Sahifani yangilab, qayta kiring — javoblaringiz saqlanib turadi.");
@@ -39,7 +49,7 @@ export async function gradeFull(items: { ref: string; k: string; v: string }[], 
     res = await fetch(`${SUPABASE_URL}/functions/v1/grade`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY },
-      body: JSON.stringify({ items, final }),
+      body: JSON.stringify({ items, final, skill }),
     });
   } catch {
     throw new Error("Internet bilan aloqa yo'q. Javoblaringiz saqlanib turibdi — aloqa tiklangach qayta urinib ko'ring.");
@@ -53,8 +63,8 @@ export async function gradeFull(items: { ref: string; k: string; v: string }[], 
 }
 
 /** Serverga yuboriladigan ro'yxat: faqat kaliti bor (yopiq) savollar */
-export const gradeItems = (questions: Question[], answers: Record<string, string>) =>
-  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "" }));
+export const gradeItems = (questions: Question[], answers: Record<string, string>, sure: Record<string, boolean> = {}): GradeItem[] =>
+  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "", s: sure[q.id], p: q.prompt }));
 
 const toLines = (s: ScriptLine[] | string | undefined): ScriptLine[] =>
   Array.isArray(s) ? s.filter((l) => l && typeof l.text === "string").map((l) => ({ speaker: String(l.speaker ?? "Speaker"), text: l.text })) : typeof s === "string" ? scriptLines(s) : [];

@@ -130,7 +130,7 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeFull(gradeItems(allQuestions.map((x) => x.q), answers), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec });
+          const res = await gradeFull(gradeItems(allQuestions.map((x) => x.q), answers, mode === "practice" ? sure : {}), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec }, cfg.skill);
           finalParts = hydrateParts(cfg.parts, res.results, res.scripts);
           setParts(finalParts);
         } catch (e) {
@@ -172,7 +172,7 @@ export function TestRunner(base: RunnerConfig) {
         wrong: final.wrong,
       });
     },
-    [cfg, mode, total, allQuestions, answers],
+    [cfg, mode, total, allQuestions, answers, sure],
   );
 
   /** Mashq rejimi: bitta qismni tekshirish. Yopiq testda shu qism javoblari serverdan olinadi. */
@@ -184,7 +184,7 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeFull(gradeItems(p.groups.flatMap((g) => g.questions), answers));
+          const res = await gradeFull(gradeItems(p.groups.flatMap((g) => g.questions), answers, sure), undefined, cfg.skill);
           setParts((cur) => hydrateParts(cur, res.results, res.scripts));
         } catch (e) {
           gradingRef.current = false;
@@ -196,7 +196,7 @@ export function TestRunner(base: RunnerConfig) {
       }
       setRevealedParts((s) => new Set(s).add(p.id));
     },
-    [cfg.secure, answers],
+    [cfg.secure, cfg.skill, answers, sure],
   );
 
   // ---------- Taymer (devor soati bo'yicha — tab fonda bo'lsa ham aniq) ----------

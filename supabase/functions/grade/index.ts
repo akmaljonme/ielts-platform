@@ -75,7 +75,7 @@ Deno.serve(async (req: Request) => {
   const uid = who?.user?.id;
   if (authError || !uid) return json({ error: "auth" }, 401);
 
-  let payload: { items?: unknown; final?: Record<string, unknown> };
+  let payload: { items?: unknown; final?: Record<string, unknown>; skill?: unknown };
   try {
     const raw = await req.text();
     if (raw.length > 200_000) return json({ error: "too_large" }, 413);
@@ -86,7 +86,8 @@ Deno.serve(async (req: Request) => {
   if (!Array.isArray(payload.items) || payload.items.length === 0 || payload.items.length > 250) return json({ error: "bad_request" }, 400);
   const items = (payload.items as Record<string, unknown>[])
     .filter((x) => x && typeof x.ref === "string" && typeof x.k === "string")
-    .map((x) => ({ ref: (x.ref as string).slice(0, 80), k: (x.k as string).slice(0, 40), v: typeof x.v === "string" ? x.v.slice(0, 300) : "" }));
+    .map((x) => ({ ref: (x.ref as string).slice(0, 80), k: (x.k as string).slice(0, 40), v: typeof x.v === "string" ? x.v.slice(0, 300) : "",
+      s: typeof x.s === "boolean" ? x.s : null, p: typeof x.p === "string" ? x.p.slice(0, 300) : "" }));
   if (items.some((x) => x.k.startsWith("_"))) return json({ error: "bad_request" }, 400);
   const refs = [...new Set(items.map((x) => x.ref))];
   if (!refs.length || refs.length > 12) return json({ error: "bad_request" }, 400);
@@ -126,6 +127,19 @@ Deno.serve(async (req: Request) => {
     if (ok && s) s.c++;
     return { ref: it.ref, k: it.k, ok, a: alternatives(k), ex: k.ex ?? "", ev: k.ev ?? "" };
   });
+
+  // Xatolar daftari (faqat IELTS Reading/Listening): xato va "ishonchsiz to'g'ri" javoblar.
+  // Yozib bo'lmasa ham tekshiruv natijasi o'quvchiga qaytariladi.
+  const skill = payload.skill;
+  if (skill === "reading" || skill === "listening") {
+    const saved = await Promise.all(items.map((it, i) => {
+      const k = (byRef.get(it.ref)!.items as Record<string, KeyItem>)[it.k];
+      if (!k || !it.v.trim()) return null;
+      return admin.rpc("record_mistake", { p_user: uid, p_ref: it.ref, p_k: it.k, p_skill: skill, p_qtype: k.t, p_given: it.v, p_sure: it.s, p_correct: results[i].ok, p_prompt: it.p });
+    }));
+    const failed = saved.find((r) => r?.error);
+    if (failed) console.error("record_mistake", failed.error?.message);
+  }
 
   // Birinchi urinishmi: shu testlarning javoblari bu o'quvchiga avval ko'rsatilmaganmi
   const { count } = await admin.from("grade_log").select("ref", { count: "exact", head: true }).eq("user_id", uid).in("ref", refs);
