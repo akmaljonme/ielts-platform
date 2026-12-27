@@ -304,7 +304,7 @@ export function compileSpeaking(row: CustomRow): SpeakingMock {
   };
 }
 
-const questionCount = (groups: GroupForm[]) => groups.reduce((n, g) => n + g.questions.length, 0);
+export const questionCount = (groups: GroupForm[]) => groups.reduce((n, g) => n + g.questions.length, 0);
 
 /** To'liq mockning Listening yoki Reading qismi: bir nechta testni bitta imtihonga birlashtiradi (savollar ketma-ket raqamlanadi). */
 export function compileMockSkill(mock: CustomRow, skill: "reading" | "listening", rows: CustomRow[]): RunnerConfig {

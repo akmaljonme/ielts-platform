@@ -19,7 +19,7 @@ export interface SiteConfig {
   winter: "auto" | "on" | "off";
 }
 
-export const SITE_DEFAULTS: SiteConfig = { name: BRAND.name, tagline: BRAND.tagline, logoUrl: "", accent: "", telegram: "f_samigullayev", shadowingVideo: BRAND.shadowingIntroVideo, winter: "auto" };
+export const SITE_DEFAULTS: SiteConfig = { name: BRAND.name, tagline: BRAND.tagline, logoUrl: BRAND.logoUrl, accent: "", telegram: "e_sarvar", shadowingVideo: BRAND.shadowingIntroVideo, winter: "auto" };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const https = (v: unknown) => {

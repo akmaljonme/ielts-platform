@@ -5,7 +5,7 @@ import { BookOpen, Check, ChevronRight, Headphones, Mic, PenLine, Timer } from "
 import type { BuiltInMock } from "@/lib/builtin-list";
 import { supabase } from "@/lib/account";
 import { buildFlow } from "@/lib/exam-flow";
-import { mockPartRef, type MockForm } from "@/lib/custom";
+import { mockPartRef, questionCount, type ListeningForm, type MockForm } from "@/lib/custom";
 import { useHidden, useHiddenReady } from "@/lib/hidden";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts, type Attempt } from "@/lib/storage";
@@ -16,7 +16,7 @@ import { AiReview, type ReviewInput } from "./AiReview";
 import { QUESTION_TYPE_LABELS } from "./skills";
 
 interface Part { key: string; label: string; href: string; refs: string[] }
-interface Mock { id: string; title: string; note?: string; missing?: number; parts: Part[] }
+interface Mock { id: string; title: string; note?: string; missing?: number; parts: Part[]; meta?: [string, string][] }
 const ICON = { Listening: Headphones, Reading: BookOpen, Writing: PenLine, Speaking: Mic } as const;
 
 /** "Mock testlar" sahifasi: har bir test — alohida karta, ichidagi bo'limlarni birga yoki alohida ishlash mumkin. */
@@ -26,6 +26,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
   const [attempts] = useAttempts();
   const [custom, setCustom] = useState<{ id: string; title: string; form: MockForm }[] | null>(null);
   const [existing, setExisting] = useState<Set<string> | null>(null);
+  const [forms, setForms] = useState<Record<string, ListeningForm>>({});
 
   useEffect(() => {
     let on = true;
@@ -54,8 +55,11 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
         if (on) setExisting(new Set());
         return;
       }
-      const { data } = await supabase().from("custom_tests").select("id").in("id", ids);
-      if (on) setExisting(new Set(((data ?? []) as { id: string }[]).map((r) => r.id)));
+      const { data } = await supabase().from("custom_tests").select("id,form").in("id", ids);
+      const rows = (data ?? []) as { id: string; form: ListeningForm }[];
+      if (!on) return;
+      setForms(Object.fromEntries(rows.map((r) => [r.id, r.form])));
+      setExisting(new Set(rows.map((r) => r.id)));
     })();
     return () => {
       on = false;
@@ -78,8 +82,19 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
         (f.writing1 && !w1 ? 1 : 0) +
         (f.writing2 && !w2 ? 1 : 0) +
         (f.speaking && !sp ? 1 : 0);
+      // Faqat Listening'dan iborat mock: kartaga savollar soni, davomiylik va audio holati yoziladi
+      const onlyListening = l.length > 0 && !r.length && !w1 && !w2 && !sp;
+      const meta: [string, string][] | undefined = onlyListening
+        ? [
+            ["Savollar", String(l.reduce((n, id) => n + questionCount(forms[id]?.groups ?? []), 0))],
+            ["Qismlar", String(l.length)],
+            ["Davomiyligi", `≈ ${l.length * 8} daqiqa`],
+            ["Audio", f.listeningAudio || l.every((id) => forms[id]?.audioUrl) ? "Yuklangan" : "Brauzer ovozi"],
+            ["Jihoz", "Quloqchin tavsiya etiladi"],
+          ]
+        : undefined;
       return {
-        id: c.id, title: c.title, note: "Ustoz qo'shgan", missing,
+        id: c.id, title: c.title, note: "Ustoz qo'shgan", missing, meta,
         parts: [
           l.length ? { key: "l", label: "Listening", href: at("listening"), refs: [mockPartRef(c.id, "listening")] } : null,
           r.length ? { key: "r", label: "Reading", href: at("reading"), refs: [mockPartRef(c.id, "reading")] } : null,
@@ -111,7 +126,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
       };
     });
     return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
-  }, [custom, hidden, builtInList, existing]);
+  }, [custom, hidden, builtInList, existing, forms]);
 
   /** Listening -> Reading -> Writing -> Speaking ketma-ket, imtihon rejimida. Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
   const flowOf = (m: Mock) => {
@@ -179,7 +194,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                   <div className="mt-2 text-sm font-extrabold">Overall (taxminiy): {formatBand(overall)}</div>
                 )}
               </div>
-              <ul className="flex-1 p-2">
+              <ul className="p-2">
                 {m.parts.map((p, i) => {
                   const Icon = ICON[p.label.split(" ")[0] as keyof typeof ICON] ?? BookOpen;
                   const band = bands[i];
@@ -201,6 +216,17 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                   );
                 })}
               </ul>
+              {m.meta && (
+                <dl className="mx-5 mb-4 grid gap-2 rounded-2xl bg-ink-100 p-4 text-sm">
+                  {m.meta.map(([k, v]) => (
+                    <div key={k} className="flex justify-between gap-3">
+                      <dt className="text-ink-500">{k}</dt>
+                      <dd className="text-right font-bold">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <div className="flex-1" />
               {flowOf(m) && (
                 <div className="border-t-2 border-ink-100 p-3">
                   <Link href={flowOf(m)!} className="btn-primary w-full">

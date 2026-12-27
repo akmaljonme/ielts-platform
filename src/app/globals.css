@@ -984,3 +984,15 @@ html[data-theme="dark"] [data-exam="sat"] { --track: #dcb382; --track-soft: rgba
 .track-eyebrow { color: var(--track, var(--accent)); }
 .track-chip { background: var(--track, var(--accent)); color: #ffffff; }
 html[data-theme="dark"] .track-chip { color: #10110f; }
+
+/* Sahifa tepasidagi pleyer qatlami: matn ostidan o'tganda aralashmaydi */
+.player-layer {
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: 0 6px 16px -12px rgb(0 0 0 / 0.35);
+}
+/* Havola orqali o'tilganda (#bo'lim) sarlavha pleyer ostida qolmasin */
+html { scroll-padding-top: 8.5rem; }
+@media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }

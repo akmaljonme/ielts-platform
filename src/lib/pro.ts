@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase, useUser } from "./account";
 
 /** Pro sotib olish uchun yoziladigan Telegram admin */
-export const PRO_TELEGRAM = "f_samigullayev";
+export const PRO_TELEGRAM = "e_sarvar";
 
 export interface ProPlan {
   id: string;

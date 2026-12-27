@@ -14,7 +14,6 @@ import { useUser } from "@/lib/account";
 import { ThemeToggle } from "./ThemeToggle";
 import { Snowfall } from "@/components/Snowfall";
 import { PlayerBar } from "./PlayerBar";
-import { useSite } from "@/lib/site.client";
 
 export type Exam = "ielts" | "sat";
 
@@ -37,7 +36,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const onTutor = path.startsWith("/tutor");
   const [menu, setMenu] = useState(false);
   // Sayt sozlamalarida boshqa asosiy rang tanlangan bo'lsa, menyu belgilari ham shu rangda bo'ladi
-  const tint = useSite().accent ? "var(--color-brand-600)" : null;
   // Uzun menyu zichroq chiziladi — past ekranda ham hamma bo'lim surmasdan sig'adi
   const dense = nav.length >= 12;
   // Telefonning pastki qatorida turadigan asosiy bo'limlar
@@ -69,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
                   )}
                 >
-                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2.4em] w-[2.4em]" : "h-[2.6em] w-[2.6em]")} style={{ backgroundColor: tint ?? n.color, color: "#ffffff" }}>
+                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2.4em] w-[2.4em]" : "h-[2.6em] w-[2.6em]", on ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600")}>
                     <n.icon className="h-[1.3em] w-[1.3em]" strokeWidth={2.4} />
                   </span>
                   {n.label}
@@ -139,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-2 gap-2">
             {all.map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900 shadow-md" : "bg-white/55")}>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: tint ?? n.color, color: "#ffffff" }}>
+                <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", active(n) ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600")}>
                   <n.icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
                 </span>
                 <span className="min-w-0 leading-tight">{n.label}</span>

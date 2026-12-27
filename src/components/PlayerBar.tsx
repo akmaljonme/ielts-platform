@@ -36,7 +36,7 @@ export function PlayerBar() {
   }
   if (!t)
     return (
-      <div className="sticky top-[4.5rem] z-20 mx-3 mb-1 lg:top-3 lg:mx-6">
+      <div className="player-layer sticky top-16 z-20 mb-3 px-3 py-2 lg:top-0 lg:px-6 lg:py-3">
         <div className="glass-panel mx-auto flex h-11 max-w-7xl items-center gap-1 rounded-full px-2 text-sm" role="region" aria-label="Musiqa pleyeri">
           <span className="grid h-8 w-8 shrink-0 place-items-center text-ink-400" aria-hidden><SkipBack className="h-4 w-4" fill="currentColor" /></span>
           <button onClick={() => void start()} disabled={busy} aria-label="Playlistni qo'yish" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900 text-white"><Play className="ml-0.5 h-4 w-4" fill="currentColor" /></button>
@@ -49,7 +49,7 @@ export function PlayerBar() {
       </div>
     );
   return (
-    <div className="sticky top-[4.5rem] z-20 mx-3 mb-1 lg:top-3 lg:mx-6">
+    <div className="player-layer sticky top-16 z-20 mb-3 px-3 py-2 lg:top-0 lg:px-6 lg:py-3">
       <div className="glass-panel mx-auto flex h-11 max-w-7xl items-center gap-1 rounded-full px-2 text-sm" role="region" aria-label="Musiqa pleyeri">
         <button onClick={playerPrev} aria-label="Oldingi qo'shiq" className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-white/70"><SkipBack className="h-4 w-4" fill="currentColor" /></button>
         <button onClick={playerToggle} aria-label={playing ? "To'xtatish" : "Davom ettirish"} className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ink-900 text-white">
