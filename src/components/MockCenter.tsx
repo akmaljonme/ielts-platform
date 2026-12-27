@@ -113,9 +113,9 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
   }, [custom, hidden, builtInList, existing]);
 
-  /** Listening -> Reading -> Writing ketma-ket, imtihon rejimida (Speaking alohida). Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
+  /** Listening -> Reading -> Writing -> Speaking ketma-ket, imtihon rejimida. Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
   const flowOf = (m: Mock) => {
-    const seq = m.parts.filter((p) => p.key !== "s").map((p) => p.href);
+    const seq = m.parts.map((p) => p.href);
     return seq.length ? buildFlow(seq, m.id.startsWith("built-") ? "/mocks" : `/custom?id=${m.id}`) : null;
   };
   // Ikkala ro'yxat ham kelguncha skelet ko'rsatiladi (yashirilgan testlar bir lahza ko'rinib qolmasin)
@@ -163,6 +163,8 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
           const bands = m.parts.map((p) => bandOfPart(p.refs));
           const taken = m.parts.map((p) => takenOfPart(p.refs));
           const done = taken.filter(Boolean).length;
+          // Umumiy band faqat to'rtala bo'lim baholanganda: o'rtacha, eng yaqin 0.5 ga
+          const overall = m.parts.length === 4 && bands.every((b) => b !== null) ? roundHalf((bands as number[]).reduce((a, b) => a + b, 0) / 4) : null;
           return (
             <section key={m.id} className="card flex flex-col p-0">
               <div className="border-b-2 border-ink-100 p-5">
@@ -173,6 +175,9 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
                 {m.missing ? (
                   <div className="mt-1 text-xs font-semibold text-amber-700">{m.missing} ta qism topilmadi (o&apos;chirilgan) — ustozga xabar bering.</div>
                 ) : null}
+                {overall !== null && (
+                  <div className="mt-2 text-sm font-extrabold">Overall (taxminiy): {formatBand(overall)}</div>
+                )}
               </div>
               <ul className="flex-1 p-2">
                 {m.parts.map((p, i) => {
@@ -199,7 +204,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
               {flowOf(m) && (
                 <div className="border-t-2 border-ink-100 p-3">
                   <Link href={flowOf(m)!} className="btn-primary w-full">
-                    <Timer className="h-4 w-4" /> {m.parts.filter((p) => p.key !== "s").length > 1 ? "To'liq imtihon (ketma-ket)" : "Imtihonni boshlash"}
+                    <Timer className="h-4 w-4" /> {m.parts.length > 1 ? "To'liq imtihon (ketma-ket)" : "Imtihonni boshlash"}
                   </Link>
                 </div>
               )}

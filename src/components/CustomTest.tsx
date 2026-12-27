@@ -190,11 +190,12 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
     sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, attempted: sTried, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null || sTried }] },
   ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; attempted?: boolean; block: string; steps: { href: string; label: string; done: boolean }[] }[];
 
-  // To'liq imtihon oqimi: Listening -> Reading -> Writing (Task 1 va Task 2 bitta bo'limda, Speaking alohida)
+  // To'liq imtihon oqimi: Listening -> Reading -> Writing -> Speaking (Task 1 va Task 2 bitta bo'limda)
   const flowParts = [
     listening.length ? { href: `${back}&part=listening`, done: bL !== null, min: 32 } : null,
     reading.length ? { href: `${back}&part=reading`, done: bR !== null, min: 60 } : null,
     w1 || w2 ? { href: `${back}&part=writing`, done: bW !== null || wTried, min: 60 } : null,
+    sp ? { href: `${back}&part=speaking`, done: bS !== null || sTried, min: 14 } : null,
   ].filter(Boolean) as { href: string; done: boolean; min: number }[];
   const firstUndone = flowParts.findIndex((p) => !p.done);
   const flowFrom = firstUndone > 0 ? flowParts.slice(firstUndone) : flowParts;
@@ -245,8 +246,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
           </div>
           <div className="p-5 sm:p-6">
             <p className="text-[15px] leading-relaxed">
-              Haqiqiy imtihondagidek: <b>Listening → Reading → Writing</b> ketma-ket, tanaffussiz o&apos;tadi. Vaqt cheklangan, to&apos;xtatib bo&apos;lmaydi, natijalar oxirida chiqadi.
-              {sp ? " Speaking alohida topshiriladi." : ""}
+              Haqiqiy imtihondagidek: <b>Listening → Reading → Writing{sp ? " → Speaking" : ""}</b> ketma-ket, tanaffussiz o&apos;tadi. Vaqt cheklangan, to&apos;xtatib bo&apos;lmaydi, natijalar oxirida chiqadi.
             </p>
             <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
               <li>• Tinch joy va quloqchin tayyorlang</li>

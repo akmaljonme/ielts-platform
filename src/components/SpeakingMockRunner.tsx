@@ -1,4 +1,5 @@
 "use client";
+import { readFlow } from "@/lib/exam-flow";
 import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -38,6 +39,7 @@ const CRITERIA: [keyof SpeakingAssessmentT["criteria"], string][] = [
 
 /** `refId` — natija qaysi test nomidan saqlanadi; `backHref` — orqaga qaytish manzili (standart: Speaking bo'limi). */
 export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mock: SpeakingMock; refId?: string; backHref?: string }) {
+  const [flow] = useState(readFlow); // to'liq mock ichida ochilgan bo'lsa, yakunda natijalar sahifasiga
   const steps = useMemo<Step[]>(() => {
     const s: Step[] = [];
     // Haqiqiy imtihondagidek: salomlashuv va shaxsni aniqlash, so'ng har qismga rasmiy kirish
@@ -372,7 +374,7 @@ export function SpeakingMockRunner({ mock, refId, backHref = "/speaking" }: { mo
           </div>
           <div className="mt-6 flex gap-2">
             <Link href="/speaking/recordings" className="btn-secondary flex-1">Yozuvlarim</Link>
-            <Link href={backHref} className="btn-primary flex-1">Davom etish</Link>
+            <Link href={flow.next ?? backHref} className="btn-primary flex-1">Davom etish</Link>
           </div>
           {aiBusy && (
             <p className="mt-2 text-center text-xs font-semibold text-ink-500">
