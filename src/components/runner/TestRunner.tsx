@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlow } from "@/lib/exam-flow";
+import { ConfidencePanel } from "./ConfidencePanel";
 import { gradeFull, gradeItems, hydrateParts } from "@/lib/grade";
 import {
   ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
@@ -27,7 +28,7 @@ type Phase = "intro" | "brief" | "running" | "review";
 
 /** Tugallanmagan testni sahifa yangilanganda tiklash uchun (shu vkladka ichida) */
 const saveKey = (ref: string) => `bandup-run:${ref}`;
-interface Saved { answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number }
+interface Saved { sure?: Record<string, boolean>; answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number }
 type Mode = "exam" | "practice";
 
 const partQuestions = (p: RunnerPart) => p.groups.flatMap((g) => g.questions);
@@ -79,6 +80,7 @@ export function TestRunner(base: RunnerConfig) {
   const [phase, setPhase] = useState<Phase>(flow.auto ? "brief" : "intro");
   const [mode, setMode] = useState<Mode>(flow.auto ? "exam" : (cfg.defaultMode ?? (cfg.isMock ? "exam" : "practice")));
   const [answers, setAnswers] = useState<Answers>({});
+  const [sure, setSure] = useState<Record<string, boolean>>({});
   const [current, setCurrent] = useState(0);
   const [flagged, setFlagged] = useState<Set<number>>(new Set());
   const [revealedParts, setRevealedParts] = useState<Set<string>>(new Set());
@@ -269,6 +271,7 @@ export function TestRunner(base: RunnerConfig) {
         if (isListening && sv.mode === "exam") return;
         setMode(sv.mode);
         setAnswers(sv.answers ?? {});
+        setSure(sv.sure ?? {});
         setFlagged(new Set(sv.flagged ?? []));
         setCurrent(Math.min(sv.current ?? 0, cfg.parts.length - 1));
         startedAt.current = sv.startedAt;
@@ -285,12 +288,21 @@ export function TestRunner(base: RunnerConfig) {
   useEffect(() => {
     if (phase !== "running" || !resumable) return;
     try {
-      const sv: Saved = { answers, flagged: [...flagged], startedAt: startedAt.current, mode, current };
+      const sv: Saved = { sure, answers, flagged: [...flagged], startedAt: startedAt.current, mode, current };
       sessionStorage.setItem(saveKey(cfg.refId), JSON.stringify(sv));
     } catch {}
-  }, [phase, resumable, answers, flagged, mode, current, cfg.refId]);
+  }, [phase, resumable, answers, sure, flagged, mode, current, cfg.refId]);
 
-  const setAnswer = useCallback((qid: string, v: string) => setAnswers((a) => ({ ...a, [qid]: v })), []);
+  const setAnswer = useCallback((qid: string, v: string) => {
+    setAnswers((a) => ({ ...a, [qid]: v }));
+    // Javob o'zgarsa, ishonch qayta belgilanadi
+    setSure((s) => {
+      if (!(qid in s)) return s;
+      const next = { ...s };
+      delete next[qid];
+      return next;
+    });
+  }, []);
   const toggleFlag = useCallback(
     (n: number) =>
       setFlagged((f) => {
@@ -316,6 +328,10 @@ export function TestRunner(base: RunnerConfig) {
 
   const part = cfg.parts[current];
   const partRevealed = phase === "review" || revealedParts.has(part.id);
+  // Faqat mashq rejimida: javob berilgan, lekin ishonch belgilanmagan savollar
+  const answeredIn = (p: RunnerPart) => p.groups.flatMap((g) => g.questions).filter((q) => answers[q.id]?.trim());
+  const needsSure = (p: RunnerPart) => mode === "practice" && !revealedParts.has(p.id) && answeredIn(p).some((q) => sure[q.id] === undefined);
+  const unsureParts = phase === "running" ? cfg.parts.filter(needsSure) : [];
   const marks: Mark[] = partRevealed
     ? partQuestions(part).map((q) => ({ text: q.evidence, n: q.number, active: q.number === openExplain }))
     : [];
@@ -488,7 +504,7 @@ export function TestRunner(base: RunnerConfig) {
         <div className="flex items-center gap-2">
           {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
             <button
-              disabled={grading}
+              disabled={grading || needsSure(part)}
               onClick={() => void revealPart(part)}
               className="btn-secondary btn-sm hidden sm:inline-flex"
             >
@@ -626,7 +642,10 @@ export function TestRunner(base: RunnerConfig) {
               />
             ))}
             {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
-              <button disabled={grading}
+              <ConfidencePanel items={answeredIn(part)} sure={sure} onPick={(id, v) => setSure((s) => ({ ...s, [id]: v }))} />
+            )}
+            {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
+              <button disabled={grading || needsSure(part)}
               onClick={() => void revealPart(part)} className="btn-primary w-full">
                 <CheckCheck className="h-4 w-4" /> Javoblarni tekshirish
               </button>
@@ -726,12 +745,13 @@ export function TestRunner(base: RunnerConfig) {
             )}
             Yakunlagandan so&apos;ng javoblarni o&apos;zgartirib bo&apos;lmaydi.
           </p>
+          {unsureParts.length > 0 && <p className="mt-2 text-sm text-red-600">Avval ishonch belgisini qo&apos;ying: {unsureParts.map((x) => x.label).join(", ")}</p>}
           {flagged.size > 0 && <p className="mt-2 text-sm text-amber-700">Belgilangan savollar: {[...flagged].sort((a, b) => a - b).join(", ")}</p>}
           <div className="mt-5 flex justify-end gap-2">
             <button onClick={() => setConfirmSubmit(false)} className="btn-secondary">
               Davom etish
             </button>
-            <button onClick={() => void submit()} className="btn-primary">
+            <button disabled={unsureParts.length > 0} onClick={() => void submit()} className="btn-primary">
               Ha, yakunlash
             </button>
           </div>
