@@ -997,63 +997,45 @@ html[data-theme="dark"] .track-chip { color: #10110f; }
 html { scroll-padding-top: 8.5rem; }
 @media (min-width: 64rem) { html { scroll-padding-top: 5rem; } }
 
-/* Landing, tungi rejim: sariqroq-yashil "chiroq" nuri (boshqa sahifalarga tegmaydi) */
+/* Landing va dashboard, tungi rejim: sokin chuqur fon, lime faqat aksent sifatida (hoshiyasiz) */
 html[data-theme="dark"] .landing {
-  --accent: #c6f432;
-  --accent-2: #eaff9a;
-  --mint: #dcff70;
-  --color-brand-500: #b8ea2a;
-  --color-brand-600: #c6f432;
-  --color-brand-700: #dcff70;
-  --btn-grad: linear-gradient(135deg, #e4ff6b 0%, #c6f432 55%, #a5da1c 100%);
-  --btn-glow: rgba(198, 244, 50, 0.75);
+  --accent: #c8f25a;
+  --accent-2: #e6ffa8;
+  --mint: #dcff8a;
+  --color-brand-500: #bfe94a;
+  --color-brand-600: #c8f25a;
+  --color-brand-700: #dcff8a;
+  --color-amber-400: #d9f99d;
+  --color-amber-500: #bfe94a;
+  --color-red-500: #a9d63c;
+  --btn-grad: linear-gradient(135deg, #dcff7a 0%, #bfe94a 60%, #a5d436 100%);
+  --btn-glow: rgba(191, 233, 74, 0.35);
 }
-html[data-theme="dark"] .landing .btn-primary {
-  color: #16210a;
-  box-shadow: 0 0 14px rgba(198, 244, 50, 0.7), 0 0 40px rgba(198, 244, 50, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+html[data-theme="dark"] .landing :is(.btn-primary, [class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) {
+  color: #142008;
+  background-color: #bfe94a; background-image: var(--btn-grad);
 }
-html[data-theme="dark"] .landing [class~="bg-brand-500"],
-html[data-theme="dark"] .landing [class~="bg-brand-500"] :not(.btn, .btn *) { color: #16210a; }
-html[data-theme="dark"] .landing [class~="bg-brand-500"] {
-  box-shadow: 0 0 24px rgba(198, 244, 50, 0.5), 0 0 70px rgba(198, 244, 50, 0.25);
+html[data-theme="dark"] .landing .btn-primary { box-shadow: 0 8px 24px -10px rgba(191, 233, 74, 0.55); }
+html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) { box-shadow: 0 24px 60px -30px rgba(191, 233, 74, 0.45); }
+html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) :not(.btn, .btn *, [class~="bg-ink-900"], [class~="bg-ink-900"] *) { color: #142008; }
+/* Kartochkalar: yumshoq chuqurlik va ingichka oq chiziq */
+html[data-theme="dark"] .landing :is(.card, [class*="rounded-[32px]"], [class*="rounded-[36px]"]):not([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 28px 60px -36px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
-html[data-theme="dark"] .landing [class*="text-[#a6dcd2]"] { color: #dcff70; }
-html[data-theme="dark"] .landing :is(.text-crystal, [class*="text-[#a6dcd2]"]) {
-  filter: drop-shadow(0 0 10px rgba(198, 244, 50, 0.65));
+/* Savol-javob: har biri alohida yumaloq qator */
+html[data-theme="dark"] .landing details {
+  margin-top: 0.6rem; padding-inline: 1.1rem; border-radius: 20px; border: 0;
+  background: rgba(255, 255, 255, 0.04); transition: background 0.2s ease;
 }
-
-/* Landing, tungi rejim: qolgan barcha elementlar ham shu nurda */
-html[data-theme="dark"] .landing {
-  --color-amber-400: #dcff70;
-  --color-amber-500: #c6f432;
-  --color-red-500: #a5da1c;
-}
-html[data-theme="dark"] .landing :is([class~="bg-amber-500"], [class~="bg-red-500"]) {
-  background-color: #c6f432; background-image: var(--btn-grad);
-  box-shadow: 0 0 24px rgba(198, 244, 50, 0.45), 0 0 70px rgba(198, 244, 50, 0.2);
-}
-html[data-theme="dark"] .landing :is([class~="bg-amber-500"], [class~="bg-red-500"]),
-html[data-theme="dark"] .landing :is([class~="bg-amber-500"], [class~="bg-red-500"]) :not(.btn, .btn *, [class~="bg-ink-900"], [class~="bg-ink-900"] *) { color: #16210a; }
-/* Kartochkalar, tugmalar va panellar atrofida yorug' hoshiya */
-html[data-theme="dark"] .landing :is([class*="rounded-[32px]"], [class*="rounded-[36px]"], .glass-panel, .btn-secondary, .theme-switch, details) {
-  border: 1px solid rgba(198, 244, 50, 0.45);
-  box-shadow: 0 0 18px rgba(198, 244, 50, 0.22), inset 0 0 18px rgba(198, 244, 50, 0.06);
-}
-html[data-theme="dark"] .landing .btn:not(.btn-secondary, .btn-ghost) {
-  box-shadow: 0 0 16px rgba(198, 244, 50, 0.6), 0 0 40px rgba(198, 244, 50, 0.3);
-}
-html[data-theme="dark"] .landing :is(h1, h2, h3, .display, .num):not([class~="bg-brand-500"] *, [class~="bg-amber-500"] *, [class~="bg-red-500"] *) {
-  text-shadow: 0 0 18px rgba(198, 244, 50, 0.45);
-}
-html[data-theme="dark"] .landing .eyebrow:not([class~="bg-brand-500"] *, [class~="bg-amber-500"] *, [class~="bg-red-500"] *) { color: #c6f432; }
-html[data-theme="dark"] .landing :is(img:not(.logo-hat), svg) { filter: drop-shadow(0 0 8px rgba(198, 244, 50, 0.35)); }
-html[data-theme="dark"] .landing [class~="text-brand-600"] { color: #c6f432; }
-
-/* Dashboard (landing bilan bir xil nur): o'quv kartochkalari va aktiv bo'lim */
-html[data-theme="dark"] .landing .card {
-  border: 1px solid rgba(198, 244, 50, 0.45);
-  box-shadow: 0 0 18px rgba(198, 244, 50, 0.22), inset 0 0 18px rgba(198, 244, 50, 0.06);
-}
+html[data-theme="dark"] .landing details:is(:hover, [open]) { background: rgba(200, 242, 90, 0.08); }
+html[data-theme="dark"] .landing [class~="text-brand-600"] { color: #c8f25a; }
+html[data-theme="dark"] .landing [class*="text-[#a6dcd2]"] { color: #dcff8a; }
 html[data-theme="dark"] .landing [class~="bg-brand-600"],
-html[data-theme="dark"] .landing [class~="bg-brand-600"] * { color: #16210a; }
-html[data-theme="dark"] .landing [class~="bg-brand-600"] { box-shadow: 0 0 16px rgba(198, 244, 50, 0.6); }
+html[data-theme="dark"] .landing [class~="bg-brand-600"] * { color: #142008; }
+/* lime blok ustidagi tugma to'q bo'lib ajralib tursin; navbar ortidan matn ko'rinmasin */
+html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) .btn-primary {
+  background-image: none; background-color: #142008; color: #e6ffa8; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+html[data-theme="dark"] .landing .glass-nav { background: rgba(14, 18, 16, 0.94); }
+html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) .btn-primary * { color: inherit; }
