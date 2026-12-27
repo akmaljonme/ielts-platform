@@ -1048,3 +1048,12 @@ html[data-theme="dark"] .landing :is(h1, h2, h3, .display, .num):not([class~="bg
 html[data-theme="dark"] .landing .eyebrow:not([class~="bg-brand-500"] *, [class~="bg-amber-500"] *, [class~="bg-red-500"] *) { color: #c6f432; }
 html[data-theme="dark"] .landing :is(img:not(.logo-hat), svg) { filter: drop-shadow(0 0 8px rgba(198, 244, 50, 0.35)); }
 html[data-theme="dark"] .landing [class~="text-brand-600"] { color: #c6f432; }
+
+/* Dashboard (landing bilan bir xil nur): o'quv kartochkalari va aktiv bo'lim */
+html[data-theme="dark"] .landing .card {
+  border: 1px solid rgba(198, 244, 50, 0.45);
+  box-shadow: 0 0 18px rgba(198, 244, 50, 0.22), inset 0 0 18px rgba(198, 244, 50, 0.06);
+}
+html[data-theme="dark"] .landing [class~="bg-brand-600"],
+html[data-theme="dark"] .landing [class~="bg-brand-600"] * { color: #16210a; }
+html[data-theme="dark"] .landing [class~="bg-brand-600"] { box-shadow: 0 0 16px rgba(198, 244, 50, 0.6); }
