@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda
           kichrayadi va surilmasdan to'liq sig'adi. */}
       <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", nav.length > 14 ? "text-[clamp(9px,1.55vh,15px)]" : dense ? "text-[clamp(9.5px,1.7vh,16px)]" : "text-[clamp(10px,1.85vh,16px)]")}>
-        <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
+        <div className="side-head flex shrink-0 items-center justify-between gap-1.5 pb-[1.2em] pl-1 pt-[0.2em]">
           <Logo href={home} />
           <SnowToggle />
           <ThemeToggle onDark />

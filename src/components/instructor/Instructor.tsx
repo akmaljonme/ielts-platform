@@ -182,10 +182,9 @@ export function Instructor() {
             e.preventDefault();
             void send(input);
           }}
-          className="relative mx-auto flex max-w-2xl items-end gap-1.5 rounded-[26px] p-1.5 shadow-xl"
-          style={{ color: "#12251d", background: "#ffffff" }}
+          className="relative mx-auto flex max-w-2xl items-end gap-1.5 rounded-[26px] p-1.5 shadow-xl tutor-surface"
         >
-          <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Tayyor savollar va amallar" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-black/5">
+          <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-label="Tayyor savollar va amallar" className="grid h-10 w-10 shrink-0 place-items-center tutor-item rounded-full">
             <Plus className={cn("h-5 w-5 transition-transform", menu && "rotate-45")} />
           </button>
           <textarea
@@ -201,16 +200,16 @@ export function Instructor() {
             maxLength={4000}
             placeholder={listening ? "Gapiring…" : P.placeholder}
             aria-label="Savolingiz"
-            className="instructor-input max-h-28 min-h-10 min-w-0 flex-1 resize-none px-1 py-2 text-[15px] placeholder:text-black/40"
+            className="instructor-input max-h-28 min-h-10 min-w-0 flex-1 resize-none px-1 py-2 text-[15px] placeholder:opacity-50"
             style={{ fieldSizing: "content" } as React.CSSProperties}
           />
           {canListen && !ai.loading && !input.trim() && (
-            <button type="button" onClick={toggleMic} aria-pressed={listening} aria-label={listening ? "Tinglashni to'xtatish" : "Ovoz bilan yozish"} className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", listening ? "bg-red-500 text-white" : "hover:bg-black/5")}>
+            <button type="button" onClick={toggleMic} aria-pressed={listening} aria-label={listening ? "Tinglashni to'xtatish" : "Ovoz bilan yozish"} className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-full", listening ? "bg-red-500 text-white" : "tutor-item")}>
               {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
             </button>
           )}
           {ai.loading ? (
-            <button type="button" onClick={ai.stop} aria-label="To'xtatish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-black text-white"><Square className="h-4 w-4" fill="currentColor" /></button>
+            <button type="button" onClick={ai.stop} aria-label="To'xtatish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white"><Square className="h-4 w-4" fill="currentColor" /></button>
           ) : (
             (input.trim() || !canListen) && (
               <button disabled={!input.trim()} aria-label="Yuborish" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white disabled:opacity-40"><ArrowUp className="h-5 w-5" strokeWidth={2.6} /></button>
@@ -218,12 +217,12 @@ export function Instructor() {
           )}
 
           {menu && (
-            <div className="absolute bottom-full left-0 mb-2 w-[min(22rem,90vw)] rounded-[22px] p-2 shadow-xl animate-fade-up" style={{ background: "#ffffff" }}>
+            <div className="absolute bottom-full left-0 mb-2 w-[min(22rem,90vw)] rounded-[22px] p-2 shadow-xl animate-fade-up tutor-surface">
               {STARTERS.map((s) => (
-                <button key={s} type="button" onClick={() => void send(s)} className="block w-full rounded-2xl px-3 py-2 text-left text-sm font-medium hover:bg-black/5">{s}</button>
+                <button key={s} type="button" onClick={() => void send(s)} className="tutor-item block w-full rounded-2xl px-3 py-2.5 text-left text-sm font-medium">{s}</button>
               ))}
               {messages.length > 0 && (
-                <button type="button" onClick={() => { save([]); setMenu(false); }} className="mt-1 flex w-full items-center gap-2 rounded-2xl border-t border-black/10 px-3 py-2 text-left text-sm font-bold text-red-700 hover:bg-red-500/10">
+                <button type="button" onClick={() => { save([]); setMenu(false); }} className="mt-1 flex w-full items-center gap-2 rounded-2xl border-t border-current/10 px-3 py-2.5 text-left text-sm font-bold tutor-danger hover:bg-red-500/10">
                   <Trash2 className="h-4 w-4" /> Yangi suhbat (tarixni tozalash)
                 </button>
               )}

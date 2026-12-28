@@ -960,7 +960,7 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 @media (prefers-reduced-motion: reduce) { .panther, .panther * { animation: none !important; } .panther .panther-talk { opacity: 0; } }
 
 /* Yozish qatori: oq kapsula ichida — umumiy maydon bezagi (fon, hoshiya, halqa) bu yerda kerak emas */
-.instructor-input, .instructor-input:focus, .instructor-input:focus-visible { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; color: #12251d; }
+.instructor-input, .instructor-input:focus, .instructor-input:focus-visible { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; color: inherit; }
 
 /* ---------- Yo'nalish urg'usi: IELTS — indigo, SAT — xom g'isht (faqat belgilar va bo'lim sarlavhalarida) ---------- */
 [data-exam="ielts"] { --track: #2f3f9e; --track-soft: #e3e7f8; }
@@ -1062,3 +1062,15 @@ a:hover > .nav-ico { background: var(--glass-subtle); color: var(--accent); }
   a:hover > .nav-label { transform: scale(1.1); }
 }
 @media (prefers-reduced-motion: reduce) { .nav-box, .nav-label { transition: none; } }
+
+/* AI ustoz: yozish maydoni va tayyor savollar menyusi mavzuga mos */
+.tutor-surface { background: #ffffff; color: #12251d; border: 1px solid rgb(0 0 0 / 0.08); }
+.tutor-surface textarea { color: inherit; }
+.tutor-item:hover { background: rgb(0 0 0 / 0.05); }
+.tutor-danger { color: #b91c1c; }
+html[data-theme="dark"] .tutor-surface { background: #1d2522; color: #eef5f2; border-color: rgb(255 255 255 / 0.1); }
+html[data-theme="dark"] .tutor-item:hover { background: rgb(255 255 255 / 0.08); }
+html[data-theme="dark"] .tutor-danger { color: #ff8f8f; }
+/* Yon menyu tepasi: logotip, qor va mavzu tugmalari siqilmasin */
+.side-head > a { font-size: 22px; }
+.side-head .snow-toggle { width: 2rem; height: 2rem; font-size: 0.95rem; }
