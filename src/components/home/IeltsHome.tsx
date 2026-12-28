@@ -1,4 +1,5 @@
 "use client";
+import { nextExercise, type ExerciseRef } from "@/lib/next-exercise";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Coins, Flag, Flame } from "lucide-react";
@@ -13,7 +14,6 @@ import type { PlanTask } from "../dash/blocks";
 import { Mascot } from "../sat/Mascot";
 import { MiniCalendar } from "../sat/MiniCalendar";
 import { dayKey, usePlan } from "../sat/useSatData";
-import { QUESTION_TYPE_LABELS } from "../skills";
 import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
 import { HomeHero } from "./HomeHero";
@@ -37,7 +37,7 @@ interface Focus { id: string; text: string; below: boolean }
  * Har bekatda shu ko'nikmaning bugungi vazifasi va oxirgi bandi. Maskot sahifa surilganda yo'l bo'ylab yuradi,
  * to'xtaganda yonidagi bekatni ko'rsatib, nima qilishni aytadi.
  */
-export function IeltsHome() {
+export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listening", ExerciseRef[]> }) {
   const [profile] = useProfile();
   const [all] = useAttempts();
   const [words] = useSavedWords();
@@ -58,9 +58,11 @@ export function IeltsHome() {
   const weakOf = (listening: boolean) => weak.find((w) => LISTENING_TYPES.has(w.type) === listening);
   const today = (pred: (a: Attempt) => boolean) => doneToday(attempts, now, pred);
   const wl = weakOf(true), wr = weakOf(false);
+  const nextL = nextExercise(exercises.listening, attempts, wl?.type);
+  const nextR = nextExercise(exercises.reading, attempts, wr?.type);
   const tasks: (PlanTask & { skill: Skill })[] = [
-    { skill: "listening", id: "listening", href: "/listening", auto: today((a) => a.kind.startsWith("listening")), title: wl ? `${QUESTION_TYPE_LABELS[wl.type]} mashqi` : "Bitta bo'limni tinglang", sub: wl ? `Aniqligingiz ${Math.round(wl.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki bitta Part — 15 daqiqa" },
-    { skill: "reading", id: "reading", href: "/reading", auto: today((a) => a.kind.startsWith("reading")), title: wr ? `${QUESTION_TYPE_LABELS[wr.type]} mashqi` : "Bitta passage o'qing", sub: wr ? `Aniqligingiz ${Math.round(wr.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki passage — 20 daqiqa" },
+    { skill: "listening", id: "listening", href: nextL?.href ?? "/listening", auto: today((a) => a.kind.startsWith("listening")), title: nextL?.title ?? "Bitta bo'limni tinglang", sub: wl ? `Aniqligingiz ${Math.round(wl.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki bitta Part — 15 daqiqa" },
+    { skill: "reading", id: "reading", href: nextR?.href ?? "/reading", auto: today((a) => a.kind.startsWith("reading")), title: nextR?.title ?? "Bitta passage o'qing", sub: wr ? `Aniqligingiz ${Math.round(wr.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki passage — 20 daqiqa" },
     { skill: "writing", id: "writing", href: "/writing", auto: today((a) => a.kind === "writing"), title: "Bitta esse yozing", sub: "AI 4 mezon bo'yicha baholaydi" },
     { skill: "speaking", id: "speaking", href: "/speaking", auto: today((a) => a.kind === "speaking"), title: "Shadowing yoki Speaking mock", sub: "Tinglang, takrorlang, yozib oling" },
   ];
@@ -190,6 +192,10 @@ export function IeltsHome() {
       />
 
       <BoardTop exam="ielts" />
+      <Link href="/mistakes#mistakes" className="card mb-3 flex items-center justify-between gap-3 p-4 text-sm font-bold">
+        <span>Xatolarni takrorlash va tahlil qilish</span>
+        <ArrowRight className="h-4 w-4" />
+      </Link>
       <TeacherNotes exam="ielts" className="mb-3" />
 
       <div className="mb-3 inline-grid grid-cols-2 rounded-full bg-white/60 p-1 text-sm font-bold" role="tablist" aria-label="Bosh sahifa ko'rinishi">

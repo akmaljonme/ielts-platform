@@ -1,4 +1,5 @@
 "use client";
+import { RecallList } from "./RecallList";
 import { useState } from "react";
 import Link from "next/link";
 import { Bookmark, FolderPlus, NotebookPen, Trash2 } from "lucide-react";
@@ -15,7 +16,7 @@ const TITLE: Record<Tab, string> = { saved: "Saved Questions", mistakes: "Mistak
 
 /** Saved & Mistakes: saqlangan savollar, xatolar daftari, izohlar va to'plamlar — bitta sahifada, yorliqlar bilan. */
 export function SavedMistakes() {
-  const [tab, setTab] = useState<Tab>("saved");
+  const [tab, setTab] = useState<Tab>(() => (typeof window !== "undefined" && window.location.hash === "#mistakes" ? "mistakes" : "saved"));
   const [all] = useSaved();
   const [collections, setCollections] = useCollections();
   const [attempts] = useAttempts();
@@ -114,6 +115,7 @@ export function SavedMistakes() {
 
         {tab === "mistakes" && (
           <>
+            <RecallList />
             <MistakeReview />
             <MistakeBook embedded />
           </>

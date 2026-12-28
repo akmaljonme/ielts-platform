@@ -7,13 +7,13 @@ Holat "tayyor" deyilishi uchun saytda qabul testidan o'tishi kerak. Hozircha hec
 |---|---|---|---|
 |1|Ro'yxat, kirish, parol|Kod bor|Saytda sinash|
 |2|Mashqlar mijoz materiali bilan|Qisman|Materiallar kerak|
-|3|Start aniq mashqni ochadi|Yo'q|Reja generatori|
+|3|Start aniq mashqni ochadi|Kod bor|Saytda sinash|
 |4|Mock, taymer, ball|Kod bor|Brauzer yopilganda saqlanish va ballni sinash|
 |5|Bo'sh javob zaiflik emas|Qisman|Natijalar statistikasini tekshirish|
 |6|Ishonch belgisi|Kod bor|Saytda sinash|
 |7|Xato sababi saqlanadi|Kod bor|Saytda sinash|
-|8|1-3-7 takrorlash|Faqat baza|Savolni qayta chiqarish va serverda tekshirish|
-|9|Haftalik hisobot|Yo'q|Hammasi|
+|8|1-3-7 takrorlash|Kod bor|Saytda 1, 3, 7 kunlik sinov|
+|9|Haftalik hisobot|Kod bor (sodda)|Saytda sinash; 7-o'quv kuni tekshiruvi va tarix yo'q|
 |10|Barcha qurilmada bir xil|Qisman|localStorage asosiy manba bo'lmasin|
 |11|Pro narx va boshqaruv|Qisman|Muddatni sinash|
 |12|Admin test, video, narx|Qisman|Saytda sinash|

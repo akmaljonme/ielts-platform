@@ -33,6 +33,8 @@ export interface GradeItem {
   s?: boolean;
   /** Savol matni (xatolar daftari uchun) */
   p?: string;
+  /** Javob variantlari (takrorlashda ko'rsatish uchun) */
+  o?: { value: string; label: string }[];
 }
 
 export const gradeRemote = async (items: GradeItem[], final?: GradeFinal): Promise<GradeResult[]> => (await gradeFull(items, final)).results;
@@ -49,7 +51,7 @@ export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: 
     res = await fetch(`${SUPABASE_URL}/functions/v1/grade`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY },
-      body: JSON.stringify({ items, final, skill }),
+      body: JSON.stringify({ items: items.map(({ ref, k, v, s, p }) => ({ ref, k, v, s, p })), final, skill }),
     });
   } catch {
     throw new Error("Internet bilan aloqa yo'q. Javoblaringiz saqlanib turibdi — aloqa tiklangach qayta urinib ko'ring.");
@@ -59,12 +61,19 @@ export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: 
   if (!res.ok) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
   const j = (await res.json()) as { results?: GradeResult[]; scripts?: GradeScripts };
   if (!Array.isArray(j.results)) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
+  if (skill === "reading" || skill === "listening") {
+    // Xatolar daftariga variantlar va mashq manzilini biriktirish (takrorlash uchun). Natijani kutmaymiz.
+    const path = window.location.pathname + (window.location.pathname === "/custom" ? window.location.search : "");
+    void supabase()
+      .rpc("attach_mistake_context", { p_items: items.filter((i) => i.v.trim()).map((i) => ({ ref: i.ref, k: i.k, o: i.o ?? null, path })) })
+      .then(({ error }) => error && console.warn("attach_mistake_context", error.message));
+  }
   return { results: j.results, scripts: j.scripts ?? {} };
 }
 
 /** Serverga yuboriladigan ro'yxat: faqat kaliti bor (yopiq) savollar */
 export const gradeItems = (questions: Question[], answers: Record<string, string>, sure: Record<string, boolean> = {}): GradeItem[] =>
-  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "", s: sure[q.id], p: q.prompt }));
+  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "", s: sure[q.id], p: q.prompt, o: q.options }));
 
 const toLines = (s: ScriptLine[] | string | undefined): ScriptLine[] =>
   Array.isArray(s) ? s.filter((l) => l && typeof l.text === "string").map((l) => ({ speaker: String(l.speaker ?? "Speaker"), text: l.text })) : typeof s === "string" ? scriptLines(s) : [];

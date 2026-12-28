@@ -1,4 +1,5 @@
 "use client";
+import { WeeklyReport } from "./WeeklyReport";
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -61,6 +62,8 @@ export function Progress() {
   return (
     <Container>
       <PageHeader image="/brand/icons/results.webp" eyebrow="IELTS Academic" title="Analytics" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
+
+      <WeeklyReport />
 
       <div className="stagger grid gap-4 *:min-w-0 lg:grid-cols-12">
         <div className="card grid grid-cols-2 divide-ink-900/10 sm:grid-cols-3 sm:divide-x lg:col-span-12 lg:grid-cols-6">
