@@ -1053,3 +1053,12 @@ a:hover > * .idrok-intro .idrok-finger { animation: idrok-grow 0.5s cubic-bezier
 /* Yon menyu: nofaol bo'lim ikonkalari ramkasiz, faqat ustiga borganda yumshoq fon */
 .nav-ico { transition: background-color 0.15s ease, color 0.15s ease; }
 a:hover > .nav-ico { background: var(--glass-subtle); color: var(--accent); }
+
+/* Yon menyu: sichqoncha borganda ikonka va yozuv ~2px kattalashadi (qatorlar joyidan siljimaydi) */
+.nav-box, .nav-label { transition: transform 0.18s ease, background-color 0.15s ease, color 0.15s ease; }
+.nav-label { transform-origin: left center; }
+@media (hover: hover) {
+  a:hover > .nav-box { transform: scale(1.07); }
+  a:hover > .nav-label { transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) { .nav-box, .nav-label { transition: none; } }

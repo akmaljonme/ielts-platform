@@ -69,10 +69,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     on ? "bg-white text-ink-900 shadow-md" : "text-ink-600 hover:bg-white/60 hover:text-ink-900",
                   )}
                 >
-                  <span className={cn("grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2.4em] w-[2.4em]" : "h-[2.6em] w-[2.6em]", on ? "bg-brand-600 text-white" : "nav-ico text-ink-600")}>
+                  <span className={cn("nav-box grid shrink-0 place-items-center rounded-[0.8em]", dense ? "h-[2.4em] w-[2.4em]" : "h-[2.6em] w-[2.6em]", on ? "bg-brand-600 text-white" : "nav-ico text-ink-600")}>
                     <n.icon className="h-[1.3em] w-[1.3em]" strokeWidth={2.4} />
                   </span>
-                  {n.label}
+                  <span className="nav-label">{n.label}</span>
                 </Link>
               </Fragment>
             );
