@@ -14,6 +14,13 @@ const GROUND = 24; // ekran pastidagi qor, px
 type Pile = { left: number; top: number; width: number; radius: number; max: number; snow: number[] };
 type Ball = { x: number; y: number; r: number; angle: number; vy: number; on: Ball | null };
 
+const isDark = () => document.documentElement.dataset.theme === "dark";
+function onThemeChange(cb: () => void) {
+  const o = new MutationObserver(cb);
+  o.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => o.disconnect();
+}
+
 /** Burchak yumaloqligi bo'yicha sirt balandligi: qor kartochka shaklini o'rab turadi */
 function baseY(p: Pile, x: number) {
   const d = Math.min(x - p.left, p.left + p.width - x);
@@ -32,7 +39,9 @@ function depth(p: Pile, i: number) {
 export function Snowfall() {
   const ref = useRef<HTMLCanvasElement>(null);
   const balls = useRef<Ball[]>([]);
-  const on = useSyncExternalStore(onSnowChange, snowEnabled, () => true);
+  const enabled = useSyncExternalStore(onSnowChange, snowEnabled, () => true);
+  const dark = useSyncExternalStore(onThemeChange, isDark, () => false);
+  const on = enabled && dark; // yorug' rejimda qor yo'q: yog'maydi ham, dumalatilmaydi ham
 
   useEffect(() => {
     const cv = ref.current;

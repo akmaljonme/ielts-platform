@@ -1044,3 +1044,6 @@ html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-
 .snow-toggle { display: none; }
 html[data-season="winter"] .snow-toggle { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; font-size: 1.05rem; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); cursor: pointer; }
 .snow-toggle.is-off { opacity: 0.45; }
+
+/* Yorug' rejimda qor va uning tugmasi ko'rinmaydi */
+html[data-season="winter"]:not([data-theme="dark"]) :is(.snowfall, .snow-toggle) { display: none; }
