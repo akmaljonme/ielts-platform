@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: `%s · ${BRAND.name}` },
   description: DESCRIPTION,
   applicationName: BRAND.name,
-  keywords: ["IELTS", "IELTS Academic", "IELTS mock", "IELTS tayyorgarlik", "AI ustoz", "Reading", "Listening", "Writing", "Speaking", "Xorazmiy", "Khiva"],
+  keywords: ["IELTS", "IELTS Academic", "IELTS mock", "IELTS tayyorgarlik", "AI ustoz", "Reading", "Listening", "Writing", "Speaking", "IDROK", "Khiva"],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
