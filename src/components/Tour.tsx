@@ -194,7 +194,7 @@ export function Tour() {
   return (
     <div role="dialog" aria-modal="true" aria-label="Platforma bilan tanishuv" className="fixed inset-0 z-[70]">
       {/* Sahifani bosishdan to'sadi; nishon yo'q bo'lsa butun ekranni xiralashtiradi */}
-      <div className="absolute inset-0" style={{ background: rect ? "transparent" : "rgba(6,30,22,0.62)" }} />
+      <div className="absolute inset-0" style={{ background: rect ? "transparent" : "rgba(6, 30, 22,0.62)" }} />
       {rect && (
         <div
           className="tour-spot pointer-events-none absolute rounded-[22px]"

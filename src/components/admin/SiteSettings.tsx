@@ -9,7 +9,7 @@ import { Logo } from "../Logo";
 
 const LABEL: Record<keyof SiteConfig, string> = { name: "Sayt nomi", tagline: "Shior", logoUrl: "Logo", accent: "Asosiy rang", telegram: "Telegram", shadowingVideo: "Shadowing qo'llanma videosi", winter: "Qishki bezak" };
 const WINTER = { auto: "Avtomatik (1-dekabr – 15-yanvar)", on: "Doim yoqilgan", off: "O'chirilgan" } as const;
-const PRESETS = ["#0f7b6c", "#1d4ed8", "#7c3aed", "#b91c1c", "#c2410c", "#0f766e", "#be185d", "#1e293b"];
+const PRESETS = ["#f85737", "#1d4ed8", "#7c3aed", "#b91c1c", "#c2410c", "#0f766e", "#be185d", "#1e293b"];
 const show = (k: keyof SiteConfig, v: unknown) => (k === "winter" ? WINTER[v as keyof typeof WINTER] : v === "" ? "(bo'sh — standart)" : String(v));
 
 /** Super Admin: sayt nomi, logosi, rangi va aloqa ma'lumotlari + oddiy gap bilan o'zgartiradigan AI yordamchi. */

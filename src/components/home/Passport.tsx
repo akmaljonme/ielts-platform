@@ -18,7 +18,7 @@ export interface Stamp {
 export const STAMP_ICONS = { BookOpen, CalendarCheck, Flame, Headphones, Library, Mic, PenLine, Rocket, Star, Target, Trophy, Zap };
 
 // Muhr siyohi ranglari va burilishi — haqiqiy pasportdagidek har xil
-const INK = ["#0f7b6c", "#b4442f", "#1f5fa8", "#7a4aa0", "#0f7b6c", "#b4442f"];
+const INK = ["#f85737", "#b4442f", "#1f5fa8", "#7a4aa0", "#f85737", "#b4442f"];
 const TILT = [-8, 5, -3, 9, -6, 4, 7, -5, 3, -9, 6, -4];
 
 /**

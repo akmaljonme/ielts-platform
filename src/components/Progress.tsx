@@ -105,7 +105,7 @@ export function Progress() {
                 min={4}
                 max={9}
                 target={profile.target}
-                color="#3bb5a3"
+                color="#ff7a5f"
                 format={(v) => formatBand(Math.round(v * 2) / 2)}
               />
             )}

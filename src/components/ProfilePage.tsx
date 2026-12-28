@@ -9,6 +9,8 @@ import { clearAll, useAttempts, useProfile, useSavedWords } from "@/lib/storage"
 import { formatBand } from "@/lib/scoring";
 import { Container, PageHeader } from "./AppShell";
 
+import { TelegramField } from "./TelegramField";
+
 export function ProfilePage() {
   const [profile, setProfile] = useProfile();
   const [attempts] = useAttempts();
@@ -90,6 +92,7 @@ export function ProfilePage() {
               <span className="eyebrow text-ink-500">Ismingiz</span>
               <input value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value.slice(0, 40) })} placeholder="Masalan: Akmal" className="input mt-2 text-base" />
             </label>
+            {user && <TelegramField userId={user.id} />}
             <div className="flex gap-6 text-center">
               <div>
                 <div className="text-3xl num">{attempts.length}</div>

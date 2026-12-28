@@ -643,7 +643,7 @@ function ExamAi({ exam }: { exam: Exam }) {
               <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
               <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
               <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
-              <Bar dataKey="ai" name="So'rovlar" fill="#3bb5a3" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#ff7a5f" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

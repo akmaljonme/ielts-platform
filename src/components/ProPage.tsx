@@ -29,7 +29,7 @@ export function PlanCards({ plans, onPick }: { plans: ProPlan[]; onPick?: (p: Pr
             <ul className="mt-5 flex-1 space-y-2.5">
               {p.perks.map((x) => (
                 <li key={x} className="flex gap-2.5 text-[15px] font-semibold leading-snug">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#17907f", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full" style={{ backgroundColor: "#fa6a4d", color: "#ffffff" }}><Check className="h-3 w-3" strokeWidth={3.5} /></span>
                   {x}
                 </li>
               ))}

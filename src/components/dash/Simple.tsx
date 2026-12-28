@@ -232,7 +232,7 @@ export function SimpleDash({
                 <div className="flex items-start justify-between gap-2">
                   <div className="text-xl font-bold sm:text-2xl [overflow-wrap:anywhere]">{it.label}</div>
                   {it.image ? (
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl p-1 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-16 sm:w-16" style={{ backgroundColor: "rgba(255,255,255,0.9)" }}>
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl p-1 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-16 sm:w-16" style={{ backgroundColor: "rgba(255, 255, 255,0.9)" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={it.image} alt="" loading="lazy" className="h-full w-full object-contain" />
                     </span>

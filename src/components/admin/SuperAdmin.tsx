@@ -362,7 +362,7 @@ function Dashboard() {
                 <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
                 <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
                 <Tooltip {...TIP} />
-                <Area type="monotone" dataKey="signups" name="Yangi hisoblar" stroke="#0f7b6c" fill="#0f7b6c" fillOpacity={0.18} strokeWidth={2.5} />
+                <Area type="monotone" dataKey="signups" name="Yangi hisoblar" stroke="#f85737" fill="#f85737" fillOpacity={0.18} strokeWidth={2.5} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -378,8 +378,8 @@ function Dashboard() {
                 <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
                 <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="ielts" name="IELTS" stackId="a" fill="#0f7b6c" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="sat" name="SAT" stackId="a" fill="#0c6457" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="ielts" name="IELTS" stackId="a" fill="#f85737" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="sat" name="SAT" stackId="a" fill="#c2391d" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -683,7 +683,7 @@ function AiSection() {
               <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} interval={4} />
               <YAxis allowDecimals={false} tick={AXIS} tickLine={false} axisLine={false} />
               <Tooltip {...TIP} cursor={{ fill: "var(--color-ink-100)" }} />
-              <Bar dataKey="ai" name="So'rovlar" fill="#3bb5a3" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="ai" name="So'rovlar" fill="#ff7a5f" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

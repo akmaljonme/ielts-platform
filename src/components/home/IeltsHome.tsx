@@ -309,8 +309,8 @@ export function IeltsHome() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <Link href="/mocks" className="btn btn-sm hover:opacity-90" style={{ background: "#ffffff", color: "#0b5d52" }}>To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>
-                  <Link href="/profile" className="btn btn-sm hover:opacity-90" style={{ background: "rgba(255,255,255,0.18)", color: "#ffffff" }}>{daysLeft !== null && daysLeft >= 0 ? "Maqsadni o'zgartirish" : "Sanani belgilash"}</Link>
+                  <Link href="/mocks" className="btn btn-sm hover:opacity-90" style={{ background: "#ffffff", color: "#d93d22" }}>To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>
+                  <Link href="/profile" className="btn btn-sm hover:opacity-90" style={{ background: "rgba(255, 255, 255,0.18)", color: "#ffffff" }}>{daysLeft !== null && daysLeft >= 0 ? "Maqsadni o'zgartirish" : "Sanani belgilash"}</Link>
                 </div>
               </article>
             </div>

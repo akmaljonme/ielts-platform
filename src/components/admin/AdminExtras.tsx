@@ -900,7 +900,7 @@ export function TeachersAdmin({ exam }: { exam: Exam }) {
                         else next.add(p.id);
                         setSel(next);
                       }}
-                      className="h-4 w-4 accent-[#0f7b6c]"
+                      className="h-4 w-4 accent-[#f85737]"
                     />
                     <span className="min-w-0">
                       <span className="block truncate font-bold">{who(p)}</span>

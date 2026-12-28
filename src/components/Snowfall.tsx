@@ -182,7 +182,7 @@ export function Snowfall() {
       ctx.arc(b.x, b.y, b.r, 0, 6.283);
       ctx.fill();
       if (!dark) ctx.stroke();
-      ctx.fillStyle = "rgba(120,150,175,0.28)";
+      ctx.fillStyle = "rgba(120, 150, 175,0.28)";
       for (let i = 0; i < 5; i++) {
         const a = b.angle + i * 1.9;
         const d = b.r * (0.25 + (i % 3) * 0.22);
@@ -255,7 +255,7 @@ export function Snowfall() {
       ctx.clearRect(0, 0, w, h);
       const dark = document.documentElement.dataset.theme === "dark";
       const white = dark ? "#e9eef1" : "#ffffff";
-      ctx.strokeStyle = "rgba(60,95,125,0.25)";
+      ctx.strokeStyle = "rgba(60, 95, 125,0.25)";
       ctx.lineWidth = 0.8;
       ctx.globalAlpha = 1;
       ctx.fillStyle = white;
@@ -336,7 +336,7 @@ export function Snowfall() {
         }
       }
       for (const b of balls.current) {
-        ctx.strokeStyle = "rgba(60,95,125,0.35)";
+        ctx.strokeStyle = "rgba(60, 95, 125,0.35)";
         ctx.lineWidth = 0.8;
         drawBall(b, dark);
       }

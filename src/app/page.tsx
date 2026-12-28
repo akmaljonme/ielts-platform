@@ -100,8 +100,8 @@ export default function Landing() {
             className="h-full"
             slides={[
               { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS Academic · band 1–9" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#a6dcd2]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
-              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#a6dcd2]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, esseni baholaydi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#ffc4b8]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
+              { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#ffc4b8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, esseni baholaydi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
             ]}
           />
           <Link prefetch={false} href="#try" className="absolute right-8 top-8 z-20 hidden h-28 w-28 place-items-center rounded-full bg-white text-ink-900 transition-transform duration-200 hover:scale-110 sm:grid" aria-label="Hoziroq sinab ko'ring">
@@ -493,7 +493,7 @@ function Slide({
           href={href}
           /* Token ranglar ishlatilmaydi: bg-ink-900 ichida --color-ink-900 oq rangga almashadi,
              bg-white esa global shisha qoidasi bilan shaffoflashadi (globals.css). */
-          className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-[#f6f5f0] text-[#1c1b18] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.45)] hover:bg-[#a6dcd2] hover:text-[#1c1b18]" : "btn-primary"}`}
+          className={`mt-6 px-7 py-3.5 text-base ${dark ? "btn bg-[#f6f5f0] text-[#171717] shadow-[0_12px_28px_-14px_rgba(0, 0, 0,0.45)] hover:bg-[#ffc4b8] hover:text-[#171717]" : "btn-primary"}`}
         >
           {cta} <ArrowRight className="h-5 w-5" />
         </Link>
