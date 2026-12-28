@@ -53,9 +53,12 @@ function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["
         const ok = isCorrect(q, answers[q.id]);
         if (ok) score++;
         else wrong.push({ n: q.number, type: QUESTION_TYPE_LABELS[g.type] ?? g.type, prompt: q.prompt, yours: answers[q.id]?.trim() ?? "", correct: q.answer.join(" / ") });
-        byType[g.type] ??= { correct: 0, total: 0 };
-        byType[g.type].total++;
-        if (ok) byType[g.type].correct++;
+        // bo'sh javob ballda 0, lekin zaif tomon statistikasiga kirmaydi (shartnoma 5-band)
+        if (answers[q.id]?.trim()) {
+          byType[g.type] ??= { correct: 0, total: 0 };
+          byType[g.type].total++;
+          if (ok) byType[g.type].correct++;
+        }
         byPart[pi].total++;
         if (ok) byPart[pi].correct++;
       }),

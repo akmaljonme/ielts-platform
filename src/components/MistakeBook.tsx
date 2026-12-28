@@ -40,7 +40,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
   const open = rows.filter((r) => !doneSet.has(r.key));
   const byType = useMemo(() => {
     const m = new Map<string, number>();
-    for (const r of open) m.set(r.type, (m.get(r.type) ?? 0) + 1);
+    for (const r of open) if (r.yours?.trim()) m.set(r.type, (m.get(r.type) ?? 0) + 1);
     return [...m].sort((a, b) => b[1] - a[1]);
   }, [open]);
   const shown = (showDone ? rows.filter((r) => doneSet.has(r.key)) : open).filter((r) => type === "all" || r.type === type);

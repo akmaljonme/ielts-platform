@@ -1,4 +1,5 @@
 "use client";
+import { supabase } from "@/lib/account";
 import { nextExercise, type ExerciseRef } from "@/lib/next-exercise";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -58,8 +59,25 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
   const weakOf = (listening: boolean) => weak.find((w) => LISTENING_TYPES.has(w.type) === listening);
   const today = (pred: (a: Attempt) => boolean) => doneToday(attempts, now, pred);
   const wl = weakOf(true), wr = weakOf(false);
-  const nextL = nextExercise(exercises.listening, attempts, wl?.type);
-  const nextR = nextExercise(exercises.reading, attempts, wr?.type);
+  // admin qo'shgan (mijoz materiali) testlar ham "Start" ro'yxatiga kiradi, birinchi bo'lib
+  const [added, setAdded] = useState<{ id: string; title: string; kind: string }[]>([]);
+  useEffect(() => {
+    let on = true;
+    void supabase()
+      .from("custom_tests")
+      .select("id,title,kind")
+      .eq("exam", "ielts")
+      .eq("published", true)
+      .in("kind", ["reading", "listening"])
+      .order("created_at")
+      .then(({ data }) => on && setAdded(data ?? []));
+    return () => {
+      on = false;
+    };
+  }, []);
+  const pool = (kind: "reading" | "listening") => [...added.filter((t) => t.kind === kind).map((t) => ({ id: `custom:${t.id}`, title: t.title, href: `/custom?id=${t.id}` })), ...exercises[kind]];
+  const nextL = nextExercise(pool("listening"), attempts, wl?.type);
+  const nextR = nextExercise(pool("reading"), attempts, wr?.type);
   const tasks: (PlanTask & { skill: Skill })[] = [
     { skill: "listening", id: "listening", href: nextL?.href ?? "/listening", auto: today((a) => a.kind.startsWith("listening")), title: nextL?.title ?? "Bitta bo'limni tinglang", sub: wl ? `Aniqligingiz ${Math.round(wl.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki bitta Part — 15 daqiqa" },
     { skill: "reading", id: "reading", href: nextR?.href ?? "/reading", auto: today((a) => a.kind.startsWith("reading")), title: nextR?.title ?? "Bitta passage o'qing", sub: wr ? `Aniqligingiz ${Math.round(wr.pct * 100)}% — shu turni mustahkamlang` : "Savol turi yoki passage — 20 daqiqa" },
