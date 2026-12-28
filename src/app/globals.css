@@ -1041,10 +1041,6 @@ html[data-theme="dark"] .landing .glass-nav { background: rgba(14, 18, 16, 0.94)
 html[data-theme="dark"] .landing :is([class~="bg-brand-500"], [class~="bg-amber-500"], [class~="bg-red-500"]) .btn-primary * { color: inherit; }
 
 /* Qor tugmalari va qorbobo (faqat qishki mavsumda) */
-.snow-ui { display: none; }
-html[data-season="winter"] .snow-ui { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; position: fixed; right: 0.75rem; bottom: 5.5rem; z-index: 45; pointer-events: none; }
-@media (min-width: 64rem) { html[data-season="winter"] .snow-ui { bottom: 1rem; } }
-.snow-ui button, .snow-panel { pointer-events: auto; }
-.snow-btn { border-radius: 999px; padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700; color: var(--text); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); box-shadow: 0 8px 20px -12px rgb(0 0 0 / 0.5); cursor: pointer; }
-.snow-panel { display: grid; gap: 0.5rem; border-radius: 18px; padding: 0.8rem 1rem; font-size: 0.85rem; color: var(--text); background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
-html[data-season="winter"]:has([aria-modal="true"]) .snow-ui { display: none; }
+.snow-toggle { display: none; }
+html[data-season="winter"] .snow-toggle { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; font-size: 1.05rem; color: inherit; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); cursor: pointer; }
+.snow-toggle.is-off { opacity: 0.45; }

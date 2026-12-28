@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { onSnowChange, snowEnabled } from "./SnowToggle";
 
 /**
- * Qishki mavsum: yog'ayotgan qor, element ustida to'planadigan qor, yoqish/o'chirish tugmasi va qorbobo yasash.
+ * Qishki mavsum: yog'ayotgan qor, element ustida to'planadigan qor, qorbobo yasash (tugma navbar'da: SnowToggle).
  * Qor faqat bitta canvas'da chiziladi (bosishga xalaqit bermaydi). Imtihon oynalari buning ustidan ochiladi.
  */
 const SURFACES = '.glass-nav, .card, [class*="rounded-[32px]"], [class*="rounded-[36px]"], [class*="rounded-[30px]"], .btn-primary';
@@ -12,19 +13,6 @@ const GROUND = 24; // ekran pastidagi qor, px
 
 type Pile = { left: number; top: number; width: number; radius: number; max: number; snow: number[] };
 type Ball = { x: number; y: number; r: number; angle: number; vy: number; on: Ball | null };
-
-const read = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const save = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {}
-};
 
 /** Burchak yumaloqligi bo'yicha sirt balandligi: qor kartochka shaklini o'rab turadi */
 function baseY(p: Pile, x: number) {
@@ -44,14 +32,7 @@ function depth(p: Pile, i: number) {
 export function Snowfall() {
   const ref = useRef<HTMLCanvasElement>(null);
   const balls = useRef<Ball[]>([]);
-  const [on, setOn] = useState(true);
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    // localStorage faqat brauzerda o'qiladi
-    const id = requestAnimationFrame(() => setOn(read("snow") !== "off"));
-    return () => cancelAnimationFrame(id);
-  }, []);
+  const on = useSyncExternalStore(onSnowChange, snowEnabled, () => true);
 
   useEffect(() => {
     const cv = ref.current;
@@ -59,6 +40,7 @@ export function Snowfall() {
     if (!cv || !ctx || !on || document.documentElement.dataset.season !== "winter") return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const list = balls.current;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let w = 0;
     let h = 0;
@@ -150,7 +132,6 @@ export function Snowfall() {
         if (!ball) {
           ball = { x: pending.x, y: pending.y, r: 6, angle: 0, vy: 0, on: null };
           balls.current.push(ball);
-          setCount(balls.current.length);
         }
         // ustidagi sharlar bo'shab, pastga tushadi
         for (const b of balls.current) if (b.on === ball) b.on = null;
@@ -371,6 +352,7 @@ export function Snowfall() {
     document.addEventListener("visibilitychange", onVis);
     return () => {
       cancelAnimationFrame(raf);
+      list.length = 0;
       ctx.clearRect(0, 0, w, h);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", down);
@@ -383,31 +365,9 @@ export function Snowfall() {
     };
   }, [on]);
 
-  const toggle = () => {
-    save("snow", on ? "off" : "on");
-    setOn(!on);
-  };
-
   return (
     <>
       <canvas ref={ref} aria-hidden className="snowfall" />
-      <div className="snow-ui" data-no-snow>
-        {on && count > 0 && (
-          <button
-            type="button"
-            className="snow-btn"
-            onClick={() => {
-              balls.current.length = 0;
-              setCount(0);
-            }}
-          >
-            Sharlarni tozalash
-          </button>
-        )}
-        <button type="button" className="snow-btn" onClick={toggle} aria-pressed={on}>
-          ❄ Qor: {on ? "yoniq" : "o'chiq"}
-        </button>
-      </div>
     </>
   );
 }

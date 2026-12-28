@@ -1,3 +1,4 @@
+import { SnowToggle } from "@/components/SnowToggle";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Flag, X } from "lucide-react";
 import { GlassNavbar } from "@/components/glass/GlassNavbar";
@@ -84,6 +85,7 @@ export default function Landing() {
           ))}
         </nav>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <SnowToggle />
           <ThemeToggle />
           <Link href="/login" className="btn-secondary px-3.5 py-2 text-sm sm:px-5 sm:py-2.5 sm:text-[15px]">Kirish</Link>
           {/* Telefonda pastda doim "Bepul boshlash" tugmasi bor — tepada joy tejash uchun faqat "Kirish" qoladi */}

@@ -1,4 +1,5 @@
 "use client";
+import { SnowToggle } from "@/components/SnowToggle";
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,6 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className={cn("glass-panel glass-panel-sheen fixed inset-y-3 left-3 z-30 hidden w-64 flex-col rounded-[30px] p-4 text-ink-900 lg:flex", nav.length > 14 ? "text-[clamp(9px,1.55vh,15px)]" : dense ? "text-[clamp(9.5px,1.7vh,16px)]" : "text-[clamp(10px,1.85vh,16px)]")}>
         <div className="flex shrink-0 items-center justify-between pb-[1.2em] pl-2 pt-[0.2em]">
           <Logo href={home} />
+          <SnowToggle />
           <ThemeToggle onDark />
         </div>
         <nav className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]", dense ? "mt-[0.6em] gap-0" : "mt-[0.9em] gap-[0.1em]")}>
@@ -102,6 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="glass-panel sticky top-2 z-30 mx-2 flex h-14 items-center justify-between rounded-full px-4 lg:hidden">
         <Logo href={home} />
         <div className="flex items-center gap-2">
+          <SnowToggle />
           <ThemeToggle onDark />
           <Link href={user === null ? "/login" : "/profile"} aria-label={user === null ? "Kirish" : "Profil"} className="grid h-9 w-9 place-items-center rounded-full text-sm font-bold uppercase" style={{ background: "#b5834a", color: "#ffffff" }}>
             {name[0]}
