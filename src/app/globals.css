@@ -1033,3 +1033,19 @@ html[data-season="winter"] .snow-toggle { display: grid; place-items: center; fl
 
 /* Yorug' rejimda qor va uning tugmasi ko'rinmaydi */
 html[data-season="winter"]:not([data-theme="dark"]) :is(.snowfall, .snow-toggle) { display: none; }
+
+/* ---------- IDROK belgisi animatsiyalari ---------- */
+.idrok { flex: none; }
+.idrok-all, .idrok-finger { transform-origin: 335px 392px; }
+.idrok-intro .idrok-all { animation: idrok-splat 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.idrok-intro .idrok-finger { animation: idrok-grow 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; animation-delay: calc(0.35s + var(--i) * 0.09s); }
+/* birinchi animatsiya o'zgarmaydi (qayta boshlanmaydi), ustiga borganda ikkinchisi qo'shiladi */
+a:hover > * .idrok-intro .idrok-finger { animation: idrok-grow 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) calc(0.35s + var(--i) * 0.09s) both, idrok-regrow 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--i) * 0.07s); }
+.idrok-loader .idrok-all { animation: idrok-spin 2.4s linear infinite; }
+.idrok-loader .idrok-finger { animation: idrok-wave 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.2s); }
+@keyframes idrok-splat { 0% { transform: scale(0.1); } 60% { transform: scale(1.12, 0.9); } 80% { transform: scale(0.95, 1.05); } 100% { transform: scale(1); } }
+@keyframes idrok-grow { from { transform: scale(0.35); } to { transform: scale(1); } }
+@keyframes idrok-regrow { from { transform: scale(0.35); } to { transform: scale(1); } }
+@keyframes idrok-spin { to { transform: rotate(360deg); } }
+@keyframes idrok-wave { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.62); } }
+@media (prefers-reduced-motion: reduce) { .idrok-all, .idrok-finger { animation: none !important; } }

@@ -1,5 +1,6 @@
 "use client";
 import { useSite } from "@/lib/site.client";
+import { IdrokMark } from "./IdrokMark";
 import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -53,11 +54,11 @@ export function BrandLoader({ label = "Yuklanmoqda…" }: { label?: string }) {
   return (
     <div role="status" className="grid min-h-screen place-items-center p-6">
       <div className="flex flex-col items-center gap-5">
+        <IdrokMark variant="loader" className="h-20 w-20" />
         <div className="display text-4xl text-ink-900">
           {name.slice(0, -2)}
           <span className="text-brand-600">{name.slice(-2)}</span>
         </div>
-        <div className="loader-bar h-1.5 w-44 overflow-hidden rounded-full bg-ink-200" />
         <div className="text-sm font-semibold text-ink-500">{label}</div>
       </div>
     </div>
