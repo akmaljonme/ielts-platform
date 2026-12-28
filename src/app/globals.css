@@ -1049,3 +1049,7 @@ a:hover > * .idrok-intro .idrok-finger { animation: idrok-grow 0.5s cubic-bezier
 @keyframes idrok-spin { to { transform: rotate(360deg); } }
 @keyframes idrok-wave { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.62); } }
 @media (prefers-reduced-motion: reduce) { .idrok-all, .idrok-finger { animation: none !important; } }
+
+/* Yon menyu: nofaol bo'lim ikonkalari ramkasiz, faqat ustiga borganda yumshoq fon */
+.nav-ico { transition: background-color 0.15s ease, color 0.15s ease; }
+a:hover > .nav-ico { background: var(--glass-subtle); color: var(--accent); }
