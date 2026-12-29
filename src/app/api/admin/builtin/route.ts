@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!ADMINS.includes(role as string)) return Response.json({ error: "Bu amal faqat administratorlar uchun." }, { status: 403 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
-  if ("exam" in parsed.data) return Response.json({ tests: builtInTests(parsed.data.exam) }, { headers: { "Cache-Control": "no-store" } });
+  if ("exam" in parsed.data) return Response.json({ tests: builtInTests() }, { headers: { "Cache-Control": "no-store" } });
   const copy = copyBuiltIn(parsed.data.ref);
   if (!copy) return Response.json({ error: "Bu testni tahrirlab bo'lmaydi." }, { status: 404 });
   return Response.json({ copy }, { headers: { "Cache-Control": "no-store" } });
