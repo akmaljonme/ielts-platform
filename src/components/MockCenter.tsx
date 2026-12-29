@@ -33,6 +33,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
     void supabase()
       .from("custom_tests")
       .select("id,title,form")
+      .eq("exam", "ielts")
       .eq("kind", "mock")
       .eq("published", true)
       .order("created_at", { ascending: false })
@@ -55,7 +56,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
         if (on) setExisting(new Set());
         return;
       }
-      const { data } = await supabase().from("custom_tests").select("id,form").in("id", ids);
+      const { data } = await supabase().from("custom_tests").select("id,form").eq("exam", "ielts").in("id", ids);
       const rows = (data ?? []) as { id: string; form: ListeningForm }[];
       if (!on) return;
       setForms(Object.fromEntries(rows.map((r) => [r.id, r.form])));

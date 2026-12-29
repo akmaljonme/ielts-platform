@@ -2,7 +2,7 @@
 import type { Attempt, SavedWord } from "./storage";
 
 /** Hisobda eski (olib tashlangan bo'lim) urinishlari saqlanib qolgan — ular statistikaga qo'shilmaydi. */
-export const ieltsOnly = (attempts: Attempt[]) => attempts.filter((a) => !a.kind.startsWith("sat"));
+export const ieltsOnly = (attempts: Attempt[]) => attempts.filter((a) => a.kind.startsWith("reading-") || a.kind.startsWith("listening-") || a.kind === "writing" || a.kind === "speaking");
 
 /** Kun -> shu kundagi mashqlar soni. */
 export function dailyCounts(attempts: Attempt[]): Record<string, number> {

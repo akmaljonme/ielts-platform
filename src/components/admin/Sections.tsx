@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Activity, Ban, BarChart3, ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase, useUser } from "@/lib/account";
-import { ROLE_LABEL, type Role } from "@/lib/admin";
+import { ROLE_HOME, ROLE_LABEL, type Role } from "@/lib/admin";
 import { cn, fmtDate } from "@/lib/utils";
 import { AiLimitEditor, CsvButton, downloadCsv, useAiLimit } from "./AdminExtras";
 interface UserRow {
@@ -250,7 +250,7 @@ export function RolesSection({ only }: { only?: string[] } = {}) {
       const counts: Record<string, number> = {};
       for (const x of ur.data ?? []) counts[x.role as string] = (counts[x.role as string] ?? 0) + 1;
       setData({
-        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => !x.key.startsWith("sat_") && (!only || only.includes(x.key))),
+        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => Object.hasOwn(ROLE_HOME, x.key) && (!only || only.includes(x.key))),
         perms: ((p.data ?? []) as { key: string; area: string; description: string }[]).filter((x) => !only || (rp.data ?? []).some((y) => y.permission === x.key && only.includes(y.role as string))),
         map: new Set((rp.data ?? []).map((x) => `${x.role}:${x.permission}`)),
         counts,

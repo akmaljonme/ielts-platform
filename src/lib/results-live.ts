@@ -26,11 +26,11 @@ function load() {
   if (started) return;
   started = true;
   // supabase-js'siz oddiy REST so'rov: bosh sahifa ~250 KB kichikroq yuklanadi.
-  const q = "select=exam,name,score,detail,progress,quote,certificate_url&published=eq.true&order=sort.asc,created_at.desc";
+  const q = "select=exam,name,score,detail,progress,quote,certificate_url&exam=eq.ielts&published=eq.true&order=sort.asc,created_at.desc";
   void fetch(`${SUPABASE_URL}/rest/v1/results?${q}`, { headers: { apikey: SUPABASE_KEY } })
     .then((r) => (r.ok ? (r.json() as Promise<(Omit<Partial<ResultRow>, "exam"> & { exam?: string })[]>) : []))
     .then((rows) => {
-      const list = (rows ?? []).filter((r) => r.exam !== "sat");
+      const list = (rows ?? []).filter((r) => r.exam === "ielts");
       if (!list.length) return;
       data = list.map((r) => ({
         name: r.name as string,

@@ -87,7 +87,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
       // Mock o'quvchilarga ochilsa, qismlari ham ochilishi shart (Listening qismlar audiosiz ogohlantirish bilan yashirin qolgan bo'lishi mumkin)
       if (kind === "mock" && publish && warn.length === 0) {
         const ids = mockRefs(form);
-        if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+        if (ids.length) await supabase().from("custom_tests").update({ published: true }).eq("exam", "ielts").in("id", ids);
       }
       out.push({ id: data.id as string, kind, title, warn, form });
       setMade([...out]);

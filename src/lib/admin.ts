@@ -33,5 +33,6 @@ export function useRole(): Role | null | undefined {
 
   if (user === undefined) return undefined;
   if (user === null) return null;
-  return state?.uid === user.id ? state.role : undefined;
+  if (state?.uid !== user.id) return undefined;
+  return state.role && Object.hasOwn(ROLE_HOME, state.role) ? state.role : null;
 }

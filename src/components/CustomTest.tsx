@@ -43,6 +43,7 @@ function useParts(ids: string[]) {
     void supabase()
       .from("custom_tests")
       .select("*")
+      .eq("exam", "ielts")
       .in("id", key.split(","))
       .then(({ data }) => on && setState({ key, rows: Object.fromEntries(((data as CustomRow[]) ?? []).map((r) => [r.id, r])) }));
     return () => {
@@ -66,6 +67,7 @@ export function CustomTest() {
     void supabase()
       .from("custom_tests")
       .select("*")
+      .eq("exam", "ielts")
       .eq("id", id ?? "")
       .maybeSingle()
       .then(({ data }) => on && setRow((data as CustomRow | null) ?? null));

@@ -82,7 +82,7 @@ export function VideoLessons() {
     if (!videos) return [];
     const weak = accuracyByType(ieltsOnly(attempts)).filter((w) => w.total >= 3 && w.pct < 0.7).slice(0, 3);
     return weak.flatMap((w) => videos.filter((v) => v.topic === w.type).slice(0, 1).map((v) => ({ v, pct: Math.round(w.pct * 100) })));
-  }, [videos, attempts, exam]);
+  }, [videos, attempts]);
 
   const list = (videos ?? []).filter((v) => v.section === cur);
   const locked = (v: VideoRow) => !v.is_free && !premium;

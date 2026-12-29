@@ -72,14 +72,14 @@ Deno.serve(async (req: Request) => {
   // Ustoz testi hali e'lon qilinmagan bo'lsa, uni faqat xodimlar tekshira oladi
   const customIds = refs.filter((r) => r.startsWith("custom:")).map((r) => r.slice(7));
   if (customIds.length) {
-    const { data: tests } = await admin.from("custom_tests").select("id,published").in("id", customIds);
+    const { data: tests } = await admin.from("custom_tests").select("id,published").eq("exam", "ielts").in("id", customIds);
     if ((tests ?? []).some((t) => !t.published) || (tests ?? []).length !== customIds.length) {
       const { data: role } = await admin.from("user_roles").select("role").eq("user_id", uid).maybeSingle();
       if (!role) return json({ error: "forbidden" }, 403);
     }
   }
 
-  const { data: keys, error: keyError } = await admin.from("answer_keys").select("ref,exam,items").in("ref", refs);
+  const { data: keys, error: keyError } = await admin.from("answer_keys").select("ref,items").eq("exam", "ielts").in("ref", refs);
   if (keyError) return json({ error: "server" }, 500);
   const byRef = new Map((keys ?? []).map((r) => [r.ref as string, r]));
   if (byRef.size !== refs.length) return json({ error: "no_key" }, 404);
@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
   if (f && typeof f === "object" && typeof f.refId === "string" && typeof f.kind === "string" && KINDS.has(f.kind)) {
     await admin.from("attempt_records").insert({
       user_id: uid,
-      exam: (byRef.get(refs[0])!.exam as string) ?? "ielts",
+      exam: "ielts",
       ref_id: f.refId.slice(0, 120),
       kind: f.kind,
       title: typeof f.title === "string" ? f.title.slice(0, 160) : "",

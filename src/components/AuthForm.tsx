@@ -56,8 +56,6 @@ export function AuthForm() {
   };
   useEffect(() => {
     if (user) router.replace(nextPath());
-    // nextPath har renderda yangi; foydalanuvchi paydo bo'lgan paytdagi qiymat yetarli
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, router]);
   // Landingdan yoki yopiq sahifadan kelgan yangi odamga ro'yxatdan o'tish ko'rsatiladi
   useEffect(() => {

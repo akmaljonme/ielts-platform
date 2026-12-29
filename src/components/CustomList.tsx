@@ -15,6 +15,7 @@ export function CustomList({ kind, className, title = "Qo'shimcha testlar", hint
     void supabase()
       .from("custom_tests")
       .select("id,title")
+      .eq("exam", "ielts")
       .eq("kind", kind)
       .eq("published", true)
       .order("created_at", { ascending: false })

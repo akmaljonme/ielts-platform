@@ -467,7 +467,7 @@ export function Essays({ exam }: { exam: Exam }) {
   );
 }
 
-interface AttemptAll { user_id: string; email: string | null; name: string | null; attempt_id: string; kind: string; title: string; mode: string | null; score: number | null; total: number | null; band: number | null; sat_score: number | null; at: string }
+interface AttemptAll { user_id: string; email: string | null; name: string | null; attempt_id: string; kind: string; title: string; mode: string | null; score: number | null; total: number | null; band: number | null; at: string }
 const ATT_PAGE = 15;
 /** Server (grade funksiyasi) yozgan natija — o'quvchi uni o'zgartira olmaydi */
 interface Verified { id: string; user_id: string; kind: string; title: string; score: number; total: number; first_try: boolean; created_at: string }

@@ -1,6 +1,6 @@
-# IELTS va SAT platformasi — reja, arxitektura va biznes model
+# IELTS platformasi — reja, arxitektura va biznes model
 
-> Holat: **MVP prototip tayyor** — IELTS va Digital SAT.
+> Holat: **MVP prototip tayyor** — IELTS.
 
 ## 1. Mahsulot g'oyasi
 
@@ -37,22 +37,8 @@ O'zbekistonlik o'quvchilar uchun IELTS'ga **tizimli** tayyorlaydigan platforma. 
 | AI Ustoz | Har qanday savolga javob beradigan chat | ✅ har sahifada |
 | Dashboard | Ball halqasi, maqsad, imtihon sanasi, faollik xaritasi, kunlik reja, zaif joylar | ✅ |
 | Natijalar | O'sish grafigi, savol turlari bo'yicha aniqlik, barcha urinishlar tarixi | ✅ |
-| Yutuqlar | 10 ta nishon (ketma-ket kunlar, birinchi mock, Band 7.0+, SAT 1400+ ...) | ✅ |
-| Profil | Ism, IELTS va SAT maqsadlari, imtihon sanalari, ma'lumotni tozalash | ✅ (brauzerda saqlanadi) |
-
-### SAT moduli
-
-| Qism | Holat |
-|---|---|
-| Reading & Writing: 8 ko'nikma × 5 savol, strategiya bilan | ✅ |
-| Math: 8 ko'nikma × 5 savol (LaTeX formulalar) | ✅ |
-| Modullar: R&W 2 × 27 savol (32 daqiqa), Math 2 × 22 savol (35 daqiqa) | ✅ |
-| To'liq mock: 4 modul, 10 daqiqa tanaffus, taxminiy 400–1600 ball | ✅ 1 ta |
-| Test ekrani: bitta savol bir ekranda, belgilash, variantni chizib tashlash, savollar paneli | ✅ |
-| Math: formulalar varag'i, Desmos kalkulyator (iframe) | ✅ / ⚠️ Desmos shu muhitda tekshirilmagan |
-| Izoh + AI ustoz, yo'nalishlar bo'yicha tahlil | ✅ |
-| Adaptiv ikkinchi modul (haqiqiy SAT'dagi kabi) | ⏳ keyin — har bo'limga 3 ta modul kerak |
-| Grafik va chizmali savollar | ⏳ keyin |
+| Yutuqlar | 10 ta nishon (ketma-ket kunlar, birinchi mock, Band 7.0+ ...) | ✅ |
+| Profil | Ism, IELTS maqsadlari, imtihon sanalari, ma'lumotni tozalash | ✅ (brauzerda saqlanadi) |
 
 ### Natijalarimiz
 
@@ -74,9 +60,9 @@ Uch yo'nalishdan (Daftar, Plakat, Do'stona) **Plakat** tanlangan.
 
 **Shrift:** Archivo. Sarlavhalar va yirik raqamlar — eng qalin, siqilgan, bosh harflarda (`.display`, `.num`); matn — oddiy kenglikda. O'qiladigan matn (passage) — Source Serif 4, sarlavhasi oddiy yozuvda (`.plain-heading`).
 
-**Bosh sahifa:** rangli slayder (har slayd — alohida rang maydoni, yon tomondan "artib" ochiladi) + IELTS / SAT / imtihon rejimi bloklari; imkoniyatlar; ikki imtihon bloki; metodika — ko'tarilib boruvchi uch rangli pog'ona; natijalar — siyoh blok ichida "lift"; tariflar; savol-javob; sariq yakuniy blok.
+**Bosh sahifa:** rangli slayder (har slayd — alohida rang maydoni, yon tomondan "artib" ochiladi) + IELTS / imtihon rejimi bloklari; imkoniyatlar; imtihon bloki; metodika — ko'tarilib boruvchi uch rangli pog'ona; natijalar — siyoh blok ichida "lift"; tariflar; savol-javob; sariq yakuniy blok.
 
-**Jalb qilish vositalari (bosh sahifa):** "Hoziroq sinab ko'ring" — ro'yxatdan o'tmasdan javob beriladigan haqiqiy IELTS va SAT savoli (javobga qarab blok rangi o'zgaradi, izoh chiqadi); harakatlanuvchi yirik yozuv lentasi; platformadagi haqiqiy hajmni ko'rsatuvchi sanoq raqamlari (kontentdan hisoblanadi); aylanuvchi sticker; telefonda doim ko'rinadigan "Bepul boshlash" tugmasi.
+**Jalb qilish vositalari (bosh sahifa):** "Hoziroq sinab ko'ring" — ro'yxatdan o'tmasdan javob beriladigan haqiqiy IELTS savoli (javobga qarab blok rangi o'zgaradi, izoh chiqadi); harakatlanuvchi yirik yozuv lentasi; platformadagi haqiqiy hajmni ko'rsatuvchi sanoq raqamlari (kontentdan hisoblanadi); aylanuvchi sticker; telefonda doim ko'rinadigan "Bepul boshlash" tugmasi.
 
 **Sifat nazorati:** har bir sahifa 1440px va 390px kenglikda tekshiriladi, gorizontal toshib chiqish avtomatik tekshiruvi bilan. Tarkib ko'rinishi animatsiyaga bog'liq emas (paydo bo'lish animatsiyasi sababli blok yashirinib qolmaydi).
 
@@ -114,7 +100,6 @@ API kaliti faqat serverda turadi.
 - Speaking uchun AI baho (nutqni matnga o'girish + band).
 - Shaxsiy o'quv reja, eslatmalar (Telegram bot).
 - O'qituvchilar/o'quv markazlari uchun kabinet (guruh natijalari).
-- SAT: adaptiv ikkinchi modul, grafik/chizmali savollar, ko'proq mock.
 
 ## 6. Biznes model (taklif — bozorda tekshirish kerak)
 
@@ -142,7 +127,6 @@ bepul tarifda AI limiti shart; `AI_MODEL` orqali arzonroq modelga (masalan, lug'
 ## 7. Muhim eslatmalar
 
 - **Mualliflik huquqi — testlar.** Hozirgi barcha matn va savollar original yozilgan. Cambridge IELTS kitoblari yoki College Board/Bluebook testlarini saytga qo'yish mumkin emas.
-- **SAT bali taxminiy.** Rasmiy shkala har bir test uchun alohida va adaptiv; bu yerda chiziqli taxmin ishlatilgan.
 - **Natijalar bo'limi.** Faqat haqiqiy o'quvchilar natijalarini (ularning roziligi bilan) joylang. Sertifikat rasmlarida shaxsiy ma'lumotlarni yoping.
 - **Mualliflik huquqi — aktyor videolari.** Film/intervyu parchalarini saytga yuklash huquqiy xavf tug'diradi. Xavfsizroq yo'l: rasmiy YouTube videosini embed qilish (klip `videoUrl`) yoki o'z spikerlaringiz bilan yozish.
 - **AI bahosi rasmiy emas.** Writing band'i — taxmin; interfeysda shunday yozilgan. Ishga tushirishdan oldin 20–30 ta haqiqiy baholangan esse bilan solishtirib tekshirish kerak.

@@ -330,6 +330,7 @@ export function TestRunner(base: RunnerConfig) {
   const answeredIn = (p: RunnerPart) => p.groups.flatMap((g) => g.questions).filter((q) => answers[q.id]?.trim());
   const needsSure = (p: RunnerPart) => mode === "practice" && !revealedParts.has(p.id) && answeredIn(p).some((q) => sure[q.id] === undefined);
   const unsureParts = phase === "running" ? cfg.parts.filter(needsSure) : [];
+  const canCheckPart = answeredIn(part).length > 0 && !needsSure(part);
   const marks: Mark[] = partRevealed
     ? partQuestions(part).map((q) => ({ text: q.evidence, n: q.number, active: q.number === openExplain }))
     : [];
@@ -410,6 +411,7 @@ export function TestRunner(base: RunnerConfig) {
   };
 
   const unanswered = total - Object.values(answers).filter((v) => v?.trim()).length;
+  const emptyPractice = mode === "practice" && unanswered === total;
   const showTranscript = isListening && (phase === "review" || (mode === "practice" && (partRevealed || showScript)));
   const twoPane = !isListening || showTranscript;
 
@@ -502,7 +504,7 @@ export function TestRunner(base: RunnerConfig) {
         <div className="flex items-center gap-2">
           {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
             <button
-              disabled={grading || needsSure(part)}
+              disabled={grading || !canCheckPart}
               onClick={() => void revealPart(part)}
               className="btn-secondary btn-sm hidden sm:inline-flex"
             >
@@ -643,7 +645,7 @@ export function TestRunner(base: RunnerConfig) {
               <ConfidencePanel items={answeredIn(part)} sure={sure} onPick={(id, v) => setSure((s) => ({ ...s, [id]: v }))} />
             )}
             {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
-              <button disabled={grading || needsSure(part)}
+              <button disabled={grading || !canCheckPart}
               onClick={() => void revealPart(part)} className="btn-primary w-full">
                 <CheckCheck className="h-4 w-4" /> Javoblarni tekshirish
               </button>
@@ -743,13 +745,14 @@ export function TestRunner(base: RunnerConfig) {
             )}
             Yakunlagandan so&apos;ng javoblarni o&apos;zgartirib bo&apos;lmaydi.
           </p>
+          {emptyPractice && <p className="mt-2 text-sm text-red-600">Kamida bitta javob kiriting va ishonch belgisini tanlang.</p>}
           {unsureParts.length > 0 && <p className="mt-2 text-sm text-red-600">Avval ishonch belgisini qo&apos;ying: {unsureParts.map((x) => x.label).join(", ")}</p>}
           {flagged.size > 0 && <p className="mt-2 text-sm text-amber-700">Belgilangan savollar: {[...flagged].sort((a, b) => a - b).join(", ")}</p>}
           <div className="mt-5 flex justify-end gap-2">
             <button onClick={() => setConfirmSubmit(false)} className="btn-secondary">
               Davom etish
             </button>
-            <button disabled={unsureParts.length > 0} onClick={() => void submit()} className="btn-primary">
+            <button disabled={emptyPractice || unsureParts.length > 0} onClick={() => void submit()} className="btn-primary">
               Ha, yakunlash
             </button>
           </div>

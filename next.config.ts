@@ -31,12 +31,8 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async redirects() {
-    // Platforma endi faqat IELTS uchun: eski SAT havolalari bosh sahifaga qaytadi
     return [
-      { source: "/sat", destination: "/", permanent: false },
-      { source: "/sat/:path*", destination: "/", permanent: false },
       { source: "/admin/super", destination: "/admin/ielts", permanent: false },
-      { source: "/admin/sat", destination: "/admin/ielts", permanent: false },
     ];
   },
   async headers() {

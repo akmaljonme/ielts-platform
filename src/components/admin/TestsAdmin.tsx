@@ -27,7 +27,7 @@ async function pruneMissingRefs(form: unknown): Promise<unknown> {
   const f = form as Partial<MockForm>;
   const ids = mockRefs(form);
   if (!ids.length) return form;
-  const { data } = await supabase().from("custom_tests").select("id").in("id", ids);
+  const { data } = await supabase().from("custom_tests").select("id").eq("exam", "ielts").in("id", ids);
   if (!data) return form;
   const has = new Set((data as { id: string }[]).map((r) => r.id));
   const prune = (arr?: string[]) => (arr ?? []).filter((i) => has.has(i));
@@ -114,7 +114,7 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
     if (next && r.kind === "mock") {
       const f = r.form as Partial<MockForm>;
       const ids = [...(f.listening ?? []), ...(f.reading ?? []), f.writing1, f.writing2, f.speaking].filter(Boolean) as string[];
-      if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+      if (ids.length) await supabase().from("custom_tests").update({ published: true }).eq("exam", "ielts").in("id", ids);
     }
     await load();
   }
@@ -356,7 +356,7 @@ function Editor({
     // Mock o'quvchilarga ochilsa, uning qismlari ham ochilishi shart — aks holda bo'limlar o'quvchiga ko'rinmay qoladi
     if (!error && published && kind === "mock") {
       const ids = mockRefs(data);
-      if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
+      if (ids.length) await supabase().from("custom_tests").update({ published: true }).eq("exam", "ielts").in("id", ids);
     }
     setBusy(false);
     if (error) return setErrors(["Saqlab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."]);
