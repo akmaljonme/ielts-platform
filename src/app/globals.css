@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   Dizayn tizimi — BANDUP: PEARL EMERALD (kunduzgi) · EMERALD OBSIDIAN (tungi)
+   Dizayn tizimi — IDROK: PEARL EMERALD (kunduzgi) · EMERALD OBSIDIAN (tungi)
    Quyidagi @theme — kunduzgi qiymatlar; tungi qiymatlar pastda html[data-theme="dark"] da.
    (Eski izoh:) "DO'STONA"
    Ranglar: #1098F7 (ko'k, asosiy) · #FE5E41 (qizil) · #F2BB05 (sariq)
@@ -338,7 +338,7 @@ mark.evidence.active { @apply bg-amber-400; box-shadow: 0 0 0 2px rgba(182, 137,
 .admin-ui [class*="border-b-2"] { border-bottom-width: 1px; }
 
 /* =====================================================================
-   BANDUP — LIQUID GLASS TIZIMI (ikki mavzu)
+   IDROK — LIQUID GLASS TIZIMI (ikki mavzu)
    PEARL EMERALD (kunduzgi): marvarid-oq fon, zumrad urg'u, oq kristall shisha.
    EMERALD OBSIDIAN (tungi): obsidian-qora fon, o'rmon-yashil shisha, yalpiz yorug'lik.
    Hamma narsa shu o'zgaruvchilar orqali chiziladi — komponentlar ranglarni

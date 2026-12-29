@@ -1,4 +1,4 @@
-# BandUp — IELTS tayyorgarlik platformasi
+# IDROK — IELTS tayyorgarlik platformasi
 
 IELTS (Reading, Listening, Writing, Speaking) —
 bosqichma-bosqich mashqlar, haqiqiy imtihonga o'xshash mock testlar va o'zbek tilida tushuntiradigan AI ustoz.

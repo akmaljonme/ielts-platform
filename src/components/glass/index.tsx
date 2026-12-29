@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNo
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// BANDUP — CRYSTAL FUTURE. Shisha materialining to'rt darajasi (globals.css dagi tokenlar):
+// IDROK — CRYSTAL FUTURE. Shisha materialining to'rt darajasi (globals.css dagi tokenlar):
 // 1 — tiniq (menyu, asboblar), 2 — xira (oddiy kartalar), 3 — kristall (asosiy bloklar), 4 — suzuvchi (oyna, menyu).
 export type GlassLevel = 1 | 2 | 3 | 4;
 const LEVEL: Record<GlassLevel, string> = { 1: "glass-1", 2: "card", 3: "glass-3", 4: "glass-4" };
