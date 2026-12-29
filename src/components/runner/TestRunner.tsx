@@ -14,6 +14,7 @@ import {
 import type { Question, QuestionGroup } from "@/content/types";
 import { bandFromRaw, formatBand, isCorrect } from "@/lib/scoring";
 import { addAttempt } from "@/lib/storage";
+import { loadDraft, removeDraft, saveDraft } from "@/lib/exam-draft";
 import { cn, fmtTime, isVideoFile, toEmbed } from "@/lib/utils";
 import { QUESTION_TYPE_LABELS } from "../skills";
 import { QuestionGroupView } from "./QuestionGroupView";
@@ -27,8 +28,7 @@ import type { Answers, RunnerConfig, RunnerPart } from "./types";
 type Phase = "intro" | "brief" | "running" | "review";
 
 /** Tugallanmagan testni sahifa yangilanganda tiklash uchun (shu vkladka ichida) */
-const saveKey = (ref: string) => `bandup-run:${ref}`;
-interface Saved { sure?: Record<string, boolean>; answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number }
+interface Saved { sure?: Record<string, boolean>; answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number; reviewEndsAt?: number | null }
 type Mode = "exam" | "practice";
 
 const partQuestions = (p: RunnerPart) => p.groups.flatMap((g) => g.questions);
@@ -125,7 +125,9 @@ export function TestRunner(base: RunnerConfig) {
     async (auto = false) => {
       if (gradingRef.current) return;
       setConfirmSubmit(false);
-      const durationSec = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined;
+      const spent = startedAt.current ? Math.round((Date.now() - startedAt.current) / 1000) : undefined;
+      // Brauzer uzoq yopiq turgan bo'lsa ham, sarflangan vaqt imtihon vaqtidan oshmaydi
+      const durationSec = spent !== undefined && timeLimit ? Math.min(spent, timeLimit) : spent;
       let finalParts = cfg.parts;
       if (cfg.secure) {
         // Javoblar serverga yuboriladi; u tekshirib, to'g'ri javob va izohlarni qaytaradi
@@ -155,9 +157,7 @@ export function TestRunner(base: RunnerConfig) {
       // Imtihon rejimida avval "Test yakunlandi" ekrani, natija undan keyin
       if (mode === "exam") setEnded(auto ? "time" : "manual");
       else setShowSummary(true);
-      try {
-        sessionStorage.removeItem(saveKey(cfg.refId));
-      } catch {}
+      removeDraft(cfg.refId);
       setReviewLeft(null);
       reviewEndsAt.current = null;
       setRevealedParts(new Set(cfg.parts.map((p) => p.id)));
@@ -175,7 +175,7 @@ export function TestRunner(base: RunnerConfig) {
         wrong: final.wrong,
       });
     },
-    [cfg, mode, total, allQuestions, answers, sure],
+    [cfg, mode, total, allQuestions, answers, sure, timeLimit],
   );
 
   /** Mashq rejimi: bitta qismni tekshirish. Yopiq testda shu qism javoblari serverdan olinadi. */
@@ -261,26 +261,23 @@ export function TestRunner(base: RunnerConfig) {
     }
   };
 
-  // Sahifa yangilansa yoki tasodifan yopilsa: javoblar va vaqt tiklanadi (Listening imtihonidan tashqari — audio davom ettirib bo'lmaydi)
-  const resumable = !(isListening && mode === "exam");
+  // Sahifa yangilansa yoki brauzer yopilsa: javoblar va vaqt tiklanadi. Vaqt tugagan bo'lsa, taymer o'zi topshiradi.
+  // Listening imtihonida audio davom ettirilmaydi: javoblar tiklanadi va 2 daqiqalik tekshirish boshlanadi.
   useEffect(() => {
     let on = true;
     void Promise.resolve().then(() => {
       if (!on) return;
-      try {
-        const raw = sessionStorage.getItem(saveKey(cfg.refId));
-        if (!raw) return;
-        const sv = JSON.parse(raw) as Saved;
-        if (isListening && sv.mode === "exam") return;
-        setMode(sv.mode);
-        setAnswers(sv.answers ?? {});
-        setSure(sv.sure ?? {});
-        setFlagged(new Set(sv.flagged ?? []));
-        setCurrent(Math.min(sv.current ?? 0, cfg.parts.length - 1));
-        startedAt.current = sv.startedAt;
-        setElapsed(Math.floor((Date.now() - sv.startedAt) / 1000));
-        setPhase("running");
-      } catch {}
+      const sv = loadDraft<Saved>(cfg.refId);
+      if (!sv) return;
+      setMode(sv.mode);
+      setAnswers(sv.answers ?? {});
+      setSure(sv.sure ?? {});
+      setFlagged(new Set(sv.flagged ?? []));
+      setCurrent(Math.min(sv.current ?? 0, cfg.parts.length - 1));
+      startedAt.current = sv.startedAt;
+      setElapsed(Math.floor((Date.now() - sv.startedAt) / 1000));
+      if (isListening && sv.mode === "exam") reviewEndsAt.current = sv.reviewEndsAt ?? Date.now() + 120_000;
+      setPhase("running");
     });
     return () => {
       on = false;
@@ -289,12 +286,10 @@ export function TestRunner(base: RunnerConfig) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg.refId]);
   useEffect(() => {
-    if (phase !== "running" || !resumable) return;
-    try {
-      const sv: Saved = { sure, answers, flagged: [...flagged], startedAt: startedAt.current, mode, current };
-      sessionStorage.setItem(saveKey(cfg.refId), JSON.stringify(sv));
-    } catch {}
-  }, [phase, resumable, answers, sure, flagged, mode, current, cfg.refId]);
+    if (phase !== "running") return;
+    const sv: Saved = { sure, answers, flagged: [...flagged], startedAt: startedAt.current, mode, current, reviewEndsAt: reviewEndsAt.current };
+    saveDraft(cfg.refId, sv);
+  }, [phase, answers, sure, flagged, mode, current, reviewLeft, cfg.refId]);
 
   const setAnswer = useCallback((qid: string, v: string) => {
     setAnswers((a) => ({ ...a, [qid]: v }));

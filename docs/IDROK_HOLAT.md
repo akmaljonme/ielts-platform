@@ -38,3 +38,11 @@ Telegram username: profilda bor, admin panelda hali ko'rinmaydi.
 - Sinalmagan: brauzerda admin panel va yo'naltirishlar.
 - Bajarilmagan: shartnomaning 4, 10, 12-bandlari.
 - Ochiq masala: sa-sinov@sinov.invalid sinov hisobida super_admin roli bor.
+
+## 2026-12-29 (davomi)
+- Tuzatish: oldingi commit'da SAT komponentlari to'liq o'chmay qolgan edi (skript xatosi). Endi o'chirildi.
+- 4-band: test qoralamasi brauzer yopilsa ham saqlanadi (7 kun, shu qurilmada). Vaqt tugagan bo'lsa, qayta ochilganda topshiriladi. Listening imtihonida javoblar tiklanib, 2 daqiqa tekshirish beriladi.
+  Cheklov: sahifa qayta ochilmaguncha topshirilmaydi; boshqa qurilmada davom ettirib bo'lmaydi.
+- 10-band: sahifaga qaytilganda ma'lumot bulutdan qayta olinadi.
+- 12-band: ielts_admin test, video va narx qo'shishi/o'zgartirishi bazada sinaldi (bekor qilingan tranzaksiya). Admin paneli brauzerda sinalmagan.
+- Brauzerda sinalmagan: 4 va 10-bandlar.

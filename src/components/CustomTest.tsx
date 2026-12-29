@@ -5,15 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Headphones, BookOpen, Mic, PenLine } from "lucide-react";
 import { supabase } from "@/lib/account";
 import {
-  compileMockSkill, compileRunner, compileSat, compileSatMock, compileSpeaking, compileWriting, KIND_HOME, mockPartRef,
+  compileMockSkill, compileRunner, compileSpeaking, compileWriting, mockPartRef,
   type CustomRow, type MockForm, type SatMockForm,
 } from "@/lib/custom";
-import { drillAsModule } from "@/lib/sat";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { TestRunner } from "./runner/TestRunner";
-import { SatRunner } from "./sat/SatRunner";
 import { SpeakingMockRunner } from "./SpeakingMockRunner";
 import { WritingEditor } from "./WritingEditor";
 import { WritingExam } from "./WritingExam";
@@ -83,45 +81,8 @@ export function CustomTest() {
   if (!row) return <NotFound />;
 
   if (row.kind === "mock") return <IeltsMock key={`${row.id}:${part ?? ""}`} row={row} part={part} />;
-  if (row.kind === "sat-mock") return <SatMock key={row.id} row={row} />;
-  if (row.kind === "writing") return <WritingEditor key={row.id} prompt={compileWriting(row)} backHref={KIND_HOME.writing} />;
-  if (row.kind === "speaking") {
-    const m = compileSpeaking(row);
-    return <SpeakingMockRunner key={row.id} mock={m} refId={m.id} />;
-  }
-  if (row.kind === "sat-rw" || row.kind === "sat-math") {
-    const d = compileSat(row);
-    return <SatRunner key={row.id} kind="sat-drill" refId={d.id} title={d.title} modules={[drillAsModule(d)]} backHref={KIND_HOME[row.kind]} />;
-  }
   const cfg = compileRunner(row);
   return cfg ? <TestRunner key={row.id} {...cfg} /> : <NotFound />;
-}
-
-// ---------------- To'liq SAT mock ----------------
-
-function SatMock({ row }: { row: CustomRow }) {
-  const f = row.form as SatMockForm;
-  const parts = useParts([...f.rw, ...f.math]);
-  if (!parts)
-    return (
-      <BrandLoader label="Test tayyorlanmoqda…" />
-    );
-  const pick = (ids: string[]) => ids.map((i) => parts[i]).filter(Boolean);
-  const modules = compileSatMock({ rw: pick(f.rw), math: pick(f.math) });
-  if (!modules.length) return <NotFound />;
-  const missing = [...f.rw, ...f.math].filter((i) => !parts[i]).length;
-  return (
-    <>
-      {missing > 0 && (
-        <div className="mx-auto mt-4 w-full max-w-3xl px-4">
-          <div className="rounded-[24px] bg-amber-500/15 px-5 py-4 text-sm font-medium leading-relaxed text-amber-900">
-            <b>Diqqat:</b> mock&apos;ning {missing} ta moduli bazada topilmadi — ular o&apos;chirilgan. Bu modullar ochilmaydi; administrator ularni qayta yuklashi kerak.
-          </div>
-        </div>
-      )}
-      <SatRunner kind="sat-mock" refId={`custom:${row.id}`} title={row.title} modules={modules} backHref="/sat" />
-    </>
-  );
 }
 
 // ---------------- To'liq IELTS mock ----------------

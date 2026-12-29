@@ -4,6 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
+import { clearDrafts } from "./exam-draft";
 import { clearAll, localKeys, readStore, setWriteHook, writeStore, type Attempt, type SavedWord } from "./storage";
 
 let client: SupabaseClient | null = null;
@@ -35,6 +36,7 @@ function start() {
       if (timer) clearTimeout(timer);
       timer = null;
       clearAll();
+      clearDrafts();
     }
   });
 }
@@ -177,5 +179,10 @@ setWriteHook((key, value) => {
 if (typeof window !== "undefined") {
   window.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") void flush();
+    else {
+      // Sahifaga qaytilganda boshqa qurilmada saqlangan ma'lumot qayta olinadi
+      synced = null;
+      void flush().then(pull);
+    }
   });
 }
