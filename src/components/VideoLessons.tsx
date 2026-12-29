@@ -11,7 +11,7 @@ import { Container, PageHeader, useExam } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 
 const TILE: Record<VideoSection, string> = {
-  reading: "#f85737", listening: "#6fc9bb", writing: "#ff7a5f", speaking: "#fa6a4d", "sat-rw": "#f85737", "sat-math": "#6fc9bb",
+  reading: "#f85737", listening: "#6fc9bb", writing: "#ff7a5f", speaking: "#fa6a4d",
 };
 const watch = (v: VideoRow) => `/videos/watch?id=${v.id}`;
 

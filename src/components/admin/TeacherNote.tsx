@@ -6,7 +6,7 @@ import { supabase } from "@/lib/account";
 interface Row { id: string; band: number | null; comment: string; teacher_name: string | null; updated_at: string }
 
 /** O'quvchi ishiga ustozning bahosi va izohi. O'quvchi buni o'z kabinetida ko'radi. */
-export function TeacherNote({ student, attempt, exam, title, onSaved }: { student: string; attempt: string; exam: "ielts" | "sat"; title: string; onSaved?: () => void }) {
+export function TeacherNote({ student, attempt, exam, title, onSaved }: { student: string; attempt: string; exam: "ielts"; title: string; onSaved?: () => void }) {
   const [row, setRow] = useState<Row | null | undefined>(undefined);
   const [band, setBand] = useState("");
   const [comment, setComment] = useState("");

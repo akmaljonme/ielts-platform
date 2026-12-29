@@ -39,14 +39,3 @@ export const QUESTION_TYPE_LABELS: Record<string, string> = {
   "table-completion": "Table Completion",
   "map-labelling": "Map Labelling",
 };
-
-export const SAT_DOMAIN_LABELS: Record<string, string> = {
-  "information-ideas": "Information and Ideas",
-  "craft-structure": "Craft and Structure",
-  "expression-ideas": "Expression of Ideas",
-  conventions: "Standard English Conventions",
-  algebra: "Algebra",
-  "advanced-math": "Advanced Math",
-  "data-analysis": "Problem-Solving and Data Analysis",
-  "geometry-trig": "Geometry and Trigonometry",
-};

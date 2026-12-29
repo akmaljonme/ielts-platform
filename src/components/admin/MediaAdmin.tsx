@@ -6,7 +6,7 @@ import { supabase } from "@/lib/account";
 import { uploadAudio, type UploadProgress as Progress } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
 
-type Exam = "ielts" | "sat";
+type Exam = "ielts";
 /** <input type="datetime-local"> qiymati (mahalliy vaqt) */
 // ---------------- Playlist ----------------
 

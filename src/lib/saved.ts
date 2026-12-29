@@ -3,9 +3,9 @@
 import { readStore, useStore, writeStore } from "./storage";
 
 export interface SavedQ {
-  /** Takrorlanmas kalit: xatolar daftaridan — "urinish:savol", test tahlilidan — "sat:<savol id>" */
+  /** Takrorlanmas kalit: xatolar daftaridan — "urinish:savol" */
   key: string;
-  exam: "ielts" | "sat";
+  exam: "ielts";
   type: string;
   prompt: string;
   yours?: string;

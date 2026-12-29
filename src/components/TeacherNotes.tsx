@@ -7,7 +7,7 @@ import { fmtDate } from "@/lib/utils";
 interface Row { id: string; title: string | null; band: number | null; comment: string; teacher_name: string | null; updated_at: string }
 
 /** O'quvchi kabinetida: ustoz yozgan baho va izohlar. Bo'lmasa, hech narsa ko'rsatmaydi. */
-export function TeacherNotes({ exam, className }: { exam: "ielts" | "sat"; className?: string }) {
+export function TeacherNotes({ exam, className }: { exam: "ielts"; className?: string }) {
   const user = useUser();
   const [rows, setRows] = useState<Row[]>([]);
   const uid = user?.id;

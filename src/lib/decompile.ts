@@ -3,15 +3,13 @@
 // nusxasi bazaga yoziladi, asl nusxa esa o'quvchilardan yashiriladi.
 import { listeningDrills, listeningMocks, listeningSections } from "@/content/listening";
 import { readingDrills, readingMocks, readingPassages } from "@/content/reading";
-import { satDrills, satMocks, satModules } from "@/content/sat";
-import type { SatQuestion } from "@/content/sat/types";
 import type { Paragraph, QuestionGroup, ScriptLine, WritingPrompt } from "@/content/types";
 import { writingPrompts } from "@/content/writing";
 import { speakingMocks } from "@/content/speaking";
 import { builtAudio } from "./secure-content";
 import {
   LETTERS, ROMAN, TYPE_META,
-  type CustomKind, type GroupForm, type GroupType, type ListeningForm, type MockForm, type ReadingForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
+  type CustomKind, type GroupForm, type GroupType, type ListeningForm, type ReadingForm, type SpeakingForm, type WritingForm,
 } from "./custom";
 
 export interface Draft {
@@ -23,7 +21,7 @@ export interface Draft {
 export interface Copy {
   parts: Draft[];
   /** Qismlar saqlangach, ularning id lari bilan mock formasi yasaladi */
-  mock?: { kind: "mock" | "sat-mock"; title: string; skill?: "reading" | "listening"; rwCount?: number };
+  mock?: { kind: "mock"; title: string; skill?: "reading" | "listening" };
 }
 
 const isFixed = (g: QuestionGroup, fixed: string[]) => g.questions.every((q) => q.kind === "choice" && (q.options ?? []).map((o) => o.value).join("|") === fixed.join("|"));
@@ -72,17 +70,6 @@ function writingForm(w: WritingPrompt): WritingForm {
   return { task: w.task, type: w.type, topic: w.topic, prompt: w.prompt, visual: [...chart, ...(w.visualDescription ?? [])].join("\n") };
 }
 
-function satQ(q: SatQuestion): SatQForm {
-  const table = q.table ? [q.table.title, q.table.headers.join(" | "), ...q.table.rows.map((r) => r.join(" | "))].filter(Boolean).join("\n") : "";
-  const passage = [q.passage2 ? `Text 1\n${q.passage ?? ""}\n\nText 2\n${q.passage2}` : (q.passage ?? ""), table].filter(Boolean).join("\n\n");
-  const labels = (["A", "B", "C", "D"] as const).map((v) => q.options?.find((o) => o.value === v)?.label ?? "") as SatQForm["options"];
-  return { passage, prompt: q.prompt, kind: q.kind, options: labels, answer: q.kind === "choice" ? (q.answer[0] ?? "A") : q.answer.join(" | "), explanation: q.explanation, difficulty: q.difficulty, domain: q.domain };
-}
-const satDraft = (m: { section: "rw" | "math"; title: string; questions: SatQuestion[] }): Draft => ({
-  kind: m.section === "math" ? "sat-math" : "sat-rw", title: m.title,
-  form: { domain: m.questions[0]?.domain ?? (m.section === "math" ? "algebra" : "information-ideas"), questions: m.questions.map(satQ) } satisfies SatForm,
-});
-
 /** Tayyor testni (ref — uning id si) tahrirlanadigan nusxaga aylantiradi. Topilmasa null. */
 export function copyBuiltIn(ref: string): Copy | null {
   const passage = readingPassages.find((p) => p.id === ref);
@@ -125,18 +112,5 @@ export function copyBuiltIn(ref: string): Copy | null {
     };
   }
 
-  const sDrill = satDrills.find((d) => d.id === ref);
-  if (sDrill) return { parts: [satDraft(sDrill)] };
-  const sModule = satModules.find((m) => m.id === ref);
-  if (sModule) return { parts: [satDraft(sModule)] };
-  const sMock = satMocks.find((m) => m.id === ref);
-  if (sMock) {
-    const ms = sMock.moduleIds.flatMap((id) => satModules.filter((m) => m.id === id));
-    const rwCount = ms.filter((m) => m.section === "rw").length;
-    return {
-      parts: ms.map((m) => ({ ...satDraft(m), title: `${sMock.title} — ${m.title}` })),
-      mock: { kind: "sat-mock", title: sMock.title, rwCount },
-    };
-  }
   return null;
 }

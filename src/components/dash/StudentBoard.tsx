@@ -7,7 +7,7 @@ import { useAttempts } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
 import { useNow } from "../useNow";
 
-type Exam = "ielts" | "sat";
+type Exam = "ielts";
 interface Ann { id: string; title: string; body: string; created_at: string }
 interface Asg { id: string; title: string; note: string | null; href: string; ref_id: string; due_date: string | null; created_at: string }
 interface Mat { id: string; title: string; description: string | null; kind: "link" | "video" | "file"; url: string }

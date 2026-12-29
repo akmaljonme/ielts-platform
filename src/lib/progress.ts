@@ -1,9 +1,9 @@
 // Natijalar tahlili: ketma-ket kunlar, faollik, yutuqlar. Hammasi brauzerdagi ma'lumotdan hisoblanadi.
 import type { Attempt, SavedWord } from "./storage";
 
-export type Exam = "ielts" | "sat";
-export const isSat = (a: Attempt) => a.kind.startsWith("sat");
-export const forExam = (attempts: Attempt[], exam: Exam) => attempts.filter((a) => isSat(a) === (exam === "sat"));
+export type Exam = "ielts";
+/** Eski SAT urinishlari hisobda qolgan bo'lsa ham ko'rsatilmaydi */
+export const forExam = (attempts: Attempt[], exam: Exam) => (exam === "ielts" ? attempts.filter((a) => !a.kind.startsWith("sat")) : []);
 
 /** Kun -> shu kundagi mashqlar soni. */
 export function dailyCounts(attempts: Attempt[]): Record<string, number> {

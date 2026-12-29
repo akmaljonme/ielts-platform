@@ -4,7 +4,7 @@ import { aiFetch, useUser } from "@/lib/account";
 import { useStore } from "@/lib/storage";
 
 export interface DailyPayload {
-  exam: "ielts" | "sat";
+  exam: "ielts";
   target: string;
   current: string;
   daysLeft: number | null;
@@ -20,7 +20,6 @@ export interface DailyAdvice {
 /** AI aytgan yo'nalish -> saytdagi sahifa */
 export const AREA_HREF: Record<string, string> = {
   reading: "/reading", listening: "/listening", writing: "/writing", speaking: "/speaking", vocab: "/vocab", videos: "/videos", mock: "/mocks",
-  "sat-rw": "/sat/rw", "sat-math": "/sat/math", "sat-mock": "/sat/mock",
 };
 
 /**

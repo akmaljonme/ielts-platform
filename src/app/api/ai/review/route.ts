@@ -5,7 +5,7 @@ import { REVIEW_SYSTEM } from "@/lib/prompts";
 
 // Test tugagach: natija va xatolar asosida AI ustozning shaxsiy darsi.
 const Body = z.object({
-  exam: z.enum(["ielts", "sat"]),
+  exam: z.enum(["ielts"]),
   title: z.string().max(200),
   score: z.string().max(80),
   byType: z.array(z.object({ type: z.string().max(60), correct: z.number(), total: z.number() })).max(20),
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
   const d = parsed.data;
   const user = [
-    `Exam: ${d.exam === "sat" ? "Digital SAT" : "IELTS Academic"}`,
+    `Exam: IELTS Academic`,
     `Test: ${d.title}`,
     `Score: ${d.score}`,
     `Accuracy by question type:\n${d.byType.map((t) => `- ${t.type}: ${t.correct}/${t.total}`).join("\n")}`,

@@ -6,7 +6,7 @@ import { Markdown } from "./Markdown";
 import { useAIStream } from "./useAIStream";
 
 export interface ReviewInput {
-  exam: "ielts" | "sat";
+  exam: "ielts";
   title: string;
   score: string;
   byType: { type: string; correct: number; total: number }[];

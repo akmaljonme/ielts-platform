@@ -12,8 +12,7 @@ const CSP = [
   "media-src 'self' blob: https:",
   "font-src 'self' data:",
   `connect-src 'self' ${SUPABASE} wss://*.supabase.co${dev ? " ws:" : ""}`,
-  // Desmos — SAT Math'dagi grafik kalkulyator (iframe)
-  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.desmos.com",
+  "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

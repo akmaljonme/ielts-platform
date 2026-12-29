@@ -29,7 +29,7 @@ export function ExamBriefing({
   onBack,
   custom,
 }: {
-  /** Reading/Listening'dan boshqa imtihonlar (Writing, SAT) uchun o'z sarlavhasi, jadvali va qoidalari */
+  /** Reading/Listening'dan boshqa imtihonlar (Writing) uchun o'z sarlavhasi, jadvali va qoidalari */
   custom?: { label: string; rows: [string, string][]; rules: string[]; note?: string };
   skill: "reading" | "listening";
   title: string;

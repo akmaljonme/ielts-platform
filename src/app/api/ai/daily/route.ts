@@ -4,9 +4,9 @@ import { errorResponse, generateJson } from "@/lib/ai";
 import { DAILY_SYSTEM } from "@/lib/prompts";
 
 // Kunlik yo'l-yo'riq: o'quvchining oxirgi natijalari va xatolari asosida bugungi reja.
-const AREAS = { ielts: ["reading", "listening", "writing", "speaking", "vocab", "videos", "mock"], sat: ["sat-rw", "sat-math", "sat-mock", "vocab", "videos"] } as const;
+const AREAS = { ielts: ["reading", "listening", "writing", "speaking", "vocab", "videos", "mock"] } as const;
 const Body = z.object({
-  exam: z.enum(["ielts", "sat"]),
+  exam: z.enum(["ielts"]),
   target: z.string().max(20),
   current: z.string().max(20),
   daysLeft: z.number().nullable(),
@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const d = parsed.data;
   const areas: readonly string[] = AREAS[d.exam];
   const user = [
-    `Exam: ${d.exam === "sat" ? "Digital SAT" : "IELTS Academic"}. Current level: ${d.current || "unknown"}. Target: ${d.target}.${d.daysLeft !== null ? ` Days until exam: ${d.daysLeft}.` : ""}`,
+    `Exam: IELTS Academic. Current level: ${d.current || "unknown"}. Target: ${d.target}.${d.daysLeft !== null ? ` Days until exam: ${d.daysLeft}.` : ""}`,
     `Accuracy by question type (all time):\n${d.byType.map((t) => `- ${t.type}: ${t.correct}/${t.total}`).join("\n") || "(no data)"}`,
     `Recent work:\n${d.recent.map((r) => `- ${r.title}: ${r.result} (${r.daysAgo} days ago)`).join("\n") || "(none)"}`,
     `Allowed area keys: ${areas.join(", ")}`,

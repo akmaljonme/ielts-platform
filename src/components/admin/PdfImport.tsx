@@ -4,10 +4,10 @@ import { AlertTriangle, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucid
 import { aiFetch, supabase } from "@/lib/account";
 import { uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
-import { KIND_LABEL, mockRefs, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type SatForm, type SatMockForm, type SatQForm, type WritingForm } from "@/lib/custom";
+import { KIND_LABEL, mockRefs, validate, type CustomExam, type CustomKind, type ListeningForm, type MockForm, type WritingForm } from "@/lib/custom";
 import { cn } from "@/lib/utils";
 
-type Scope = "mock" | "reading" | "listening" | "writing" | "speaking" | "sat-mock" | "sat-rw" | "sat-math";
+type Scope = "mock" | "reading" | "listening" | "writing" | "speaking";
 const SCOPES: Record<CustomExam, [Scope, string, string][]> = {
   ielts: [
     ["mock", "To'liq mock", "Fayldagi hamma bo'limlar olinadi va bitta imtihonga yig'iladi"],
@@ -15,11 +15,6 @@ const SCOPES: Record<CustomExam, [Scope, string, string][]> = {
     ["listening", "Faqat Listening", "1–4 qism savollari"],
     ["writing", "Faqat Writing", "Task 1 va/yoki Task 2"],
     ["speaking", "Faqat Speaking", "Part 1, 2 va 3 savollari"],
-  ],
-  sat: [
-    ["sat-mock", "To'liq mock", "R&W va Math modullari olinadi va bitta imtihonga yig'iladi"],
-    ["sat-rw", "Faqat Reading & Writing", "1–2 modul"],
-    ["sat-math", "Faqat Math", "1–2 modul"],
   ],
 };
 const MAX_MB = 15;
@@ -38,8 +33,6 @@ function slimHtml(src: string) {
     .replace(/\n\s*\n+/g, "\n")
     .trim();
 }
-/** SAT savollari bo'laklab olinadi — har bir AI javobi qisqa va tez bo'lishi uchun */
-const CHUNKS = { rw: [[1, 9], [10, 18], [19, 27], [28, 36]], math: [[1, 11], [12, 22], [23, 33]] } as const;
 
 interface Piece { title: string; form: unknown; fromKey: boolean }
 interface Made { id: string; kind: CustomKind; title: string; warn: string[]; form: unknown; audio?: string }
@@ -72,7 +65,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
     const out: Made[] = [];
     const path = `${exam}/${crypto.randomUUID()}.pdf`;
 
-    async function ask(body: Record<string, unknown>): Promise<{ found: boolean; pieces?: Piece[]; questions?: SatQForm[]; fromKey?: boolean }> {
+    async function ask(body: Record<string, unknown>): Promise<{ found: boolean; pieces?: Piece[]; fromKey?: boolean }> {
       for (let attempt = 0; ; attempt++) {
         const res = await aiFetch("/api/ai/import", { ...(html !== null ? { html } : { path }), ...body });
         if (res.ok) return res.json();
@@ -92,7 +85,7 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
       const { data, error } = await supabase().from("custom_tests").insert({ exam, kind, title: title.slice(0, 140), form, published: publish && warn.length === 0 }).select("id").single();
       if (error || !data) throw new Error("Testni saqlab bo'lmadi.");
       // Mock o'quvchilarga ochilsa, qismlari ham ochilishi shart (Listening qismlar audiosiz ogohlantirish bilan yashirin qolgan bo'lishi mumkin)
-      if ((kind === "mock" || kind === "sat-mock") && publish && warn.length === 0) {
+      if (kind === "mock" && publish && warn.length === 0) {
         const ids = mockRefs(form);
         if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
       }
@@ -106,9 +99,9 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
         const up = await supabase().storage.from("imports").upload(path, file, { contentType: "application/pdf" });
         if (up.error) throw new Error("Fayl yuklanmadi. U PDF yoki HTML ekanini va hajmini tekshiring.");
       }
-      const want = (s: Scope) => scope === s || scope === "mock" || (scope === "sat-mock" && s.startsWith("sat-"));
+      const want = (s: Scope) => scope === s || scope === "mock";
 
-      if (exam === "ielts") {
+      {
         const mock: MockForm = { listening: [], reading: [], writing1: "", writing2: "", speaking: "" };
         if (want("listening"))
           for (let n = 1; n <= 4; n++) {
@@ -142,31 +135,6 @@ export function PdfImport({ exam, onClose }: { exam: CustomExam; onClose: (chang
         if (scope === "mock" && out.length) {
           say("To'liq mock yig'ilmoqda…");
           await save("mock", base, mock, true);
-        }
-      } else {
-        const mock: SatMockForm = { rw: [], math: [] };
-        for (const section of ["rw", "math"] as const) {
-          const kind = section === "rw" ? "sat-rw" : "sat-math";
-          if (!want(kind)) continue;
-          for (let m = 1; m <= 2; m++) {
-            const questions: SatQForm[] = [];
-            let fromKey = true;
-            for (const [from, to] of CHUNKS[section]) {
-              say(`${KIND_LABEL[kind]}: ${m}-modul, ${from}–${to}-savollar o'qilmoqda…`);
-              const r = await ask({ what: kind, index: m, from, to });
-              if (!r.found || !r.questions?.length) break;
-              questions.push(...r.questions);
-              fromKey &&= r.fromKey !== false;
-              if (r.questions.length < to - from + 1) break;
-            }
-            if (!questions.length) break;
-            const form: SatForm = { domain: questions[0].domain ?? (section === "rw" ? "information-ideas" : "algebra"), questions };
-            mock[section].push(await save(kind, `${base} — ${KIND_LABEL[kind]} Module ${m}`, form, fromKey));
-          }
-        }
-        if (scope === "sat-mock" && mock.rw.length && mock.math.length) {
-          say("To'liq mock yig'ilmoqda…");
-          await save("sat-mock", base, mock, true);
         }
       }
       if (!out.length) setError("Fayldan mos test topilmadi. Boshqa tur tanlab ko'ring yoki fayl matni o'qiladigan ekanini tekshiring.");

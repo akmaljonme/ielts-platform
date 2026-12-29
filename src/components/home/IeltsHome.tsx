@@ -12,15 +12,15 @@ import { cn, daysUntil } from "@/lib/utils";
 import { Container } from "../AppShell";
 import { BoardTop } from "../dash/StudentBoard";
 import type { PlanTask } from "../dash/blocks";
-import { Mascot } from "../sat/Mascot";
-import { MiniCalendar } from "../sat/MiniCalendar";
-import { dayKey, usePlan } from "../sat/useSatData";
+import { Mascot } from "@/components/dash/Mascot";
+import { MiniCalendar } from "@/components/dash/MiniCalendar";
+import { dayKey, usePlan } from "@/components/dash/plan";
 import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
 import { HomeHero } from "./HomeHero";
 import { useIeltsDailyLog } from "./IeltsDaily";
 import { Passport, STAMP_ICONS, type Stamp } from "./Passport";
-import { PlanRows } from "../sat/PlanRows";
+import { PlanRows } from "@/components/dash/PlanRows";
 
 type Skill = "listening" | "reading" | "writing" | "speaking";
 // Imtihon kunidagi tartib: Listening -> Reading -> Writing -> Speaking

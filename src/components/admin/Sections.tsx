@@ -410,7 +410,7 @@ const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija"
 const AUDIT_PAGE = 20;
 
 /** `exam` berilsa — faqat shu imtihonga tegishli yozuvlar. */
-export function AuditSection({ exam }: { exam?: "ielts" | "sat" } = {}) {
+export function AuditSection({ exam }: { exam?: "ielts" } = {}) {
   const [rows, setRows] = useState<AuditRow[] | null>(null);
   const [count, setCount] = useState(0);
   const [entity, setEntity] = useState("all");

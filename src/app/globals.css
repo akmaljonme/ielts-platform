@@ -832,7 +832,7 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
   .exam-ui .exam-main > .glass + .glass { border-left: 0; border-top: 2px solid var(--ex-line); }
 }
 
-/* Imtihon muhiti: Writing, Speaking va SAT */
+/* Imtihon muhiti: Writing va Speaking */
 .exam-ui .card {
   background: var(--ex-panel) !important;
   color: var(--ex-text);
@@ -848,12 +848,6 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 .exam-textarea { background: var(--ex-panel); color: var(--ex-text); border: 1px solid var(--ex-line); font-family: inherit; user-select: text; -webkit-user-select: text; }
 .exam-textarea:focus { border-color: var(--ex-text); }
 @media (max-width: 1023px) { .exam-pane-right { border-left: 0; border-top: 2px solid var(--ex-line); } }
-/* SAT: pastki panel tekis, ichidagi "shisha" bloklar to'rtburchak */
-.exam-sat .exam-nav { padding: 0; }
-.exam-sat .exam-nav > .glass:last-child { border-radius: 0 !important; height: 3.25rem; padding-inline: 0.75rem; }
-.exam-sat .exam-main { padding: 0; gap: 0; }
-.exam-sat .exam-main > .glass { padding: 1.25rem; }
-.exam-sat .exam-nav .rounded-full { border-radius: 4px !important; }
 
 /* ---------- Savollar varag'i: haqiqiy imtihondagidek sodda ko'rinish ---------- */
 .q-gap, .q-select {
@@ -962,11 +956,9 @@ html[data-theme="dark"] .exam-arrow { border: 1px solid var(--ex-line); }
 /* Yozish qatori: oq kapsula ichida — umumiy maydon bezagi (fon, hoshiya, halqa) bu yerda kerak emas */
 .instructor-input, .instructor-input:focus, .instructor-input:focus-visible { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: none !important; color: inherit; }
 
-/* ---------- Yo'nalish urg'usi: IELTS — indigo, SAT — xom g'isht (faqat belgilar va bo'lim sarlavhalarida) ---------- */
+/* ---------- Yo'nalish urg'usi: IELTS — indigo (faqat belgilar va bo'lim sarlavhalarida) ---------- */
 [data-exam="ielts"] { --track: #2f3f9e; --track-soft: #e3e7f8; }
-[data-exam="sat"] { --track: #9a6c39; --track-soft: #f3e6d3; }
 html[data-theme="dark"] [data-exam="ielts"] { --track: #9aa6ee; --track-soft: rgba(59, 76, 184, 0.28); }
-html[data-theme="dark"] [data-exam="sat"] { --track: #dcb382; --track-soft: rgba(181, 131, 74, 0.26); }
 .track-eyebrow { color: var(--track, var(--accent)); }
 .track-chip { background: var(--track, var(--accent)); color: #ffffff; }
 html[data-theme="dark"] .track-chip { color: #10110f; }

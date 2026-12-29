@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
 import type { PlanTask } from "./blocks";
 import { BoardMaterials, BoardTop } from "./StudentBoard";
-import { CustomList } from "../CustomList";
 import { TeacherNotes } from "../TeacherNotes";
 
 export interface SimpleItem {
@@ -31,7 +30,7 @@ export interface SimpleItem {
 export function SimpleDash({
   exam, name, score, scoreHelp, target, gap, progress, daysLeft, items, itemsHelp, tasks: baseTasks, now, streakDays, coach,
 }: {
-  exam: "ielts" | "sat";
+  exam: "ielts";
   name: string;
   score: string | null;
   /** Ball nimani bildirishi (1–2 gap) */
@@ -213,8 +212,6 @@ export function SimpleDash({
             )}
           </div>
         </section>
-
-        {exam === "sat" && <CustomList kind="sat-mock" className="mt-12" title="To'liq mock imtihonlar" hint="Ustozlaringiz yig'gan to'liq imtihonlar: barcha bo'limlar va umumiy ball." />}
 
         {/* ---------- Bo'limlar ---------- */}
         <section className="mt-12" data-tour="skills">

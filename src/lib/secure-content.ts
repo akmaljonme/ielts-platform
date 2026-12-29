@@ -3,12 +3,10 @@
 // DIQQAT: bu fayl faqat serverda ishlatiladi (sahifalar va API). Brauzer komponentlaridan import qilinmasin —
 // aks holda javoblar yana brauzer kodiga tushib qoladi.
 import { listeningDrills, listeningSections, readingDrills, readingPassages } from "@/content";
-import { satDrills, satModules } from "@/content/sat";
-import type { SatModule, SatQuestion } from "@/content/sat/types";
 import type { QuestionGroup, ScriptLine } from "@/content/types";
 import type { RunnerConfig } from "@/components/runner/types";
 
-/** Tayyor test qismining answer_keys'dagi nomi (passage, bo'lim, mashq yoki SAT modul id si bo'yicha) */
+/** Tayyor test qismining answer_keys'dagi nomi (passage, bo'lim, yoki mashq id si bo'yicha) */
 export const builtRef = (unitId: string) => `b:${unitId}`;
 
 /** Tayyor Listening qismining audio fayli (public/audio/listening). Skript o'zgarsa, fayl qayta yaratilishi kerak. */
@@ -31,22 +29,10 @@ export function secureRunner(cfg: RunnerConfig): RunnerConfig {
   };
 }
 
-export function secureModules(modules: SatModule[]): SatModule[] {
-  return modules.map((m) => ({
-    ...m,
-    questions: m.questions.map((q) => {
-      const { evidence: _evidence, ...rest } = q;
-      void _evidence;
-      return { ...rest, answer: [], explanation: "", gk: { ref: builtRef(m.id), k: q.id } };
-    }),
-  }));
-}
-
 export interface KeyRow {
   ref: string;
-  exam: "ielts" | "sat";
+  exam: "ielts";
   /** "_script" — Listening skripti: tekshiruvdan keyin o'quvchiga beriladi */
-  /** "_meta" — SAT bo'limi (ballni bo'limlar bo'yicha hisoblash uchun) */
   items: Record<string, { a: string[]; t: string; ex: string; ev: string; lines?: ScriptLine[]; section?: "rw" | "math" }>;
 }
 
@@ -58,22 +44,11 @@ const ieltsRow = (id: string, groups: QuestionGroup[], script?: ScriptLine[]): K
     ...(script?.length ? { _script: { a: [], t: "script", ex: "", ev: "", lines: script } } : {}),
   },
 });
-const satRow = (id: string, questions: SatQuestion[]): KeyRow => ({
-  ref: builtRef(id),
-  exam: "sat",
-  items: {
-    ...Object.fromEntries(questions.map((q) => [q.id, { a: q.answer, t: q.kind === "choice" ? "sat-choice" : "sat-text", ex: q.explanation ?? "", ev: q.evidence ?? "" }])),
-    ...(questions[0] ? { _meta: { a: [], t: "meta", ex: "", ev: "", section: questions[0].section } } : {}),
-  },
-});
-
 /** Barcha tayyor testlarning javob kalitlari — bazaga yozish uchun */
 export function builtInKeys(): KeyRow[] {
   return [
     ...readingPassages.map((p) => ieltsRow(p.id, p.groups)),
     ...listeningSections.map((s) => ieltsRow(s.id, s.groups, s.script)),
     ...[...readingDrills, ...listeningDrills].map((d) => ieltsRow(d.id, d.groups, d.listening?.script)),
-    ...satModules.map((m) => satRow(m.id, m.questions)),
-    ...satDrills.map((d) => satRow(d.id, d.questions)),
   ];
 }
