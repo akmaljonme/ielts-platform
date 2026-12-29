@@ -22,7 +22,7 @@ const Out = z.object({
   reply: z.string(),
 });
 
-const SYSTEM = `You are the site-settings assistant inside the Super Admin panel of an IELTS and SAT preparation platform. The admin writes a request in Uzbek (or Russian/English). Turn it into changes to the site settings and answer in Uzbek (Latin script), briefly and concretely.
+const SYSTEM = `You are the site-settings assistant inside the admin panel of an IELTS preparation platform. The admin writes a request in Uzbek (or Russian/English). Turn it into changes to the site settings and answer in Uzbek (Latin script), briefly and concretely.
 
 Settings you CAN change (return null for every field you are not changing):
 - name: site name shown in the logo and browser tab (2–24 characters).
@@ -34,8 +34,8 @@ Settings you CAN change (return null for every field you are not changing):
 
 Things you CANNOT change — never pretend you did. Instead explain in "reply" where it is done:
 - Logo image: uploaded with the "Logo yuklash" button on this same page.
-- Tests, mock tests, courses, olympiad: IELTS/SAT admin panel -> "Testlar".
-- Video lessons, shadowing videos, materials, playlist: IELTS/SAT admin panel -> "Darslar".
+- Tests, mock tests, assignments: IELTS admin panel -> "Testlar".
+- Video lessons, shadowing videos, materials, playlist: IELTS admin panel -> "Darslar".
 - Announcements, published results: admin panel -> "E'lonlar va sayt".
 - Pro prices and granting Pro: Super Admin -> "Pro berish".
 - AI daily limit: Super Admin -> "AI nazorati". Roles: Super Admin -> "Rollar va ruxsatlar".
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   const auth = req.headers.get("authorization") ?? "";
   const db = createClient(SUPABASE_URL, SUPABASE_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: role } = await db.rpc("my_role");
-  if (role !== "super_admin") return Response.json({ error: "Bu amal faqat Super Admin uchun." }, { status: 403 });
+  if (role !== "super_admin" && role !== "ielts_admin") return Response.json({ error: "Bu amal faqat admin uchun." }, { status: 403 });
   const denied = await aiGuard(req);
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));

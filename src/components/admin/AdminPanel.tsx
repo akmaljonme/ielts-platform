@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
+  ChevronDown, ChevronLeft, ChevronRight, ClipboardList, Eye, EyeOff, FileText, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, Pencil, Plus,
   Search, ShieldCheck, Trash2, Upload, Users, X,
   PlayCircle,
 } from "lucide-react";
@@ -16,31 +16,32 @@ import { Logo } from "../Logo";
 import { ThemeToggle } from "../ThemeToggle";
 import { useNow } from "../useNow";
 import { TestsAdmin } from "./TestsAdmin";
-import { CoursesAdmin, OlympiadAdmin, PlaylistAdmin, ShadowingAdmin } from "./AdminSat";
+import { PlaylistAdmin, ShadowingAdmin } from "./MediaAdmin";
 import { VideosAdmin } from "./VideosAdmin";
 import { TeacherNote } from "./TeacherNote";
 import { ProGrant } from "./ProGrant";
+import { SiteSettings } from "./SiteSettings";
 import { PlansAdmin } from "./PlansAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
-import { AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP } from "./SuperAdmin";
+import { AiSection, AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP, UsersSection } from "./Sections";
 
 type Exam = "ielts" | "sat";
-type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "olympiad" | "courses" | "playlist" | "shadowing";
+type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "users" | "site" | "playlist" | "shadowing";
 const TAB_LABEL: Record<Tab, string> = {
   dashboard: "Boshqaruv paneli", students: "O'quvchilar", teachers: "O'qituvchilar", attempts: "Hamma urinishlar", essays: "Insho va Speaking",
   content: "Mening testlarim", builtin: "Tayyor testlar", assignments: "Topshiriqlar", videos: "Video darslar", materials: "Materiallar",
   announcements: "E'lonlar", results: "Natijalarimiz", plans: "Pro tariflari", ai: "AI nazorati", roles: "Rollar va ruxsatlar", audit: "Audit jurnali",
-  olympiad: "Olimpiada", courses: "Kurslar", playlist: "Playlist", shadowing: "Shadowing videolari",
+  users: "Foydalanuvchilar", site: "Sayt sozlamalari", playlist: "Playlist", shadowing: "Shadowing videolari",
 };
 /** Yon menyu: yaqin bo'limlar bitta guruhga yig'ilgan, ichidagilari sahifa tepasidagi yorliqlar bilan almashtiriladi */
 const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "Boshqaruv paneli", icon: LayoutDashboard, tabs: ["dashboard"] },
-  { label: "O'quvchilar", icon: Users, tabs: ["students", "teachers"] },
+  { label: "O'quvchilar", icon: Users, tabs: ["students", "teachers", "users"] },
   { label: "Natijalar va ishlar", icon: ClipboardList, tabs: ["attempts", "essays"] },
-  { label: "Testlar", icon: FileText, tabs: ["content", "builtin", "assignments", "courses", "olympiad"] },
+  { label: "Testlar", icon: FileText, tabs: ["content", "builtin", "assignments"] },
   { label: "Darslar", icon: PlayCircle, tabs: ["videos", "shadowing", "materials", "playlist"] },
   { label: "E'lonlar va sayt", icon: Megaphone, tabs: ["announcements", "results"] },
-  { label: "Sozlamalar", icon: ShieldCheck, tabs: ["plans", "ai", "roles", "audit"] },
+  { label: "Sozlamalar", icon: ShieldCheck, tabs: ["site", "plans", "ai", "roles", "audit"] },
 ];
 /** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
 /** Ikkala panel ham brend zumradida; rang mavzuga (kunduzgi/tungi) qarab o'zgaradi */
@@ -89,7 +90,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
   const clearOpenTest = useCallback(() => setOpenTest(null), []);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
-  const allowed = role === "super_admin" || role === `${exam}_admin`;
+  const allowed = role === "super_admin" || role === "ielts_admin";
 
   useEffect(() => {
     if (user === null) router.replace("/admin");
@@ -120,9 +121,8 @@ export function AdminPanel({ exam }: { exam: Exam }) {
     );
 
   const t = THEME[exam];
-  const hasTab = (k: Tab) => (exam === "ielts" ? k !== "olympiad" && k !== "courses" : k !== "essays" && k !== "shadowing");
   const group = NAV.find((n) => n.tabs.includes(tab))!;
-  const subTabs = group.tabs.filter(hasTab);
+  const subTabs = group.tabs;
   const title = group.label;
   const nav = (
     <>
@@ -145,12 +145,6 @@ export function AdminPanel({ exam }: { exam: Exam }) {
             </button>
           );
         })}
-        {role === "super_admin" && (
-          <Link href="/admin/super" title="Super Admin" className="mt-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
-            <ArrowLeft className="h-4 w-4 shrink-0" />
-            {!collapsed && "Super Admin"}
-          </Link>
-        )}
       </nav>
       <button onClick={() => void signOut()} title="Chiqish" className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-ink-100 hover:text-ink-900">
         <LogOut className="h-4 w-4 shrink-0" />
@@ -229,14 +223,14 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "assignments" && <AssignmentsTab exam={exam} />}
         {tab === "videos" && <VideosAdmin exam={exam} />}
         {tab === "materials" && <MaterialsAdmin exam={exam} />}
-        {tab === "announcements" && <AnnouncementsAdmin exam={exam} />}
+        {tab === "announcements" && <AnnouncementsAdmin />}
         {tab === "results" && <ResultsAdmin exam={exam} />}
         {tab === "plans" && <PlansAdmin />}
-        {tab === "ai" && <ExamAi exam={exam} />}
-        {tab === "roles" && <RolesSection only={[`${exam}_admin`, `${exam}_teacher`]} />}
-        {tab === "audit" && <AuditSection exam={exam} />}
-        {tab === "olympiad" && <OlympiadAdmin exam={exam} />}
-        {tab === "courses" && <CoursesAdmin />}
+        {tab === "ai" && <div className="space-y-4"><AiSection /><ExamAi exam={exam} /></div>}
+        {tab === "roles" && <RolesSection />}
+        {tab === "audit" && <AuditSection />}
+        {tab === "users" && <UsersSection />}
+        {tab === "site" && <SiteSettings />}
         {tab === "playlist" && <PlaylistAdmin exam={exam} />}
         {tab === "shadowing" && <ShadowingAdmin />}
       </div>
@@ -631,7 +625,7 @@ function ExamAi({ exam }: { exam: Exam }) {
         <Stat value={today} label="Bugun" hint="AI ga yuborilgan so'rovlar" />
         <Stat value={week} label="7 kunda" hint="Oxirgi hafta" />
         <Stat value={month} label="30 kunda" hint="Oxirgi oy" />
-        <Stat value={limit ?? "…"} label="Kunlik limit" hint="Bir o'quvchiga; Super Admin o'zgartiradi" />
+        <Stat value={limit ?? "…"} label="Kunlik limit" hint="Bir o'quvchiga" />
       </div>
       <div className="card p-5 sm:p-6">
         <h2 className="text-2xl">AI so&apos;rovlari</h2>

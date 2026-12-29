@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const auth = req.headers.get("authorization") ?? "";
   const db = createClient(SUPABASE_URL, SUPABASE_KEY, { global: { headers: { Authorization: auth } }, auth: { persistSession: false, autoRefreshToken: false } });
   const { data: role } = await db.rpc("my_role");
-  const exams = role === "super_admin" ? ["ielts", "sat"] : role === "ielts_admin" ? ["ielts"] : role === "sat_admin" ? ["sat"] : [];
+  const exams = role === "super_admin" || role === "ielts_admin" ? ["ielts"] : [];
   if (!exams.length) return Response.json({ error: "Bu amal faqat administratorlar uchun." }, { status: 403 });
   const rows = builtInKeys().filter((r) => exams.includes(r.exam));
   const { data, error } = await db.rpc("seed_builtin_keys", { rows });

@@ -80,7 +80,7 @@ export function Progress() {
           <div className="relative flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="eyebrow text-ink-500">O&apos;sish grafigi</div>
-              <h2 className="mt-1.5 text-2xl">Band o'zgarishi</h2>
+              <h2 className="mt-1.5 text-2xl">Band o&apos;zgarishi</h2>
             </div>
             <div className="flex rounded-lg bg-ink-100 p-1 text-xs font-semibold">
               {filters.map(([k, l]) => (

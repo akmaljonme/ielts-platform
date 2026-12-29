@@ -22,7 +22,7 @@ const Body = z.object({
   from: z.number().int().min(1).max(60).default(1),
   to: z.number().int().min(1).max(60).default(10),
 });
-const ADMINS = ["super_admin", "ielts_admin", "sat_admin"];
+const ADMINS = ["super_admin", "ielts_admin"];
 
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization") ?? "";

@@ -7,7 +7,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 // Tayyor testlar ro'yxati va (tahrirlash uchun) javobli to'liq nusxasi — faqat adminlar uchun.
 // Javoblar shu yerda, serverda turadi: brauzer kodiga kiritilmaydi.
 const Body = z.union([z.object({ exam: z.enum(["ielts", "sat"]) }), z.object({ ref: z.string().min(1).max(120) })]);
-const ADMINS = ["super_admin", "ielts_admin", "sat_admin"];
+const ADMINS = ["super_admin", "ielts_admin"];
 
 export async function POST(req: Request) {
   const auth = req.headers.get("authorization") ?? "";

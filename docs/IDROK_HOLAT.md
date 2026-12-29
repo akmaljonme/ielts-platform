@@ -29,3 +29,12 @@ Telegram username: profilda bor, admin panelda hali ko'rinmaydi.
 - 0-10 to'g'ri javob uchun band.
 - 5 turning har birida 20 javob to'planmagan holat.
 - Kunlik AI limiti.
+
+## 2026-12-29: adminlarni birlashtirish va SAT'ni olib tashlash
+- Super Admin bo'limlari /admin/ielts ga o'tdi; /admin/super, /admin/sat manzillari /admin/ielts ga, /sat/* bosh sahifaga yo'naltiriladi.
+- Migration 0024: is_super() endi ielts_admin'ni ham taniydi. Rollar berilmadi va olinmadi. Lokal Postgres'da sinaldi va asosiy bazaga qo'llandi.
+- SAT sahifalari, API va admin bo'limlari olib tashlandi. Bazadagi SAT ma'lumotlari o'chirilmadi.
+- Qolgan SAT kodi: umumiy fayllardagi tiplar va shartli tarmoqlar (custom, grade, decompile, PdfImport, TestsAdmin, content/sat).
+- Sinalmagan: brauzerda admin panel va yo'naltirishlar.
+- Bajarilmagan: shartnomaning 4, 10, 12-bandlari.
+- Ochiq masala: sa-sinov@sinov.invalid sinov hisobida super_admin roli bor.

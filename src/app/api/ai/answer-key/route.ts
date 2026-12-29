@@ -15,7 +15,7 @@ const Schema = z.object({
   found: z.boolean(),
   answers: z.array(z.object({ n: z.number().int(), answer: z.string() })),
 });
-const ADMINS = ["super_admin", "ielts_admin", "sat_admin"];
+const ADMINS = ["super_admin", "ielts_admin"];
 
 const SYSTEM = `You extract answer keys from exam documents (IELTS, SAT). The document may be a clean answer sheet, a scanned page, a multi-column table, or a full test with the key at the end.
 Return every question number with its correct answer exactly as printed.
