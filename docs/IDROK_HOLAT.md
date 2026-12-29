@@ -46,3 +46,9 @@ Telegram username: profilda bor, admin panelda hali ko'rinmaydi.
 - 10-band: sahifaga qaytilganda ma'lumot bulutdan qayta olinadi.
 - 12-band: ielts_admin test, video va narx qo'shishi/o'zgartirishi bazada sinaldi (bekor qilingan tranzaksiya). Admin paneli brauzerda sinalmagan.
 - Brauzerda sinalmagan: 4 va 10-bandlar.
+
+## 2026-12-29: SAT kodini to'liq olib tashlash (branch `idrok/sat-olib-tashlash`)
+- Olib tashlandi: SAT kontenti, tiplar, admin import va tahrirlagich tarmoqlari, AI yo'nalishlari, SAT rollari interfeysdan, email shablonlari va README'dagi yozuvlar.
+- Qoldirildi (ataylab): bazadagi ma'lumotlar va migratsiyalar; eski `/sat` havolalarini yo'naltirish; eski SAT urinishlari va natijalarini yashiradigan filtrlar.
+- Tekshirilmagan: build, lint, to'liq TypeScript (paketlar o'rnatilmagan), brauzer. Faqat paketlarsiz `tsc` bilan oldin/keyin solishtirildi.
+- Qo'lda qilinadi: `grade` Edge Function'ni deploy qilish; email shablonlarini Supabase'ga qayta qo'yish.

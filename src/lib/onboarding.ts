@@ -6,7 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "./account";
 import { readStore, writeStore, type Profile } from "./storage";
 
-export type Course = "ielts" | "sat" | "both";
+export type Course = "ielts";
 
 export interface OnboardingAnswers {
   first: string;

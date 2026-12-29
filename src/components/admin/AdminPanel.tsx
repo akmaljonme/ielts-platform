@@ -25,7 +25,7 @@ import { PlansAdmin } from "./PlansAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
 import { AiSection, AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP, UsersSection } from "./Sections";
 
-type Exam = "ielts" | "sat";
+type Exam = "ielts";
 type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "users" | "site" | "playlist" | "shadowing";
 const TAB_LABEL: Record<Tab, string> = {
   dashboard: "Boshqaruv paneli", students: "O'quvchilar", teachers: "O'qituvchilar", attempts: "Hamma urinishlar", essays: "Insho va Speaking",
@@ -43,9 +43,9 @@ const NAV: { label: string; icon: typeof Users; tabs: Tab[] }[] = [
   { label: "E'lonlar va sayt", icon: Megaphone, tabs: ["announcements", "results"] },
   { label: "Sozlamalar", icon: ShieldCheck, tabs: ["site", "plans", "ai", "roles", "audit"] },
 ];
-/** Har bir panelning o'z rangi: SAT — to'q ko'k, IELTS — to'q yashil */
+/** Har bir panelning o'z rangi:  */
 /** Ikkala panel ham brend zumradida; rang mavzuga (kunduzgi/tungi) qarab o'zgaradi */
-const THEME = { sat: { side: "var(--text)", accent: "var(--accent)" }, ielts: { side: "var(--text)", accent: "var(--accent)" } } as const;
+const THEME = { ielts: { side: "var(--text)", accent: "var(--accent)" } } as const;
 
 interface Student {
   id: string;
@@ -69,17 +69,16 @@ interface AttemptRow {
   score?: number;
   total?: number;
   band?: number;
-  satScore?: number;
   at: number;
 }
 
-const LABEL = { ielts: "IELTS", sat: "SAT" } as const;
+const LABEL = { ielts: "IELTS" } as const;
 const KIND: Record<string, string> = {
   "reading-drill": "Reading · savol turi", "reading-passage": "Reading · passage", "reading-mock": "Reading · mock",
   "listening-drill": "Listening · savol turi", "listening-section": "Listening · bo'lim", "listening-mock": "Listening · mock",
-  writing: "Writing", speaking: "Speaking", "sat-drill": "Ko'nikma mashqi", "sat-module": "Modul", "sat-mock": "To'liq mock",
+  writing: "Writing", speaking: "Speaking",
 };
-const fmtScore = (exam: Exam, v: number | null) => (v === null ? "—" : exam === "sat" ? String(Math.round(v)) : Number(v).toFixed(1));
+const fmtScore = (v: number | null) => (v === null ? "—" : Number(v).toFixed(1));
 
 export function AdminPanel({ exam }: { exam: Exam }) {
   const router = useRouter();
@@ -334,7 +333,7 @@ function ExamDashboard({ exam }: { exam: Exam }) {
         <Stat value={students.length} label="Jami o'quvchi" hint={`Shundan ${started} tasi ${LABEL[exam]} mashqi yechgan`} />
         <Stat value={active} label="Faol, 7 kunda" hint={`Oxirgi hafta ${LABEL[exam]} mashqi yechganlar`} />
         <Stat value={students.reduce((a, r) => a + (Number(r.attempts) || 0), 0)} label="Yechilgan mashqlar" hint={`${LABEL[exam]} bo'yicha jami`} />
-        <Stat value={fmtScore(exam, avg)} label={exam === "sat" ? "O'rtacha ball" : "O'rtacha band"} hint="O'quvchilarning oxirgi natijasi bo'yicha" />
+        <Stat value={fmtScore(avg)} label="O'rtacha band" hint="O'quvchilarning oxirgi natijasi bo'yicha" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -381,7 +380,7 @@ function ExamDashboard({ exam }: { exam: Exam }) {
                 <span className="min-w-0 truncate">
                   <span className="font-bold">{r.name?.trim() || "Ismsiz"}</span> <span className="text-ink-500">{r.email}</span>
                 </span>
-                <span className="num text-xl">{fmtScore(exam, r.best)}</span>
+                <span className="num text-xl">{fmtScore(r.best)}</span>
               </li>
             ))}
           </ul>
@@ -543,10 +542,10 @@ function Attempts({ exam }: { exam: Exam }) {
         <span className="text-sm font-semibold text-ink-500">{shown.length} ta</span>
         <CsvButton
           onClick={() =>
-            downloadCsv(`${exam}-urinishlar`, ["Sana", "Ism", "Email", "Test", "Turi", "Rejim", "To'g'ri", "Jami", "Band", "SAT ball", "Server tasdig'i", "Server bali", "Birinchi urinish"],
+            downloadCsv(`${exam}-urinishlar`, ["Sana", "Ism", "Email", "Test", "Turi", "Rejim", "To'g'ri", "Jami", "Band", "Server tasdig'i", "Server bali", "Birinchi urinish"],
               shown.map((a) => {
                 const m = markOf(a);
-                return [a.at.slice(0, 10), a.name, a.email, a.title, KIND[a.kind] ?? a.kind, a.mode, a.score, a.total, a.band, a.sat_score, m ? (m.same ? "tasdiqlangan" : "ball mos kelmadi") : "", m ? `${m.v.score}/${m.v.total}` : "", m ? (m.v.first_try ? "ha" : "yo'q") : ""];
+                return [a.at.slice(0, 10), a.name, a.email, a.title, KIND[a.kind] ?? a.kind, a.mode, a.score, a.total, a.band, m ? (m.same ? "tasdiqlangan" : "ball mos kelmadi") : "", m ? `${m.v.score}/${m.v.total}` : "", m ? (m.v.first_try ? "ha" : "yo'q") : ""];
               }))
           }
         />
@@ -580,7 +579,7 @@ function Attempts({ exam }: { exam: Exam }) {
                     {a.mode === "exam" ? " · imtihon" : ""}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-right font-bold">
-                    {a.sat_score !== null ? Math.round(a.sat_score) : a.band !== null ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—"}
+                    {a.band !== null ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—"}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2.5 text-xs font-bold">
                     {(() => {
@@ -709,7 +708,7 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
     [String(rows.length), teacher ? "O'quvchilarim" : "Jami o'quvchi", teacher ? "Sizga biriktirilganlar" : "Ro'yxatdan o'tganlar"],
     [String(active), "Shu hafta faol", `Oxirgi 7 kunda ${LABEL[exam]} mashqi yechganlar`],
     [String(rows.reduce((a, r) => a + r.attempts, 0)), "Yechilgan mashqlar", `${LABEL[exam]} bo'yicha jami`],
-    [fmtScore(exam, avg), "O'rtacha ball", "O'quvchilarning oxirgi natijasi bo'yicha"],
+    [fmtScore(avg), "O'rtacha ball", "O'quvchilarning oxirgi natijasi bo'yicha"],
   ];
   const shown = rows.filter((r) => !q.trim() || `${r.name ?? ""} ${r.email ?? ""} ${r.no ?? ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
@@ -794,8 +793,8 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
         <td className="whitespace-nowrap px-3 py-3 text-ink-600">{fmtDate(r.created_at, true)}</td>
         <td className="whitespace-nowrap px-3 py-3 text-ink-600">{r.last_active ? fmtDate(r.last_active, true) : "—"}</td>
         <td className="px-3 py-3 text-right font-semibold">{r.attempts}</td>
-        <td className="px-3 py-3 text-right font-semibold">{fmtScore(exam, r.last_score)}</td>
-        <td className="px-3 py-3 text-right font-semibold">{fmtScore(exam, r.best)}</td>
+        <td className="px-3 py-3 text-right font-semibold">{fmtScore(r.last_score)}</td>
+        <td className="px-3 py-3 text-right font-semibold">{fmtScore(r.best)}</td>
         <td className="px-3 py-3 text-right text-ink-600">{r.ai_requests}</td>
         {!teacher && (
           <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
@@ -833,7 +832,7 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
                           </button>
                         )}
                         <span className="font-bold text-ink-900">
-                          {a.satScore ?? (a.band !== undefined ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—")}
+                          {a.band !== undefined ? `Band ${Number(a.band).toFixed(1)}` : a.total ? `${a.score}/${a.total}` : "—"}
                         </span>
                         <span className="ml-3 text-xs">{fmtDate(a.at, true)}</span>
                       </span>
@@ -1049,7 +1048,6 @@ function ResultsAdmin({ exam }: { exam: Exam }) {
     value: form[k] as string,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value }),
   });
-  const sat = exam === "sat";
 
   return (
     <div className="grid gap-4 lg:grid-cols-5">
@@ -1071,15 +1069,15 @@ function ResultsAdmin({ exam }: { exam: Exam }) {
         </label>
         <label className="block">
           <span className="text-xs font-bold text-ink-600">Umumiy ball *</span>
-          <input required maxLength={20} placeholder={sat ? "1520" : "8.0"} className="input mt-1" {...field("score")} />
+          <input required maxLength={20} placeholder={"8.0"} className="input mt-1" {...field("score")} />
         </label>
         <label className="block">
           <span className="text-xs font-bold text-ink-600">Bo&apos;limlar bo&apos;yicha</span>
-          <input maxLength={120} placeholder={sat ? "R&W 740 · Math 780" : "L 8.5 · R 8.0 · W 7.0 · S 7.5"} className="input mt-1" {...field("detail")} />
+          <input maxLength={120} placeholder={"L 8.5 · R 8.0 · W 7.0 · S 7.5"} className="input mt-1" {...field("detail")} />
         </label>
         <label className="block">
           <span className="text-xs font-bold text-ink-600">O&apos;sish</span>
-          <input maxLength={120} placeholder={sat ? "1340 → 1520" : "3 oyda 6.5 → 8.0"} className="input mt-1" {...field("progress")} />
+          <input maxLength={120} placeholder={"3 oyda 6.5 → 8.0"} className="input mt-1" {...field("progress")} />
         </label>
         <label className="block">
           <span className="text-xs font-bold text-ink-600">O&apos;quvchi fikri</span>

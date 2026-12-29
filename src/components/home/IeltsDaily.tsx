@@ -7,8 +7,8 @@ import { gradeRemote, type GradeResult } from "@/lib/grade";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
-import { Mascot } from "../sat/Mascot";
-import { dayKey } from "../sat/useSatData";
+import { Mascot } from "../shared/Mascot";
+import { dayKey } from "@/lib/plan";
 import { useNow } from "../useNow";
 
 type Sec = "reading" | "listening";

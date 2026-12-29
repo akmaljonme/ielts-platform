@@ -146,7 +146,7 @@ export function UsersSection() {
         <CsvButton
           onClick={() =>
             downloadCsv("foydalanuvchilar", ["Ism", "Email", "Rol", "Ro'yxatdan o'tgan", "Oxirgi kirish", "IELTS mashqlar", "AI so'rovlar", "Bloklangan"],
-              shown.map((u) => [u.name, u.email, ROLE_LABEL[u.role], u.created_at.slice(0, 10), u.last_sign_in?.slice(0, 10), u.ielts_attempts, u.ai_requests, u.banned ? "ha" : "yo'q"]))
+              shown.map((u) => [u.name, u.email, ROLE_LABEL[u.role] ?? "—", u.created_at.slice(0, 10), u.last_sign_in?.slice(0, 10), u.ielts_attempts, u.ai_requests, u.banned ? "ha" : "yo'q"]))
           }
         />
       </div>
@@ -250,7 +250,7 @@ export function RolesSection({ only }: { only?: string[] } = {}) {
       const counts: Record<string, number> = {};
       for (const x of ur.data ?? []) counts[x.role as string] = (counts[x.role as string] ?? 0) + 1;
       setData({
-        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => !only || only.includes(x.key)),
+        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => !x.key.startsWith("sat_") && (!only || only.includes(x.key))),
         perms: ((p.data ?? []) as { key: string; area: string; description: string }[]).filter((x) => !only || (rp.data ?? []).some((y) => y.permission === x.key && only.includes(y.role as string))),
         map: new Set((rp.data ?? []).map((x) => `${x.role}:${x.permission}`)),
         counts,
@@ -410,7 +410,7 @@ const ENTITY: Record<string, string> = { custom_tests: "Test", results: "Natija"
 const AUDIT_PAGE = 20;
 
 /** `exam` berilsa — faqat shu imtihonga tegishli yozuvlar. */
-export function AuditSection({ exam }: { exam?: "ielts" | "sat" } = {}) {
+export function AuditSection({ exam }: { exam?: "ielts" } = {}) {
   const [rows, setRows] = useState<AuditRow[] | null>(null);
   const [count, setCount] = useState(0);
   const [entity, setEntity] = useState("all");

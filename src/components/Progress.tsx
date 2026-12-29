@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, achievements, forExam, streak } from "@/lib/progress";
+import { accuracyByType, achievements, ieltsOnly, streak } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
 import { cn, fmtDate } from "@/lib/utils";
 import { Container, PageHeader } from "./AppShell";
@@ -24,7 +24,7 @@ export function Progress() {
   const [profile] = useProfile();
   const now = useNow();
   const [filter, setFilter] = useState("all");
-  const attempts = forExam(all, "ielts");
+  const attempts = ieltsOnly(all);
 
   const filters = [["all", "Hammasi"], ["reading", "Reading"], ["listening", "Listening"], ["writing", "Writing"]];
   const shown = attempts.filter((a) => filter === "all" || a.kind.startsWith(filter));

@@ -1,14 +1,14 @@
 "use client";
 import type { Copy } from "@/lib/decompile";
 import type { TestOption } from "@/lib/builtin-list";
-import type { MockForm, SatMockForm } from "@/lib/custom";
+import type { MockForm } from "@/lib/custom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, ExternalLink, Pencil, Eye, EyeOff, FileText, Link2, Loader2, Plus, Trash2, Upload, UserMinus, Users, Video } from "lucide-react";
 import { aiFetch, supabase } from "@/lib/account";
 import { cn, fmtDate } from "@/lib/utils";
 
-type Exam = "ielts" | "sat";
-const LABEL = { ielts: "IELTS", sat: "SAT" } as const;
+type Exam = "ielts";
+const LABEL = { ielts: "IELTS" } as const;
 
 /** Jadvalni Excel'da ochiladigan CSV fayl qilib yuklab olish. */
 export function downloadCsv(name: string, header: string[], rows: (string | number | null | undefined)[][]) {
@@ -64,8 +64,7 @@ function useBuiltInTests(exam: Exam): TestOption[] | null {
 }
 
 /** Qismlar bazaga saqlangach, ularning id lari bilan mock formasini yasaydi */
-function mockFormOf(mock: NonNullable<Copy["mock"]>, ids: string[]): MockForm | SatMockForm {
-  if (mock.kind === "sat-mock") return { rw: ids.slice(0, mock.rwCount ?? 0), math: ids.slice(mock.rwCount ?? 0) };
+function mockFormOf(mock: NonNullable<Copy["mock"]>, ids: string[]): MockForm {
   return { listening: mock.skill === "listening" ? ids : [], reading: mock.skill === "reading" ? ids : [], writing1: "", writing2: "", speaking: "" };
 }
 

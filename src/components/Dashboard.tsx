@@ -1,6 +1,6 @@
 "use client";
 import { useAttempts, useProfile, useSavedWords } from "@/lib/storage";
-import { accuracyByType, doneToday, forExam, streak } from "@/lib/progress";
+import { accuracyByType, doneToday, ieltsOnly, streak } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
 import { QUESTION_TYPE_LABELS, SKILLS } from "./skills";
 import { useNow } from "./useNow";
@@ -16,7 +16,7 @@ export function Dashboard() {
   const [all] = useAttempts();
   const [words] = useSavedWords();
   const now = useNow();
-  const attempts = forExam(all, "ielts");
+  const attempts = ieltsOnly(all);
 
   const lastBand = (skill: string) => attempts.find((a) => (skill === "writing" || skill === "speaking" ? a.kind === skill : a.kind === `${skill}-mock`) && a.band)?.band ?? null;
   const bands = { reading: lastBand("reading"), listening: lastBand("listening"), writing: lastBand("writing"), speaking: lastBand("speaking") };

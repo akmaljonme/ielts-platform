@@ -2,14 +2,14 @@
 import { useEffect, useState } from "react";
 import { supabase, useUser } from "./account";
 
-export type Role = "super_admin" | "sat_admin" | "ielts_admin" | "sat_teacher" | "ielts_teacher";
+export type Role = "super_admin" | "ielts_admin" | "ielts_teacher";
 export const ROLE_LABEL: Record<Role | "student", string> = {
-  super_admin: "Super Admin", sat_admin: "SAT Admin", ielts_admin: "IELTS Admin",
-  sat_teacher: "SAT o'qituvchi", ielts_teacher: "IELTS o'qituvchi", student: "O'quvchi",
+  super_admin: "Super Admin", ielts_admin: "IELTS Admin",
+  ielts_teacher: "IELTS o'qituvchi", student: "O'quvchi",
 };
 /** Rolga mos panel manzili */
 export const ROLE_HOME: Record<Role, string | null> = {
-  super_admin: "/admin/ielts", sat_admin: null, ielts_admin: "/admin/ielts", sat_teacher: null, ielts_teacher: "/admin/teacher",
+  super_admin: "/admin/ielts", ielts_admin: "/admin/ielts", ielts_teacher: "/admin/teacher",
 };
 
 /** Joriy foydalanuvchining roli: undefined — tekshirilmoqda, null — rol yo'q (oddiy o'quvchi yoki kirmagan). */

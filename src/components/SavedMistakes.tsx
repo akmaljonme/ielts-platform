@@ -3,7 +3,7 @@ import { RecallList } from "./RecallList";
 import { useState } from "react";
 import Link from "next/link";
 import { Bookmark, FolderPlus, NotebookPen, Trash2 } from "lucide-react";
-import { forExam } from "@/lib/progress";
+import { ieltsOnly } from "@/lib/progress";
 import { patchSaved, removeCollection, toggleSaved, useCollections, useSaved, type SavedQ } from "@/lib/saved";
 import { useAttempts } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
@@ -25,7 +25,7 @@ export function SavedMistakes() {
 
   const saved = all.filter((q) => q.exam === "ielts");
   const notes = saved.filter((q) => q.note.trim());
-  const mistakes = forExam(attempts, "ielts").reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0);
+  const mistakes = ieltsOnly(attempts).reduce((n, a) => n + (a.wrong?.filter((w) => w.yours.trim()).length ?? 0), 0);
   const count: Record<Tab, number> = { saved: saved.length, mistakes, notes: notes.length, collections: collections.length };
   const bank = "/reading";
 

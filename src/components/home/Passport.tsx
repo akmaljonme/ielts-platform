@@ -4,7 +4,7 @@ import { BookOpen, CalendarCheck, Flame, Headphones, Library, Mic, PenLine, Rock
 import { formatBand } from "@/lib/scoring";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
-import { Mascot } from "../sat/Mascot";
+import { Mascot } from "../shared/Mascot";
 
 export interface Stamp {
   id: string;

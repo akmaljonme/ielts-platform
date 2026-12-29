@@ -8,12 +8,11 @@ import { applyAnswerKey, parseAnswerKey } from "@/lib/answer-key";
 import { AUDIO_MAX_MB, isAudioUrl, uploadAudio, type UploadProgress as UploadProgressT } from "@/lib/audio-upload";
 import { UploadProgress } from "./UploadProgress";
 import {
-  emptyForm, emptyGroup, emptyQ, emptySatQ, KIND_LABEL, KINDS, mcqOptions, mockRefs, parseTable, sharedOptions, tableBlanks, TYPE_META, validate,
+  emptyForm, emptyGroup, emptyQ, KIND_LABEL, KINDS, mcqOptions, mockRefs, parseTable, sharedOptions, tableBlanks, TYPE_META, validate,
   type CustomExam, type CustomKind, type CustomRow, type GroupForm, type GroupType, type ListeningForm, type QForm, type ReadingForm,
-  type MockForm, type SatForm, type SatMockForm, type SatQForm, type SpeakingForm, type WritingForm,
+  type MockForm, type SpeakingForm, type WritingForm,
 } from "@/lib/custom";
 import { cn, fmtDate } from "@/lib/utils";
-import { SAT_DOMAIN_LABELS } from "../skills";
 
 const KIND_HINT: Record<CustomKind, string> = {
   reading: "Matn va unga savollar: True/False, multiple choice, matching, completion va boshqalar.",
@@ -21,14 +20,11 @@ const KIND_HINT: Record<CustomKind, string> = {
   writing: "Task 1 yoki Task 2 topshirig'i. O'quvchi yozadi, AI baholaydi.",
   speaking: "Part 1, 2 va 3 savollari. O'quvchi ovoz yozadi, AI tinglab baholaydi.",
   mock: "Siz qo'shgan Listening, Reading, Writing va Speaking testlaridan to'liq imtihon yig'ish.",
-  "sat-mock": "Siz qo'shgan R&W va Math testlaridan modullar bilan to'liq imtihon yig'ish.",
-  "sat-rw": "Qisqa matnli savollar to'plami, har birida 4 ta variant.",
-  "sat-math": "Matematik savollar: 4 variantli yoki javobi yoziladigan.",
 };
 
 /** Mock formadagi bazada yo'q (o'chirilgan) qism id'larini olib tashlaydi — o'lik havolalar saqlanib qolmasin */
 async function pruneMissingRefs(form: unknown): Promise<unknown> {
-  const f = form as Partial<MockForm & SatMockForm>;
+  const f = form as Partial<MockForm>;
   const ids = mockRefs(form);
   if (!ids.length) return form;
   const { data } = await supabase().from("custom_tests").select("id").in("id", ids);
@@ -36,7 +32,7 @@ async function pruneMissingRefs(form: unknown): Promise<unknown> {
   const has = new Set((data as { id: string }[]).map((r) => r.id));
   const prune = (arr?: string[]) => (arr ?? []).filter((i) => has.has(i));
   const keep = (id?: string) => (id && has.has(id) ? id : "");
-  return { ...f, listening: prune(f.listening), reading: prune(f.reading), rw: prune(f.rw), math: prune(f.math), writing1: keep(f.writing1), writing2: keep(f.writing2), speaking: keep(f.speaking) };
+  return { ...f, listening: prune(f.listening), reading: prune(f.reading), writing1: keep(f.writing1), writing2: keep(f.writing2), speaking: keep(f.speaking) };
 }
 
 /** `openId` — shu testni darhol tahrirlash uchun ochish (tayyor testdan nusxa olinganda) */
@@ -49,7 +45,7 @@ async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
   const db = supabase();
   const { data } = await db.from("custom_tests").select("*").eq("exam", exam).order("created_at", { ascending: false });
   const rows = (data as CustomRow[]) ?? [];
-  const refs = rows.filter((r) => ["reading", "listening", "sat-rw", "sat-math"].includes(r.kind)).map((r) => `custom:${r.id}`);
+  const refs = rows.filter((r) => ["reading", "listening"].includes(r.kind)).map((r) => `custom:${r.id}`);
   if (!refs.length) return rows;
   const { data: keys } = await db.from("answer_keys").select("ref,items").in("ref", refs);
   const byRef = new Map((keys ?? []).map((k) => [k.ref as string, k.items as Record<string, { a?: string; ex?: string; ev?: string; lines?: unknown }>]));
@@ -57,11 +53,6 @@ async function fetchRowsWithAnswers(exam: CustomExam): Promise<CustomRow[]> {
     const items = byRef.get(`custom:${r.id}`);
     const f = r.form as { groups?: GroupForm[] };
     if (!items) return r;
-    if (r.kind === "sat-rw" || r.kind === "sat-math") {
-      const sf = r.form as SatForm;
-      if (!Array.isArray(sf.questions)) return r;
-      return { ...r, form: { ...sf, questions: sf.questions.map((q, i) => (items[`q${i}`] && !q.answer ? { ...q, answer: items[`q${i}`].a ?? "", explanation: items[`q${i}`].ex ?? "" } : q)) } };
-    }
     if (!Array.isArray(f.groups)) return r;
     const groups = f.groups.map((g, gi) => ({
       ...g,
@@ -120,9 +111,9 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
   async function togglePublished(r: CustomRow) {
     const next = !r.published;
     await supabase().from("custom_tests").update({ published: next }).eq("id", r.id);
-    if (next && (r.kind === "mock" || r.kind === "sat-mock")) {
-      const f = r.form as Partial<MockForm & SatMockForm>;
-      const ids = [...(f.listening ?? []), ...(f.reading ?? []), f.writing1, f.writing2, f.speaking, ...(f.rw ?? []), ...(f.math ?? [])].filter(Boolean) as string[];
+    if (next && r.kind === "mock") {
+      const f = r.form as Partial<MockForm>;
+      const ids = [...(f.listening ?? []), ...(f.reading ?? []), f.writing1, f.writing2, f.speaking].filter(Boolean) as string[];
       if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
     }
     await load();
@@ -154,7 +145,7 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
   const shown = (rows ?? []).filter((r) => (filter === "all" || r.kind === filter) && (!q.trim() || r.title.toLowerCase().includes(q.trim().toLowerCase())));
   // Mock'lar o'chirilgan qismlarga havola qilib qolmasin: o'chirishdan oldin tekshiramiz va ro'yxatda belgilaymiz
   const existingIds = new Set((rows ?? []).map((r) => r.id));
-  const mockRows = (rows ?? []).filter((r) => r.kind === "mock" || r.kind === "sat-mock");
+  const mockRows = (rows ?? []).filter((r) => r.kind === "mock");
   const missingCount = (r: CustomRow) => mockRefs(r.form).filter((i) => !existingIds.has(i)).length;
   const usedBy = (ids: string[]) => {
     const del = new Set(ids);
@@ -353,7 +344,7 @@ function Editor({
 
   async function save() {
     // Mock'larda o'chirilgan qismlarga qolgan havolalarni saqlashdan oldin tozalaymiz
-    const data = kind === "mock" || kind === "sat-mock" ? await pruneMissingRefs(form) : form;
+    const data = kind === "mock" ? await pruneMissingRefs(form) : form;
     const errs = validate(kind, title, data);
     setErrors(errs);
     if (errs.length) return;
@@ -363,7 +354,7 @@ function Editor({
       ? await supabase().from("custom_tests").update(payload).eq("id", initial.id)
       : await supabase().from("custom_tests").insert(payload);
     // Mock o'quvchilarga ochilsa, uning qismlari ham ochilishi shart — aks holda bo'limlar o'quvchiga ko'rinmay qoladi
-    if (!error && published && (kind === "mock" || kind === "sat-mock")) {
+    if (!error && published && kind === "mock") {
       const ids = mockRefs(data);
       if (ids.length) await supabase().from("custom_tests").update({ published: true }).in("id", ids);
     }
@@ -391,13 +382,11 @@ function Editor({
         {kind === "writing" && <WritingFields exam={exam} f={form as WritingForm} set={setForm} />}
         {kind === "speaking" && <SpeakingFields f={form as SpeakingForm} set={setForm} />}
         {kind === "mock" && <MockFields exam={exam} f={form as MockForm} set={setForm} />}
-        {kind === "sat-mock" && <SatMockFields f={form as SatMockForm} set={setForm} />}
       </div>
 
       {(kind === "reading" || kind === "listening") && (
         <Groups skill={kind} groups={(form as ReadingForm).groups} set={(groups) => setForm({ ...(form as object), groups })} />
       )}
-      {(kind === "sat-rw" || kind === "sat-math") && <SatFields kind={kind} f={form as SatForm} set={setForm} />}
 
       <div className="card sticky bottom-3 space-y-3 p-4">
         {errors.length > 0 && (
@@ -769,28 +758,6 @@ function MockFields({ exam, f, set }: { exam: CustomExam; f: MockForm; set: (f: 
   );
 }
 
-function SatMockFields({ f, set }: { f: SatMockForm; set: (f: SatMockForm) => void }) {
-  const tests = useMyTests();
-  if (!tests) return <Loader2 className="h-5 w-5 animate-spin text-ink-500" />;
-  const of = (k: CustomKind) => tests.filter((t) => t.kind === k);
-  const has = new Set(tests.map((t) => t.id));
-  const dangling = f.rw.filter((i) => !has.has(i)).length + f.math.filter((i) => !has.has(i)).length;
-  return (
-    <>
-      <p className="rounded-2xl bg-ink-100 px-4 py-3 text-xs leading-relaxed text-ink-700">
-        To&apos;liq SAT mock siz qo&apos;shgan testlardan yig&apos;iladi: har bir test bitta modul bo&apos;ladi (R&amp;W — 32 daqiqa, Math — 35 daqiqa), bo&apos;limlar orasida 10 daqiqa tanaffus. Oxirida 400–1600 oralig&apos;ida taxminiy ball chiqadi.
-      </p>
-      {dangling > 0 && (
-        <p className="rounded-2xl bg-amber-500/15 px-4 py-3 text-sm font-semibold leading-relaxed text-amber-800">
-          {dangling} ta tanlangan modul bazada topilmadi (o&apos;chirilgan) — saqlashda ular ro&apos;yxatdan olib tashlanadi. Qayta import qilib, pastdan qayta tanlang.
-        </p>
-      )}
-      <PickMany label="Reading & Writing modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 27 savol." options={of("sat-rw")} value={f.rw} onChange={(rw) => set({ ...f, rw })} max={2} />
-      <PickMany label="Math modullari *" hint="Haqiqiy imtihonda 2 ta, har birida 22 savol." options={of("sat-math")} value={f.math} onChange={(math) => set({ ...f, math })} max={2} />
-    </>
-  );
-}
-
 // ---------------- Savollar guruhlari (Reading / Listening) ----------------
 
 function Groups({ skill, groups, set }: { skill: "reading" | "listening"; groups: GroupForm[]; set: (g: GroupForm[]) => void }) {
@@ -1107,91 +1074,5 @@ function TablePreview({ table, from }: { table: { head: string[]; rows: string[]
         ))}
       </tbody>
     </table>
-  );
-}
-
-// ---------------- SAT ----------------
-
-const RW_DOMAINS = ["information-ideas", "craft-structure", "expression-ideas", "conventions"];
-const MATH_DOMAINS = ["algebra", "advanced-math", "data-analysis", "geometry-trig"];
-
-function SatFields({ kind, f, set }: { kind: "sat-rw" | "sat-math"; f: SatForm; set: (f: SatForm) => void }) {
-  const math = kind === "sat-math";
-  const updQ = (i: number, q: SatQForm) => set({ ...f, questions: f.questions.map((x, k) => (k === i ? q : x)) });
-  return (
-    <div className="space-y-4">
-      <div className="card p-5 sm:p-6">
-        <label className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-          Yo&apos;nalish
-          <select value={f.domain} onChange={(e) => set({ ...f, domain: e.target.value as SatForm["domain"] })} className="input w-auto py-1.5">
-            {(math ? MATH_DOMAINS : RW_DOMAINS).map((d) => (
-              <option key={d} value={d}>{SAT_DOMAIN_LABELS[d]}</option>
-            ))}
-          </select>
-        </label>
-        {math && <p className="mt-3 text-xs leading-relaxed text-ink-500">Formulalarni dollar belgilari orasida LaTeX bilan yozing: $x^2 - 7x + 10 = 0$, $\frac{"{3}{4}"}$.</p>}
-      </div>
-
-      {f.questions.map((q, qi) => (
-        <div key={qi} className="card space-y-3 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink-900 text-sm font-bold text-white">{qi + 1}</span>
-            {f.questions.length > 1 && (
-              <button type="button" onClick={() => set({ ...f, questions: f.questions.filter((_, k) => k !== qi) })} className="btn-ghost btn-sm">
-                <Trash2 className="h-3.5 w-3.5" /> O&apos;chirish
-              </button>
-            )}
-          </div>
-          <Field label={math ? "Masala sharti (ixtiyoriy)" : "Matn (ixtiyoriy)"} hint={math ? undefined : "Bo'sh joy uchun ______ (oltita pastki chiziq) yozing."}>
-            <textarea value={q.passage} onChange={(e) => updQ(qi, { ...q, passage: e.target.value })} rows={math ? 2 : 5} className="input resize-y text-sm leading-relaxed" />
-          </Field>
-          <Field label="Savol *">
-            <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
-          </Field>
-          {math && (
-            <div className="flex rounded-full bg-ink-100 p-1 text-xs font-bold">
-              {(["choice", "text"] as const).map((k) => (
-                <button key={k} type="button" onClick={() => updQ(qi, { ...q, kind: k, answer: k === "choice" ? "A" : "" })} className={cn("flex-1 rounded-full px-4 py-2", q.kind === k ? "bg-ink-900 text-white" : "text-ink-600")}>
-                  {k === "choice" ? "4 ta variant" : "Javob yoziladi"}
-                </button>
-              ))}
-            </div>
-          )}
-          {q.kind === "choice" ? (
-            <div>
-              <span className="text-xs font-bold text-ink-700">Variantlar * — to&apos;g&apos;risining harfini bosing</span>
-              <div className="mt-1.5 space-y-1.5">
-                {(["A", "B", "C", "D"] as const).map((l, k) => (
-                  <div key={l} className="flex items-center gap-2">
-                    <button type="button" onClick={() => updQ(qi, { ...q, answer: l })} title="To'g'ri javob" className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors", q.answer === l ? "bg-emerald-500 text-white" : "bg-ink-100 text-ink-700")}>
-                      {l}
-                    </button>
-                    <input value={q.options[k]} onChange={(e) => updQ(qi, { ...q, options: q.options.map((o, j) => (j === k ? e.target.value : o)) as SatQForm["options"] })} className="input text-sm" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <Field label="To'g'ri javob *" hint={'Bir nechta to\'g\'ri yozilish bo\'lsa, | belgisi bilan ajrating: 0.75 | 3/4'}>
-              <input value={q.answer} onChange={(e) => updQ(qi, { ...q, answer: e.target.value })} placeholder="12" className="input text-sm" />
-            </Field>
-          )}
-          <Field label="Yechim / izoh" hint="O'quvchi tekshirgandan so'ng ko'radi (ixtiyoriy).">
-            <textarea value={q.explanation} onChange={(e) => updQ(qi, { ...q, explanation: e.target.value })} rows={2} className="input resize-y text-sm" />
-          </Field>
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Qiyinlik
-            <select value={q.difficulty} onChange={(e) => updQ(qi, { ...q, difficulty: Number(e.target.value) as 1 | 2 | 3 })} className="input w-auto py-1.5">
-              <option value={1}>Oson</option>
-              <option value={2}>O&apos;rta</option>
-              <option value={3}>Qiyin</option>
-            </select>
-          </label>
-        </div>
-      ))}
-      <button type="button" onClick={() => set({ ...f, questions: [...f.questions, emptySatQ()] })} className="btn-secondary">
-        <Plus className="h-4 w-4" /> Savol qo&apos;shish
-      </button>
-    </div>
   );
 }

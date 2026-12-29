@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { aiGuard } from "@/lib/ai-guard";
 import { errorResponse, generateJson } from "@/lib/ai";
-import { PROMPTS, SCHEMAS, toListening, toReading, toSatQuestions, toSpeaking, toWriting } from "@/lib/pdf-import";
+import { PROMPTS, SCHEMAS, toListening, toReading, toSpeaking, toWriting } from "@/lib/pdf-import";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase-config";
 
 // PDF yoki HTML fayldan testning bitta bo'lagini ajratib beradi (faqat adminlar uchun).
@@ -15,12 +15,9 @@ const Body = z.object({
   path: z.string().regex(/^[a-z]+\/[0-9a-f-]{36}\.pdf$/).optional(),
   /** HTML: sahifaning manba matni (brauzerda tozalab yuboriladi) */
   html: z.string().min(50).max(600_000).optional(),
-  what: z.enum(["reading", "listening", "writing", "speaking", "sat-rw", "sat-math"]),
-  /** reading: passage raqami; listening: qism raqami; sat: modul raqami */
+  what: z.enum(["reading", "listening", "writing", "speaking"]),
+  /** reading: passage raqami; listening: qism raqami */
   index: z.number().int().min(1).max(4).default(1),
-  /** sat: savollar oralig'i */
-  from: z.number().int().min(1).max(60).default(1),
-  to: z.number().int().min(1).max(60).default(10),
 });
 const ADMINS = ["super_admin", "ielts_admin"];
 
@@ -33,7 +30,7 @@ export async function POST(req: Request) {
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
-  const { path, html, what, index, from, to } = parsed.data;
+  const { path, html, what, index } = parsed.data;
   if (!path === !html) return Response.json({ error: "Noto'g'ri so'rov" }, { status: 400 });
 
   let media: { mime: string; data: string }[] | undefined;
@@ -62,16 +59,9 @@ export async function POST(req: Request) {
       const pieces = toWriting(r);
       return Response.json({ found: pieces.length > 0, pieces });
     }
-    if (what === "speaking") {
-      const r = await ask(PROMPTS.speaking(), SCHEMAS.speaking);
-      if (!r) return Response.json({ error: "AI bu qismni ajrata olmadi." }, { status: 422 });
-      return Response.json(r.found && r.cue.trim() ? { found: true, pieces: [toSpeaking(r)] } : { found: false, pieces: [] });
-    }
-    const section = what === "sat-math" ? "math" : "rw";
-    const r = await ask(PROMPTS.sat(section, index, from, to), SCHEMAS.sat);
+    const r = await ask(PROMPTS.speaking(), SCHEMAS.speaking);
     if (!r) return Response.json({ error: "AI bu qismni ajrata olmadi." }, { status: 422 });
-    const questions = r.found ? toSatQuestions(r, section) : [];
-    return Response.json({ found: questions.length > 0, questions, fromKey: r.answersFromKey });
+    return Response.json(r.found && r.cue.trim() ? { found: true, pieces: [toSpeaking(r)] } : { found: false, pieces: [] });
   } catch (e) {
     return errorResponse(e);
   }

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Crown, Lock, PlayCircle, Sparkles } from "lucide-react";
 import { supabase, useUser } from "@/lib/account";
-import { accuracyByType, forExam } from "@/lib/progress";
+import { accuracyByType, ieltsOnly } from "@/lib/progress";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL, SECTIONS, topicLabel, type VideoRow, type VideoSection } from "@/lib/videos";
@@ -11,7 +11,7 @@ import { Container, PageHeader, useExam } from "./AppShell";
 import { SkeletonCards } from "./Loading";
 
 const TILE: Record<VideoSection, string> = {
-  reading: "#f85737", listening: "#6fc9bb", writing: "#ff7a5f", speaking: "#fa6a4d", "sat-rw": "#f85737", "sat-math": "#6fc9bb",
+  reading: "#f85737", listening: "#6fc9bb", writing: "#ff7a5f", speaking: "#fa6a4d",
 };
 const watch = (v: VideoRow) => `/videos/watch?id=${v.id}`;
 
@@ -80,7 +80,7 @@ export function VideoLessons() {
   // Tavsiya: eng ko'p xato qilingan savol turlariga mos videolar
   const advice = useMemo(() => {
     if (!videos) return [];
-    const weak = accuracyByType(forExam(attempts, exam)).filter((w) => w.total >= 3 && w.pct < 0.7).slice(0, 3);
+    const weak = accuracyByType(ieltsOnly(attempts)).filter((w) => w.total >= 3 && w.pct < 0.7).slice(0, 3);
     return weak.flatMap((w) => videos.filter((v) => v.topic === w.type).slice(0, 1).map((v) => ({ v, pct: Math.round(w.pct * 100) })));
   }, [videos, attempts, exam]);
 

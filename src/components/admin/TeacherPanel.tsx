@@ -29,7 +29,7 @@ export function TeacherPanel() {
       </div>
     );
 
-  const exam = role === "sat_teacher" ? "sat" : role === "ielts_teacher" ? "ielts" : null;
+  const exam = role === "ielts_teacher" ? "ielts" : null;
   if (!exam)
     return (
       <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center p-4">

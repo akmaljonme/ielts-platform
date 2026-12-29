@@ -95,16 +95,13 @@ export interface SavedWord {
 
 export interface Attempt {
   id: string;
-  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing" | "speaking" | "sat-drill" | "sat-module" | "sat-mock";
+  kind: "reading-drill" | "reading-passage" | "reading-mock" | "listening-drill" | "listening-section" | "listening-mock" | "writing" | "speaking";
   refId: string;
   title: string;
   mode?: "exam" | "practice";
   score?: number;
   total?: number;
   band?: number;
-  /** SAT: umumiy ball (400–1600) yoki bo'lim balli (200–800) */
-  satScore?: number;
-  satSections?: { rw?: number; math?: number };
   at: number;
   /** Writing uchun: esse matni va baho */
   essay?: string;
@@ -172,9 +169,4 @@ export interface Profile {
   target: number;
   examDate: string;
 }
-export interface SatProfile {
-  target: number;
-  examDate: string;
-}
 export const useProfile = () => useStore<Profile>("profile", { name: "", target: 7, examDate: "" });
-export const useSatProfile = () => useStore<SatProfile>("sat-profile", { target: 1400, examDate: "" });

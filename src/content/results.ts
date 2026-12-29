@@ -8,8 +8,8 @@
 
 export interface StudentResult {
   name: string;
-  exam: "IELTS" | "SAT";
-  /** Umumiy ball: IELTS "8.0", SAT "1520" */
+  exam: "IELTS";
+  /** Umumiy ball: IELTS "8.0" */
   score: string;
   /** Bo'limlar: "L 8.5 · R 8.0 · W 7.0 · S 7.5" yoki "R&W 740 · Math 780" */
   detail?: string;
@@ -20,7 +20,7 @@ export interface StudentResult {
   /** O'quvchi rasmi (ixtiyoriy): public/results/ papkasiga qo'ying va "/results/ism.jpg" deb yozing */
   photo?: string;
   /**
-   * Sertifikat rasmi (IELTS TRF yoki SAT natija skrinshoti): faylni public/results/ papkasiga qo'ying
+   * Sertifikat rasmi (IELTS TRF): faylni public/results/ papkasiga qo'ying
    * va "/results/ism-sertifikat.jpg" deb yozing. Kartada kichik ko'rinadi, bosilganda kattalashadi.
    * Muhim: rasmdagi shaxsiy ma'lumotlarni (pasport raqami, tug'ilgan sana, kandidat raqami) yoping.
    */

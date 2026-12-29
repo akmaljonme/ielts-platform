@@ -4,7 +4,7 @@ import { nextExercise, type ExerciseRef } from "@/lib/next-exercise";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Coins, Flag, Flame } from "lucide-react";
-import { accuracyByType, doneToday, forExam, streak } from "@/lib/progress";
+import { accuracyByType, doneToday, ieltsOnly, streak } from "@/lib/progress";
 import { formatBand } from "@/lib/scoring";
 import { useProStatus } from "@/lib/pro";
 import { useAttempts, useProfile, useSavedWords, useStore, type Attempt } from "@/lib/storage";
@@ -12,15 +12,15 @@ import { cn, daysUntil } from "@/lib/utils";
 import { Container } from "../AppShell";
 import { BoardTop } from "../dash/StudentBoard";
 import type { PlanTask } from "../dash/blocks";
-import { Mascot } from "../sat/Mascot";
-import { MiniCalendar } from "../sat/MiniCalendar";
-import { dayKey, usePlan } from "../sat/useSatData";
+import { Mascot } from "../shared/Mascot";
+import { MiniCalendar } from "../shared/MiniCalendar";
+import { dayKey, usePlan } from "@/lib/plan";
 import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
 import { HomeHero } from "./HomeHero";
 import { useIeltsDailyLog } from "./IeltsDaily";
 import { Passport, STAMP_ICONS, type Stamp } from "./Passport";
-import { PlanRows } from "../sat/PlanRows";
+import { PlanRows } from "../shared/PlanRows";
 
 type Skill = "listening" | "reading" | "writing" | "speaking";
 // Imtihon kunidagi tartib: Listening -> Reading -> Writing -> Speaking
@@ -43,7 +43,7 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
   const [all] = useAttempts();
   const [words] = useSavedWords();
   const now = useNow();
-  const attempts = useMemo(() => forExam(all, "ielts"), [all]);
+  const attempts = useMemo(() => ieltsOnly(all), [all]);
   const name = profile.name.trim();
 
   // ---------- Bandlar ----------

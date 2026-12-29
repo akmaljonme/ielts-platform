@@ -1,10 +1,10 @@
 import "server-only";
 import { z } from "zod";
-import { LETTERS, ROMAN, TYPE_META, type GroupForm, type GroupType, type ListeningForm, type ReadingForm, type SatForm, type SatQForm, type SpeakingForm, type WritingForm } from "./custom";
+import { LETTERS, ROMAN, TYPE_META, type GroupForm, type GroupType, type ListeningForm, type ReadingForm, type SpeakingForm, type WritingForm } from "./custom";
 
 // PDF'dan test ajratib olish: AI javobining sxemalari va uni tahrirlagich
 // formasiga keltirish. AI har chaqiruvda bitta bo'lakni qaytaradi (bitta passage,
-// bitta listening qismi, SAT savollarining bir bo'lagi) — javob qisqa va tez bo'lishi uchun.
+// bitta listening qismi) — javob qisqa va tez bo'lishi uchun.
 
 const GROUP_TYPES = Object.keys(TYPE_META) as [GroupType, ...GroupType[]];
 const Q = z.object({ prompt: z.string(), options: z.array(z.string()), answer: z.string(), explanation: z.string(), evidence: z.string() });
@@ -15,10 +15,6 @@ export const SCHEMAS = {
   listening: z.object({ found: z.boolean(), title: z.string(), answersFromKey: z.boolean(), context: z.string(), script: z.array(z.string()), groups: z.array(Group) }),
   writing: z.object({ tasks: z.array(z.object({ task: z.number(), type: z.string(), topic: z.string(), prompt: z.string(), visual: z.array(z.string()) })) }),
   speaking: z.object({ found: z.boolean(), topic1: z.string(), questions1: z.array(z.string()), cue: z.string(), points: z.array(z.string()), followUp: z.string(), topic3: z.string(), questions3: z.array(z.string()) }),
-  sat: z.object({
-    found: z.boolean(), answersFromKey: z.boolean(),
-    questions: z.array(z.object({ passage: z.string(), prompt: z.string(), kind: z.enum(["choice", "text"]), options: z.array(z.string()), answer: z.string(), explanation: z.string(), difficulty: z.number(), domain: z.string() })),
-  }),
 };
 
 const COMMON = `You extract exam material from the supplied document into structured JSON for a test-prep platform. The document is either an attached PDF or the HTML source of a test page given in the message (ignore its markup and styling; the answer key may be inside its JavaScript data).
@@ -56,10 +52,6 @@ export const PROMPTS = {
   speaking: () => ({
     system: `${COMMON}\nIELTS Speaking: "topic1"/"questions1" — Part 1 topic and questions (at most 5); "cue" — the Part 2 cue card task sentence; "points" — its "You should say" bullet points; "followUp" — a rounding-off question or empty; "topic3"/"questions3" — Part 3 topic and questions (at most 5).`,
     user: "Extract the IELTS Speaking test from this PDF.",
-  }),
-  sat: (section: "rw" | "math", module: number, from: number, to: number) => ({
-    system: `${COMMON}\nDigital SAT questions. "passage": the text/notes the question refers to (empty if none); describe any table or figure in plain text inside it. Write maths in LaTeX between $...$. "kind": "choice" with exactly four "options" ("answer" must be only the single letter A, B, C or D of the correct option, never the option text) or "text" for student-produced responses (empty options; answer is the accepted value, alternatives separated by " | "). "difficulty": 1 easy, 2 medium, 3 hard. "domain": ${section === "rw" ? "information-ideas, craft-structure, expression-ideas or conventions" : "algebra, advanced-math, data-analysis or geometry-trig"}.`,
-    user: `Extract questions ${from} to ${to} of ${section === "rw" ? "Reading and Writing" : "Math"} Module ${module}. If the PDF is not split into modules, treat all ${section === "rw" ? "Reading and Writing" : "Math"} questions in order as Module 1. Return found=false and no questions if that range does not exist.`,
   }),
 };
 
@@ -101,8 +93,6 @@ function group(g: z.infer<typeof Group>): GroupForm {
 
 const T1 = ["line-graph", "bar-chart", "pie-chart", "table", "process", "map", "mixed"];
 const T2 = ["opinion", "discussion", "advantages-disadvantages", "problem-solution", "two-part"];
-const RW = ["information-ideas", "craft-structure", "expression-ideas", "conventions"];
-const MATH = ["algebra", "advanced-math", "data-analysis", "geometry-trig"];
 
 export interface Piece {
   title: string;
@@ -132,26 +122,3 @@ export const toSpeaking = (r: z.infer<typeof SCHEMAS.speaking>): Piece => ({
     followUp: clean(r.followUp), topic3: clean(r.topic3), questions3: r.questions3.map(clean).filter(Boolean).slice(0, 5).join("\n"),
   } satisfies SpeakingForm,
 });
-/** AI ba'zan harf o'rniga variant matnini ("is") yoki "B)" qaytaradi — harfga keltiramiz */
-function satLetter(a: string, opts: string[]): string {
-  const byLabel = opts.slice(0, 4).findIndex((o) => o.toLowerCase() === bare(a).toLowerCase() || o.toLowerCase() === a.toLowerCase());
-  if (byLabel >= 0) return LETTERS[byLabel];
-  const m = a.match(/^\(?([A-D])(?:[.):\s]|$)/i);
-  return m ? m[1].toUpperCase() : "A";
-}
-
-export function toSatQuestions(r: z.infer<typeof SCHEMAS.sat>, section: "rw" | "math"): SatQForm[] {
-  const domains = section === "rw" ? RW : MATH;
-  return r.questions.filter((q) => q.prompt.trim()).map((q) => {
-    const opts = q.options.map(bare);
-    const choice = q.kind === "choice" && opts.length >= 4;
-    const a = clean(q.answer);
-    return {
-      passage: q.passage.trim(), prompt: q.prompt.trim(), kind: choice ? "choice" : "text",
-      options: (choice ? opts.slice(0, 4) : ["", "", "", ""]) as SatQForm["options"],
-      answer: choice ? satLetter(a, opts) : a,
-      explanation: q.explanation.trim(), difficulty: (q.difficulty === 1 || q.difficulty === 3 ? q.difficulty : 2) as 1 | 2 | 3,
-      domain: (domains.includes(q.domain) ? q.domain : domains[0]) as SatForm["domain"],
-    };
-  });
-}

@@ -1,8 +1,8 @@
 // Video darslar: bo'limlar, mavzular (savol turlari) va umumiy tiplar.
-import { QUESTION_TYPE_LABELS, SAT_DOMAIN_LABELS } from "@/components/skills";
+import { QUESTION_TYPE_LABELS } from "@/components/skills";
 
-export type VideoExam = "ielts" | "sat";
-export type VideoSection = "reading" | "listening" | "writing" | "speaking" | "sat-rw" | "sat-math";
+export type VideoExam = "ielts";
+export type VideoSection = "reading" | "listening" | "writing" | "speaking";
 
 export interface VideoRow {
   id: string;
@@ -20,9 +20,9 @@ export interface VideoRow {
   thumb: string | null;
 }
 
-export const SECTIONS: Record<VideoExam, VideoSection[]> = { ielts: ["reading", "listening", "writing", "speaking"], sat: ["sat-rw", "sat-math"] };
+export const SECTIONS: Record<VideoExam, VideoSection[]> = { ielts: ["reading", "listening", "writing", "speaking"] };
 export const SECTION_LABEL: Record<VideoSection, string> = {
-  reading: "Reading", listening: "Listening", writing: "Writing", speaking: "Speaking", "sat-rw": "Reading & Writing", "sat-math": "Math",
+  reading: "Reading", listening: "Listening", writing: "Writing", speaking: "Speaking",
 };
 
 const pick = (keys: string[], labels: Record<string, string>) => Object.fromEntries(keys.map((k) => [k, labels[k] ?? k]));
@@ -32,8 +32,6 @@ export const TOPICS: Record<VideoSection, Record<string, string>> = {
   listening: pick(["form-completion", "note-completion", "table-completion", "mcq", "matching-features", "sentence-completion", "short-answer", "map-labelling"], QUESTION_TYPE_LABELS),
   writing: { task1: "Task 1", task2: "Task 2" },
   speaking: { part1: "Part 1", part2: "Part 2 (cue card)", part3: "Part 3" },
-  "sat-rw": pick(["information-ideas", "craft-structure", "expression-ideas", "conventions"], SAT_DOMAIN_LABELS),
-  "sat-math": pick(["algebra", "advanced-math", "data-analysis", "geometry-trig"], SAT_DOMAIN_LABELS),
 };
 export const topicLabel = (section: VideoSection, topic: string | null) => (topic ? (TOPICS[section][topic] ?? topic) : null);
 

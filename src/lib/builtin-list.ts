@@ -1,17 +1,10 @@
 // Tayyor testlarning yengil ro'yxatlari (faqat nom va havola — savol va javoblarsiz).
 // Faqat serverda ishlatiladi: brauzer komponentlari kontent fayllarini import qilmasligi kerak.
 import { listeningDrills, listeningMocks, listeningSections, readingDrills, readingMocks, readingPassages, speakingMocks, writingPrompts } from "@/content";
-import { satDrills, satMocks, satModules } from "@/content/sat";
 
 export interface TestOption { label: string; href: string; ref: string; group: string }
 
-export function builtInTests(exam: "ielts" | "sat"): TestOption[] {
-  if (exam === "sat")
-    return [
-      ...satMocks.map((m) => ({ group: "To'liq mock", label: m.title, href: `/sat/test/${m.id}`, ref: m.id })),
-      ...satModules.map((m) => ({ group: "Modullar", label: m.title, href: `/sat/module/${m.id}`, ref: m.id })),
-      ...satDrills.map((d) => ({ group: d.section === "math" ? "Math ko'nikmalari" : "R&W ko'nikmalari", label: d.title, href: `/sat/practice/${d.id}`, ref: d.id })),
-    ];
+export function builtInTests(): TestOption[] {
   return [
     ...readingMocks.map((m) => ({ group: "Reading mock", label: m.title, href: `/reading/mock/${m.id}`, ref: m.id })),
     ...listeningMocks.map((m) => ({ group: "Listening mock", label: m.title, href: `/listening/mock/${m.id}`, ref: m.id })),

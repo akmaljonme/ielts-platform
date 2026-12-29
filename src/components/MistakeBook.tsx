@@ -3,7 +3,7 @@ import { SaveButton } from "./SaveButton";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, RotateCcw } from "lucide-react";
-import { forExam } from "@/lib/progress";
+import { ieltsOnly } from "@/lib/progress";
 import { useAttempts, useStore } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
 import { Container, PageHeader } from "./AppShell";
@@ -31,7 +31,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
 
   const rows = useMemo<Row[]>(
     () =>
-      forExam(all, "ielts").flatMap((a) =>
+      ieltsOnly(all).flatMap((a) =>
         (a.wrong ?? []).filter((w) => w.yours.trim()).map((w) => ({ key: `${a.id}:${w.n}`, n: w.n, type: w.type, prompt: w.prompt, yours: w.yours, correct: w.correct, title: a.title, at: a.at })),
       ),
     [all],

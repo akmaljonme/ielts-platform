@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Headphones, BookOpen, Mic, PenLine } from
 import { supabase } from "@/lib/account";
 import {
   compileMockSkill, compileRunner, compileSpeaking, compileWriting, mockPartRef,
-  type CustomRow, type MockForm, type SatMockForm,
+  type CustomRow, type MockForm,
 } from "@/lib/custom";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";

@@ -6,7 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // to'g'ri javob, izoh va dalil qaytariladi. Yakuniy topshirishda natija attempt_records'ga yoziladi.
 
 const TEXT_TYPES = new Set(["sentence-completion", "summary-completion", "short-answer", "form-completion", "note-completion", "table-completion", "text"]);
-const KINDS = new Set(["reading-drill", "reading-passage", "reading-mock", "listening-drill", "listening-section", "listening-mock", "sat-drill", "sat-module", "sat-mock"]);
+const KINDS = new Set(["reading-drill", "reading-passage", "reading-mock", "listening-drill", "listening-section", "listening-mock"]);
 
 // Funksiya brauzerdan to'g'ridan-to'g'ri chaqiriladi. Kirish cookie bilan emas, Authorization sarlavhasidagi
 // token bilan tekshiriladi, shuning uchun har qanday manbaga ruxsat berish xavfsiz.
@@ -24,41 +24,18 @@ const norm = (s: string) =>
   s.toLowerCase().replace(/[“”"'‘’`]/g, "").replace(/[.,;:!?]+$/g, "").replace(/\s+/g, " ").trim();
 
 // Kalit yozuvi. a — to'g'ri javob(lar): matn (ustoz testlari) yoki ro'yxat (tayyor testlar).
-// t — solishtirish usuli: savol turi nomi, "norm" (normallashtirib), "sat-choice", "sat-text".
+// t — solishtirish usuli: savol turi nomi yoki "norm" (normallashtirib).
 interface KeyItem { a: string | string[]; t: string; ex?: string; ev?: string }
 
 function alternatives(k: KeyItem): string[] {
   if (Array.isArray(k.a)) return k.a.map((x) => String(x).trim()).filter(Boolean);
-  if (k.t === "sat-text") return k.a.split("|").map((x) => x.trim()).filter(Boolean);
   if (TEXT_TYPES.has(k.t)) return k.a.split("/").map((x) => x.trim()).filter(Boolean);
   return [k.a.trim()];
-}
-
-/** "3/4", "0.75", ".75", "-1.5" kabi yozuvni songa aylantiradi (saytdagi lib/sat.ts bilan bir xil) */
-function toNumber(s: string): number | null {
-  const t = s.trim().replace(/\s+/g, "").replace(",", ".");
-  if (/^-?\d*\.?\d+$/.test(t)) return Number(t);
-  const m = t.match(/^(-?\d+)\/(\d+)$/);
-  if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
-  return null;
 }
 
 function correct(k: KeyItem, given: string): boolean {
   if (!given || !given.trim()) return false;
   const alts = alternatives(k);
-  if (k.t === "sat-choice") return alts.includes(given);
-  if (k.t === "sat-text") {
-    const g = given.trim().toLowerCase().replace(/\s+/g, "");
-    if (alts.some((a) => a.toLowerCase().replace(/\s+/g, "") === g)) return true;
-    // SAT kasr va o'nli yozuvni teng qabul qiladi (4 xonagacha yaxlitlash bilan)
-    const gn = toNumber(given);
-    if (gn === null) return false;
-    return alts.some((a) => {
-      const an = toNumber(a);
-      if (an === null) return false;
-      return Math.abs(an - gn) <= (Number.isInteger(an) ? 1e-9 : 6e-4);
-    });
-  }
   if (k.t === "norm" || TEXT_TYPES.has(k.t)) return alts.some((a) => norm(a) === norm(given));
   return alts[0] === given.trim();
 }
@@ -94,11 +71,8 @@ Deno.serve(async (req: Request) => {
 
   // Ustoz testi hali e'lon qilinmagan bo'lsa, uni faqat xodimlar tekshira oladi
   const customIds = refs.filter((r) => r.startsWith("custom:")).map((r) => r.slice(7));
-  // SAT bo'limi (rw | math) — ballni bo'limlar bo'yicha hisoblash uchun
-  const sectionOf = new Map<string, string>();
   if (customIds.length) {
-    const { data: tests } = await admin.from("custom_tests").select("id,published,kind").in("id", customIds);
-    for (const t of tests ?? []) if (t.kind === "sat-rw" || t.kind === "sat-math") sectionOf.set(`custom:${t.id}`, t.kind === "sat-math" ? "math" : "rw");
+    const { data: tests } = await admin.from("custom_tests").select("id,published").in("id", customIds);
     if ((tests ?? []).some((t) => !t.published) || (tests ?? []).length !== customIds.length) {
       const { data: role } = await admin.from("user_roles").select("role").eq("user_id", uid).maybeSingle();
       if (!role) return json({ error: "forbidden" }, 403);
@@ -110,21 +84,12 @@ Deno.serve(async (req: Request) => {
   const byRef = new Map((keys ?? []).map((r) => [r.ref as string, r]));
   if (byRef.size !== refs.length) return json({ error: "no_key" }, 404);
 
-  for (const [ref, row] of byRef) {
-    const sec = (row.items as Record<string, { section?: unknown }>)._meta?.section;
-    if (sec === "rw" || sec === "math") sectionOf.set(ref, sec);
-  }
-  const sec: Record<string, { c: number; t: number }> = { rw: { c: 0, t: 0 }, math: { c: 0, t: 0 } };
-
   let score = 0;
   const results = items.map((it) => {
     const k = (byRef.get(it.ref)!.items as Record<string, KeyItem>)[it.k];
-    const s = sec[sectionOf.get(it.ref) ?? ""];
-    if (s) s.t++;
     if (!k) return { ref: it.ref, k: it.k, ok: false, a: [] as string[], ex: "", ev: "" };
     const ok = correct(k, it.v);
     if (ok) score++;
-    if (ok && s) s.c++;
     return { ref: it.ref, k: it.k, ok, a: alternatives(k), ex: k.ex ?? "", ev: k.ev ?? "" };
   });
 
@@ -153,12 +118,6 @@ Deno.serve(async (req: Request) => {
     if (sc && sc.lines) scripts[ref] = sc.lines;
   }
 
-  // SAT balli (saytdagi lib/sat.ts bilan bir xil chiziqli taxmin): bo'lim 200–800, umumiy — ikkalasining yig'indisi
-  const sectionScore = (c: number, t: number) => Math.round((200 + (600 * c) / t) / 10) * 10;
-  const rw = sec.rw.t ? sectionScore(sec.rw.c, sec.rw.t) : undefined;
-  const math = sec.math.t ? sectionScore(sec.math.c, sec.math.t) : undefined;
-  const satScore = rw === undefined && math === undefined ? null : (rw ?? 0) + (math ?? 0);
-
   const f = payload.final;
   if (f && typeof f === "object" && typeof f.refId === "string" && typeof f.kind === "string" && KINDS.has(f.kind)) {
     await admin.from("attempt_records").insert({
@@ -172,8 +131,6 @@ Deno.serve(async (req: Request) => {
       total: items.length,
       duration_sec: Number.isFinite(Number(f.durationSec)) ? Math.max(0, Math.min(Math.round(Number(f.durationSec)), 6 * 3600)) : null,
       first_try: firstTry,
-      sat_score: satScore,
-      sections: satScore === null ? null : { rw: rw ?? null, math: math ?? null },
     });
   }
   return json({ results, score, total: items.length, firstTry, scripts });

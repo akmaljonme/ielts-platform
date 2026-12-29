@@ -6,7 +6,7 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./supabase-config";
 
 export interface ResultRow {
   id: string;
-  exam: "ielts" | "sat";
+  exam: "ielts";
   name: string;
   score: string;
   detail: string | null;
@@ -28,13 +28,13 @@ function load() {
   // supabase-js'siz oddiy REST so'rov: bosh sahifa ~250 KB kichikroq yuklanadi.
   const q = "select=exam,name,score,detail,progress,quote,certificate_url&published=eq.true&order=sort.asc,created_at.desc";
   void fetch(`${SUPABASE_URL}/rest/v1/results?${q}`, { headers: { apikey: SUPABASE_KEY } })
-    .then((r) => (r.ok ? (r.json() as Promise<Partial<ResultRow>[]>) : []))
+    .then((r) => (r.ok ? (r.json() as Promise<(Omit<Partial<ResultRow>, "exam"> & { exam?: string })[]>) : []))
     .then((rows) => {
       const list = (rows ?? []).filter((r) => r.exam !== "sat");
       if (!list.length) return;
       data = list.map((r) => ({
         name: r.name as string,
-        exam: r.exam === "sat" ? "SAT" : "IELTS",
+        exam: "IELTS",
         score: r.score as string,
         detail: r.detail ?? undefined,
         progress: r.progress ?? undefined,

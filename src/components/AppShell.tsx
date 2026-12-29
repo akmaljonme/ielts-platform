@@ -16,7 +16,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Snowfall } from "@/components/Snowfall";
 import { PlayerBar } from "./PlayerBar";
 
-export type Exam = "ielts" | "sat";
+export type Exam = "ielts";
 
 const noopExam = () => {};
 

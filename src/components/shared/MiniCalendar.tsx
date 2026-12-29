@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { dayKey } from "./useSatData";
+import { dayKey } from "@/lib/plan";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WD = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
