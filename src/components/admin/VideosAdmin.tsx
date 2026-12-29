@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Eye, EyeOff, Loader2, Lock, PlayCircle, Trash2, Unlock, Upload } from "lucide-react";
+import { Eye, EyeOff, Pencil, Loader2, Lock, PlayCircle, Trash2, Unlock, Upload } from "lucide-react";
 import { supabase } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { SECTION_LABEL, SECTIONS, TOPICS, topicLabel, youtubeThumb, type VideoExam, type VideoRow, type VideoSection } from "@/lib/videos";
@@ -54,6 +54,7 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
   const [play, setPlay] = useState<VideoRow | null>(null);
 
   const fetchRows = useCallback(
@@ -227,7 +228,11 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
                 <div className="eyebrow text-ink-500">{SECTION_LABEL[s]} · {list.length}</div>
                 <ul className="mt-2 divide-y divide-ink-100">
                   {list.map((v, i) => (
-                    <li key={v.id} className={cn("flex items-center gap-3 py-2.5", !v.published && "opacity-50")}>
+                    editing === v.id ? (
+                      <li key={v.id} className="py-3">
+                        <EditVideo video={v} close={() => setEditing(null)} reload={reload} />
+                      </li>
+                    ) : <li key={v.id} className={cn("flex flex-wrap items-center gap-2 py-2.5", !v.published && "opacity-50")}>
                       <span className="num w-6 shrink-0 text-sm text-ink-500">{i + 1}</span>
                       <button onClick={() => setPlay(v)} title="Ko'rish" className="shrink-0 text-ink-600 hover:text-ink-900"><PlayCircle className="h-5 w-5" /></button>
                       <div className="min-w-0 flex-1">
@@ -236,7 +241,8 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
                           {v.is_free ? "Tekin" : "Pro"} · {v.kind === "file" ? "Fayl" : "Havola"}{v.topic ? ` · ${topicLabel(v.section, v.topic)}` : ""}{!v.published ? " · yashirilgan" : ""}
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center">
+                      <div className="flex w-full items-center justify-end xl:w-auto">
+                        <button title="Darsni tahrirlash" onClick={() => setEditing(v.id)} className="btn-ghost btn-sm px-2"><Pencil className="h-4 w-4" /></button>
                         <button onClick={() => void move(v, -1)} disabled={i === 0} title="Yuqoriga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↑</button>
                         <button onClick={() => void move(v, 1)} disabled={i === list.length - 1} title="Pastga" className="btn-ghost btn-sm px-2 disabled:opacity-30">↓</button>
                         <button onClick={() => void patch(v, { is_free: !v.is_free })} title={v.is_free ? "Pro qilish" : "Tekin qilish"} className="btn-ghost btn-sm px-2">
@@ -257,5 +263,45 @@ export function VideosAdmin({ exam }: { exam: VideoExam }) {
       </div>
       {play && <VideoPlayer video={play} onClose={() => setPlay(null)} />}
     </div>
+  );
+}
+
+function EditVideo({ video, close, reload }: { video: VideoRow; close: () => void; reload: () => Promise<void> }) {
+  const [title, setTitle] = useState(video.title);
+  const [description, setDescription] = useState(video.description ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy || !title.trim()) return;
+    setBusy(true);
+    setError(false);
+    const { error } = await supabase().from("videos")
+      .update({ title: title.trim(), description: description.trim() || null })
+      .eq("id", video.id).eq("exam", "ielts").select("id").single();
+    if (error) {
+      setError(true);
+      setBusy(false);
+      return;
+    }
+    await reload();
+    close();
+  }
+
+  return (
+    <form className="space-y-3" onSubmit={save}>
+      <label className="block text-sm font-bold">Video nomi
+        <input autoFocus className="input" required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <label className="block text-sm font-bold">Qisqa izoh
+        <textarea className="input" rows={2} maxLength={400} value={description} onChange={(e) => setDescription(e.target.value)} />
+      </label>
+      {error && <p role="alert">Dars saqlanmadi. Ruxsatni tekshirib, qayta urining.</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy || !title.trim()} className="btn-primary btn-sm">Saqlash</button>
+        <button type="button" disabled={busy} onClick={close} className="btn-secondary btn-sm">Bekor qilish</button>
+      </div>
+    </form>
   );
 }

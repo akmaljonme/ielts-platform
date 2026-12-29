@@ -59,6 +59,6 @@ npm start -- -H 127.0.0.1 -p 3000
 Hisob egasi /login orqali kiradi. Parol tiklash havolasini email orqali o‘zi oladi. /admin/ielts sahifasini ochadi.
 
 - **Mening testlarim** bo‘limida Reading yoki Listening tanlang. Matn, audio, savol turi va kalitni kiriting. Qoralamani qayta oching, bitta savolni tahrirlang, so‘ng e’lon qilib o‘quvchi ko‘rinishida tekshiring.
-- **Video darslar** bo‘limida dars nomi, bo‘lim, manba va kirish turini tanlang. Saqlab, nomini yangilang va o‘quvchi hisobida ijro eting.
+- **Video darslar** bo‘limida dars nomi, bo‘lim, manba va kirish turini tanlang. Saqlab, qalam belgisi orqali nom va izohni yangilang va o‘quvchi hisobida ijro eting.
 - **Pro tariflari** bo‘limida tasdiqlangan narx va muddatni kiriting. E’lon qiling va /pro da solishtiring.
 - **O‘quvchilar** bo‘limida sinovchining /pro dagi raqamini qidiring. Hisobni tekshirib, tarifni bir marta tanlang. Takror bosish muddatni uzaytirishi mumkin. Sahifani yangilab darsni oching. “Pro’ni o‘chirish”dan so‘ng dars yana yopilganini tekshiring.

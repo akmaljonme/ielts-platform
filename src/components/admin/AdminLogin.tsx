@@ -29,7 +29,7 @@ export function AdminLogin() {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const { error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password: password.trim() });
+    const { error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
     if (error) setError(/banned/i.test(error.message) ? "Bu hisob bloklangan." : /fetch|network/i.test(error.message) ? "Internet bilan bog'lanib bo'lmadi. Qayta urinib ko'ring." : "Email yoki parol noto'g'ri. Parolda katta-kichik harf farq qiladi — ko'z belgisini bosib tekshiring.");
     setBusy(false);
   }
@@ -43,7 +43,7 @@ export function AdminLogin() {
       <div className="card p-7 sm:p-9">
         <div className="eyebrow text-brand-600">Boshqaruv</div>
         <h1 className="mt-3 text-5xl">Admin panel</h1>
-        <p className="mt-3 text-sm text-ink-600">Super Admin va IELTS panellari alohida. Qaysi hisob bilan kirsangiz, o&apos;sha panel ochiladi.</p>
+        <p className="mt-3 text-sm text-ink-600">IELTS boshqaruv paneliga kirish uchun hisobingizdan foydalaning.</p>
 
         {notAdmin && user ? (
           <div className="mt-6 space-y-4">
