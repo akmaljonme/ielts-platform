@@ -115,12 +115,12 @@ export function Instructor() {
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-13.5rem)] max-w-6xl flex-col px-3 pb-2 pt-2 sm:px-6 lg:h-[calc(100dvh-4.5rem)]">
+    <div className="mx-auto flex min-h-[22rem] h-[calc(100dvh-13.5rem)] max-w-6xl flex-col px-3 pb-2 pt-2 sm:px-6 lg:h-[calc(100dvh-4.5rem)]">
       {/* ---------- Qahramon tanlash ---------- */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-        <div className="inline-grid grid-cols-2 rounded-full bg-white/60 p-1 text-sm font-bold" role="tablist" aria-label="Qahramon">
+      <div className="flex shrink-0 items-center justify-between gap-1 pb-2">
+        <div className="inline-grid min-w-0 flex-1 grid-cols-[1fr_1.25fr] rounded-full bg-white/60 p-1 text-xs sm:flex-none sm:grid-cols-2 sm:text-sm font-bold" role="tablist" aria-label="Qahramon">
           {(Object.keys(PERSONAS) as Persona[]).map((k) => (
-            <button key={k} role="tab" aria-selected={persona === k} disabled={ai.loading} onClick={() => setPersona(k)} title={PERSONAS[k].tag} className={cn("rounded-full px-4 py-1.5 transition-colors", persona === k ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
+            <button key={k} role="tab" aria-selected={persona === k} disabled={ai.loading} onClick={() => setPersona(k)} title={PERSONAS[k].tag} className={cn("rounded-full px-1 py-2 transition-colors sm:px-4 sm:py-1.5", persona === k ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
               {PERSONAS[k].name}
             </button>
           ))}
@@ -131,9 +131,9 @@ export function Instructor() {
       </div>
 
       {/* ---------- Sahna ---------- */}
-      <div className="relative grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto] gap-x-4 md:grid-cols-2 md:grid-rows-1">
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_clamp(5rem,16dvh,9rem)] gap-x-4 md:grid-cols-2 md:grid-rows-1">
         {/* Javob: chapda */}
-        <section className="order-2 flex min-h-0 flex-col md:order-1" aria-live="polite" aria-label={`${P.name} javobi`}>
+        <section className="flex min-h-0 min-w-0 flex-col" aria-live="polite" aria-label={`${P.name} javobi`}>
           <div className="mb-1.5 flex items-center gap-2">
             <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-ink-900 text-sm font-bold">1</span>
             <span className="text-sm font-bold">{P.name}</span>
@@ -160,8 +160,8 @@ export function Instructor() {
         </section>
 
         {/* O'ngda: "You:" va qahramon */}
-        <section className="order-1 flex min-h-0 flex-col md:order-2">
-          <div className="min-h-[2.75rem] shrink-0">
+        <section className="flex min-h-0 min-w-0 items-center overflow-hidden md:flex-col md:items-stretch md:overflow-visible">
+          <div className="min-w-0 flex-1 empty:hidden md:min-h-[2.75rem] md:flex-none md:empty:block">
             {lastUser && (
               <p className="line-clamp-3 text-[15px] leading-snug" title={lastUser.content}>
                 <span className="mr-2 font-bold">You:</span>
@@ -169,8 +169,8 @@ export function Instructor() {
               </p>
             )}
           </div>
-          <div className="relative min-h-[150px] flex-1">
-            <Panther persona={persona} mood={mood} talking={talking} className="absolute bottom-[-6%] left-1/2 h-[106%] max-h-[480px] -translate-x-1/2 md:left-[56%]" />
+          <div className="relative mx-auto h-full aspect-square shrink-0 md:mx-0 md:h-auto md:min-h-[150px] md:aspect-auto md:flex-1">
+            <Panther persona={persona} mood={mood} talking={talking} className="absolute bottom-0 left-1/2 h-full md:bottom-[-6%] md:h-[106%] max-h-[480px] -translate-x-1/2 md:left-[56%]" />
           </div>
         </section>
       </div>
