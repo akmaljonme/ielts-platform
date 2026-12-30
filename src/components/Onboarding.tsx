@@ -2,7 +2,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Crown, Loader2, X } from "lucide-react";
-import { useUser } from "@/lib/account";
+import { Placement, type Start } from "./home/Placement";
+import { useRules } from "./LearningRules";
+import { writeStore } from "@/lib/storage";
+import { supabase, useUser } from "@/lib/account";
 import { guessName, markPromoSeen, needsOnboarding, needsProPromo, saveOnboarding, syncFromMetadata } from "@/lib/onboarding";
 import { usePlans } from "@/lib/pro";
 import { Logo } from "./Logo";
@@ -45,8 +48,35 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (user && !need) syncFromMetadata(user);
   }, [user, need]);
-  if (!user || !need) return <>{children}</>;
-  return <OnboardingScreen key={user.id} />;
+  if (user && need) return <OnboardingScreen key={user.id} />;
+  if (user?.user_metadata?.placement_pending === true) return <RegistrationGoal key={user.id} />;
+  return <>{children}</>;
+}
+
+function RegistrationGoal() {
+  const { data } = useRules();
+  const [result, setResult] = useState<Start | null>(null);
+  const [failed, setFailed] = useState(false);
+  async function finish(value: Start) {
+    setResult(value);
+    setFailed(false);
+    writeStore("placement", value);
+    try {
+      const { error } = await supabase().auth.updateUser({ data: { placement_pending: false, initial_placement: value } });
+      if (error) setFailed(true);
+    } catch {
+      setFailed(true);
+    }
+  }
+  return (
+    <main className="mx-auto min-h-screen max-w-xl space-y-4 px-4 py-8">
+      <Logo href="/" />
+      <p className="font-semibold">Ro‘yxatdan o‘tish · Oxirgi qadam</p>
+      {!result ? <Placement finish={finish} min={data.rules.words} /> : failed ? (
+        <div role="alert">Saqlab bo‘lmadi. <button className="btn-primary" onClick={() => finish(result)}>Qayta urinish</button></div>
+      ) : <p role="status">Saqlanmoqda…</p>}
+    </main>
+  );
 }
 
 function OnboardingScreen() {

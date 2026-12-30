@@ -162,7 +162,7 @@ export function IeltsDaily() {
 
             {!r ? (
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                {[true,false].map(v=><button key={String(v)} className={confidence[tab]===v?"btn-primary":"btn-secondary"} onClick={()=>mark({...confidence,[tab]:v})}>{v?"Ishonchim komil":"Komil emas"}</button>)}
+                {[true,false].map(v=><button key={String(v)} className={confidence[tab]===v?"btn-primary":"btn-secondary"} onClick={()=>mark({...confidence,[tab]:v})}>{v?"Ishonchim komil":"Aniq emas"}</button>)}
                 <button onClick={() => void check()} disabled={confidence[tab]===undefined||busy || !given[tab].trim()} className="btn-primary">
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />} Tekshirish
                 </button>

@@ -41,7 +41,7 @@ export function guessName(u: User | null | undefined): { first: string; last: st
 export const metadataFor = (a: OnboardingAnswers) => {
   const first = a.first.trim();
   const last = a.last.trim();
-  return { first_name: first, last_name: last, full_name: [first, last].filter(Boolean).join(" "), course: a.course, onboarded: true };
+  return { first_name: first, last_name: last, full_name: [first, last].filter(Boolean).join(" "), course: a.course, onboarded: true, placement_pending: true };
 };
 
 /** Javoblarni brauzerdagi profilga yozadi (salomlashish shundan olinadi). */

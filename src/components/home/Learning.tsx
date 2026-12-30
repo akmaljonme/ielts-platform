@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAttempts, useProfile, useStore } from "@/lib/storage";
 import { supabase, useUser } from "@/lib/account";
 import { plan, skills, progress, dayMs, type Exercise } from "@/lib/learning";
-import { Placement, type Start } from "./Placement";
+import type { Start } from "./Placement";
 import { useRules } from "../LearningRules";
 import { useNow } from "../useNow";
 import { QUESTION_TYPE_LABELS } from "../skills";
@@ -24,7 +24,7 @@ export function Learning({ catalog }: { catalog: Exercise[] }) {
     user = useUser(),
     [profile] = useProfile(),
     now = useNow();
-  const [start, save] = useStore<Start | null>("placement", null);
+  const [stored, save] = useStore<Start | null>("placement", null);
   const [session, begin] = useStore<Session | null>("activeStudy", null);
   const [log, record] = useStore<Log[]>("studyLog", []);
   const [note, edit] = useStore("studyNote", "");
@@ -78,12 +78,10 @@ export function Learning({ catalog }: { catalog: Exercise[] }) {
     };
   }, [user]);
   if (!now) return null;
-  if (!start)
-    return (
-      <main className="mx-auto max-w-xl p-4">
-        <Placement finish={save} min={data.rules.words} />
-      </main>
-    );
+  const initial = user?.user_metadata?.initial_placement as Start | undefined;
+  const start = stored ?? (initial && [1,2,3].includes(initial.reading) && [1,2,3].includes(initial.listening)
+    && [30,60,120].includes(initial.minutes) && Number.isFinite(initial.at) ? initial :
+    { reading: 1, listening: 1, at: 0, minutes: 30, method: "default", basic: false });
   const all = [...extra, ...catalog.filter((c) => !hidden.has(c.id))],
     history = attempts.filter((a) => a.at >= start.at);
   const status = {

@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlow } from "@/lib/exam-flow";
-import { ConfidencePanel } from "./ConfidencePanel";
 import {Reflection,type RequestReview} from "./Reflection";
 import type {Notes,Pending} from "@/lib/grade";
 import { gradeFull, gradeItems, hydrateParts } from "@/lib/grade";
@@ -651,6 +650,10 @@ export function TestRunner(base: RunnerConfig) {
               <QuestionGroupView
                 key={g.id}
                 group={g}
+                confidence={mode === "practice" && phase === "running" && !partRevealed ? {
+                  sure,
+                  onPick: (id, value) => setSure(prev => ({ ...prev, [id]: value })),
+                } : undefined}
                 answers={answers}
                 setAnswer={setAnswer}
                 revealed={partRevealed}
@@ -665,9 +668,6 @@ export function TestRunner(base: RunnerConfig) {
                 onFocusQuestion={setActiveQ}
               />
             ))}
-            {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
-              <ConfidencePanel items={answeredIn(part)} sure={sure} onPick={(id, v) => setSure((s) => ({ ...s, [id]: v }))} />
-            )}
             {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
               <button disabled={grading || !canCheckPart}
               onClick={() => void (cfg.parts.length===1?submit():revealPart(part))} className="btn-primary w-full">

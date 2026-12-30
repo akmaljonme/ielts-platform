@@ -8,7 +8,10 @@ import { Explain } from "./Explain";
 import { SaveButton } from "../SaveButton";
 import { QUESTION_TYPE_LABELS } from "../skills";
 
+import { ConfidencePanel, type Confidence } from "./ConfidencePanel";
+
 export interface GroupViewProps {
+  confidence?: Confidence;
   group: QuestionGroup;
   answers: Answers;
   setAnswer: (qid: string, v: string) => void;
@@ -119,6 +122,7 @@ function TableView(p: GroupViewProps) {
         <span key={`t${i}`}>{part}</span>,
         <span key={`g${i}`} id={p.revealed ? undefined : `q-${q.number}`} onFocus={() => p.onFocusQuestion?.(q.number)} className="scroll-mt-24">
           <GapInput q={q} value={given ?? ""} onChange={(v) => p.setAnswer(q.id, v)} disabled={p.locked} state={p.revealed ? (isCorrect(q, given) ? "ok" : "bad") : null} />
+          <ConfidencePanel q={q} confidence={p.confidence} answered={!!given?.trim()} />
         </span>,
       ];
     });
@@ -234,6 +238,7 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
           </div>
           {flag}
         </div>
+        <ConfidencePanel q={q} confidence={p.confidence} answered={!!given?.trim()} />
         {result}
         {explain}
       </li>
@@ -263,6 +268,7 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
           </div>
           {flag}
         </div>
+        <ConfidencePanel q={q} confidence={p.confidence} answered={!!given?.trim()} />
         {result}
         {explain}
       </div>
@@ -301,6 +307,7 @@ function QuestionItem({ q, variant, ...p }: GroupViewProps & { q: Question; vari
           );
         })}
       </div>
+      <ConfidencePanel q={q} confidence={p.confidence} answered={!!given?.trim()} />
       {result}
       {explain}
     </div>
