@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         parts,
         isMock: false,
         defaultMode: "practice",
-        backHref: "/dashboard",
+        backHref: "/study",
       })}
     />
   );

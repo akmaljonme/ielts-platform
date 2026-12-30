@@ -546,7 +546,7 @@ export function TestRunner(base: RunnerConfig) {
             </button>
           )}
           {phase === "review" && (
-            <Link href="/dashboard" className="btn-secondary btn-sm">
+            <Link href="/study" className="btn-secondary btn-sm">
               Rejaga qaytish
             </Link>
           )}

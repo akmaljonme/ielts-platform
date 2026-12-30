@@ -210,6 +210,7 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
       />
 
       <BoardTop exam="ielts" />
+      <Link href="/study" className="btn-secondary mb-3">Kunlik reja <ArrowRight className="h-4 w-4" /></Link>
       <Link href="/mistakes#mistakes" className="card mb-3 flex items-center justify-between gap-3 p-4 text-sm font-bold">
         <span>Xatolarni takrorlash va tahlil qilish</span>
         <ArrowRight className="h-4 w-4" />
