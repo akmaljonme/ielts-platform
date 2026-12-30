@@ -1,4 +1,7 @@
 "use client";
+import {useRules} from "../LearningRules";
+import {Notebook} from "./Notebook";
+import {GuideVideo} from "../GuideVideo";
 import { AiReview, type ReviewInput } from "../AiReview";
 import { ThemeToggle } from "../ThemeToggle";
 import { VideoAdvice } from "../VideoLessons";
@@ -7,9 +10,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { readFlow } from "@/lib/exam-flow";
 import { ConfidencePanel } from "./ConfidencePanel";
+import {Reflection,type RequestReview} from "./Reflection";
+import type {Notes,Pending} from "@/lib/grade";
 import { gradeFull, gradeItems, hydrateParts } from "@/lib/grade";
 import {
-  ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X, Eye, EyeOff,
+  ArrowLeft, ArrowRight, CheckCheck, Clock, FileText, Flag, GraduationCap, Lock, PlayCircle, ShieldAlert, Target, Trophy, Video, X,
 } from "lucide-react";
 import type { Question, QuestionGroup } from "@/content/types";
 import { bandFromRaw, formatBand, isCorrect } from "@/lib/scoring";
@@ -28,7 +33,7 @@ import type { Answers, RunnerConfig, RunnerPart } from "./types";
 type Phase = "intro" | "brief" | "running" | "review";
 
 /** Tugallanmagan testni sahifa yangilanganda tiklash uchun (shu vkladka ichida) */
-interface Saved { sure?: Record<string, boolean>; answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number; reviewEndsAt?: number | null }
+interface Saved {times?:Record<string,number>; sure?: Record<string, boolean>; answers: Answers; flagged: number[]; startedAt: number; mode: Mode; current: number; reviewEndsAt?: number | null }
 type Mode = "exam" | "practice";
 
 const partQuestions = (p: RunnerPart) => p.groups.flatMap((g) => g.questions);
@@ -40,9 +45,10 @@ function partContext(p: RunnerPart) {
 }
 
 /** Natijani hisoblash: ball, savol turi va qismlar bo'yicha, xatolar ro'yxati */
-function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["skill"]) {
+function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["skill"],limits:number[]) {
   let score = 0;
   let total = 0;
+  const responses:Record<string,boolean[]>={};
   const byType: Record<string, { correct: number; total: number }> = {};
   const byPart = parts.map((p) => ({ label: p.label, correct: 0, total: 0 }));
   const wrong: ReviewInput["wrong"] = [];
@@ -57,6 +63,7 @@ function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["
         if (answers[q.id]?.trim()) {
           byType[g.type] ??= { correct: 0, total: 0 };
           byType[g.type].total++;
+          (responses[g.type]??=[]).unshift(ok);
           if (ok) byType[g.type].correct++;
         }
         byPart[pi].total++;
@@ -64,11 +71,12 @@ function calcResult(parts: RunnerPart[], answers: Answers, skill: RunnerConfig["
       }),
     ),
   );
-  return { score, byType, byPart, wrong, band: bandFromRaw(skill as "reading" | "listening", score, total) };
+  return { responses, score, byType, byPart, wrong, band: bandFromRaw(skill as "reading" | "listening", score, total,limits) };
 }
 
 export function TestRunner(base: RunnerConfig) {
   // Yopiq testlarda (base.secure) javoblar serverdan tekshiruvdan keyin keladi va shu yerga joylanadi
+  const {data:{rules:{bands}}}=useRules();
   const [parts, setParts] = useState(base.parts);
   const cfg = useMemo(() => ({ ...base, parts }), [base, parts]);
   const [grading, setGrading] = useState(false);
@@ -93,7 +101,18 @@ export function TestRunner(base: RunnerConfig) {
   const [showSummary, setShowSummary] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
-  const [showScript, setShowScript] = useState(false);
+  const notesByPart=useRef<Notes>({});
+  const [request,review]=useState<RequestReview|null>(null);
+  const ask=useCallback((rows:Pending[],score:number)=>{
+ const key=(r:Pending)=>JSON.stringify([r.ref,r.k,r.v,r.s]);
+ const missing=rows.filter(r=>!notesByPart.current[key(r)]);
+ const collect=()=>Object.fromEntries(rows.map(r=>[r.i,notesByPart.current[key(r)]]));
+ if(!missing.length)return Promise.resolve<Notes>(collect());
+ return new Promise<Notes>(resolve=>review({rows:missing,score,finish:v=>{
+ for(const r of missing)notesByPart.current[key(r)]=v[r.i];
+ review(null);resolve(collect());
+ }}));
+ },[]);
   const [activeQ, setActiveQ] = useState<number | null>(null);
   // Imtihon muhiti: yakun ekrani, matn o'lchami, taymerni yashirish, vaqt ogohlantirishi
   const [ended, setEnded] = useState<"time" | "manual" | null>(null);
@@ -103,6 +122,7 @@ export function TestRunner(base: RunnerConfig) {
   const candidate = useCandidate();
   const leftRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerHandle>(null);
+  const times=useRef<Record<string,number>>({});
   const startedAt = useRef(0);
   const reviewEndsAt = useRef<number | null>(null);
 
@@ -115,11 +135,11 @@ export function TestRunner(base: RunnerConfig) {
     [cfg.parts],
   );
   const total = allQuestions.length;
-  const timeLimit = mode === "exam" && !isListening ? cfg.examTimeSec : undefined;
-  const timeLeft = timeLimit ? timeLimit - elapsed : undefined;
+  const timeLimit = mode === "exam" ? (isListening ? 1800 : cfg.examTimeSec) : undefined;
+  const timeLeft = timeLimit ? Math.max(0,timeLimit - elapsed) : undefined;
 
   // ---------- Natija ----------
-  const result = useMemo(() => calcResult(cfg.parts, answers, cfg.skill), [cfg.parts, answers, cfg.skill]);
+  const result = useMemo(() => calcResult(cfg.parts, answers, cfg.skill,bands), [cfg.parts, answers, cfg.skill,bands]);
 
   const submit = useCallback(
     async (auto = false) => {
@@ -135,7 +155,7 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeFull(gradeItems(allQuestions.map((x) => x.q), answers, mode === "practice" ? sure : {}), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec }, cfg.skill);
+          const res = await gradeFull(gradeItems(allQuestions.map((x) => x.q), answers, mode === "practice" ? sure : {}), { refId: cfg.refId, kind: cfg.kind, title: cfg.title, mode, durationSec }, cfg.skill,ask);
           finalParts = hydrateParts(cfg.parts, res.results, res.scripts);
           setParts(finalParts);
         } catch (e) {
@@ -152,7 +172,7 @@ export function TestRunner(base: RunnerConfig) {
         gradingRef.current = false;
         setGrading(false);
       }
-      const final = calcResult(finalParts, answers, cfg.skill);
+      const final = calcResult(finalParts, answers, cfg.skill,bands);
       setPhase("review");
       // Imtihon rejimida avval "Test yakunlandi" ekrani, natija undan keyin
       if (mode === "exam") setEnded(auto ? "time" : "manual");
@@ -171,11 +191,16 @@ export function TestRunner(base: RunnerConfig) {
         total,
         band: cfg.isMock ? final.band : undefined,
         byType: final.byType,
+        responses:final.responses,
+        answers:finalParts.flatMap(p=>p.groups.flatMap(g=>g.questions.map(q=>{
+          const given=answers[q.id]?.trim()??"";
+          return {id:q.id,type:g.type,given,correct:given?isCorrect(q,given):null,sure:mode==="practice"?sure[q.id]:undefined,elapsed:times.current[q.id]};
+        }))),
         durationSec,
         wrong: final.wrong,
       });
     },
-    [cfg, mode, total, allQuestions, answers, sure, timeLimit],
+    [cfg, mode, total, allQuestions, answers, sure, timeLimit,ask,bands],
   );
 
   /** Mashq rejimi: bitta qismni tekshirish. Yopiq testda shu qism javoblari serverdan olinadi. */
@@ -187,7 +212,7 @@ export function TestRunner(base: RunnerConfig) {
         setGrading(true);
         setGradeError(null);
         try {
-          const res = await gradeFull(gradeItems(p.groups.flatMap((g) => g.questions), answers, sure), undefined, cfg.skill);
+          const res = await gradeFull(gradeItems(p.groups.flatMap((g) => g.questions), answers, sure), undefined, cfg.skill,ask);
           setParts((cur) => hydrateParts(cur, res.results, res.scripts));
         } catch (e) {
           gradingRef.current = false;
@@ -199,7 +224,7 @@ export function TestRunner(base: RunnerConfig) {
       }
       setRevealedParts((s) => new Set(s).add(p.id));
     },
-    [cfg.secure, cfg.skill, answers, sure],
+    [cfg.secure, cfg.skill, answers, sure,ask],
   );
 
   // ---------- Taymer (devor soati bo'yicha — tab fonda bo'lsa ham aniq) ----------
@@ -271,12 +296,13 @@ export function TestRunner(base: RunnerConfig) {
       if (!sv) return;
       setMode(sv.mode);
       setAnswers(sv.answers ?? {});
+      times.current=sv.times??{};
       setSure(sv.sure ?? {});
       setFlagged(new Set(sv.flagged ?? []));
       setCurrent(Math.min(sv.current ?? 0, cfg.parts.length - 1));
       startedAt.current = sv.startedAt;
       setElapsed(Math.floor((Date.now() - sv.startedAt) / 1000));
-      if (isListening && sv.mode === "exam") reviewEndsAt.current = sv.reviewEndsAt ?? Date.now() + 120_000;
+      if (isListening && sv.mode === "exam") reviewEndsAt.current = sv.reviewEndsAt ?? Math.min(sv.startedAt+1800000,Date.now()+120000);
       setPhase("running");
     });
     return () => {
@@ -287,11 +313,12 @@ export function TestRunner(base: RunnerConfig) {
   }, [cfg.refId]);
   useEffect(() => {
     if (phase !== "running") return;
-    const sv: Saved = { sure, answers, flagged: [...flagged], startedAt: startedAt.current, mode, current, reviewEndsAt: reviewEndsAt.current };
+    const sv: Saved = {times:times.current, sure, answers, flagged: [...flagged], startedAt: startedAt.current, mode, current, reviewEndsAt: reviewEndsAt.current };
     saveDraft(cfg.refId, sv);
   }, [phase, answers, sure, flagged, mode, current, reviewLeft, cfg.refId]);
 
   const setAnswer = useCallback((qid: string, v: string) => {
+    times.current[qid]=Math.max(0,Math.floor((Date.now()-startedAt.current)/1000));
     setAnswers((a) => ({ ...a, [qid]: v }));
     // Javob o'zgarsa, ishonch qayta belgilanadi
     setSure((s) => {
@@ -337,7 +364,8 @@ export function TestRunner(base: RunnerConfig) {
   const context = partContext(part);
 
   // ============ INTRO ============
-  if (phase === "intro") return <Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={() => (mode === "exam" && cfg.isMock ? setPhase("brief") : start())} />;
+  if(request)return <><GuideVideo topic="intro-review"/><Reflection summary={mode==="exam"?request.score+"/"+total+" · Band "+bandFromRaw(isListening?"listening":"reading",request.score??0,total,bands):undefined} request={request} test={cfg.refId}/></>;
+  if (phase === "intro") return <>{!cfg.isMock&&<GuideVideo topic="intro-practice"/>}<Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={() => (mode === "exam" && cfg.isMock ? setPhase("brief") : start())} /></>;
   if (phase === "brief")
     return (
       <ExamBriefing
@@ -412,7 +440,7 @@ export function TestRunner(base: RunnerConfig) {
 
   const unanswered = total - Object.values(answers).filter((v) => v?.trim()).length;
   const emptyPractice = mode === "practice" && unanswered === total;
-  const showTranscript = isListening && (phase === "review" || (mode === "practice" && (partRevealed || showScript)));
+  const showTranscript = isListening && (phase === "review" || (mode === "practice" && partRevealed));
   const twoPane = !isListening || showTranscript;
 
   return (
@@ -459,6 +487,7 @@ export function TestRunner(base: RunnerConfig) {
         </div>
       )}
       {/* ---------- Header (mashq va tahlil) ---------- */}
+      {mode==="practice"&&phase==="running"&&cfg.kind==="reading-drill"&&part.groups[0]&&<GuideVideo key={part.id} topic={part.groups[0].type}/>}
       <header className={cn("glass m-3 mb-0 flex h-14 shrink-0 items-center gap-3 rounded-full px-4", exam && "hidden")}>
         {exam ? (
           <div className="flex items-center gap-1.5 text-xs font-semibold text-red-600">
@@ -476,6 +505,7 @@ export function TestRunner(base: RunnerConfig) {
           </div>
         </div>
         <div className="mx-auto flex items-center gap-2">
+          {mode==="practice"&&!cfg.isMock&&<Notebook source={cfg.refId}/>}
           <span className="hidden sm:block"><ThemeToggle /></span>
           {phase === "running" && (
             <div
@@ -505,7 +535,7 @@ export function TestRunner(base: RunnerConfig) {
           {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
             <button
               disabled={grading || !canCheckPart}
-              onClick={() => void revealPart(part)}
+              onClick={() => void (cfg.parts.length===1?submit():revealPart(part))}
               className="btn-secondary btn-sm hidden sm:inline-flex"
             >
               <CheckCheck className="h-4 w-4" /> {part.label}ni tekshirish
@@ -517,8 +547,8 @@ export function TestRunner(base: RunnerConfig) {
             </button>
           )}
           {phase === "review" && (
-            <Link href={cfg.backHref} className="btn-secondary btn-sm">
-              Chiqish
+            <Link href="/dashboard" className="btn-secondary btn-sm">
+              Rejaga qaytish
             </Link>
           )}
         </div>
@@ -596,7 +626,7 @@ export function TestRunner(base: RunnerConfig) {
                     </div>
                   ))}
               </div>
-              <SelectionTools containerRef={leftRef} allowLookup={!exam} source={`${cfg.skill === "reading" ? "Reading" : "Listening"}: ${part.title}`} />
+              {!exam&&<SelectionTools containerRef={leftRef} allowLookup={!exam} source={`${cfg.skill === "reading" ? "Reading" : "Listening"}: ${part.title}`} />}
             </div>
           </div>
         )}
@@ -614,12 +644,6 @@ export function TestRunner(base: RunnerConfig) {
                   onFinished={onAudioFinished}
                   commonAudio={cfg.commonAudioUrl}
                 />
-                {mode === "practice" && !partRevealed && !!part.listening?.script.length && (
-                  <button onClick={() => setShowScript((s) => !s)} className="mt-2 flex items-center gap-1.5 text-xs font-medium text-ink-500 hover:text-ink-800">
-                    {showScript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    {showScript ? "Skriptni yashirish" : "Skriptni ko'rsatish (yordam)"}
-                  </button>
-                )}
               </div>
             )}
             {isListening && !twoPane && <ListeningHeader part={part} />}
@@ -646,7 +670,7 @@ export function TestRunner(base: RunnerConfig) {
             )}
             {phase === "running" && mode === "practice" && !revealedParts.has(part.id) && (
               <button disabled={grading || !canCheckPart}
-              onClick={() => void revealPart(part)} className="btn-primary w-full">
+              onClick={() => void (cfg.parts.length===1?submit():revealPart(part))} className="btn-primary w-full">
                 <CheckCheck className="h-4 w-4" /> Javoblarni tekshirish
               </button>
             )}

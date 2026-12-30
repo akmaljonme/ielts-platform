@@ -377,6 +377,9 @@ function Editor({
         <Field label="Test nomi *" hint="O'quvchilar ro'yxatda shu nomni ko'radi.">
           <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 140))} placeholder="Masalan: The History of Tea" className="input text-base" />
         </Field>
+        {(kind==="reading"||kind==="listening")&&<div className="grid grid-cols-2 gap-3">
+        {["level","section"].map(key=><label key={key}>{key==="level"?"Daraja":"Bo‘lim"}<select className="input" value={(form as Record<string,number>)[key]??0} onChange={e=>setForm({...form as object,[key]:+e.target.value})}>
+        <option value={0}>{key==="level"?"Barcha":"Alohida mashq"}</option>{[1,2,3,...(key==="section"&&kind==="listening"?[4]:[])].map(i=><option key={i}>{i}</option>)}</select></label>)}</div>}
         {kind === "reading" && <ReadingFields f={form as ReadingForm} set={setForm} />}
         {kind === "listening" && <ListeningFields exam={exam} f={form as ListeningForm} set={setForm} />}
         {kind === "writing" && <WritingFields exam={exam} f={form as WritingForm} set={setForm} />}
@@ -988,6 +991,7 @@ function GroupEditor({ n, from, g, set, remove }: { n: number; from: number; g: 
             <div className="mt-3 space-y-3">
               {!table && (
                 <Field label={meta.mode === "text" ? "Savol yoki gap *" : "Savol / tasdiq *"} hint={meta.mode === "text" ? "Bo'sh joyni ____ (to'rtta pastki chiziq) bilan belgilang." : undefined}>
+                  <input className="input" placeholder="Tuzoq turi (ixtiyoriy)" value={q.trap??""} onChange={e=>updQ(qi,{...q,trap:e.target.value})}/>
                   <textarea value={q.prompt} onChange={(e) => updQ(qi, { ...q, prompt: e.target.value })} rows={2} className="input resize-y text-sm" />
                 </Field>
               )}

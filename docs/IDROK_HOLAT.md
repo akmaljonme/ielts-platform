@@ -1,3 +1,34 @@
+# IDROK · IELTS Website Developer Guide · 2026-12-30
+
+**Yakuniy qabul ochiq.** Tarmoq `feature/idrok-guide`, asos `6e30d15`. Quyida PDFning 13-betidagi tartib ishlatildi. Oldingi shartnoma bo‘yicha jadval pastda tarix sifatida saqlandi. [Topshirish va 5 o‘quvchi rejasi](IDROK_TOPSHIRISH.md).
+
+Chromium 390 × 900 va 1440 × 900. Mahalliy production build, sun’iy kirish seansi va Supabase javoblari. O‘TDI mahalliy tekshiruv doirasida. To‘liq zanjiri tekshirilmagan band SINALMADI deb belgilandi. Jonli bazaga, rollarga, narxlarga va tasdiqlash sozlamalariga bu bosqichda tegilmadi.
+
+| № | Band | Natija | Dalil |
+|---|---|---|---|
+|1|Hisob|SINALMADI|Telegram maydoni chiqdi. Haqiqiy pochta, parolni tiklash va qayta kirish tekshirilmadi.|
+|2|Darajani aniqlash|O‘TDI|40 so‘z, 2 matn va 2 audio yo‘li, kuchli Reading 3 va zaif Listening 1. Band bilan 7 va 4 kiritilganda 3 va 1 chiqdi. Matn tanlanganda ikkala daraja 1 bo‘ldi. Namuna materiallari ishlatildi.|
+|3|Kunlik reja|O‘TDI|30, 60, 120 daqiqa tanlovlari 1, 2, 4 mashq berdi. 60 daqiqada birinchi havola /reading/passages/rp-1 ni ochdi. Mashqni yangilaganda tanlov va ishonch tiklandi.|
+|4|Ishonch|O‘TDI|rd-tfng da javob berilgach tugma bloklandi. Ishonchdan so‘ng ochildi. Server testida belgisiz javob HTTP 400.|
+|5|Daftar|O‘TDI|Ikkala o‘lchamda food → vegetables va garden → bog‘ saqlandi. Mobil qatlam xatosi tuzatilib qayta sinaldi. Mockda daftar ko‘rinmadi.|
+|6|Tahlil|O‘TDI|Brauzerda fikr, tuzoq va qoida yozilib natija ochildi. Grade kodi alohida sinovda ishonchli xatoni oldinga qo‘ydi. Tahlildan oldin faqat pending va score, keyin dalil va skript qaytdi.|
+|7|Takrorlash|SINALMADI|Lokal Postgresda muddat, 10 ta cheklov, ishonchsizlik, xatodan keyin qayta tahlil va bir xil tur hamda sababli muqobil savol sinovlari o‘tdi. Yangi oqim jonli o‘quvchida tekshirilmadi.|
+|8|Daraja oshishi|O‘TDI|Ikki ekranda uchta 9/10 mashq tarixidan keyin 17/40 da 1-daraja saqlandi, 18/40 da 2-daraja bo‘ldi. Turli mocklar va 7 kunlik kutish avtomatik testdan o‘tdi.|
+|9|Haftalik hisobot|SINALMADI|6 kunlik sun’iy tarixda Reading va Listening ochildi. Sinov natijalari bilan kun yakunlandi, 1-hafta hisoboti chiqdi. Haqiqiy xatolar bilan solishtirish qoldi.|
+|10|Mock|O‘TDI|Vaqti o‘tgan qoralama ochildi. 3600 va 1800 soniya, 40 tadan savol avtomatik yuborildi. 5 bo‘sh javob bilan 35/40 va 8.0, zaiflik statistikasida 35 ta. Hammasi bo‘sh bo‘lganda tur statistikasi bo‘sh. Audio ijrosining to‘liq 30 daqiqasi kuzatilmadi.|
+|11|Qurilmalar|SINALMADI|Ikkita ekran bir xil jonli hisob bilan tekshirilmadi. Tugallanmagan test qoralamasi shu brauzerda saqlanadi.|
+|12|Admin|SINALMADI|Admin formasida 18 → 19 so‘rovi ikkala ekranda tekshirildi. Mahalliy 0025 testida o‘quvchiga yozish va boshqa profilni o‘qish yopiq, adminga ochiq. Haqiqiy test qo‘shish, narx va Pro bilan to‘liq qabul qoldi.|
+
+## Texnik holat
+
+- Build, TypeScript, lint va Node 24 dagi oltita test o‘tdi. CSS optimizatori mavjud `::highlight(user-hl)` bo‘yicha ogohlantirdi.
+- PGlite da 0020, 0021, 0023, 0025 va tegishli SQL sinovlari o‘tdi. Bu soddalashtirilgan bo‘sh sxema. Jonli loyiha nusxasida 0025 va grade funksiyasini birga tekshirish kerak.
+- AI kunlik standart 60. 0–10 uchun avvalgi shkala saqlandi. PDFdagi 11–40 chegaralari admin sozlamalariga qo‘shildi.
+- Mijozning yakuniy materiallari kutilmoqda. O‘rnatilgan katalogda Reading va Listening uchun bittadan mock bor. 3-darajaga o‘tish uchun yana bittadan turli mock kerak. Haftalik savollar mavjud standart mashqlardan olinadi. Mos tur topilmasa namuna ishlatiladi.
+- Beshta haqiqiy o‘quvchining uch kunlik sinovi o‘tkazilmadi. Main, Vercel va jonli Supabase yangilanmadi.
+
+---
+
 # IDROK · IELTS qabul sinovi · 2026-12-29
 
 **Imzolashga tayyor emas.** 7 band o‘tdi, 1 band o‘tmadi, 4 band to‘liq sinalmadi.

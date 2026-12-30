@@ -48,6 +48,7 @@ export const TYPE_META: Record<Exclude<QuestionType, "map-labelling">, { label: 
 export type GroupType = keyof typeof TYPE_META;
 
 export interface QForm {
+  trap?:string;
   prompt: string;
   /** mcq: variantlar, har biri yangi qatorda */
   options: string;

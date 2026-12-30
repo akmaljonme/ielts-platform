@@ -1,4 +1,5 @@
 "use client";
+import {LearningRules} from "../LearningRules";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -229,7 +230,7 @@ export function AdminPanel({ exam }: { exam: Exam }) {
         {tab === "roles" && <RolesSection />}
         {tab === "audit" && <AuditSection />}
         {tab === "users" && <UsersSection />}
-        {tab === "site" && <SiteSettings />}
+        {tab === "site" && <><LearningRules/><SiteSettings /></>}
         {tab === "playlist" && <PlaylistAdmin exam={exam} />}
         {tab === "shadowing" && <ShadowingAdmin />}
       </div>
@@ -812,6 +813,12 @@ export function Students({ exam, teacher }: { exam: Exam; teacher?: boolean }) {
   );
 }
 
+function LearningStudent({id}:{id:string}){
+ const [info,set]=useState<Record<string,string>|null>(null);
+ useEffect(()=>{let active=true;void supabase().rpc("learning_student",{student:id}).then(({data})=>{if(active)set(data)});return()=>{active=false}},[id]);
+ if(!info)return null;
+ return <p className="mb-3 text-sm">Reading {info.reading??"—"} · Listening {info.listening??"—"} · {info.minutes??"—"} daq · Telegram {info.telegram??"—"} · Maqsad {info.target??"—"} · Imtihon {info.date??"—"} · Pro {info.pro?.slice(0,10)??"—"}</p>
+}
 function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Exam; teacher?: boolean; open: boolean; onToggle: () => void }) {
   const [attempts, setAttempts] = useState<AttemptRow[] | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
@@ -854,6 +861,7 @@ function StudentRow({ r, exam, teacher, open, onToggle }: { r: Student; exam: Ex
         <tr>
           <td colSpan={9} className="px-3 pb-4">
             <div className="rounded-2xl bg-ink-100 p-4">
+              {!teacher&&<LearningStudent id={r.id}/>}
               {!attempts ? (
                 <Loader2 className="h-4 w-4 animate-spin text-ink-500" />
               ) : attempts.length === 0 ? (

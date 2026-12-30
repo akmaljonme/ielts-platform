@@ -28,7 +28,7 @@ export const SECTION_LABEL: Record<VideoSection, string> = {
 const pick = (keys: string[], labels: Record<string, string>) => Object.fromEntries(keys.map((k) => [k, labels[k] ?? k]));
 /** Har bir bo'limda video qaysi mavzu (savol turi) haqida ekanini belgilash uchun ro'yxat */
 export const TOPICS: Record<VideoSection, Record<string, string>> = {
-  reading: pick(["tfng", "ynng", "mcq", "matching-headings", "matching-information", "matching-features", "sentence-completion", "summary-completion", "short-answer"], QUESTION_TYPE_LABELS),
+  reading: {"intro-level":"Darajadan keyin","intro-practice":"Birinchi mashq","intro-review":"Birinchi tahlil",...pick(["tfng", "ynng", "mcq", "matching-headings", "matching-information", "matching-features", "sentence-completion", "summary-completion", "short-answer"], QUESTION_TYPE_LABELS)},
   listening: pick(["form-completion", "note-completion", "table-completion", "mcq", "matching-features", "sentence-completion", "short-answer", "map-labelling"], QUESTION_TYPE_LABELS),
   writing: { task1: "Task 1", task2: "Task 2" },
   speaking: { part1: "Part 1", part2: "Part 2 (cue card)", part3: "Part 3" },

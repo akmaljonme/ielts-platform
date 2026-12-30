@@ -23,7 +23,7 @@ export function secureRunner(cfg: RunnerConfig): RunnerConfig {
       ...(p.listening ? { listening: { ...p.listening, script: [], audioUrl: p.listening.audioUrl ?? builtAudio(p.id) } } : {}),
       groups: p.groups.map((g) => ({
         ...g,
-        questions: g.questions.map((q) => ({ ...q, answer: [], evidence: "", explanation: "", gk: { ref: builtRef(p.id), k: q.id } })),
+        questions: g.questions.map((q) => ({ ...q, answer: [], evidence: "", explanation: "", gk: { ref: builtRef(p.id), k: q.id,type:g.type } })),
       })),
     })),
   };

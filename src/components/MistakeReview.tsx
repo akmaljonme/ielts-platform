@@ -12,6 +12,7 @@ interface Row {
 }
 const CAUSES = [
   ["vocabulary", "Lug'at"],
+  ["paraphrase","Boshqacha ifoda"],
   ["time", "Vaqt"],
   ["misread", "Noto'g'ri o'qish"],
   ["trap", "Tuzoq"],
@@ -20,6 +21,8 @@ const CAUSES = [
 export function MistakeReview() {
   const user = useUser();
   const [rows, setRows] = useState<Row[]>([]);
+  const [refresh,renew]=useState(0);
+  useEffect(()=>{const update=()=>renew(x=>x+1);window.addEventListener("idrok-review",update);return()=>window.removeEventListener("idrok-review",update)},[]);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
@@ -41,7 +44,7 @@ export function MistakeReview() {
     return () => {
       on = false;
     };
-  }, [user]);
+  }, [user,refresh]);
 
   if (error) return <p className="mb-4 text-sm text-red-600">{error}</p>;
   const row = rows[0];

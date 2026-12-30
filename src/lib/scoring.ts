@@ -22,15 +22,17 @@ const LISTENING: [number, number][] = [
   [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
 ];
 const READING: [number, number][] = [
-  [39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5],
-  [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
+  [39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5],
+  [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
 ];
 
 /** Xom balldan band. Savollar 40 tadan kam bo'lsa, proporsional hisoblanadi (taxminiy). */
-export function bandFromRaw(skill: "reading" | "listening", raw: number, total: number): number {
+export const thresholds=[11,13,16,18,23,26,30,32,35,37,39];
+export function bandFromRaw(skill: "reading" | "listening", raw: number, total: number,limits=thresholds): number {
   const scaled = total === 40 ? raw : Math.round((raw / Math.max(total, 1)) * 40);
+  for(let i=limits.length-1;i>=0;i--)if(scaled>=limits[i])return 4+i/2;
   const table = skill === "listening" ? LISTENING : READING;
-  for (const [min, band] of table) if (scaled >= min) return band;
+  for (const [min, band] of table) if (band<=4 && scaled >= min) return band;
   return 0;
 }
 

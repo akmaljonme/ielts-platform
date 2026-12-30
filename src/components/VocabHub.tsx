@@ -9,7 +9,7 @@ import { Flashcards, pronounce } from "./Flashcards";
 import { useNow } from "./useNow";
 
 const DAY = 86400000;
-const INTERVALS = [0, 1, 3, 7, 14, 30]; // kun — oraliqli takrorlash
+const INTERVALS = [1, 2, 4, 4]; // kun — oraliqli takrorlash
 
 type TopicLite = { id: string; title: string; titleUz: string; icon: string; count: number };
 
@@ -20,15 +20,15 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
   const [q, setQ] = useState("");
   const [progress] = useStore<Record<string, string[]>>("topic-progress", {});
   const now = useNow();
-  const due = useMemo(() => words.filter((w) => w.level < 5 && w.nextReview <= now), [words, now]);
+  const due = useMemo(() => words.filter((w) => w.level < 3 && w.nextReview <= now), [words, now]);
   const filtered = words.filter((w) => !q || w.word.toLowerCase().includes(q.toLowerCase()) || w.uz.toLowerCase().includes(q.toLowerCase()));
 
   const onResult = (word: string, known: boolean) =>
     setWords((list) =>
       list.map((w) => {
         if (w.word !== word) return w;
-        const level = known ? Math.min(w.level + 1, 5) : Math.max(w.level - 1, 0);
-        return { ...w, level, nextReview: Date.now() + (known ? INTERVALS[level] * DAY : 0) };
+        const level = known ? Math.min(w.level + 1, 3) : 0;
+        return { ...w, level, nextReview: (Math.floor((Date.now()+18000000)/DAY)+INTERVALS[level])*DAY-18000000 };
       }),
     );
 
@@ -125,7 +125,7 @@ function WordRow({ w, onDelete }: { w: SavedWord; onDelete: () => void }) {
           <div className="mt-2 flex items-center gap-2 text-[11px] text-ink-400">
             <span>{w.source}</span>
             <span className="flex gap-0.5">
-              {[0, 1, 2, 3, 4].map((i) => (
+              {[0, 1, 2].map((i) => (
                 <span key={i} className={cn("h-1.5 w-3 rounded-full", i < w.level ? "bg-emerald-500" : "bg-ink-200")} />
               ))}
             </span>

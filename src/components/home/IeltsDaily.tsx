@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Loader2, X } from "lucide-react";
 import type { IeltsDaily as Daily } from "@/lib/ielts-daily";
-import { gradeRemote, type GradeResult } from "@/lib/grade";
+import {Reflection,type RequestReview} from "../runner/Reflection";
+import { gradeFull, type GradeResult } from "@/lib/grade";
 import { useStore } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { Container } from "../AppShell";
@@ -47,12 +48,16 @@ export function IeltsDaily() {
   const done = log[day]?.[tab];
   const other: Sec = tab === "reading" ? "listening" : "reading";
 
+  const [confidence,mark]=useState<Partial<Record<Sec,boolean>>>({});
+  const [request,review]=useState<RequestReview|null>(null);
+  if(request)return <Reflection request={request} test={"daily-"+tab}/>;
   async function check() {
+    if(confidence[tab]===undefined)return;
     if (!q || busy || !given[tab].trim()) return;
     setBusy(true);
     setError(null);
     try {
-      const [one] = await gradeRemote([{ ref: q.gk.ref, k: q.gk.k, v: given[tab] }]);
+      const {results:[one]} = await gradeFull([{ ref: q.gk.ref, k: q.gk.k, v: given[tab],p:q.prompt,s:confidence[tab],o:q.options }],undefined,tab,rows=>new Promise(resolve=>review({rows,finish:v=>{review(null);resolve(v)}})));
       setRes((p) => ({ ...p, [tab]: one }));
       // Faqat birinchi urinish hisobga olinadi
       if (log[day]?.[tab] === undefined) setLog((p) => ({ ...Object.fromEntries(Object.entries(p).slice(-60)), [day]: { ...p[day], [tab]: one.ok } }));
@@ -157,7 +162,8 @@ export function IeltsDaily() {
 
             {!r ? (
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button onClick={() => void check()} disabled={busy || !given[tab].trim()} className="btn-primary">
+                {[true,false].map(v=><button key={String(v)} className={confidence[tab]===v?"btn-primary":"btn-secondary"} onClick={()=>mark({...confidence,[tab]:v})}>{v?"Ishonchim komil":"Komil emas"}</button>)}
+                <button onClick={() => void check()} disabled={confidence[tab]===undefined||busy || !given[tab].trim()} className="btn-primary">
                   {busy && <Loader2 className="h-4 w-4 animate-spin" />} Tekshirish
                 </button>
                 {done !== undefined && <span className="text-sm text-ink-600">Bugun bu savolga javob bergansiz ({done ? "to'g'ri" : "xato"}). Qayta yechishingiz mumkin, lekin hisob o&apos;zgarmaydi.</span>}

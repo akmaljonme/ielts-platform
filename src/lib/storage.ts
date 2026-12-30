@@ -88,7 +88,7 @@ export interface SavedWord {
   context?: string; // qaysi gapdan olingan
   source: string; // "Reading: The Silk Road" ...
   addedAt: number;
-  /** Takrorlash: 0 = yangi, 1-4 = o'rganilmoqda, 5 = o'rganildi */
+  /** Takrorlash: 0 = yangi, 1-2 = o'rganilmoqda, 3+ = o'rganildi */
   level: number;
   nextReview: number;
 }
@@ -107,6 +107,8 @@ export interface Attempt {
   essay?: string;
   feedback?: unknown;
   /** Savol turi bo'yicha natija (zaif joylarni topish uchun) */
+  answers?:{id:string;type:string;given:string;correct:boolean|null;sure?:boolean;elapsed?:number}[];
+  responses?: Record<string,boolean[]>;
   byType?: Record<string, { correct: number; total: number }>;
   /** Testga sarflangan vaqt, soniyada (o'qish vaqti statistikasi uchun) */
   durationSec?: number;
@@ -153,7 +155,7 @@ export function updateAttempt(id: string, patch: Partial<Omit<Attempt, "id" | "a
 export function saveWord(w: Omit<SavedWord, "addedAt" | "level" | "nextReview">) {
   const list = readStore<SavedWord[]>("vocab", []);
   if (list.some((x) => x.word.toLowerCase() === w.word.toLowerCase())) return false;
-  writeStore("vocab", [{ ...w, addedAt: Date.now(), level: 0, nextReview: Date.now() }, ...list]);
+  writeStore("vocab", [{ ...w, addedAt: Date.now(), level: 0, nextReview: (Math.floor((Date.now()+18000000)/86400000)+1)*86400000-18000000 }, ...list]);
   return true;
 }
 

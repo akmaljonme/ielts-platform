@@ -26,6 +26,7 @@ export interface GradeFinal {
 
 /** Xato bo'lsa — o'quvchiga ko'rsatiladigan o'zbekcha matn bilan Error tashlaydi. */
 export interface GradeItem {
+  type?:string;
   ref: string;
   k: string;
   v: string;
@@ -42,7 +43,9 @@ export const gradeRemote = async (items: GradeItem[], final?: GradeFinal): Promi
 /** Listening skriptlari: test nomi (ref) -> replikalar ro'yxati yoki "Speaker: matn" ko'rinishidagi matn */
 export type GradeScripts = Record<string, ScriptLine[] | string>;
 
-export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: string): Promise<{ results: GradeResult[]; scripts: GradeScripts }> {
+export type Pending=GradeItem & {i:number;ok:boolean};
+export type Notes=Record<string,{thought:string;cause:string;rule:string}>;
+export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: string, ask?:(rows:Pending[],score:number)=>Promise<Notes>, notes?:Notes): Promise<{ results: GradeResult[]; scripts: GradeScripts }> {
   const { data } = await supabase().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error("Sessiya muddati tugagan. Sahifani yangilab, qayta kiring — javoblaringiz saqlanib turadi.");
@@ -51,7 +54,7 @@ export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: 
     res = await fetch(`${SUPABASE_URL}/functions/v1/grade`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, apikey: SUPABASE_KEY },
-      body: JSON.stringify({ items: items.map(({ ref, k, v, s, p }) => ({ ref, k, v, s, p })), final, skill }),
+      body: JSON.stringify({ items: items.map(({ ref, k, v, s, p,type }) => ({ ref, k, v, s, p,type })), final, skill, notes }),
     });
   } catch {
     throw new Error("Internet bilan aloqa yo'q. Javoblaringiz saqlanib turibdi — aloqa tiklangach qayta urinib ko'ring.");
@@ -59,7 +62,16 @@ export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: 
   if (res.status === 401) throw new Error("Sessiya muddati tugagan. Sahifani yangilab, qayta kiring — javoblaringiz saqlanib turadi.");
   if (res.status === 403) throw new Error("Bu test hali e'lon qilinmagan.");
   if (!res.ok) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
-  const j = (await res.json()) as { results?: GradeResult[]; scripts?: GradeScripts };
+  const j = (await res.json()) as { score:number;pending?:{i:number;ok:boolean}[]; results?: GradeResult[]; scripts?: GradeScripts };
+  // Eski server bilan ham javoblarni tahlildan oldin ekranga chiqarmaymiz.
+  if(!notes&&ask&&j.results&&!j.pending){
+    const pending=j.results.map(({ok},i)=>({ok,i})).filter(({ok,i})=>items[i].v.trim()&&(!ok||items[i].s===false));
+    if(pending.length)throw new Error("Tahlil xizmati yangilanishi kerak. Javoblaringiz saqlangan.");
+  }
+  if(j.pending && ask && !notes) {
+    const rows=j.pending.map(r=>({...items[r.i],...r}));
+    return gradeFull(items,final,skill,ask,await ask(rows,j.score));
+  }
   if (!Array.isArray(j.results)) throw new Error("Javoblarni tekshirib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.");
   if (skill === "reading" || skill === "listening") {
     // Xatolar daftariga variantlar va mashq manzilini biriktirish (takrorlash uchun). Natijani kutmaymiz.
@@ -73,7 +85,7 @@ export async function gradeFull(items: GradeItem[], final?: GradeFinal, skill?: 
 
 /** Serverga yuboriladigan ro'yxat: faqat kaliti bor (yopiq) savollar */
 export const gradeItems = (questions: Question[], answers: Record<string, string>, sure: Record<string, boolean> = {}): GradeItem[] =>
-  questions.filter((q) => q.gk).map((q) => ({ ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "", s: sure[q.id], p: q.prompt, o: q.options }));
+  questions.filter((q) => q.gk).map((q) => ({ type:q.gk!.type,ref: q.gk!.ref, k: q.gk!.k, v: answers[q.id] ?? "", s: sure[q.id], p: q.prompt, o: q.options }));
 
 const toLines = (s: ScriptLine[] | string | undefined): ScriptLine[] =>
   Array.isArray(s) ? s.filter((l) => l && typeof l.text === "string").map((l) => ({ speaker: String(l.speaker ?? "Speaker"), text: l.text })) : typeof s === "string" ? scriptLines(s) : [];

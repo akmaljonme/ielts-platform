@@ -91,7 +91,7 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
                     <div className={cn("h-full transition-all", complete ? "bg-emerald-500" : "bg-ink-900")} style={{ width: `${(s.done / Math.max(s.total, 1)) * 100}%` }} />
                   </div>
                   <span className="text-xs font-semibold text-ink-600">
-                    {s.done}/{s.total}
+                    {s.total?s.done+"/"+s.total:"Hali to‘plam yo‘q"}
                   </span>
                 </div>
               </a>
