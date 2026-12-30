@@ -72,7 +72,7 @@ export const TIP = { contentStyle: { background: "var(--surface)", border: "none
 
 /** RPC maydonlari yetishmasa ham sahifa yiqilmasin: hamma sonni 0, kunlikni massivga keltiramiz. */
 const PAGE = 10;
-const ROLE_OPTIONS: (Role | "student")[] = ["student", "ielts_teacher", "ielts_admin", "super_admin"];
+const ROLE_OPTIONS: (Role | "student")[] = ["student", "ielts_teacher", "ielts_admin"];
 
 export function UsersSection() {
   const me = useUser();
@@ -105,7 +105,7 @@ export function UsersSection() {
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return (rows ?? []).filter((r) => (filter === "all" || (filter === "banned" ? r.banned : r.role === filter)) && (!s || `${r.name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(s)));
+    return (rows ?? []).filter((r) => (filter === "all" || (filter === "banned" ? r.banned : (r.role === "super_admin" ? "ielts_admin" : r.role) === filter)) && (!s || `${r.name ?? ""} ${r.email ?? ""}`.toLowerCase().includes(s)));
   }, [rows, q, filter]);
 
   async function apply() {
@@ -146,7 +146,7 @@ export function UsersSection() {
         <CsvButton
           onClick={() =>
             downloadCsv("foydalanuvchilar", ["Ism", "Email", "Rol", "Ro'yxatdan o'tgan", "Oxirgi kirish", "IELTS mashqlar", "AI so'rovlar", "Bloklangan"],
-              shown.map((u) => [u.name, u.email, ROLE_LABEL[u.role] ?? "—", u.created_at.slice(0, 10), u.last_sign_in?.slice(0, 10), u.ielts_attempts, u.ai_requests, u.banned ? "ha" : "yo'q"]))
+              shown.map((u) => [u.name, u.email, ROLE_LABEL[u.role === "super_admin" ? "ielts_admin" : u.role] ?? "—", u.created_at.slice(0, 10), u.last_sign_in?.slice(0, 10), u.ielts_attempts, u.ai_requests, u.banned ? "ha" : "yo'q"]))
           }
         />
       </div>
@@ -179,7 +179,7 @@ export function UsersSection() {
                   <td className="px-3 py-3 text-right font-semibold">{u.ielts_attempts}</td>
                   <td className="px-3 py-3 text-right text-ink-600">{u.ai_requests}</td>
                   <td className="px-3 py-3">
-                    <select
+                    {u.role === "super_admin" ? <span className="text-xs font-bold">{ROLE_LABEL.ielts_admin}</span> : <select
                       value={u.role}
                       disabled={self}
                       title={self ? "O'z rolingizni o'zgartira olmaysiz" : undefined}
@@ -189,7 +189,7 @@ export function UsersSection() {
                       {ROLE_OPTIONS.map((r) => (
                         <option key={r} value={r}>{ROLE_LABEL[r]}</option>
                       ))}
-                    </select>
+                    </select>}
                   </td>
                   <td className="px-3 py-3 text-right">
                     {self ? (
@@ -214,7 +214,7 @@ export function UsersSection() {
           title={ask.kind === "role" ? "Rolni o'zgartirish" : ask.u.banned ? "Blokdan chiqarish" : "Bloklash"}
           text={
             ask.kind === "role"
-              ? `${ask.u.email} hisobining roli "${ROLE_LABEL[ask.role]}" bo'ladi. ${ask.role === "super_admin" ? "Super Admin butun platformani boshqara oladi." : ""}`
+              ? `${ask.u.email} hisobining roli "${ROLE_LABEL[ask.role]}" bo'ladi. ${ask.role === "ielts_admin" ? "IELTS Admin butun platformani boshqara oladi." : ""}`
               : ask.u.banned
                 ? `${ask.u.email} yana tizimga kira oladi.`
                 : `${ask.u.email} tizimga kira olmaydi. Ma'lumotlari o'chmaydi, keyin blokdan chiqarish mumkin.`
@@ -248,10 +248,13 @@ export function RolesSection({ only }: { only?: string[] } = {}) {
       if (!on) return;
       if (r.error || p.error || rp.error || ur.error) return setError(true);
       const counts: Record<string, number> = {};
-      for (const x of ur.data ?? []) counts[x.role as string] = (counts[x.role as string] ?? 0) + 1;
+      for (const x of ur.data ?? []) {
+        const key = x.role === "super_admin" ? "ielts_admin" : x.role;
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
       setData({
-        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => Object.hasOwn(ROLE_HOME, x.key) && (!only || only.includes(x.key))),
-        perms: ((p.data ?? []) as { key: string; area: string; description: string }[]).filter((x) => !only || (rp.data ?? []).some((y) => y.permission === x.key && only.includes(y.role as string))),
+        roles: ((r.data ?? []) as { key: Role; name: string; description: string }[]).filter((x) => Object.hasOwn(ROLE_HOME, x.key) && x.key !== "super_admin" && (!only || only.includes(x.key))),
+        perms: ((p.data ?? []) as { key: string; area: string; description: string }[]).filter((x) => (rp.data ?? []).some((y) => y.permission === x.key && ROLE_OPTIONS.includes(y.role) && (!only || only.includes(y.role)))),
         map: new Set((rp.data ?? []).map((x) => `${x.role}:${x.permission}`)),
         counts,
       });
@@ -317,8 +320,8 @@ export function RolesSection({ only }: { only?: string[] } = {}) {
 // ---------------- AI nazorati ----------------
 
 /** AI statistikasi uchun umumiy ko'rsatkichlar */
-function useOverview() {
-  const [data, setData] = useState<{ ai_today: number; ai_7d: number; daily: { day: string; ai: number }[] } | null>(null);
+export function useOverview() {
+  const [data, setData] = useState<{ users: number; staff: number; new_7d: number; tests_ielts: number; ai_today: number; ai_7d: number; daily: { day: string; ai: number; signups: number }[] } | null>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
     let on = true;
@@ -327,7 +330,7 @@ function useOverview() {
       .then(({ data, error }) => {
         if (!on) return;
         if (error || !data) setError(true);
-        else setData(data);
+        else setData({ ...data, daily: Array.isArray(data.daily) ? data.daily : [] });
       });
     return () => {
       on = false;

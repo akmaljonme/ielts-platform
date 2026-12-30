@@ -23,7 +23,7 @@ import { ProGrant } from "./ProGrant";
 import { SiteSettings } from "./SiteSettings";
 import { PlansAdmin } from "./PlansAdmin";
 import { AnnouncementsAdmin, AssignmentsAdmin, BuiltInTests, TeachersAdmin, CsvButton, downloadCsv, MaterialsAdmin, useAiLimit } from "./AdminExtras";
-import { AiSection, AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP, UsersSection } from "./Sections";
+import { AiSection, AuditSection, AXIS, dayKey, ErrorBox, Pager, RolesSection, shortDay, Spinner, Stat, TIP, useOverview, UsersSection } from "./Sections";
 
 type Exam = "ielts";
 type Tab = "dashboard" | "students" | "teachers" | "attempts" | "content" | "builtin" | "assignments" | "essays" | "materials" | "videos" | "announcements" | "results" | "plans" | "ai" | "roles" | "audit" | "users" | "site" | "playlist" | "shadowing";
@@ -313,6 +313,49 @@ function useExamData(exam: Exam) {
   return { students, daily, error };
 }
 
+function PlatformOverview({ daily }: { daily: Daily[] }) {
+  const { data, error } = useOverview();
+  const [results, setResults] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    void supabase().from("results").select("id", { count: "exact", head: true })
+      .eq("exam", "ielts").then(({ count }) => { if (active) setResults(count); });
+    return () => { active = false; };
+  }, []);
+  const registrations = (data?.daily.length ? data.daily : daily).map((d) => ({
+    label: shortDay(d.day), signups: Number(d.signups),
+  }));
+  return (
+    <>
+      {error && <ErrorBox text="Umumiy statistikani yuklab bo‘lmadi." />}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat value={data?.users ?? "—"} label="Jami foydalanuvchilar" hint={`Xodimlar: ${data?.staff ?? "—"}`} />
+        <Stat value={data?.new_7d ?? "—"} label="Yangi hisoblar" hint="Oxirgi 7 kunda" />
+        <Stat value={data?.ai_7d ?? "—"} label="AI so‘rovlari, 7 kunda" hint={`Bugun: ${data?.ai_today ?? "—"}`} />
+        <Stat value={data?.tests_ielts ?? "—"} label="Qo‘shilgan testlar" hint="Admin kiritgan IELTS testlari" />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-4">
+        <div className="card min-w-0 p-5 lg:col-span-3">
+          <h2 className="text-2xl">Ro‘yxatdan o‘tish</h2>
+          <p className="mt-1 text-xs text-ink-500">Oxirgi 30 kun ichida ochilgan hisoblar</p>
+          <div className="mt-4 h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={registrations} margin={{ left: -20, right: 8, top: 8 }}>
+                <CartesianGrid vertical={false} stroke="var(--color-ink-200)" />
+                <XAxis dataKey="label" tick={AXIS} interval={4} />
+                <YAxis allowDecimals={false} tick={AXIS} />
+                <Tooltip {...TIP} />
+                <Area type="monotone" dataKey="signups" name="Yangi hisoblar" stroke="#047857" fill="#047857" fillOpacity={0.15} strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <Stat value={results ?? "—"} label="Bosh sahifa natijalari" hint="Natijalarimiz bo‘limidagi jami IELTS yozuvlari" />
+      </div>
+    </>
+  );
+}
+
 function ExamDashboard({ exam }: { exam: Exam }) {
   const now = useNow();
   const { students, daily, error } = useExamData(exam);
@@ -336,6 +379,7 @@ function ExamDashboard({ exam }: { exam: Exam }) {
         <Stat value={fmtScore(avg)} label="O'rtacha band" hint="O'quvchilarning oxirgi natijasi bo'yicha" />
       </div>
 
+      <PlatformOverview daily={daily} />
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="card p-5 sm:p-6">
           <h2 className="text-2xl">Yechilgan mashqlar</h2>
