@@ -19,17 +19,35 @@ export function Shadowing({ clip }: { clip: ShadowingClip }) {
   const voice = useRef<SpeechSynthesisVoice | undefined>(undefined);
   const audio = useRef<HTMLAudioElement | null>(null);
 
+  const playback = useRef(0);
+
+  function cancelPlayback() {
+    playback.current++;
+    window.speechSynthesis?.cancel();
+    audio.current?.pause();
+  }
+
+  function stop() {
+    cancelPlayback();
+    setSpeaking(null);
+  }
+
   useEffect(() => {
     loadVoices().then((v) => (voice.current = pickVoice(v, clip.accent, "female")));
-    return () => speechSynthesis.cancel();
-  }, [clip.accent]);
+    return cancelPlayback;
+  }, [clip.accent, clip.id]);
 
   async function listen(i: number | "all") {
-    speechSynthesis.cancel();
+    cancelPlayback();
+    const run = playback.current;
     setSpeaking(i);
     const lines = i === "all" ? clip.script : [clip.script[i]];
-    for (const l of lines) await speak(l, { voice: voice.current, lang: ACCENT_LANG[clip.accent], rate });
+    for (const line of lines) {
+      await speak(line, { voice: voice.current, lang: ACCENT_LANG[clip.accent], rate });
+      if (run !== playback.current) return false;
+    }
     setSpeaking(null);
+    return true;
   }
 
   async function toggleRecord(i: number | "all") {
@@ -39,19 +57,18 @@ export function Shadowing({ clip }: { clip: ShadowingClip }) {
       setActive(null);
       return;
     }
-    speechSynthesis.cancel();
+    stop();
     if (await rec.start()) setActive(i);
   }
 
   function playTake(key: string) {
-    audio.current?.pause();
+    stop();
     audio.current = new Audio(takes[key].url);
     audio.current.play();
   }
 
   async function compare(i: number) {
-    await listen(i);
-    playTake(String(i));
+    if (await listen(i)) playTake(String(i));
   }
 
   async function save(key: string) {
@@ -105,7 +122,7 @@ export function Shadowing({ clip }: { clip: ShadowingClip }) {
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-4 p-5 text-white">
-            <button onClick={() => (speaking === "all" ? (speechSynthesis.cancel(), setSpeaking(null)) : listen("all"))} className="grid h-14 w-14 place-items-center rounded-full bg-teal-500 hover:bg-teal-400">
+            <button aria-label={speaking === "all" ? "Namunani to‘xtatish" : "Namunani tinglash"} onClick={() => speaking === "all" ? stop() : listen("all")} className="grid h-14 w-14 place-items-center rounded-full bg-teal-500 hover:bg-teal-400">
               {speaking === "all" ? <Square className="h-5 w-5" /> : <Play className="ml-0.5 h-6 w-6" />}
             </button>
             <div className="flex-1">
@@ -153,8 +170,8 @@ export function Shadowing({ clip }: { clip: ShadowingClip }) {
                 </div>
                 <div className="ml-6 mt-2 flex flex-wrap items-center gap-2">
                   {!clip.videoUrl && (
-                    <button onClick={() => listen(i)} className="btn-secondary btn-sm">
-                      <Volume2 className="h-3.5 w-3.5" /> Tinglash
+                    <button onClick={() => speaking === i ? stop() : listen(i)} className="btn-secondary btn-sm">
+                      {speaking === i ? <><Square className="h-3.5 w-3.5" /> To‘xtatish</> : <><Volume2 className="h-3.5 w-3.5" /> Tinglash</>}
                     </button>
                   )}
                   {recBtn(i)}
