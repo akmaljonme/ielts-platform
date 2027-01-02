@@ -81,7 +81,9 @@ const clock = (m: number) =>
   ":" +
   String(m % 60).padStart(2, "0");
 const days = ["Yak", "Du", "Se", "Cho", "Pay", "Ju", "Sha"];
+import { slots as planSlots, type Personal } from "@/lib/personal";
 export function WeekGrid({
+  personal,
   start,
   today,
   last,
@@ -93,6 +95,7 @@ export function WeekGrid({
   focus,
   select,
 }: {
+  personal?: Personal | null;
   start: number;
   today: number;
   last: number;
@@ -108,7 +111,10 @@ export function WeekGrid({
     from = h * 60 + m;
   const base = Math.max(0, from - 30),
     slots = Math.max(4, Math.ceil((from + minutes - base) / 30) + 1);
-  const tick = Math.max(106, Math.ceil((94 * 30 * queue.length) / minutes));
+  const tick = Math.max(
+    106,
+    Math.ceil((94 * 30 * (personal ? 2 : queue.length)) / minutes),
+  );
   const dates = Array.from({ length: 7 }, (_, i) => start + i);
   return (
     <div
@@ -131,9 +137,11 @@ export function WeekGrid({
           const date = new Date(n * DAY),
             done = recorded.has(n),
             current = n === today;
-          const titles = current
-            ? queue.map((q) => (q.mock ? q.skill + " mock" : q.skill))
-            : focus(n).split(" + ");
+          const titles = personal
+            ? planSlots(personal, n).map((x) => x.area)
+            : current
+              ? queue.map((q) => (q.mock ? q.skill + " mock" : q.skill))
+              : focus(n).split(" + ");
 
           const span = minutes / Math.max(1, titles.length);
           return (
@@ -163,7 +171,7 @@ export function WeekGrid({
                   backgroundSize: "100% " + tick + "px",
                 }}
               >
-                {n >= today &&
+                {(personal || n >= today) &&
                   n <= last &&
                   !done &&
                   titles.map((title, i) => {
@@ -184,7 +192,7 @@ export function WeekGrid({
                         <span>
                           {clock(begin)}–{clock(begin + span)}
                         </span>
-                        {current && (
+                        {!personal && current && (
                           <span>
                             {i < index
                               ? "Bajarildi ✓"

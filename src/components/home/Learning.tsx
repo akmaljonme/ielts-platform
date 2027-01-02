@@ -1,4 +1,7 @@
 "use client";
+import { PersonalDay } from "./PersonalDay";
+import { PlanBuilder } from "./PlanBuilder";
+import type { Personal } from "@/lib/personal";
 import { Reminder } from "./Reminder";
 import { StudyCalendar } from "./StudyCalendar";
 import { useHidden } from "@/lib/hidden";
@@ -40,6 +43,8 @@ export function Learning({
   embedded?: boolean;
   planner?: boolean;
 }) {
+  const [personal, savePlan] = useStore<Personal | null>("personalPlan", null);
+  const [building, build] = useState(false);
   const hidden = useHidden(),
     user = useUser(),
     [profile] = useProfile(),
@@ -293,14 +298,61 @@ export function Learning({
     </section>
   );
   if (user && !loaded && !session) return <p>Reja yuklanmoqda…</p>;
+  if (personal && !planner && (embedded || !session))
+    return (
+      <section className="card p-5">
+        <h2 className="mb-3 text-xl font-bold">Bugungi mashqlar</h2>
+        <PersonalDay p={personal} n={date} all={all} today={date} />
+      </section>
+    );
+  if (planner && building)
+    return (
+      <div className="plan-sky">
+        <PlanBuilder
+          today={date}
+          min={data.rules.words}
+          previous={personal}
+          save={savePlan}
+          close={() => build(false)}
+        />
+      </div>
+    );
   if (planner)
     return (
       <div className="plan-sky">
+        <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-3 py-6">
+          <div>
+            <h1 className="text-3xl font-bold">
+              Salom{profile.name ? ", " + profile.name : ""}!
+            </h1>
+            <p className="mt-1">IELTS uchun o‘quv rejangiz</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-primary" onClick={() => build(true)}>
+              {personal ? "Rejani qayta tuzish" : "+ Reja yaratish"}
+            </button>
+            <button
+              className="btn-secondary"
+              onClick={() => {
+                const details =
+                  document.querySelector<HTMLDetailsElement>("#calendar-sync");
+                if (details) {
+                  details.open = true;
+                  details.scrollIntoView({ block: "start" });
+                }
+              }}
+            >
+              Google Calendar
+            </button>
+          </div>
+        </div>
         <StudyCalendar
+          personal={personal}
+          catalog={all}
           now={now}
           day={day}
           week={week}
-          minutes={minutes}
+          minutes={personal?.minutes ?? minutes}
           exam={profile.examDate}
           finished={finished}
           queue={queue}

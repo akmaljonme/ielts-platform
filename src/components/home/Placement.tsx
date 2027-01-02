@@ -1,6 +1,6 @@
 "use client";
 import { Reminder } from "./Reminder";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { GuideVideo } from "../GuideVideo";
 import { Celebrate, chime } from "./Celebrate";
 import { useNow } from "../useNow";
@@ -83,9 +83,11 @@ type State = {
   answers: string[];
 };
 export function Placement({
+  diagnostic = false,
   finish,
   min,
 }: {
+  diagnostic?: boolean;
   finish: (v: Start) => void;
   min: number;
 }) {
@@ -93,7 +95,7 @@ export function Placement({
     [profile, save] = useProfile();
   const now = useNow();
   const [sound] = useStore("studySound", false);
-  const [s, write] = useStore<State>("placementDraft16", {
+  const saved = useStore<State>("placementDraft16", {
     phase: "goal",
     minutes: 30,
     deck: [],
@@ -105,6 +107,23 @@ export function Placement({
     basic: false,
     answers: [],
   });
+  const draft = useState<State>(() => ({
+    phase: "tasks",
+    minutes: 60,
+    deck: [
+      ...real.slice(0, 8),
+      ...real.slice(15, 19),
+      ...fake.slice(0, 4),
+    ].sort(() => Math.random() - 0.5),
+    known: [],
+    words: 0,
+    index: 0,
+    mid: 0,
+    reading: 1,
+    basic: false,
+    answers: [],
+  }));
+  const [s, write] = diagnostic ? draft : saved;
   const patch = (v: Partial<State>) => write({ ...s, ...v });
   useEffect(() => {
     if (s.phase !== "building") return;
@@ -141,6 +160,15 @@ export function Placement({
         index: s.index + (score >= 2 ? 1 : -1),
       });
     const level = placement(s.mid, score, s.words, min);
+    if (audio && diagnostic)
+      return finish({
+        reading: s.reading,
+        listening: level,
+        minutes: s.minutes,
+        method: "quick",
+        basic: s.basic,
+        at: Date.now(),
+      });
     if (audio) {
       if (sound) chime();
       patch({ ...reset, listening: level, phase: "party" });
@@ -161,7 +189,7 @@ export function Placement({
   const progress = s.phase === "reading" ? 1 : s.phase === "listening" ? 2 : 0;
   return (
     <section className="card space-y-5 p-5 sm:p-8">
-      {s.phase !== "goal" && (
+      {!diagnostic && s.phase !== "goal" && (
         <Reminder
           lesson={
             audio

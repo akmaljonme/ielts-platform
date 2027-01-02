@@ -18,6 +18,7 @@ export function calendar(
     changeDay: number;
     duration: number;
     empty: boolean;
+    topics?: (date: number) => string;
   },
 ) {
   const start = query.get("start") || "",
@@ -54,6 +55,8 @@ export function calendar(
     const ms = from + n * DAY;
     const date = Date.parse(start) / DAY + n;
     const duration = live && date >= live.changeDay ? live.duration : mins;
+    const topic = live?.topics?.(date) ?? focusFor(cycle + n, duration);
+    if (!topic) continue;
     out.push(
       "BEGIN:VEVENT",
       "UID:" +
@@ -63,7 +66,7 @@ export function calendar(
       "DTSTAMP:" + stamp(live ? live.version * 1000 : Date.parse(start)),
       "DTSTART:" + stamp(ms),
       "DTEND:" + stamp(ms + duration * 60000),
-      "SUMMARY:IELTS - " + focusFor(cycle + n, duration),
+      "SUMMARY:IELTS - " + topic,
       "DESCRIPTION:Bugungi mashqlar va xatolar tahlili",
       "URL:https://ielts-platformm.vercel.app/study",
       "END:VEVENT",
@@ -91,7 +94,12 @@ export type Subscription = {
   duration: string | null;
   version: number | null;
 };
-export function liveCalendar(data: Subscription, id: string, now: number) {
+export function liveCalendar(
+  data: Subscription,
+  id: string,
+  now: number,
+  topics?: (date: number) => string,
+) {
   const today = localDay(now);
   const { last } = studyWindow(data.exam ?? "", today);
   const done = localDay(Number(data.last)) === today;
@@ -105,6 +113,7 @@ export function liveCalendar(data: Subscription, id: string, now: number) {
   });
   return calendar(params, {
     id,
+    topics,
     version: Math.max(today * 86400, Number(data.version) || 0),
     empty: last < today,
     changeDay: Number(data.from) || Infinity,

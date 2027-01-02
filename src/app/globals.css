@@ -1168,3 +1168,5 @@ html[data-theme=dark] .plan-event[data-kind=haftalik]{color:#cffdef!important;ba
 [data-exam][data-section] aside nav a[aria-current] .nav-box {background:var(--wash)!important;color:#132536!important}
 [data-exam][data-section] > header {border-bottom:3px solid var(--wash)}
 [data-exam][data-section] > main .page-art {filter:drop-shadow(0 9px 16px color-mix(in srgb,var(--wash) 40%,transparent))}
+.plan-event[data-kind=writing] {background:#fff0dc;color:#903f14;border-color:#e87924}
+.plan-event[data-kind=speaking] {background:#dcf9ed;color:#085a4d;border-color:#12a880}

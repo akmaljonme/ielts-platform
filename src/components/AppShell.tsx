@@ -29,8 +29,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [profile] = useProfile();
   const user = useUser();
-  const all = NAV;
-  const nav = all.filter((n) => n.href !== "/tutor");
+  const pro = NAV.find((item) => item.href === "/pro");
+  const all = pro ? [pro, ...NAV.filter((item) => item !== pro)] : NAV;
+  const nav = all.filter((n) => n.href !== "/tutor" && n !== pro);
   const active = (n: { href: string; exact?: boolean }) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
   const home = "/dashboard";
   const name = profile.name.trim() || "O'quvchi";
@@ -81,6 +82,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="mt-[0.8em] flex shrink-0 flex-col gap-[0.5em]">
+          {pro && (
+            <Link href={pro.href} data-tour="nav:/pro" aria-current={active(pro) ? "page" : undefined}
+              className="flex min-h-10 items-center gap-[0.8em] rounded-[1.4em] bg-gradient-to-r from-amber-200 to-orange-200 px-[1em] py-[0.6em] font-bold text-amber-950 shadow-sm hover:brightness-105 aria-current:ring-2 aria-current:ring-amber-500">
+              <pro.icon className="h-[1.4em] w-[1.4em]" aria-hidden />
+              {pro.label}
+            </Link>
+          )}
           <Link href="/tutor" data-tour="nav:/tutor" className={cn("flex items-center gap-[0.8em] rounded-[1.4em] p-[0.75em] transition-colors", onTutor ? "bg-white text-ink-900 shadow-md" : "bg-amber-500 text-ink-900")}>
             <span className="grid h-[2.5em] w-[2.5em] shrink-0 place-items-center overflow-hidden rounded-full bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}

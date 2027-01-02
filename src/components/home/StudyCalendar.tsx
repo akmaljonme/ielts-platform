@@ -1,6 +1,8 @@
 "use client";
 import { label as questionName } from "@/lib/learning";
-import { WeekGrid, PlannerWelcome } from "./WeekGrid";
+import { PersonalDay, Tags } from "./PersonalDay";
+import { slots, type Personal } from "@/lib/personal";
+import { WeekGrid } from "./WeekGrid";
 import Link from "next/link";
 import { CalendarSubscription } from "./CalendarSubscription";
 import { useState } from "react";
@@ -43,6 +45,8 @@ function label(n: number, options: Intl.DateTimeFormatOptions) {
     .join(" ");
 }
 type Props = {
+  personal: Personal | null;
+  catalog: Exercise[];
   now: number;
   day: number;
   week: number;
@@ -55,6 +59,8 @@ type Props = {
   log: { at: number }[];
 };
 export function StudyCalendar({
+  personal,
+  catalog,
   now,
   day,
   week,
@@ -67,7 +73,7 @@ export function StudyCalendar({
   log,
 }: Props) {
   const today = localDay(now);
-  const [view, setView] = useState(1),
+  const [view, setView] = useState(personal ? 0 : 1),
     [selected, choose] = useState<number | null>(null);
   const [time, setTime] = useStore("study-clock", "18:00");
 
@@ -84,8 +90,26 @@ export function StudyCalendar({
         ? cursor + (end - start) * i
         : first(view === 2 ? month + i : 12 * i),
     );
-  const recorded = new Set(log.map((x) => localDay(x.at)));
-  const { expired, last } = studyWindow(exam, today);
+  const [checks] = useStore<string[]>("plannerChecks", []);
+  const recorded = new Set(
+    personal
+      ? checks
+          .filter((k) => k.startsWith(personal.start + "-"))
+          .map((k) => Number(k.split("-")[1]))
+          .filter((n) => {
+            const tasks = slots(personal, n);
+            return (
+              tasks.length > 0 &&
+              tasks.every((x) =>
+                checks.includes([personal.start, n, x.area].join("-")),
+              )
+            );
+          })
+      : log.map((x) => localDay(x.at)),
+  );
+  const { expired, last } = personal
+    ? { expired: false, last: personal.end - 1 }
+    : studyWindow(exam, today);
   const offset = day - 1 - (finished ? 1 : 0);
   const focus = (n: number) =>
     recorded.has(n)
@@ -109,14 +133,19 @@ export function StudyCalendar({
   const isToday = !view && cursor === today;
   return (
     <>
-      <PlannerWelcome finished={finished} />
       <section
         className="study-box mb-4 rounded-3xl border border-ink-900/10 p-4 sm:p-6"
         data-tour="plan"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="eyebrow">O‘quv rejasi · {week + 1}-hafta</div>
+            <div className="eyebrow">
+              O‘quv rejasi ·{" "}
+              {personal
+                ? Math.max(1, Math.floor((cursor - personal.start) / 7) + 1)
+                : week + 1}
+              -hafta
+            </div>
             <h2 className="mt-1 text-2xl font-bold">
               {isToday
                 ? "Bugungi mashqlar"
@@ -185,6 +214,7 @@ export function StudyCalendar({
         {view === 1 ? (
           <WeekGrid
             key={start}
+            personal={personal}
             start={start}
             today={today}
             last={last}
@@ -199,6 +229,48 @@ export function StudyCalendar({
               setView(0);
             }}
           />
+        ) : personal && view === 0 ? (
+          <PersonalDay p={personal} n={cursor} today={today} all={catalog} />
+        ) : personal && view === 2 ? (
+          <div className="overflow-x-auto">
+            <div className="grid min-w-[740px] grid-cols-7">
+              {["Du", "Se", "Cho", "Pay", "Ju", "Sha", "Yak"].map((d) => (
+                <b key={d} className="p-2 text-center">
+                  {d}
+                </b>
+              ))}
+              {Array.from({ length: end - start }, (_, i) => start + i).map(
+                (n) => (
+                  <button
+                    key={n}
+                    onClick={() => {
+                      choose(n);
+                      setView(0);
+                    }}
+                    className="min-h-24 border border-ink-900/10 p-2 text-left align-top hover:bg-sky-500/10"
+                    style={{
+                      gridColumnStart:
+                        n === start
+                          ? ((new Date(n * DAY).getUTCDay() + 6) % 7) + 1
+                          : undefined,
+                    }}
+                  >
+                    <b
+                      className={
+                        n === today
+                          ? "rounded-full bg-sky-800 px-2 py-1 text-white"
+                          : ""
+                      }
+                    >
+                      {n - start + 1}
+                    </b>
+                    <Tags p={personal} n={n} />
+                    {recorded.has(n) && <small>✓ Bajarildi</small>}
+                  </button>
+                ),
+              )}
+            </div>
+          </div>
         ) : isToday ? (
           <div className="grid gap-5 md:grid-cols-[1.5fr_1fr]">
             <div className="space-y-2">
@@ -264,11 +336,16 @@ export function StudyCalendar({
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {Array.from({ length: 12 }, (_, i) => {
               const n = first(i),
-                total = Math.max(
-                  0,
-                  Math.min(first(i + 1), last + 1) -
-                    Math.max(today + Number(finished), n),
-                );
+                total = personal
+                  ? Array.from(
+                      { length: first(i + 1) - n },
+                      (_, j) => n + j,
+                    ).filter((k) => slots(personal, k).length).length
+                  : Math.max(
+                      0,
+                      Math.min(first(i + 1), last + 1) -
+                        Math.max(today + Number(finished), n),
+                    );
               return (
                 <button
                   key={n}
@@ -330,13 +407,16 @@ export function StudyCalendar({
             )}
           </div>
         )}
-        {!isToday && (
+        {!personal && !isToday && (
           <p className="mt-3 text-xs">
             Dars vaqti mashqlar o‘rtasida teng taqsimlangan. Kelgusi reja
             taxminiy. Bajarilgan mashqlar va natijalar asosida yangilanadi.
           </p>
         )}
-        <details className="mt-4 border-t border-ink-900/10 pt-3 text-sm">
+        <details
+          id="calendar-sync"
+          className="mt-4 scroll-mt-24 border-t border-ink-900/10 pt-3 text-sm"
+        >
           <summary className="cursor-pointer font-semibold">
             <CalendarDays size={17} className="mr-2 inline" />
             Google Calendar va eslatmalar
@@ -353,7 +433,7 @@ export function StudyCalendar({
             />
           </label>
           <CalendarSubscription minutes={minutes} />
-          {last >= today ? (
+          {personal ? null : last >= today ? (
             <a
               className="btn-secondary btn-sm"
               href={feed}
