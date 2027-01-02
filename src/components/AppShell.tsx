@@ -1,4 +1,5 @@
 "use client";
+import { isComingSoon } from "@/lib/skill-access";
 import { SnowToggle } from "@/components/SnowToggle";
 import { Fragment, useState } from "react";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const user = useUser();
   const pro = NAV.find((item) => item.href === "/pro");
   const all = pro ? [pro, ...NAV.filter((item) => item !== pro)] : NAV;
+  const locked = (href: string) => isComingSoon(href.slice(1));
   const nav = all.filter((n) => n.href !== "/tutor" && n !== pro);
   const active = (n: { href: string; exact?: boolean }) => (n.exact ? path === n.href : path === n.href || path.startsWith(n.href + "/"));
   const home = "/dashboard";
@@ -55,14 +57,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <SnowToggle />
           <ThemeToggle onDark />
         </div>
-        <nav className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]", dense ? "mt-[0.6em] gap-0" : "mt-[0.9em] gap-[0.1em]")}>
+        <nav className={cn("skill-nav flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-width:thin]", dense ? "mt-[0.6em] gap-0" : "mt-[0.9em] gap-[0.1em]")}>
           {nav.map((n, i) => {
             const on = active(n);
             return (
               <Fragment key={n.href}>
                 {n.group && n.group !== nav[i - 1]?.group && <div className={cn("shrink-0 px-[0.9em] text-[0.72em] font-semibold uppercase tracking-[0.14em] text-ink-400", dense ? "pb-[0.2em] pt-[0.7em]" : "pb-[0.4em] pt-[1em]")}>{n.group}</div>}
                 {!n.group && nav[i - 1]?.group && <div className="mx-[0.9em] my-[0.6em] shrink-0 border-t border-ink-200" />}
-                <Link
+                {locked(n.href) ? (
+                  <div aria-disabled="true" className="flex items-center gap-[0.9em] px-[0.32em] font-bold text-white">
+                    <span className="nav-box grid place-items-center"><n.icon className="h-[1.3em] w-[1.3em]" /></span>
+                    <span>{n.label}</span>
+                    <small className="ml-auto rounded-full bg-black/25 px-2 py-1 text-[0.8em]">Tez orada</small>
+                  </div>
+                ) : <Link
                   href={n.href}
                   data-tour={`nav:${n.href}`}
                   aria-current={on ? "page" : undefined}
@@ -75,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <n.icon className="h-[1.3em] w-[1.3em]" strokeWidth={2.4} />
                   </span>
                   <span className="nav-label">{n.label}</span>
-                </Link>
+                </Link>}
               </Fragment>
             );
           })}
@@ -147,7 +155,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {menu && (
         <div className="fixed inset-0 z-20 overflow-y-auto px-4 pb-28 pt-[5rem] text-ink-900 lg:hidden" style={{ background: "color-mix(in srgb, var(--bg) 86%, transparent)", backdropFilter: "blur(30px) saturate(170%)", WebkitBackdropFilter: "blur(30px) saturate(170%)" }}>
           <div className="grid grid-cols-2 gap-2">
-            {all.map((n) => (
+            {all.map((n) => locked(n.href) ? (
+              <div key={n.href} aria-disabled="true" className="flex items-center gap-2 rounded-2xl bg-ink-900/5 p-3 text-sm font-bold">
+                <n.icon size={18} /><span>{n.label}<small className="block font-medium">Tez orada</small></span>
+              </div>
+            ) : (
               <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className={cn("flex items-center gap-3 rounded-2xl p-3 text-sm font-bold", active(n) ? "bg-white text-ink-900 shadow-md" : "bg-white/55")}>
                 <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-xl", active(n) ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-600")}>
                   <n.icon className="h-[18px] w-[18px]" strokeWidth={2.4} />

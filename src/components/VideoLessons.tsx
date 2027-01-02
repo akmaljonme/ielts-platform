@@ -1,4 +1,5 @@
 "use client";
+import { isComingSoon } from "@/lib/skill-access";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Crown, Lock, PlayCircle, Sparkles } from "lucide-react";
@@ -46,7 +47,7 @@ export function VideoLessons() {
   const [premium, setPremium] = useState(false);
   const [section, setSection] = useState<VideoSection | null>(null);
   const sections = SECTIONS[exam];
-  const cur = section && sections.includes(section) ? section : (sections.find((s) => (videos ?? []).some((v) => v.section === s)) ?? sections[0]);
+  const cur = section && !isComingSoon(section) && sections.includes(section) ? section : (sections.find((s) => (videos ?? []).some((v) => v.section === s)) ?? sections[0]);
 
   useEffect(() => {
     let on = true;
@@ -55,6 +56,7 @@ export function VideoLessons() {
       .select("*")
       .eq("exam", exam)
       .eq("published", true)
+      .in("section", ["reading", "listening"])
       .order("position")
       .order("created_at")
       .then(({ data, error }) => {
@@ -126,14 +128,14 @@ export function VideoLessons() {
           const count = (videos ?? []).filter((v) => v.section === s).length;
           const on = cur === s;
           return (
-            <button key={s} onClick={() => setSection(s)} className={cn("flex items-center gap-3 rounded-[20px] border-2 p-3 text-left transition-colors", on ? "border-ink-900 bg-white" : "border-transparent bg-white/60 hover:bg-white")}>
+            <button key={s} disabled={isComingSoon(s)} onClick={() => setSection(s)} className={cn("flex items-center gap-3 rounded-[20px] border-2 p-3 text-left transition-colors", on ? "border-ink-900 bg-white" : "border-transparent bg-white/60 hover:bg-white")}>
               <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-2xl" style={{ backgroundColor: exam === "ielts" ? "#ffffff" : TILE[s] }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {exam === "ielts" ? <img src={`/brand/sections/${s}.webp`} alt="" className="h-full w-full object-contain p-1" /> : <PlayCircle className="h-5 w-5" style={{ color: "#ffffff" }} />}
               </span>
               <span className="min-w-0">
                 <span className="block truncate font-extrabold">{SECTION_LABEL[s]}</span>
-                <span className="block text-xs font-semibold text-ink-500">{count} ta dars</span>
+                <span className="block text-xs font-semibold text-ink-500">{isComingSoon(s) ? "Tez orada" : count + " ta dars"}</span>
               </span>
             </button>
           );
@@ -201,6 +203,7 @@ export function VideoAdvice({ topics }: { topics: string[] }) {
       .select("*")
       .in("topic", key.split(","))
       .eq("published", true)
+      .in("section", ["reading", "listening"])
       .order("position")
       .limit(6)
       .then(({ data }) => on && setVideos((data as VideoRow[]) ?? []));

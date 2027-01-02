@@ -26,7 +26,7 @@ export function Progress() {
   const [filter, setFilter] = useState("all");
   const attempts = ieltsOnly(all);
 
-  const filters = [["all", "Hammasi"], ["reading", "Reading"], ["listening", "Listening"], ["writing", "Writing"]];
+  const filters = [["all", "Hammasi"], ["reading", "Reading"], ["listening", "Listening"]];
   const shown = attempts.filter((a) => filter === "all" || a.kind.startsWith(filter));
 
   // O'sish grafigi: band berilgan urinishlar

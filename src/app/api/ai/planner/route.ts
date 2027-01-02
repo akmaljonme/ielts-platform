@@ -4,7 +4,7 @@ import { generateJson, errorResponse } from "@/lib/ai";
 import { areas } from "@/lib/personal";
 const band = z.number().min(0).max(9).multipleOf(0.5);
 const body = z.object({
-  bands: z.array(band).length(4),
+  bands: z.array(band).length(2),
   target: band.min(1),
   days: z.number().int().positive().max(3653),
   minutes: z.union([z.literal(30), z.literal(60), z.literal(120)]),
@@ -18,8 +18,6 @@ const out = z.object({
       tasks: z.object({
         Reading: z.string(),
         Listening: z.string(),
-        Writing: z.string(),
-        Speaking: z.string(),
       }),
     }),
   ),
@@ -36,7 +34,7 @@ export async function POST(req: Request) {
   try {
     const result = await generateJson({
       system:
-        "IELTS Academic murabbiysisiz. O‘zbek tilida aynan uch bosqich tuzing: asoslar, vaqt bilan mashq, imtihon oldidan mustahkamlash. Har bosqichda title qisqa bo‘lsin. priority ichida Reading, Listening, Writing, Speaking har biri bir martadan, zaruriyat tartibida kelsin. Eng katta ball farqiga ko‘proq e’tibor bering. Har bir skill uchun tasks ichida maqsadga mos, aniq o‘lchanadigan bitta topshiriq yozing. Har mashq 30 daqiqa, 120 daqiqalik kunda 60 daqiqa. Qisqa muddatda eng muhim ishlarni tanlang. Ball kafolatlamang.",
+        "IELTS Academic murabbiysisiz. O‘zbek tilida aynan uch bosqich tuzing: asoslar, vaqt bilan mashq, imtihon oldidan mustahkamlash. Har bosqichda title qisqa bo‘lsin. priority ichida faqat Reading va Listening har biri bir martadan, zaruriyat tartibida kelsin. Eng katta ball farqiga ko‘proq e’tibor bering. Faqat shu ikki ko‘nikma uchun tasks ichida maqsadga mos, aniq o‘lchanadigan bitta topshiriq yozing. Har mashq 30 daqiqa, 120 daqiqalik kunda 60 daqiqa. Qisqa muddatda eng muhim ishlarni tanlang. Ball kafolatlamang.",
       user: JSON.stringify({ ...data.data, order: areas }),
       schema: out,
       effort: "low",
@@ -47,8 +45,8 @@ export async function POST(req: Request) {
       result.phases.length !== 3 ||
       result.phases.some(
         (p) =>
-          p.priority.length !== 4 ||
-          new Set(p.priority).size !== 4 ||
+          p.priority.length !== 2 ||
+          new Set(p.priority).size !== 2 ||
           !p.title.trim() ||
           Object.values(p.tasks).some((t) => !t.trim()),
       )

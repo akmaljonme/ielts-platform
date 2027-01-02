@@ -1,4 +1,6 @@
 "use client";
+import SkillsSoon from "./SkillsSoon";
+import { isComingSoon } from "@/lib/skill-access";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -34,6 +36,7 @@ export function VideoWatch() {
   const src = useVideoSource(id);
 
   if (!ready) return <Container><div className="card h-[60vh] animate-pulse" /></Container>;
+  if (video && isComingSoon(video.section)) return <SkillsSoon />;
   if (!video)
     return (
       <Container>

@@ -44,10 +44,11 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
         </div>
       </div>
 
-      <div className="my-6 grid grid-cols-4 gap-2">
+      <div className="my-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {STEPS.map((s, i) => (
           <button
             key={s.key}
+            disabled={s.key==="essay"||s.key==="speaking"}
             onClick={() => setStep(s.key)}
             className={cn(
               "flex flex-col items-center gap-1 rounded-2xl border-2 p-3 text-sm font-semibold transition sm:flex-row sm:justify-center sm:gap-2",
@@ -57,7 +58,7 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
             {done.includes(s.key) ? <CheckCircle2 className="h-5 w-5 text-emerald-500" /> : <s.icon className="h-5 w-5" />}
             <span>
               <span className="hidden sm:inline">{i + 1}. </span>
-              {s.label}
+              {s.label}{(s.key==="essay"||s.key==="speaking")&&<small className="block">Tez orada</small>}
             </span>
           </button>
         ))}
@@ -126,7 +127,7 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
             </div>
           )}
           <p className="mt-3 text-xs text-ink-500">Pushti so&apos;zlar — mavzu lug&apos;ati (bosing). Boshqa notanish so&apos;zni belgilab, &quot;Lug&apos;at&quot; orqali saqlashingiz mumkin.</p>
-          <StepFooter done={done.includes("article")} onDone={() => { markDone("article"); setStep("speaking"); }} next="Speaking savollariga o'tish" />
+          <StepFooter done={done.includes("article")} onDone={() => { markDone("article"); setStep("words"); }} next="So‘zlarga qaytish" />
         </div>
       )}
 

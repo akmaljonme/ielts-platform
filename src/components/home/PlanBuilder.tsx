@@ -24,7 +24,7 @@ export function PlanBuilder({
   const [profile, update] = useProfile(),
     [, place] = useStore<Start | null>("placement", null);
   const [step, go] = useState(0),
-    [bands, set] = useState(previous?.bands ?? [-1, -1, -1, -1]),
+    [bands, set] = useState(previous?.bands.slice(0, 2) ?? [-1, -1]),
     [target, aim] = useState(previous?.target ?? profile.target),
     [exam, date] = useState(
       profile.examDate > dateKey(today) ? profile.examDate : "",
@@ -139,7 +139,7 @@ export function PlanBuilder({
           </button>
           <p>
             Lug‘at, Reading va Listening bo‘yicha taxminan 10 daqiqa. Writing va
-            Speaking ballarini o‘zingiz belgilaysiz.
+            Speaking — tez orada.
           </p>
           <button
             className="btn-secondary w-full"
@@ -156,11 +156,7 @@ export function PlanBuilder({
           diagnostic
           min={min}
           finish={(r) => {
-            set(
-              [0, 1]
-                .map((i) => [0, 4.5, 6, 7][i ? r.listening : r.reading])
-                .concat(bands.slice(2)),
-            );
+            set([0, 1].map((i) => [0, 4.5, 6, 7][i ? r.listening : r.reading]));
             test(true);
             go(2);
           }}
@@ -173,10 +169,10 @@ export function PlanBuilder({
           {tested && (
             <p>
               Reading va Listening uchun qisqa testdan taxminiy ball qo‘ydik. Bu
-              rasmiy IELTS bahosi emas. Kerak bo‘lsa tuzating va qolgan ikki
-              ballni kiriting.
+              rasmiy IELTS bahosi emas. Kerak bo‘lsa ballarni tuzating.
             </p>
           )}
+          <p className="text-sm">Writing va Speaking — tez orada.</p>
           <div className="grid grid-cols-2 gap-4">
             {areas.map((a, i) => (
               <div key={a}>

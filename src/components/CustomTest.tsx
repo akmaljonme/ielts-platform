@@ -1,4 +1,5 @@
 "use client";
+import { isComingSoon } from "@/lib/skill-access";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -13,6 +14,7 @@ import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { TestRunner } from "./runner/TestRunner";
+import SkillsSoon from "./SkillsSoon";
 import { SpeakingMockRunner } from "./SpeakingMockRunner";
 import { WritingEditor } from "./WritingEditor";
 import { WritingExam } from "./WritingExam";
@@ -83,6 +85,7 @@ export function CustomTest() {
     );
   if (!row) return <NotFound />;
 
+  if (isComingSoon(row.kind) || ["writing","w1","w2","speaking"].includes(part ?? "")) return <SkillsSoon />;
   if (row.kind === "mock") return <IeltsMock key={`${row.id}:${part ?? ""}`} row={row} part={part} />;
   const cfg = compileRunner(row);
   if(part==="section1"){
@@ -105,7 +108,7 @@ const roundHalf = (n: number) => Math.round(n * 2) / 2;
 function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const f = row.form as MockForm;
   const [attempts] = useAttempts();
-  const parts = useParts([...f.listening, ...f.reading, f.writing1, f.writing2, f.speaking].filter(Boolean));
+  const parts = useParts([...f.listening, ...f.reading].filter(Boolean));
   if (!parts)
     return (
       <BrandLoader label="Test tayyorlanmoqda…" />
@@ -123,8 +126,6 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
   const missing = [
     { name: "Listening", n: f.listening.filter((i) => !parts[i]).length },
     { name: "Reading", n: f.reading.filter((i) => !parts[i]).length },
-    { name: "Writing", n: [f.writing1, f.writing2].filter((i) => i && !parts[i]).length },
-    { name: "Speaking", n: f.speaking && !parts[f.speaking] ? 1 : 0 },
   ].filter((x) => x.n > 0);
 
   // Bo'limni ochish
@@ -162,20 +163,19 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
       steps: [{ href: `${back}&part=writing`, label: "Boshlash", done: bW !== null || wTried }],
     },
     sp && { key: "speaking", icon: Mic, name: "Speaking", note: "Ovoz yoziladi, AI tinglab baholaydi", band: bS, attempted: sTried, block: "bg-ink-900 text-white", steps: [{ href: `${back}&part=speaking`, label: "Boshlash", done: bS !== null || sTried }] },
-  ].filter(Boolean) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; attempted?: boolean; block: string; steps: { href: string; label: string; done: boolean }[] }[];
+  ].filter(s => s && (s.key === "reading" || s.key === "listening")) as { key: string; icon: typeof Mic; name: string; note: string; band: number | null; attempted?: boolean; block: string; steps: { href: string; label: string; done: boolean }[] }[];
 
   // To'liq imtihon oqimi: Listening -> Reading -> Writing -> Speaking (Task 1 va Task 2 bitta bo'limda)
   const flowParts = [
     listening.length ? { href: `${back}&part=listening`, done: bL !== null, min: 32 } : null,
     reading.length ? { href: `${back}&part=reading`, done: bR !== null, min: 60 } : null,
-    w1 || w2 ? { href: `${back}&part=writing`, done: bW !== null || wTried, min: 60 } : null,
-    sp ? { href: `${back}&part=speaking`, done: bS !== null || sTried, min: 14 } : null,
   ].filter(Boolean) as { href: string; done: boolean; min: number }[];
   const firstUndone = flowParts.findIndex((p) => !p.done);
   const flowFrom = firstUndone > 0 ? flowParts.slice(firstUndone) : flowParts;
   const flowHref = flowParts.length ? buildFlow(flowFrom.map((p) => p.href), back) : null;
   const flowMin = flowFrom.reduce((n, p) => n + p.min, 0);
 
+  if (!sections.length && (f.writing1 || f.writing2 || f.speaking)) return <SkillsSoon />;
   const bands = sections.map((s) => s.band);
   const overall = bands.length && bands.every((b) => b !== null) ? roundHalf((bands as number[]).reduce((a, b) => a + b, 0) / bands.length) : null;
   // Baholanmagan urinish ham "topshirilgan" hisoblanadi — bo'lim "Boshlash" bo'lib qolmaydi
@@ -189,16 +189,16 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
       <div className="eyebrow track-eyebrow">To&apos;liq mock imtihon</div>
       <h1 className="mt-2 text-4xl sm:text-5xl">{row.title}</h1>
       <p className="mt-3 text-[15px] font-medium text-ink-600">
-        To&apos;liq imtihonni bir o&apos;tirishda topshiring yoki pastdan kerakli bo&apos;limni alohida tanlang. Hammasi tugagach, umumiy band chiqadi.
+        Reading va Listening mashqlarini tanlang. Writing va Speaking — tez orada.
       </p>
 
       <div className="mt-6 flex items-center gap-5 rounded-[24px] bg-ink-900 p-6 text-white">
         <div className="num text-7xl">{overall !== null ? formatBand(overall) : "—"}</div>
         <div>
-          <div className="eyebrow text-amber-400">Umumiy band</div>
+          <div className="eyebrow text-amber-400">O‘rtacha band</div>
           <p className="mt-1 text-sm font-semibold text-white/75">
             {overall !== null
-              ? "IELTS qoidasi bo'yicha: to'rt bo'lim (Listening, Reading, Writing, Speaking) bandlarining o'rtachasi, eng yaqin 0.5 ga yaxlitlangan. Writing va Speaking'ni AI baholagani uchun bu taxminiy natija."
+              ? "Ochiq bo‘limlarning o‘rtacha bahosi."
               : doneCount === sections.length
                 ? "Barcha bo'limlar topshirilgan, lekin ba'zilari hali baholanmagan. Band chiqqach umumiy natija avtomatik hisoblanadi."
                 : `${doneCount} / ${sections.length} bo'lim topshirildi. Qolganlarini tugatsangiz, umumiy band chiqadi.`}
@@ -220,7 +220,7 @@ function IeltsMock({ row, part }: { row: CustomRow; part: string | null }) {
           </div>
           <div className="p-5 sm:p-6">
             <p className="text-[15px] leading-relaxed">
-              Haqiqiy imtihondagidek: <b>Listening → Reading → Writing{sp ? " → Speaking" : ""}</b> ketma-ket, tanaffussiz o&apos;tadi. Vaqt cheklangan, to&apos;xtatib bo&apos;lmaydi, natijalar oxirida chiqadi.
+              <b>{sections.map(s=>s.name).join(" → ")}</b> · Vaqt cheklangan.
             </p>
             <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
               <li>• Tinch joy va quloqchin tayyorlang</li>

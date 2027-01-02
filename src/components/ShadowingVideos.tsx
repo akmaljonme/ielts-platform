@@ -16,7 +16,7 @@ export function ShadowingVideoList() {
       <div className="mb-2 flex items-center gap-2 font-semibold"><Video className="h-4 w-4 text-teal-600" /> Native speaker videolari</div>
       <div className="grid gap-2 sm:grid-cols-2">
         {clips.map((c) => (
-          <Link key={c.id} href={`/speaking/video?id=${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:bg-white/75">
+          <Link key={c.id} href={`/shadowing/video?id=${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:bg-white/75">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink-900 text-white"><Video className="h-5 w-5" /></span>
             <div className="min-w-0 flex-1">
               <div className="truncate font-semibold">{c.title}</div>
@@ -30,7 +30,7 @@ export function ShadowingVideoList() {
   );
 }
 
-/** /speaking/video?id=... — bitta videoli klip */
+/** /shadowing/video?id=... — bitta videoli klip */
 export function ShadowingVideoPage() {
   const id = useSearchParams().get("id") ?? "";
   const clips = useVideoClips(id || "-");

@@ -126,7 +126,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
         ].filter(Boolean) as Part[],
       };
     });
-    return [...fromTeachers, ...builtIn].filter((m) => m.parts.length);
+    return [...fromTeachers, ...builtIn].map(m => ({...m, parts: m.parts.filter(p => p.label === "Reading" || p.label === "Listening")})).filter((m) => m.parts.length);
   }, [custom, hidden, builtInList, existing, forms]);
 
   /** Listening -> Reading -> Writing -> Speaking ketma-ket, imtihon rejimida. Bitta bo'limli mock ham to'g'ridan-to'g'ri imtihon rejimida ochiladi. */
@@ -172,7 +172,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
 
   return (
     <Container>
-      <PageHeader image="/brand/icons/mock.webp" eyebrow="Mock testlar" title="Mock testlar" desc="Har bir test — to'liq imtihon. Bo'limlarni ketma-ket ishlab chiqing yoki faqat keraklisini tanlang: har biri alohida ochiladi va alohida baholanadi." />
+      <PageHeader image="/brand/icons/mock.webp" eyebrow="Mock testlar" title="Mock testlar" desc="Reading va Listening ochiq. Writing va Speaking — tez orada." />
       {!ready && <SkeletonCards n={3} />}
       <div className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", !ready && "hidden")}>
         {mocks.map((m) => {
@@ -231,7 +231,7 @@ export function MockCenter({ builtIn: builtInList }: { builtIn: BuiltInMock[] })
               {flowOf(m) && (
                 <div className="border-t-2 border-ink-100 p-3">
                   <Link href={flowOf(m)!} className="btn-primary w-full">
-                    <Timer className="h-4 w-4" /> {m.parts.length > 1 ? "To'liq imtihon (ketma-ket)" : "Imtihonni boshlash"}
+                    <Timer className="h-4 w-4" /> {m.parts.length > 1 ? "Ketma-ket ishlash" : "Imtihonni boshlash"}
                   </Link>
                 </div>
               )}

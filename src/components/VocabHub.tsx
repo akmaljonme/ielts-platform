@@ -51,19 +51,19 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
       {tab === "topics" && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {topics.map((t, ti) => {
-            const done = progress[t.id]?.length ?? 0;
+            const done = progress[t.id]?.filter(k=>k==="article"||k==="words").length ?? 0;
             return (
               <Link key={t.id} href={`/vocab/${t.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
                 <div className={cn("grid h-11 w-11 place-items-center rounded-full num text-lg", ["bg-brand-500/15 text-brand-700", "bg-amber-500/25 text-amber-800", "bg-red-500/15 text-red-700", "bg-ink-900/10"][ti % 4])}>{String(ti + 1).padStart(2, "0")}</div>
                 <div className="mt-2 text-lg font-bold">{t.title}</div>
                 <div className="text-sm text-ink-500">{t.titleUz} · {t.count} so&apos;z</div>
                 <div className="mt-4 flex items-center gap-1.5">
-                  {["So'zlar", "Maqola", "Speaking", "Esse"].map((s, i) => (
+                  {["So'zlar", "Maqola"].map((s, i) => (
                     <div key={s} className={cn("h-1.5 flex-1 rounded-full", i < done ? "bg-ink-900" : "bg-ink-200")} title={s} />
                   ))}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-xs text-ink-500">
-                  <span>{done}/4 bosqich</span>
+                  <span>{done}/2 bosqich</span>
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </div>
               </Link>

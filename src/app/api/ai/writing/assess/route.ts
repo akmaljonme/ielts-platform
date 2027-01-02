@@ -1,3 +1,4 @@
+import { isComingSoon } from "@/lib/skill-access";
 import { aiGuard } from "@/lib/ai-guard";
 import { errorResponse, generateJson } from "@/lib/ai";
 import { WRITING_ASSESS_SYSTEM } from "@/lib/prompts";
@@ -36,6 +37,7 @@ export const Assessment = z.object({
 export type AssessmentT = z.infer<typeof Assessment>;
 
 export async function POST(req: Request) {
+  if (isComingSoon("writing")) return Response.json({error:"Tez orada"},{status:403});
   const denied = await aiGuard(req);
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));

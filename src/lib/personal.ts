@@ -1,8 +1,9 @@
-export const areas = ["Reading", "Listening", "Writing", "Speaking"] as const;
+export const areas = ["Reading", "Listening"] as const;
+export const allAreas = [...areas, "Writing", "Speaking"] as const;
 export type Area = (typeof areas)[number];
 export type Phase = {
   title: string;
-  priority: Area[];
+  priority: (typeof allAreas)[number][];
   tasks: Record<Area, string>;
 };
 export type Personal = {
@@ -18,7 +19,7 @@ export type Personal = {
 export type Timing = Pick<
   Personal,
   "start" | "end" | "minutes" | "weekdays"
-> & { phases: { priority: Area[] }[] };
+> & { phases: { priority: (typeof allAreas)[number][] }[] };
 export function slots(p: Personal, n: number) {
   return timedAreas(p, n).map(({ area, day, index }) => ({
     area,
@@ -37,23 +38,17 @@ export function timedAreas(p: Timing, n: number) {
   const length = p.end - p.start;
   const index = Math.min(2, Math.floor((3 * (n - p.start)) / length));
   const phase = p.phases[index];
-  const rank = phase.priority;
+  const rank = areas
+    .slice()
+    .sort((a, b) => phase.priority.indexOf(a) - phase.priority.indexOf(b));
   const count = (d: number) =>
     Math.floor(d / 7) * p.weekdays.length +
     Array.from({ length: d % 7 }, (_, i) => i).filter((i) =>
       p.weekdays.includes(new Date((p.start + i) * 86400000).getUTCDay()),
     ).length;
   const day = count(n - p.start);
-  const pairs = [
-    [0, 1],
-    [2, 0],
-    [1, 3],
-    [0, 2],
-    [3, 1],
-    [0, 1],
-    [2, 3],
-  ];
-  return pairs[day % 7].slice(0, p.minutes === 30 ? 1 : 2).map((i) => ({
+  const order = day % 2 ? [1, 0] : [0, 1];
+  return order.slice(0, p.minutes === 30 ? 1 : 2).map((i) => ({
     area: rank[i],
     index,
     day,
@@ -82,16 +77,6 @@ export function basicPhases(bands: number[], target: number): Phase[] {
         "Tinglashdan oldin javob turini taxmin qiling.",
         "Bir marta tinglab, chalg‘ituvchi iboralarni yozing.",
         "Raqam, imlo va ko‘plikdagi xatolarni tekshiring.",
-      ][i],
-      Writing: [
-        "Asosiy fikr va dalillardan reja tuzing.",
-        "Vaqt chegarasida bir paragraf yozing.",
-        "Matnni qayta o‘qib, bog‘lovchi va grammatikani tekshiring.",
-      ][i],
-      Speaking: [
-        "Savolga sabab va misol bilan javob bering.",
-        "Ikki daqiqalik javobingizni yozib oling.",
-        "Yozuvni tinglang va takrorlarni kamaytirib qayta ayting.",
       ][i],
     },
   }));

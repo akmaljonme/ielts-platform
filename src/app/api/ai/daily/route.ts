@@ -4,7 +4,7 @@ import { errorResponse, generateJson } from "@/lib/ai";
 import { DAILY_SYSTEM } from "@/lib/prompts";
 
 // Kunlik yo'l-yo'riq: o'quvchining oxirgi natijalari va xatolari asosida bugungi reja.
-const AREAS = { ielts: ["reading", "listening", "writing", "speaking", "vocab", "videos", "mock"] } as const;
+const AREAS = { ielts: ["reading", "listening", "vocab", "videos", "mock"] } as const;
 const Body = z.object({
   exam: z.literal("ielts"),
   target: z.string().max(20),
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
     `Allowed area keys: ${areas.join(", ")}`,
   ].join("\n\n");
   try {
-    const out = await generateJson({ system: DAILY_SYSTEM, user, schema: Out, effort: "low", maxTokens: 3000 });
+    const out = await generateJson({ system: DAILY_SYSTEM + " Only recommend Reading and Listening exercises.", user, schema: Out, effort: "low", maxTokens: 3000 });
     if (!out || !out.steps.length) return Response.json({ error: "AI maslahat bera olmadi." }, { status: 422 });
     return Response.json({ ...out, steps: out.steps.slice(0, 3).map((s) => ({ ...s, area: areas.includes(s.area) ? s.area : areas[0] })) });
   } catch (e) {

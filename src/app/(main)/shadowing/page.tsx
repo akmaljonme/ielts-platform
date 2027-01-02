@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <Container>
       <PageHeader image="/brand/sections/speaking.webp" eyebrow="Talaffuz" title="Shadowing" desc="Native speaker'ni tinglang, matnga qarab takrorlang, o'z ovozingizni yozib, namuna bilan solishtiring. Kuniga 10 daqiqa — talaffuz va ravonlik uchun eng tez yo'l.">
-        <Link href="/speaking/recordings" className="btn-secondary">
+        <Link href="/shadowing/recordings" className="btn-secondary">
           <AudioLines className="h-4 w-4" /> Yozuvlarim
         </Link>
       </PageHeader>
@@ -32,7 +32,7 @@ export default function Page() {
               {shadowingClips
                 .filter((c) => c.accent === a.key)
                 .map((c) => (
-                  <Link key={c.id} href={`/speaking/shadowing/${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:bg-white/75">
+                  <Link key={c.id} href={`/shadowing/clip/${c.id}`} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:bg-white/75">
                     <PlayCircle className="h-9 w-9 shrink-0 text-teal-500" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-semibold">{c.title}</div>

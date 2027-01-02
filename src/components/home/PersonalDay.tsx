@@ -6,8 +6,6 @@ import { useStore } from "@/lib/storage";
 const colors = {
   Reading: "#168abb",
   Listening: "#a240c0",
-  Writing: "#ce6222",
-  Speaking: "#108269",
 };
 export function Tags({ p, n }: { p: Personal; n: number }) {
   const items = slots(p, n);
@@ -37,19 +35,6 @@ export function PersonalDay({
   const items = slots(p, n),
     [done, mark] = useStore<string[]>("plannerChecks", []);
   function href(area: Area, i: number) {
-    if (area === "Writing")
-      return (
-        "/writing/" +
-        [
-          "w1-line",
-          "w2-opinion-1",
-          "w1-table",
-          "w2-discussion-1",
-          "w1-bar",
-          "w2-opinion-2",
-        ][i % 6]
-      );
-    if (area === "Speaking") return "/speaking/mock/sm-" + ((i % 3) + 1);
     const level = fromBand(p.bands[areas.indexOf(area)]);
     const pool = all
       .filter(

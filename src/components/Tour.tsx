@@ -24,7 +24,7 @@ function steps(name: string): Step[] {
     {
       targets: ["skills"],
       title: "Bo'limlar",
-      text: "Reading, Listening, Writing va Speaking. Har birida avval savol turlari, keyin alohida bo'limlar. Writing'ni AI baholaydi, Speaking javoblaringiz yozib olinadi.",
+      text: "Reading va Listening mashqlarini tanlang. Writing va Speaking — tez orada.",
     },
     {
       targets: ["nav:/mocks"],

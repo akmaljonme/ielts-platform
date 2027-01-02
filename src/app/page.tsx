@@ -16,8 +16,8 @@ import { Snowfall } from "@/components/Snowfall";
 const FEATURES = [
   { img: "/brand/landing/evidence.webp", title: "Javobning dalili", text: "Reading va Listening'da har bir javob matnning qayerida ekani belgilab ko'rsatiladi." },
   { img: "/brand/icons/ai-tutor.webp", title: "AI ustoz", text: "Nega to'g'ri, nega xato — o'zbek tilida, matndagi dalil va tuzoqlar bilan tushuntiradi." },
-  { img: "/brand/sections/writing.webp", title: "Writing bahosi", text: "Esse to'rt mezon bo'yicha baholanadi, xatolar belgilanadi, Band 8 namunasi yoziladi." },
-  { img: "/brand/sections/speaking.webp", title: "Speaking yozuvlari", text: "Shadowing va Part 1–3 mock: javoblaringiz yozib olinadi va saqlanadi." },
+  { img: "/brand/sections/writing.webp", title: "Writing bahosi", text: "Tez orada" },
+  { img: "/brand/sections/speaking.webp", title: "Speaking yozuvlari", text: "Tez orada" },
   { img: "/brand/icons/vocab.webp", title: "Lug'at", text: "Notanish so'zni matnning o'zida saqlang va oraliqli takrorlash bilan yodlang." },
   { img: "/brand/icons/results.webp", title: "O'sish tahlili", text: "Ball grafigi, savol turlari bo'yicha aniqlik va har kuni uchun aniq reja." },
 ];
@@ -31,7 +31,7 @@ const STEPS = [
 const FAQ: [string, string][] = [
   ["Ro'yxatdan o'tish kerakmi?", "Ha, lekin bepul va bir daqiqalik ish: email yoki Google orqali hisob ochasiz. Natijalaringiz hisobingizda saqlanadi va telefon hamda kompyuterda bir xil ko'rinadi."],
   ["Testlar haqiqiy imtihon savollarimi?", "Yo'q. Barcha matn va savollar platforma uchun maxsus yozilgan, lekin formati, savol turlari va vaqt tartibi haqiqiy IELTS'ga mos."],
-  ["Ball qanday hisoblanadi?", "Reading va Listening'da to'g'ri javoblar soni band'ga aylantiriladi. Writing'da AI to'rt mezon bo'yicha taxminiy band beradi, Speaking javoblari ham mezonlar bo'yicha baholanadi. Rasmiy natija faqat imtihon markazidan olinadi."],
+  ["Ball qanday hisoblanadi?", "Reading va Listening natijasi to‘g‘ri javoblar soniga qarab hisoblanadi. Writing va Speaking — tez orada."],
   ["AI ustoz nima qila oladi?", "Javob nega to'g'ri yoki xato ekanini matndagi dalil bilan tushuntiradi, grammatikani izohlaydi, esseni baholaydi, notanish so'zni kontekstda tarjima qiladi va o'quv reja tuzadi."],
   ["Imtihon rejimi nimasi bilan farq qiladi?", "Imtihon rejimida taymer bor, vaqt tugasa test o'zi topshiriladi, javoblar faqat oxirida ko'rinadi, lug'at va AI yordami o'chirilgan. Mashq rejimida har bir javobni darhol tekshirish mumkin."],
 ];
@@ -39,8 +39,8 @@ const FAQ: [string, string][] = [
 const EXAM_FORMAT: [string, string][] = [
   ["Listening", "30 daqiqa · 40 savol"],
   ["Reading", "60 daqiqa · 40 savol"],
-  ["Writing", "60 daqiqa · 2 vazifa"],
-  ["Speaking", "11–14 daqiqa · 3 qism"],
+  ["Writing", "Tez orada"],
+  ["Speaking", "Tez orada"],
 ];
 
 /** "Sinab ko'ring" bloki uchun platformadagi haqiqiy savollar (javobsiz — javobni /api/try beradi). */
@@ -100,7 +100,7 @@ export default function Landing() {
             className="h-full"
             slides={[
               { key: "main", label: "Platforma", node: <Slide bg="bg-red-500" eyebrow="IELTS Academic · band 1–9" a="Omad emas." b="Tizim." bClass="text-crystal" text="Avval savol turlari, keyin bo'limlar, so'ng haqiqiy imtihondek mock. Har bir xatoni AI ustoz o'zbekcha tushuntiradi." href="/login?new=1" cta="Bepul boshlash" art="hero-main" /> },
-              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#ffc4b8]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Essengizni AI baholaydi, Speaking javoblaringiz yozib olinadi." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
+              { key: "ielts", label: "IELTS", dark: true, node: <Slide bg="bg-brand-500 text-white" eyebrow="IELTS Academic · band 1–9" a="To'rt ko'nikma." b="Bitta yo'l." bClass="text-[#ffc4b8]" text="Reading va Listening'da javobning matndagi joyi ko'rsatiladi. Writing va Speaking — tez orada." href="/login?new=1" cta="IELTS bo'limi" dark art="hero-ielts" /> },
               { key: "tutor", label: "AI Ustoz", dark: true, node: <Slide bg="bg-ink-900 text-white" eyebrow="AI ustoz · 24/7 · o'zbek tilida" a="Nega xato?" b="Javob bor." bClass="text-[#ffc4b8]" text="AI ustoz matndagi dalilni ko'rsatadi, tuzoqlarni ochadi, esseni baholaydi va shaxsiy o'quv reja tuzadi." href="/tutor" cta="Suhbatni boshlash" dark art="hero-tutor" /> },
             ]}
           />
@@ -146,7 +146,7 @@ export default function Landing() {
       <div className="ticker -mx-3 mt-4 overflow-hidden py-3 sm:-mx-6" aria-hidden>
         <div className="ticker-track flex w-max items-center gap-8">
           {Array.from({ length: 2 }).flatMap((_, k) =>
-            ["Reading", "Listening", "Writing", "Speaking", "Lug'at", "Mock test", "AI ustoz", "Shadowing"].map((w, i) => (
+            ["Reading", "Listening", "Writing · Tez orada", "Speaking · Tez orada", "Lug'at", "Mock test", "AI ustoz", "Shadowing"].map((w, i) => (
               <span key={`${k}-${i}`} className="flex items-center gap-8">
                 <span className={`display text-6xl sm:text-8xl ${i % 2 ? "text-crystal" : "text-ink-900"}`}>{w}</span>
                 <span className="h-3 w-3 shrink-0 rounded-full sm:h-4 sm:w-4" style={{ backgroundColor: i % 2 ? "var(--accent)" : "var(--accent-2)" }} />
@@ -205,7 +205,7 @@ export default function Landing() {
             className="bg-brand-500 text-white lg:col-span-7"
             rule="border-white/30"
             art="/brand/landing/hero-ielts.webp"
-            items={[["Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"], ["Listening", "4 bo'lim, skript va har bir javobning joyi"], ["Writing", "AI bahosi, xatolar va Band 8 namunasi"], ["Speaking", "Shadowing va Part 1–3 mock"]]}
+            items={[["Reading", "Savol turlari, passage'lar, 60 daqiqalik mock"], ["Listening", "4 bo'lim, skript va har bir javobning joyi"], ["Writing", "Tez orada"], ["Speaking", "Tez orada"]]}
           />
           <div className="flex flex-col rounded-[32px] bg-ink-900 p-6 text-white sm:p-10 lg:col-span-5">
             <div className="eyebrow text-amber-400">Imtihon tartibi</div>

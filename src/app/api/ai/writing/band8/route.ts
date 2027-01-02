@@ -1,3 +1,4 @@
+import { isComingSoon } from "@/lib/skill-access";
 import { aiGuard } from "@/lib/ai-guard";
 import { streamText } from "@/lib/ai";
 import { BAND8_SYSTEM } from "@/lib/prompts";
@@ -11,6 +12,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  if (isComingSoon("writing")) return Response.json({error:"Tez orada"},{status:403});
   const denied = await aiGuard(req);
   if (denied) return denied;
   const parsed = Body.safeParse(await req.json().catch(() => null));

@@ -11,7 +11,7 @@ const plan = {
   minutes: 60,
 };
 test("Eng past ballga ustuvorlik, bosqichlar va dam olish kunlari", () => {
-  assert.equal(slots(plan, start)[0].area, "Writing");
+  assert.equal(slots(plan, start)[0].area, "Listening");
   assert.equal(slots(plan, start + 7)[0].phase, plan.phases[1].title);
   assert.equal(slots(plan, start + 18)[0].phase, plan.phases[2].title);
   for (const d of [-1, 5, 6, 21]) assert.deepEqual(slots(plan, start + d), []);
@@ -34,7 +34,21 @@ test("Taqvim faqat rejalashtirilgan darslarni chiqaradi", () => {
         .join(" + "),
   );
   assert.equal(ics.match(/BEGIN:VEVENT/g).length, 15);
-  assert.match(ics, /SUMMARY:IELTS - Writing \+ Speaking/);
+  assert.match(ics, /SUMMARY:IELTS - Listening \+ Reading/);
   assert.match(ics, /DTSTART:20270104T113000Z/);
   assert.doesNotMatch(ics, /DTSTART:20270109/);
+});
+
+test("Eski to‘rt ko‘nikmali rejada faqat ochiq mashqlar bor", () => {
+  const old = {
+    ...plan,
+    phases: plan.phases.map((p) => ({
+      ...p,
+      priority: ["Speaking", "Writing", "Reading", "Listening"],
+    })),
+  };
+  assert.deepEqual(
+    slots(old, start).map((x) => x.area),
+    ["Reading", "Listening"],
+  );
 });

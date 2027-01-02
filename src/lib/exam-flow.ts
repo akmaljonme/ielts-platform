@@ -34,6 +34,7 @@ export function readFlow(): Flow {
       if (u.origin === window.location.origin) next = u.pathname + u.search;
     } catch {}
   }
+  if (next && /^(?:\/(?:writing|speaking)\b|\/custom\?[^#]*?\bpart=(?:writing|speaking|w1|w2)\b)/.test(next)) next = "/mocks";
   const head = next?.split("&next=")[0] ?? "";
   const nextLabel = !next || !/[?&]exam=1/.test(head)
     ? null

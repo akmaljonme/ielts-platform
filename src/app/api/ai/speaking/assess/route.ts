@@ -1,3 +1,4 @@
+import { isComingSoon } from "@/lib/skill-access";
 import { aiGuard } from "@/lib/ai-guard";
 import { errorResponse, generateJson } from "@/lib/ai";
 import type { MediaPart } from "@/lib/gemini";
@@ -71,6 +72,7 @@ export const SpeakingAssessment = z.object({
 export type SpeakingAssessmentT = z.infer<typeof SpeakingAssessment>;
 
 export async function POST(req: Request) {
+  if (isComingSoon("speaking")) return Response.json({error:"Tez orada"},{status:403});
   const denied = await aiGuard(req);
   if (denied) return denied;
   const raw: unknown = await req.json().catch(() => null);
