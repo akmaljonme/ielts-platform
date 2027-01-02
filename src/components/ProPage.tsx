@@ -1,6 +1,6 @@
 "use client";
 import { useSite } from "@/lib/site.client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, Crown, Loader2, Send, X } from "lucide-react";
 import { hasPrice, proLink, proMessage, usePlans, useProStatus, type ProPlan } from "@/lib/pro";
@@ -50,6 +50,18 @@ export function ProPage() {
   const [profile] = useProfile();
   const course = "IELTS";
   const [open, setOpen] = useState<ProPlan | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!open || !node) return;
+    node.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      node.close();
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
   const [copied, setCopied] = useState<"id" | "msg" | null>(null);
   const copy = (what: "id" | "msg", text: string) => {
     void navigator.clipboard?.writeText(text).then(() => {
@@ -97,8 +109,10 @@ export function ProPage() {
       <p className="mt-4 text-sm text-ink-600">Tarifni bosing — adminga yuboriladigan xabar va ID raqamingiz chiqadi.</p>
 
       {open && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-black/60 p-0 sm:items-center sm:p-5" onClick={() => setOpen(null)}>
-          <div className="card w-full max-w-lg rounded-b-none p-6 sm:rounded-b-[20px] sm:p-7" onClick={(e) => e.stopPropagation()}>
+        <dialog ref={dialog} aria-label="Pro obuna" onCancel={() => setOpen(null)}
+          onClick={e => { if (e.target === e.currentTarget) setOpen(null); }}
+          className="paper-solid fixed inset-0 m-auto max-h-[90dvh] w-[min(94vw,32rem)] overflow-y-auto rounded-3xl p-0 shadow-xl backdrop:bg-[rgba(0,0,0,0.55)]">
+          <div className="p-4 sm:p-7 [overflow-wrap:anywhere]">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <div className="eyebrow track-eyebrow">{course} · Pro</div>
@@ -132,7 +146,7 @@ export function ProPage() {
                   <div className="text-sm font-bold"><span className="num mr-2 text-ink-400">2</span>Adminga shu xabarni yuboring</div>
                   <div className="mt-2 whitespace-pre-line rounded-2xl bg-ink-100 p-4 text-sm leading-relaxed">{message}</div>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <a href={proLink(message, site.telegram)} target="_blank" rel="noreferrer" className="btn-primary">
+                    <a href={proLink(message, site.telegram)} target="_blank" rel="noreferrer" className="btn-primary max-w-full !whitespace-normal">
                       <Send className="h-4 w-4" /> Telegramda yozish (@{site.telegram})
                     </a>
                     <button onClick={() => copy("msg", message)} className="btn-secondary">
@@ -144,7 +158,7 @@ export function ProPage() {
               </ol>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </Container>
   );

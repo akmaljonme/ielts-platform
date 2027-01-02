@@ -62,10 +62,6 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
   const unitPath = isReading ? "passages" : "sections";
   const accentBg = isReading ? "bg-sky-500/15 text-sky-700" : "bg-violet-500/15 text-violet-700";
 
-  const drillDone = data.drills.filter((d) => {
-    const b = best(attempts, d.id);
-    return b && (b.score ?? 0) / (b.total ?? 1) >= PASS;
-  }).length;
   const unitDone = data.units.filter((u) => best(attempts, u.id)).length;
   const mockDone = data.mocks.filter((m) => best(attempts, m.id)).length;
 
@@ -79,20 +75,38 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
   // Eng zaif savol turi (barcha urinishlar bo'yicha)
   const typeStats: Record<string, { c: number; t: number }> = {};
   for (const a of attempts.filter((a) => a.kind.startsWith(skill)))
-    for (const [t, v] of Object.entries(a.byType ?? {})) {
+  {
+    const stats = { ...a.byType };
+    for (const [t, results] of Object.entries(a.responses ?? {})) {
+      if (!stats[t]?.total && results.length) stats[t] = { total: results.length, correct: results.filter(Boolean).length };
+    }
+    const fallback: typeof stats = {};
+    for (const answer of a.answers ?? []) {
+      if (!answer.given?.trim() || answer.correct == null || stats[answer.type]?.total) continue;
+      const row = fallback[answer.type] ??= { correct: 0, total: 0 };
+      row.total++;
+      if (answer.correct) row.correct++;
+    }
+    for (const [t, v] of Object.entries({ ...stats, ...fallback })) {
+      if (!v.total) continue;
       typeStats[t] ??= { c: 0, t: 0 };
       typeStats[t].c += v.correct;
       typeStats[t].t += v.total;
     }
+  }
   const weak = Object.entries(typeStats)
     .filter(([, v]) => v.t >= 3)
     .map(([t, v]) => ({ t, pct: v.c / v.t }))
     .sort((a, b) => a.pct - b.pct)[0];
   const weakDrill = weak && weak.pct < PASS ? data.drills.find((d) => d.type === weak.t) : undefined;
 
-  const mastered = (t: string) => typeStats[t]?.t > 0 && typeStats[t].c / typeStats[t].t >= PASS;
+  const practiced = (t: string) => typeStats[t]?.t > 0;
+  const allTypes = [...new Set([...data.drills.map(d => d.type), ...types])];
+  const typeResult = (t: string) => practiced(t)
+    ? Math.round(100 * typeStats[t].c / typeStats[t].t) + "% to‘g‘ri"
+    : "Hali ishlanmagan";
   const stages = [
-    { n: 1, title: "Savol turlari", desc: "Har bir savol turini alohida o'zlashtiring", done: drillDone + types.filter(mastered).length, total: data.drills.length + types.length, icon: Layers, anchor: "#types" },
+    { n: 1, title: "Savol turlari", desc: "Javob berilgan savol turlari", done: allTypes.filter(practiced).length, total: allTypes.length, icon: Layers, anchor: "#types" },
     { n: 2, title: isReading ? "Passage'lar" : "Bo'limlar (Parts)", desc: isReading ? "Alohida passage'larni yeching" : "Alohida bo'limlarni tinglang", done: unitDone + units.filter(completed).length, total: data.units.length + units.length, icon: FileText, anchor: "#units" },
     { n: 3, title: "Mock testlar", desc: "Haqiqiy imtihon formatida to'liq test", done: mockDone + mocks.filter(completed).length, total: data.mocks.length + mocks.length, icon: Trophy, anchor: "#mocks" },
   ];
@@ -169,7 +183,7 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
         {types.map(t => {
           const matches = units.filter(r => r.types.includes(t));
           return <details key={t} className="card self-start p-4">
-            <summary className="cursor-pointer font-semibold">{label(t)} · {matches.length} ta test {mastered(t) && "✓"}</summary>
+            <summary className="cursor-pointer font-semibold">{label(t)} · {matches.length} ta test <span className="mt-1 block text-sm font-normal">{typeResult(t)}</span></summary>
             <div className="mt-3 grid gap-2">{matches.map(card)}</div>
           </details>;
         })}
@@ -179,7 +193,7 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
           return (
             <Link key={d.id} href={`/${skill}/types/${d.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
               <div className="flex items-start justify-between">
-                <div className="eyebrow text-ink-500">{QUESTION_TYPE_LABELS[d.type] ?? d.type}</div>
+                <div className="eyebrow text-ink-500">{QUESTION_TYPE_LABELS[d.type] ?? d.type} · {typeResult(d.type)}</div>
                 <Status pct={pct} />
               </div>
               <div className="mt-2 font-semibold text-ink-900">{d.title}</div>
