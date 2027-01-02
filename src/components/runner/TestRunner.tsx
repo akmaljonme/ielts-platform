@@ -365,7 +365,7 @@ export function TestRunner(base: RunnerConfig) {
   const context = partContext(part);
 
   // ============ INTRO ============
-  if(request)return <><GuideVideo topic="intro-review"/><Reflection passage={cfg.parts.filter(p=>p.paragraphs).map(partContext).join("\n\n")} summary={mode==="exam"?request.score+"/"+total+" · Band "+bandFromRaw(isListening?"listening":"reading",request.score??0,total,bands):undefined} request={request} test={cfg.refId}/></>;
+  if(request)return <><GuideVideo topic="intro-review"/><Reflection parts={cfg.parts} summary={mode==="exam"?request.score+"/"+total+" · Band "+bandFromRaw(isListening?"listening":"reading",request.score??0,total,bands):undefined} request={request} test={cfg.refId}/></>;
   if (phase === "intro") return <>{!cfg.isMock&&<GuideVideo topic="intro-practice"/>}<Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={() => (mode === "exam" && cfg.isMock ? setPhase("brief") : start())} /></>;
   if (phase === "brief")
     return (

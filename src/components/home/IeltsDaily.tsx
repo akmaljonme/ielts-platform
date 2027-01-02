@@ -50,7 +50,7 @@ export function IeltsDaily() {
 
   const [confidence,mark]=useState<Partial<Record<Sec,boolean>>>({});
   const [request,review]=useState<RequestReview|null>(null);
-  if(request)return <Reflection request={request} test={"daily-"+tab}/>;
+  if(request)return <Reflection daily={q??undefined} request={request} test={"daily-"+tab}/>;
   async function check() {
     if(confidence[tab]===undefined)return;
     if (!q || busy || !given[tab].trim()) return;
