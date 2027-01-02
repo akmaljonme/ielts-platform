@@ -1,4 +1,4 @@
-import { AudioLines, BookOpen, Crown, Headphones, LayoutDashboard, Library, MessageSquareText, Mic, NotebookPen, PenLine, PlayCircle, Timer, TrendingUp } from "lucide-react";
+import { CalendarDays, AudioLines, BookOpen, Crown, Headphones, LayoutDashboard, Library, MessageSquareText, Mic, NotebookPen, PenLine, PlayCircle, Timer, TrendingUp } from "lucide-react";
 
 export const SKILLS = {
   reading: { label: "Reading", uz: "O'qish", icon: BookOpen, color: "text-white", bg: "bg-brand-500", ring: "ring-sky-200", href: "/reading" },
@@ -10,6 +10,7 @@ export const SKILLS = {
 /** `group` — yon menyuda shu nom ostida turadi; `color` — belgi turadigan rangli katakcha */
 export const NAV: { href: string; label: string; icon: typeof BookOpen; color: string; exact?: boolean; group?: string }[] = [
   { href: "/dashboard", label: "Bosh sahifa", icon: LayoutDashboard, color: "#f85737" },
+  { href: "/planner", label: "O‘quv rejasi", icon: CalendarDays, color: "#128273" },
   { href: "/reading", label: "Reading", icon: BookOpen, color: "#f85737", group: "Bo'limlar" },
   { href: "/listening", label: "Listening", icon: Headphones, color: "#1f9e8f", group: "Bo'limlar" },
   { href: "/writing", label: "Writing", icon: PenLine, color: "#ff7a5f", group: "Bo'limlar" },

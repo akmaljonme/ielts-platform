@@ -27,9 +27,11 @@ const bands = ["", "4–5", "5.5–6.5", "7+"];
 export function Learning({
   catalog,
   embedded = false,
+  planner = false,
 }: {
   catalog: Exercise[];
   embedded?: boolean;
+  planner?: boolean;
 }) {
   const hidden = useHidden(),
     user = useUser(),
@@ -280,6 +282,23 @@ export function Learning({
     </section>
   );
   if (user && !loaded && !session) return <p>Reja yuklanmoqda…</p>;
+  if (planner)
+    return (
+      <div className="plan-sky">
+        <StudyCalendar
+          now={now}
+          day={day}
+          week={week}
+          minutes={minutes}
+          exam={profile.examDate}
+          finished={finished}
+          queue={queue}
+          index={index}
+          previous={log[0]?.note}
+          log={log}
+        />
+      </div>
+    );
   if (embedded)
     return (
       <>
@@ -316,24 +335,14 @@ export function Learning({
           run={run}
           levels={levels.reading + "-" + levels.listening}
         />
+        <Link
+          href="/planner"
+          className="card mb-4 flex items-center justify-between gap-3 p-5 font-bold"
+        >
+          <span>O‘quv rejasi · Taqvim va eslatmalar</span>
+          <span aria-hidden>↗</span>
+        </Link>
         {map}
-        <details className="mb-4">
-          <summary className="cursor-pointer py-3 font-bold">
-            Taqvim va eslatmalar
-          </summary>
-          <StudyCalendar
-            now={now}
-            day={day}
-            week={week}
-            minutes={minutes}
-            exam={profile.examDate}
-            finished={finished}
-            queue={queue}
-            index={index}
-            previous={log[0]?.note}
-            log={log}
-          />
-        </details>
       </>
     );
   return (
