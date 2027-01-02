@@ -1,4 +1,5 @@
 "use client";
+import { PACK_SIZE, packCount, packKey } from "@/lib/vocab-packs";
 import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookmarkPlus, BookOpen, Check, CheckCircle2, Layers, Mic, PenLine, Play, Square, Volume2 } from "lucide-react";
@@ -24,15 +25,20 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
   const [cardsMode, setCardsMode] = useState(false);
   const [saved] = useSavedWords();
   const done = progress[topic.id] ?? [];
+  const [pack, setPack] = useState(0);
+  const isPack = !topic.article.title;
+  const count = packCount(topic.words.length);
+  const current = isPack ? packKey(pack) : "words";
+  const words = isPack ? topic.words.slice(pack * PACK_SIZE, (pack + 1) * PACK_SIZE) : topic.words;
   const articleRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<string | null>(null);
 
-  const markDone = (k: StepKey) => setProgress((p) => ({ ...p, [topic.id]: [...new Set([...(p[topic.id] ?? []), k])] }));
+  const markDone = (k: string) => setProgress((p) => ({ ...p, [topic.id]: [...new Set([...(p[topic.id] ?? []), k])] }));
   const isSaved = (w: string) => saved.some((s) => s.word.toLowerCase() === w.toLowerCase());
   const add = (w: VocabTopic["words"][number]) => saveWord({ ...w, source: `Mavzu: ${topic.title}` });
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto break-words max-w-5xl px-4 py-8 sm:px-6">
       <Link href="/vocab" className="btn-ghost btn-sm -ml-2 mb-4">
         <ArrowLeft className="h-4 w-4" /> Lug&apos;at
       </Link>
@@ -44,7 +50,18 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
         </div>
       </div>
 
-      <div className="my-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
+      {isPack ? (
+        <div className="my-6 flex flex-wrap items-center gap-3">
+          <label className="font-semibold">To‘plam
+            <select className="ml-2 rounded-xl border bg-transparent p-2" value={pack} onChange={e => setPack(Number(e.target.value))}>
+              {Array.from({ length: count }, (_, i) => (
+                <option key={i} value={i}>{i + 1} / {count} {done.includes(packKey(i)) ? "✓" : ""}</option>
+              ))}
+            </select>
+          </label>
+          <span>{pack * PACK_SIZE + 1}–{pack * PACK_SIZE + words.length} · {words.length} ta so‘z</span>
+        </div>
+      ) : <div className="my-6 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {STEPS.map((s, i) => (
           <button
             key={s.key}
@@ -62,25 +79,25 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
             </span>
           </button>
         ))}
-      </div>
+      </div>}
 
       {step === "words" && (
         <div>
-          <div className="mb-4 flex items-center gap-2">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <button onClick={() => setCardsMode(false)} className={cn("btn btn-sm", !cardsMode ? "bg-ink-900 text-white" : "border border-ink-200 bg-white")}>Ro&apos;yxat</button>
             <button onClick={() => setCardsMode(true)} className={cn("btn btn-sm", cardsMode ? "bg-ink-900 text-white" : "border border-ink-200 bg-white")}>Flashcard</button>
-            <button onClick={() => topic.words.forEach(add)} className="btn-ghost btn-sm ml-auto">
-              <BookmarkPlus className="h-4 w-4" /> Hammasini lug&apos;atimga qo&apos;shish
+            <button onClick={() => words.forEach(add)} className="btn-ghost btn-sm ml-auto">
+              <BookmarkPlus className="h-4 w-4" /> {words.length} ta so‘zni saqlash
             </button>
           </div>
           {cardsMode ? (
-            <Flashcards cards={topic.words} onDone={() => markDone("words")} />
+            <Flashcards key={current} cards={words} onFinish={() => markDone(current)} />
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
-              {topic.words.map((w) => (
+              {words.map((w) => (
                 <div key={w.word} className="card p-4">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg font-bold">{w.word}</span>
+                    <span className="min-w-0 break-words text-lg font-bold">{w.word}</span>
                     <span className="text-xs italic text-ink-500">{w.pos}</span>
                     <button onClick={() => pronounce(w.word)} className="text-ink-400 hover:text-ink-700">
                       <Volume2 className="h-4 w-4" />
@@ -91,12 +108,18 @@ export function VocabTopicView({ topic }: { topic: VocabTopic }) {
                   </div>
                   <div className="font-semibold text-brand-700">{w.uz}</div>
                   <div className="mt-1 text-sm text-ink-600">{w.definition}</div>
-                  <div className="mt-2 border-l-2 border-pink-200 pl-2 font-serif text-sm italic text-ink-600">{w.example}</div>
+                  {w.example && <div className="mt-2 border-l-2 border-pink-200 pl-2 font-serif text-sm italic text-ink-600">{w.example}</div>}
                 </div>
               ))}
             </div>
           )}
-          <StepFooter done={done.includes("words")} onDone={() => { markDone("words"); setStep("article"); }} next="Maqolaga o'tish" />
+          {isPack ? <StepFooter done={done.includes(current)} onDone={() => {
+            markDone(current);
+            if (pack + 1 < count) {
+              setPack(pack + 1);
+              document.querySelector("h1")?.scrollIntoView({ block: "center" });
+            }
+          }} next={pack + 1 < count ? "Tugatish va keyingi to‘plamga o‘tish" : done.includes(current) ? "Tugatildi" : "To‘plamni tugatish"} /> : <StepFooter done={done.includes("words")} onDone={() => { markDone("words"); setStep("article"); }} next="Maqolaga o'tish" />}
         </div>
       )}
 

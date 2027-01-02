@@ -11,12 +11,15 @@ import { useNow } from "./useNow";
 const DAY = 86400000;
 const INTERVALS = [1, 2, 4, 4]; // kun — oraliqli takrorlash
 
-type TopicLite = { id: string; title: string; titleUz: string; icon: string; count: number };
+import { packCount, packKey } from "@/lib/vocab-packs";
+
+type TopicLite = { packs: boolean; id: string; title: string; titleUz: string; icon: string; count: number };
 
 export function VocabHub({ topics }: { topics: TopicLite[] }) {
   const [tab, setTab] = useState<"mine" | "topics">("topics");
   const [words, setWords] = useSavedWords();
   const [review, setReview] = useState(false);
+  const [topicQuery, setTopicQuery] = useState("");
   const [q, setQ] = useState("");
   const [progress] = useStore<Record<string, string[]>>("topic-progress", {});
   const now = useNow();
@@ -32,9 +35,11 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
       }),
     );
 
+  const normalize = (s: string) => s.toLowerCase().replace(/[’‘ʻʼ']/g, "");
+  const matches = (t: TopicLite) => normalize(t.title + " " + t.titleUz).includes(normalize(topicQuery.trim()));
   return (
     <Container>
-      <PageHeader image="/brand/icons/vocab.webp" eyebrow="Lug'at" title="Lug'at" desc="Reading va Listening'da saqlagan so'zlaringiz hamda IELTS'da eng ko'p uchraydigan mavzular bo'yicha lug'at." />
+      <PageHeader image="/brand/icons/vocab.webp" eyebrow="Lug'at" title="Lug'at" desc={`${topics.length} ta mavzu · ${topics.reduce((sum, t) => sum + t.count, 0).toLocaleString("en-US").replaceAll(",", " ")} ta so‘z va ibora`} />
       <div className="mb-6 inline-flex rounded-full bg-ink-900/[0.07] p-1">
         {(
           [
@@ -49,27 +54,34 @@ export function VocabHub({ topics }: { topics: TopicLite[] }) {
       </div>
 
       {tab === "topics" && (
+        <>
+        <input type="search" aria-label="Mavzuni qidirish" placeholder="Mavzuni qidiring, masalan, Nature yoki Tabiat" className="mb-5 w-full rounded-2xl border border-ink-200 bg-transparent p-3" value={topicQuery} onChange={e => setTopicQuery(e.target.value)} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {topics.map((t, ti) => {
-            const done = progress[t.id]?.filter(k=>k==="article"||k==="words").length ?? 0;
+            if (!matches(t)) return null;
+            const keys = t.packs ? Array.from({ length: packCount(t.count) }, (_, i) => packKey(i)) : ["words", "article"];
+            const done = keys.filter(key => progress[t.id]?.includes(key)).length;
             return (
-              <Link key={t.id} href={`/vocab/${t.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
+              <Link prefetch={false} key={t.id} href={`/vocab/${t.id}`} className="card group p-5 transition hover:-translate-y-0.5 hover:bg-white/75">
                 <div className={cn("grid h-11 w-11 place-items-center rounded-full num text-lg", ["bg-brand-500/15 text-brand-700", "bg-amber-500/25 text-amber-800", "bg-red-500/15 text-red-700", "bg-ink-900/10"][ti % 4])}>{String(ti + 1).padStart(2, "0")}</div>
                 <div className="mt-2 text-lg font-bold">{t.title}</div>
                 <div className="text-sm text-ink-500">{t.titleUz} · {t.count} so&apos;z</div>
                 <div className="mt-4 flex items-center gap-1.5">
-                  {["So'zlar", "Maqola"].map((s, i) => (
-                    <div key={s} className={cn("h-1.5 flex-1 rounded-full", i < done ? "bg-ink-900" : "bg-ink-200")} title={s} />
-                  ))}
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-200">
+                    <div className="h-full bg-brand-500" style={{ width: done / keys.length * 100 + "%" }} />
+                  </div>
                 </div>
                 <div className="mt-2 flex items-center justify-between text-xs text-ink-500">
-                  <span>{done}/2 bosqich</span>
+                  <span>{done}/{keys.length} {t.packs ? "to‘plam" : "bosqich"}</span>
                   <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                 </div>
               </Link>
             );
           })}
         </div>
+        {!topics.some(matches) && <p>Mavzu topilmadi.</p>}
+        <a className="mt-6 inline-block text-sm underline" href="/vocabulary-license.txt">Lug‘at manbalari va litsenziya</a>
+        </>
       )}
 
       {tab === "mine" &&

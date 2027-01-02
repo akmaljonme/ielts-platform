@@ -19,7 +19,7 @@ export function pronounce(word: string) {
 }
 
 /** Flashcard: so'z -> aylantirish -> "Bilaman" / "Bilmayman". */
-export function Flashcards({ cards, onResult, onDone }: { cards: Card[]; onResult?: (c: Card, known: boolean) => void; onDone?: () => void }) {
+export function Flashcards({ cards, onResult, onDone, onFinish }: { onFinish?: () => void; cards: Card[]; onResult?: (c: Card, known: boolean) => void; onDone?: () => void }) {
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [stats, setStats] = useState({ known: 0, unknown: 0 });
@@ -50,6 +50,7 @@ export function Flashcards({ cards, onResult, onDone }: { cards: Card[]; onResul
     onResult?.(c, known);
     setStats((s) => ({ known: s.known + (known ? 1 : 0), unknown: s.unknown + (known ? 0 : 1) }));
     setFlipped(false);
+    if (i + 1 === cards.length) onFinish?.();
     setI(i + 1);
   };
 
@@ -64,7 +65,7 @@ export function Flashcards({ cards, onResult, onDone }: { cards: Card[]; onResul
       <button onClick={() => setFlipped((f) => !f)} className="card grid min-h-64 w-full place-items-center p-8 text-center transition hover:shadow-md">
         {!flipped ? (
           <div>
-            <div className="text-3xl font-bold">{c.word}</div>
+            <div className="text-3xl font-bold [overflow-wrap:anywhere]">{c.word}</div>
             {c.pos && <div className="mt-1 italic text-ink-500">{c.pos}</div>}
             <span
               role="button"
