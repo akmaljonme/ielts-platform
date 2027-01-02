@@ -17,11 +17,15 @@ export function HomeHero({
       <div className="min-w-0">
         <p className="eyebrow">
           {now
-            ? new Date(now).toLocaleDateString("uz-UZ", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-              })
+            ? new Date(now + 18000000).getUTCDate() +
+              "-" +
+              "yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr".split(
+                " ",
+              )[new Date(now + 18000000).getUTCMonth()] +
+              ", " +
+              "yakshanba dushanba seshanba chorshanba payshanba juma shanba".split(
+                " ",
+              )[new Date(now + 18000000).getUTCDay()]
             : "IELTS"}
         </p>
         <h1 className="my-2 break-words text-3xl font-bold sm:text-4xl">

@@ -1,4 +1,5 @@
 "use client";
+import { StudyHours } from "./StudyHours";
 import { PersonalDay } from "./PersonalDay";
 import { PlanBuilder } from "./PlanBuilder";
 import type { Personal } from "@/lib/personal";
@@ -331,6 +332,9 @@ export function Learning({
             <button className="btn-primary" onClick={() => build(true)}>
               {personal ? "Rejani qayta tuzish" : "+ Reja yaratish"}
             </button>
+            {personal && (
+              <StudyHours p={personal} today={date} save={savePlan} />
+            )}
             <button
               className="btn-secondary"
               onClick={() => {

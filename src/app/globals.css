@@ -1193,3 +1193,21 @@ html[data-theme=dark] .plan-event[data-kind=haftalik]{color:#cffdef!important;ba
   aside .skill-nav + div > a:nth-child(2) span.truncate {display:none}
   aside .skill-nav + div > a {padding:2px 6px}
 }
+.focus-layout {display:grid;grid-template-columns:minmax(0,2fr) minmax(270px,1fr);gap:clamp(20px,4vw,64px);padding:12px 0;--hair:color-mix(in srgb,currentColor 13%,transparent)}
+.focus-task {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--hair);overflow-wrap:anywhere}
+.focus-start,.focus-open {padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;transition:background .15s}
+.focus-start {background:#0076ad;color:white!important}
+.focus-start:hover {background:#005c8b}
+.focus-open {background:color-mix(in srgb,currentColor 6%,transparent)}
+.focus-open:hover {background:color-mix(in srgb,currentColor 12%,transparent)}
+.focus-month,.focus-summary {padding:16px;border:1px solid var(--hair);border-radius:16px}
+.focus-summary {border-left:4px solid #13a0d7}
+.focus-month button {position:relative;min-height:34px;border-radius:10px;padding:4px}
+.focus-month button:hover {background:#139fce24}
+.focus-month [aria-current=date] {outline:1px solid #139fce}
+.planner-shell .plan-sky:has(.focus-layout),.planner-shell .plan-sky:has(.plan-grid){background:linear-gradient(165deg,#c9ebff,transparent 180px),var(--plan-sheet)}
+.planner-shell .plan-sky .study-box[data-tour=plan] {border:0;box-shadow:none;border-radius:18px}
+.plan-sky .study-box[data-tour=plan] button[aria-pressed=true]{background:#142332!important;color:white!important}
+html[data-theme=dark] .plan-sky .study-box[data-tour=plan] button[aria-pressed=true]{background:#167899!important}
+@media(max-width:1199px){.focus-layout{grid-template-columns:minmax(0,1fr)}.focus-month{max-width:440px}}
+@media(max-width:600px){.focus-task{grid-template-columns:auto minmax(0,1fr);gap:10px}.focus-task a{grid-column:2;justify-self:start}.focus-layout{padding:4px 0}.focus-open{padding:8px 12px}}

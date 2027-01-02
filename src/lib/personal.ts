@@ -81,3 +81,55 @@ export function basicPhases(bands: number[], target: number): Phase[] {
     },
   }));
 }
+
+export function lessonBlocks(p: Personal, n: number) {
+  const items = slots(p, n);
+  const gap = areas.map((_, i) => Math.max(0, p.target - p.bands[i]));
+  const shift =
+    items.length === 2
+      ? Math.sign(gap[0] - gap[1]) *
+        Math.min(p.minutes / 6, 5 * Math.ceil(Math.abs(gap[0] - gap[1])))
+      : 0;
+  return items.map((x) => {
+    const minutes =
+      items.length === 1
+        ? p.minutes
+        : p.minutes / 2 + (x.area === "Reading" ? shift : -shift);
+    const key = [p.start, n, x.area].join("-");
+    return {
+      ...x,
+      key,
+      minutes,
+      count:
+        minutes >= 45 &&
+        !(
+          minutes === 60 &&
+          x.area === "Reading" &&
+          p.bands[0] >= 7 &&
+          (x.day % 6 === 5 || (p.end - n <= 7 && x.day % 3 === 2))
+        )
+          ? 2
+          : 1,
+    };
+  });
+}
+export function nextLesson(p: Personal, n: number) {
+  for (
+    let d = Math.max(n, p.start);
+    d < Math.min(p.end, Math.max(n, p.start) + 7);
+    d++
+  )
+    if (slots(p, d).length) return d;
+  return null;
+}
+export function blockDone(
+  block: { key: string; count: number },
+  checks: string[],
+) {
+  return (
+    checks.includes(block.key) ||
+    Array.from({ length: block.count }, (_, i) =>
+      checks.includes(block.key + ":" + i),
+    ).every(Boolean)
+  );
+}

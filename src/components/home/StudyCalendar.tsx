@@ -1,7 +1,7 @@
 "use client";
 import { label as questionName } from "@/lib/learning";
 import { PersonalDay, Tags } from "./PersonalDay";
-import { slots, type Personal } from "@/lib/personal";
+import { blockDone, lessonBlocks, slots, type Personal } from "@/lib/personal";
 import { WeekGrid } from "./WeekGrid";
 import Link from "next/link";
 import { CalendarSubscription } from "./CalendarSubscription";
@@ -82,7 +82,12 @@ export function StudyCalendar({
     year = d.getUTCFullYear(),
     month = d.getUTCMonth();
   const first = (m: number) => Date.UTC(year, m, 1) / DAY;
-  const start = [cursor, cursor, first(month), first(0)][view];
+  const start = [
+    cursor,
+    personal ? cursor - ((d.getUTCDay() + 6) % 7) : cursor,
+    first(month),
+    first(0),
+  ][view];
   const end = [start + 1, start + 7, first(month + 1), first(12)][view];
   const move = (i: number) =>
     choose(
@@ -97,13 +102,8 @@ export function StudyCalendar({
           .filter((k) => k.startsWith(personal.start + "-"))
           .map((k) => Number(k.split("-")[1]))
           .filter((n) => {
-            const tasks = slots(personal, n);
-            return (
-              tasks.length > 0 &&
-              tasks.every((x) =>
-                checks.includes([personal.start, n, x.area].join("-")),
-              )
-            );
+            const tasks = lessonBlocks(personal, n);
+            return tasks.length > 0 && tasks.every((x) => blockDone(x, checks));
           })
       : log.map((x) => localDay(x.at)),
   );
@@ -170,7 +170,7 @@ export function StudyCalendar({
           <div className="flex rounded-full bg-ink-900/5 p-1">
             {views.map((v, i) => (
               <button
-                key={v}
+                key={personal && i === 0 ? "Fokus" : v}
                 className={
                   "rounded-full px-3 py-2 text-sm font-semibold " +
                   (view === i ? "bg-brand-500 text-white" : "")
@@ -178,7 +178,7 @@ export function StudyCalendar({
                 aria-pressed={view === i}
                 onClick={() => setView(i)}
               >
-                {v}
+                {personal && i === 0 ? "Fokus" : v}
               </button>
             ))}
           </div>
@@ -200,7 +200,9 @@ export function StudyCalendar({
             <ChevronRight size={20} />
           </button>
           <span className="ml-auto">
-            {minutes} daq · {time}
+            {personal && view === 0 && !slots(personal, cursor).length
+              ? ""
+              : minutes + " daq · " + time}
           </span>
         </div>
         {expired && (
@@ -230,7 +232,13 @@ export function StudyCalendar({
             }}
           />
         ) : personal && view === 0 ? (
-          <PersonalDay p={personal} n={cursor} today={today} all={catalog} />
+          <PersonalDay
+            p={personal}
+            n={cursor}
+            today={today}
+            all={catalog}
+            onDate={choose}
+          />
         ) : personal && view === 2 ? (
           <div className="overflow-x-auto">
             <div className="grid min-w-[740px] grid-cols-7">
@@ -247,7 +255,7 @@ export function StudyCalendar({
                       choose(n);
                       setView(0);
                     }}
-                    className="min-h-24 border border-ink-900/10 p-2 text-left align-top hover:bg-sky-500/10"
+                    className="min-h-28 border border-ink-900/10 p-2 text-left align-top hover:bg-sky-500/10"
                     style={{
                       gridColumnStart:
                         n === start

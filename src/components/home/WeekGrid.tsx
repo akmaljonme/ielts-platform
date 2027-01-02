@@ -81,7 +81,7 @@ const clock = (m: number) =>
   ":" +
   String(m % 60).padStart(2, "0");
 const days = ["Yak", "Du", "Se", "Cho", "Pay", "Ju", "Sha"];
-import { slots as planSlots, type Personal } from "@/lib/personal";
+import { lessonBlocks as planSlots, type Personal } from "@/lib/personal";
 export function WeekGrid({
   personal,
   start,
@@ -137,8 +137,9 @@ export function WeekGrid({
           const date = new Date(n * DAY),
             done = recorded.has(n),
             current = n === today;
+          const blocks = personal ? planSlots(personal, n) : [];
           const titles = personal
-            ? planSlots(personal, n).map((x) => x.area)
+            ? blocks.map((x) => x.area)
             : current
               ? queue.map((q) => (q.mock ? q.skill + " mock" : q.skill))
               : focus(n).split(" + ");
@@ -175,7 +176,14 @@ export function WeekGrid({
                   n <= last &&
                   !done &&
                   titles.map((title, i) => {
-                    const begin = from + i * span;
+                    const begin =
+                      from +
+                      (personal
+                        ? blocks
+                            .slice(0, i)
+                            .reduce((sum, b) => sum + b.minutes, 0)
+                        : i * span);
+                    const duration = blocks[i]?.minutes ?? span;
 
                     return (
                       <button
@@ -184,14 +192,19 @@ export function WeekGrid({
                         data-kind={title.toLowerCase().split(" ")[0]}
                         style={{
                           top: ((begin - base) * tick) / 30,
-                          height: (span * tick) / 30 - 4,
+                          height: (duration * tick) / 30 - 4,
                         }}
                         onClick={() => select(n)}
                       >
                         <strong>{title}</strong>
                         <span>
-                          {clock(begin)}–{clock(begin + span)}
+                          {clock(begin)}–{clock(begin + duration)}
                         </span>
+                        {personal && (
+                          <span>
+                            {blocks[i].count} vazifa · {duration} daq
+                          </span>
+                        )}
                         {!personal && current && (
                           <span>
                             {i < index

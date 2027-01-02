@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   try {
     const result = await generateJson({
       system:
-        "IELTS Academic murabbiysisiz. O‘zbek tilida aynan uch bosqich tuzing: asoslar, vaqt bilan mashq, imtihon oldidan mustahkamlash. Har bosqichda title qisqa bo‘lsin. priority ichida faqat Reading va Listening har biri bir martadan, zaruriyat tartibida kelsin. Eng katta ball farqiga ko‘proq e’tibor bering. Faqat shu ikki ko‘nikma uchun tasks ichida maqsadga mos, aniq o‘lchanadigan bitta topshiriq yozing. Har mashq 30 daqiqa, 120 daqiqalik kunda 60 daqiqa. Qisqa muddatda eng muhim ishlarni tanlang. Ball kafolatlamang.",
+        "IELTS Academic murabbiysisiz. O‘zbek tilida aynan uch bosqich tuzing: asoslar, vaqt bilan mashq, imtihon oldidan mustahkamlash. Har bosqichda title qisqa bo‘lsin. priority ichida faqat Reading va Listening har biri bir martadan, zaruriyat tartibida kelsin. Eng katta ball farqiga ko‘proq e’tibor bering. Faqat shu ikki ko‘nikma uchun tasks ichida maqsadga mos, aniq o‘lchanadigan bitta topshiriq yozing. Har bir bosqichda ballga mos strategiya yozing. 5 va past bo‘lsa qisqa savol turlari, Listening birinchi bo‘lim va oddiy parafrazlardan boshlang. 5.5–6.5 uchun alohida matn va bo‘limlarni vaqt bilan ishlashni, 7 dan yuqori uchun sinov va xato tahlilini tanlang. Mavjud bo‘lmagan test nomlarini, aniq vaqt yoki savol sonini yozmang. Qisqa muddatda eng muhim ishlarni tanlang. Ball kafolatlamang.",
       user: JSON.stringify({ ...data.data, order: areas }),
       schema: out,
       effort: "low",
