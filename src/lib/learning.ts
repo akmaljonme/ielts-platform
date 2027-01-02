@@ -10,6 +10,9 @@ export type Exercise = {
   section?: number;
   level?: number;
   mock?: boolean;
+  count?: number;
+  parts?: string[];
+  seconds?: number;
 };
 export const defaults = {
   words: 50,
@@ -28,18 +31,39 @@ export const defaults = {
 export type Rules = typeof defaults;
 export const skills: Skill[] = ["reading", "listening"];
 export const dayMs = 86400000;
-export function placement(mid: number, second: number, words: number, min = 50) {
-  return mid < 3 ? 1 : second >= 3 && words >= min ? 3 : 2;
+export function placement(
+  mid: number,
+  second: number,
+  words: number,
+  min = 50,
+) {
+  return mid < 2 ? 1 : second >= 2 && words >= min ? 3 : 2;
 }
 export function fromBand(b: number) {
   return b <= 5 ? 1 : b < 7 ? 2 : 3;
 }
-export const types = ["tfng", "matching-headings", "summary-completion", "mcq", "matching-information"];
+export const types = [
+  "tfng",
+  "sentence-completion",
+  "matching-headings",
+  "mcq",
+  "matching-information",
+];
 function stats(history: Attempt[], type: string, n: number) {
   const values = history.flatMap((a) => a.responses?.[type] ?? []).slice(0, n);
-  return { count: values.length, rate: (100 * values.filter(Boolean).length) / Math.max(values.length, 1) };
+  return {
+    count: values.length,
+    rate: (100 * values.filter(Boolean).length) / Math.max(values.length, 1),
+  };
 }
-export function progress(skill: Skill, initial: number, attempts: Attempt[], catalog: Exercise[], r = defaults) {
+export function progress(
+  skill: Skill,
+  initial: number,
+  attempts: Attempt[],
+  catalog: Exercise[],
+  r = defaults,
+  calibrationEnd = Infinity,
+) {
   let level = initial,
     retry = 0,
     ready = false;
@@ -64,80 +88,257 @@ export function progress(skill: Skill, initial: number, attempts: Attempt[], cat
     }
     if (!Object.keys(a.byType ?? {}).length) continue;
     practice.unshift(a);
-    if (level !== 1) continue;
     const early = practice.slice(-r.sessions);
-    const avg = early.reduce((s, x) => s + (100 * (x.score ?? 0)) / Math.max(1, x.total ?? 0), 0) / r.sessions;
+    const avg =
+      early.reduce(
+        (s, x) => s + (100 * (x.score ?? 0)) / Math.max(1, x.total ?? 0),
+        0,
+      ) / r.sessions;
+    if (
+      a.at <= calibrationEnd &&
+      practice.length === r.sessions &&
+      !wins.size &&
+      !retry
+    ) {
+      if (avg >= r.early) level = Math.min(3, level + 1);
+      else if (avg < 40) level = Math.max(1, level - 1);
+    }
+    if (level !== 1) continue;
     if (skill === "reading") {
       remaining = types.flatMap((t) => {
         const x = stats(practice, t, r.sample);
         return x.count >= r.sample && x.rate >= r.reading
           ? []
-          : [t + " " + x.count + "/" + r.sample + " · " + Math.round(x.rate) + "%"];
+          : [
+              label(t) +
+                (x.count < r.sample
+                  ? " · yana " + (r.sample - x.count) + " ta savol"
+                  : " · " +
+                    Math.round(x.rate) +
+                    "%, maqsad " +
+                    r.reading +
+                    "%"),
+            ];
       });
     } else {
       const good = practice
-        .filter((x) => catalog.some((c) => c.id === x.refId && c.section === 1) && x.total === 10)
+        .filter(
+          (x) =>
+            catalog.some((c) => c.id === x.refId && c.section === 1) &&
+            x.total === 10,
+        )
         .slice(0, r.window)
         .filter((x) => (x.score ?? 0) >= r.listening).length;
-      remaining = good >= r.strong ? [] : ["1-bo‘lim · " + good + "/" + r.strong];
+      remaining =
+        good >= r.strong ? [] : ["1-bo‘lim · " + good + "/" + r.strong];
     }
-    ready ||= !remaining.length || (early.length === r.sessions && avg >= r.early);
+    ready = !remaining.length;
   }
-  if (level === 2) remaining = [r.advanced + "/40 · " + wins.size + "/" + r.mocks + " xil mock"];
+  if (level === 2)
+    remaining = [
+      r.advanced + "/40 · " + wins.size + "/" + r.mocks + " xil mock",
+    ];
   if (level === 3 || ready) remaining = [];
-  const weak = [...new Set(practice.flatMap((x) => Object.keys(x.byType ?? {})))]
-    .sort((a, b) => stats(practice, a, r.sample).rate - stats(practice, b, r.sample).rate)
+  const weak = [
+    ...new Set(practice.flatMap((x) => Object.keys(x.byType ?? {}))),
+  ]
+    .sort(
+      (a, b) =>
+        stats(practice, a, r.sample).rate - stats(practice, b, r.sample).rate,
+    )
     .slice(0, 2);
   return { level, ready, remaining, retry, weak, wins };
 }
-export function plan(minutes: number, day: number, levels: Levels, catalog: Exercise[], attempts: Attempt[]) {
+export const readingNames = [
+  "To‘g‘ri / Noto‘g‘ri / Aytilmagan",
+  "Gapni to‘ldirish",
+  "Abzasga sarlavha",
+  "Variantli test",
+  "Ma’lumotni topish",
+];
+export const listeningNames = [
+  "Ism va raqam",
+  "Sana, narx, manzil",
+  "Fikrni o‘zgartirish",
+  "Jadval va eslatma",
+  "Tez nutq va aksent",
+];
+export function label(t: string) {
+  return readingNames[types.indexOf(t)] ?? t;
+}
+export function topic(skill: Skill, level: number, week: number) {
+  if (level === 1)
+    return (skill === "reading" ? readingNames : listeningNames)[week % 5];
+  if (level === 2)
+    return (
+      skill === "reading"
+        ? ["1-matn", "2-matn", "3-matn", "Eng zaif tur"]
+        : ["1 va 2-bo‘lim", "3-bo‘lim", "4-bo‘lim", "Eng zaif bo‘lim"]
+    )[week % 4];
+  return "Mock va zaif mavzular tahlili";
+}
+export function groupInfo(value: unknown) {
+  const groups = Array.isArray(value) ? value : [];
+  return {
+    count: groups.reduce(
+      (n, g) => n + (Array.isArray(g?.questions) ? g.questions.length : 0),
+      0,
+    ),
+    type:
+      groups.length && groups.every((g) => g?.type === groups[0]?.type)
+        ? String(groups[0]?.type)
+        : "Aralash",
+  };
+}
+export function plan(
+  minutes: number,
+  day: number,
+  levels: Levels,
+  catalog: Exercise[],
+  attempts: Attempt[],
+  week = 0,
+  final = false,
+) {
   const result: Exercise[] = [];
-  const first: Skill = day % 2 ? "reading" : "listening";
-  const order: Skill[] = minutes === 30 ? [first] : [first, first === "reading" ? "listening" : "reading"];
-  if (minutes === 120) order.push(...order);
-  for (const skill of order) {
-    const history = attempts.filter((x) => x.kind.startsWith(skill) && !x.kind.endsWith("mock"));
-    const last = (c: Exercise) => history.find((a) => a.refId === c.id)?.at ?? 0;
-    const recent = [...result]
-      .reverse()
-      .filter((x) => x.skill === skill)
-      .map((x) => x.type)
-      .concat(history.map((x) => catalog.find((c) => c.id === x.refId)?.type ?? ""));
-    const weakest = Array.from(new Set(history.flatMap((a) => Object.keys(a.byType ?? {}))))
-      .sort((a, b) => stats(history, a, 20).rate - stats(history, b, 20).rate)
-      .slice(0, 2);
-    const priority = (c: Exercise) => {
-      const section = history
-        .filter((a) => catalog.find((v) => v.id === a.refId)?.type === c.type)
-        .flatMap((a) => Object.values(a.responses ?? {}).flat())
-        .slice(0, 20);
-      const x = c.section
-        ? { count: section.length, rate: (100 * section.filter(Boolean).length) / Math.max(1, section.length) }
-        : stats(history, c.type, 20);
-      return (
-        (recent[0] === c.type && recent[1] === c.type ? 1000 : 0) +
-        (levels[skill] === 3 && weakest.includes(c.type) ? -200 : 0) +
-        (x.count < 5 ? -1 : x.rate)
+  const advanced = levels.reading === 3 && levels.listening === 3;
+  if (advanced && minutes > 30) {
+    const skill = final
+      ? [null, "reading", null, "listening", null, "reading", null][day]
+      : day === 1
+        ? "reading"
+        : day === 4
+          ? "listening"
+          : null;
+    if (skill) {
+      const mock = catalog.find(
+        (c) =>
+          c.mock &&
+          c.skill === skill &&
+          !attempts.some((a) => a.refId === c.id),
       );
-    };
-    const pool = catalog.filter(
-      (c) =>
-        !c.mock &&
-        c.skill === skill &&
-        (!c.level || c.level === levels[skill]) &&
-        (levels[skill] === 3
-          ? !c.section || !!c.level
-          : levels[skill] === 2
-            ? !!c.section
-            : skill === "reading"
-              ? !c.section
-              : c.section === 1),
-    );
-    const sorted = pool.sort(
-      (a, b) =>
-        Number(result.includes(a)) - Number(result.includes(b)) || priority(a) - priority(b) || last(a) - last(b),
-    );
-    if (sorted.length) result.push(sorted[0]);
+      return mock ? [mock] : [];
+    }
+  }
+  const first: Skill = day % 2 ? "reading" : "listening";
+  const order: Skill[] =
+    advanced && minutes > 30
+      ? [day <= 3 ? "reading" : "listening"]
+      : minutes === 30
+        ? [first]
+        : [first, first === "reading" ? "listening" : "reading"];
+  for (const skill of order) {
+    const reading = skill === "reading",
+      level = levels[skill],
+      history = attempts.filter((a) => a.kind.startsWith(skill));
+    const needsMock =
+      level === 3 &&
+      !(advanced && minutes > 30) &&
+      ((reading && minutes > 30 && (day === 1 || (final && day === 3))) ||
+        (!reading && (day === 4 || (final && day === 6))));
+    if (
+      needsMock &&
+      minutes > 30 &&
+      result.length === 0 &&
+      day === (reading ? 1 : 4)
+    ) {
+      const m = catalog.find(
+        (c) =>
+          c.mock && c.skill === skill && !history.some((a) => a.refId === c.id),
+      );
+      if (m) return [m];
+      return [];
+    }
+    const weak = [
+      ...new Set(history.flatMap((a) => Object.keys(a.byType ?? {}))),
+    ].sort((a, b) => stats(history, a, 20).rate - stats(history, b, 20).rate);
+    let focus = week % 5;
+    if (minutes > 30 && reading && level === 1)
+      while (focus < 4) {
+        const s = stats(history, types[focus], 20);
+        if (s.count < 20 || s.rate < 70) break;
+        focus++;
+      }
+    if (level === 3 && minutes === 30 && reading) {
+      const part = (day - 1) / 2;
+      const mock = catalog.find(
+        (c) =>
+          c.skill === skill &&
+          c.mock &&
+          c.parts?.length === 3 &&
+          !history.some((a) => a.refId === c.id) &&
+          c.parts.every((id, i) =>
+            i < part
+              ? history.some((a) => a.refId === id)
+              : !history.some((a) => a.refId === id),
+          ),
+      );
+      const passage = catalog.find((c) => c.id === mock?.parts?.[part]);
+      if (passage) result.push({ ...passage, seconds: 1200 });
+      continue;
+    }
+    const pool = catalog.filter((c) => {
+      if (
+        c.skill !== skill ||
+        !!c.mock !== needsMock ||
+        history.some((a) => a.refId === c.id) ||
+        (c.level && c.level !== level)
+      )
+        return false;
+      if (needsMock) return true;
+      if (level === 1)
+        return reading
+          ? c.type === types[focus] &&
+              c.count === 7 &&
+              (!c.section || c.level === 1)
+          : c.section === 1 && c.count === 10;
+      if (level === 2 && week % 4 < 3)
+        return reading
+          ? c.section === (week % 4) + 1
+          : week % 4 === 0
+            ? c.section === 1 || c.section === 2
+            : c.section === (week % 4) + 2;
+
+      return reading ? !c.section : !!c.section;
+    });
+    if (level > 1)
+      pool.sort(
+        (a, b) =>
+          Number(b.type === weak[day === 3 ? 1 : 0]) -
+          Number(a.type === weak[day === 3 ? 1 : 0]),
+      );
+    if (!reading && level > 1) {
+      const rate = (c: Exercise) => {
+        const rows = history.filter(
+          (a) => catalog.find((x) => x.id === a.refId)?.section === c.section,
+        );
+        return rows.length
+          ? rows.reduce(
+              (n, a) => n + (a.score ?? 0) / Math.max(1, a.total ?? 0),
+              0,
+            ) / rows.length
+          : 0;
+      };
+      pool.sort((a, b) => rate(a) - rate(b));
+      if (day === 6 && level === 3) {
+        const second = pool.find((c) => c.section !== pool[0]?.section);
+        if (second) pool.unshift(...pool.splice(pool.indexOf(second), 1));
+      }
+    }
+    for (const c of pool.slice(
+      0,
+      minutes === 120 && !needsMock && !advanced ? 2 : 1,
+    )) {
+      const timed =
+        reading &&
+        (level === 2 ||
+          (level === 3 && day === 3) ||
+          (level === 1 && (minutes === 30 ? day === 5 : day % 3 === 0)));
+      result.push(
+        timed
+          ? { ...c, seconds: level === 1 ? (minutes === 30 ? 720 : 840) : 1200 }
+          : c,
+      );
+    }
   }
   return result;
 }

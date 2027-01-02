@@ -60,3 +60,13 @@ Chromium 390 × 844 va 1440 × 900. Dastlab lokal javoblar ishlatildi. Keyin yan
 - Mahalliy PGlite bazasida 0020_stub, 0020 va 0021, 0020_learning_core_test, rolni tiklash, 0023_recall_test ichidagi 0023 migratsiyasi va ielts_acceptance.sql tekshirildi. Yangi migratsiya kiritilmadi.
 - Eski yo‘llar, ikonalar, alohida skrinshotlar, ortiqcha ball tipi va shartlar olib tashlandi. Testlar, natijalar, rollar hamda grade uchun IELTS filtrlari qo‘yildi. Avvalgi migratsiyalar va 0024 ruxsat chegarasi testi tarixiy sxemani saqlaydi.
 - Asosiy bazaga yangi QA hisobi va uning sinov yozuvlari qo‘shildi. Mavjud hisoblar, rollar, tariflar va eski imtihon ma’lumotlari o‘zgarmadi. grade funksiyasi joylashtirilmadi. Imtihon qoralamasi faqat shu brauzerda 7 kun saqlanadi. Yopiq paytda yuborilmaydi. Listening qayta ochilganda audio davom etmaydi, tekshirish bosqichiga o‘tadi.
+
+## 2027-01-02 · Uchrashuv rejasi bo‘yicha mahalliy sinov
+
+Birinchi kun yo‘li dashboardda ochiladi. 16 so‘z, har bir ko‘nikmaga o‘rtacha va moslashtirilgan ikkinchi to‘plamdan uchtadan savol beriladi. Oldingi audio va matnlar qayta ishlatildi. Baholash taxminiy. Boshlang‘ich haftada uchta mashqdan so‘ng 85% va undan yuqori yoki 40% dan past natijada bir martalik tuzatish qo‘llanadi.
+
+Birinchi darajada Reading uchun bir xil turdagi 7 savol, Listening uchun 1-bo‘lim va 10 savol kerak. Testlar boshqaruvida nashrdagi mijoz materiallari soni ko‘rinadi. Mos mashq qolmasa, tizim qisqaroq navbat yoki tanqislik xabarini ko‘rsatadi. Aralash matn avtomatik bo‘linmaydi. Mavjud darslar matn ko‘rinishida. Mashq taymeri yo‘naltiruvchi, mock taymeri alohida. Bir kunlik vaqt sozlamasi ertadan kuchga kiradi.
+
+Mahalliy tekshiruvlar — build, TypeScript, lint, 11 JavaScript va 2 Python testi. Chromium 390 va 1366 piksel, taqlid qilingan hisob va server. Birinchi kun natija ekranigacha, taqvim, darsga kirish, tun rejimi, vaqtni almashtirganda mashq saqlanishi, daftar va lug‘at qatlami tekshirildi. Haqiqiy baholash, 5 o‘quvchilik sinov, bir haftalik to‘liq sikl va jonli Telegram tekshirilmadi.
+
+Sarvardan — 60–90 soniyalik intro-level videosi, 5 turdan 3 tadan qisqa matn, 15 ta audio va savollar, 5 dars matnini tasdiqlash, keyinchalik oyiga 9 ta mock. Listening mavzularini va osonlik tartibini nashrdan oldin ko‘rib chiqing. Telegram uchun bot/README.md ga qarang. Mavjud bot obunachilari import qilinmadi. Ishchi jarayon ishga tushirilmadi. Jonli baza va rollar o‘zgarmadi.

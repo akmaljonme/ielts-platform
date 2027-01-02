@@ -1,7 +1,11 @@
 "use client";
-import { useState } from "react";
+import { Reminder } from "./Reminder";
+import { useEffect } from "react";
+import { GuideVideo } from "../GuideVideo";
+import { Celebrate, chime } from "./Celebrate";
+import { useNow } from "../useNow";
 import { useProfile, useStore } from "@/lib/storage";
-import { fromBand, placement, skills, type Levels } from "@/lib/learning";
+import { placement, type Levels } from "@/lib/learning";
 import { TelegramField } from "../TelegramField";
 import { useUser } from "@/lib/account";
 const real =
@@ -9,7 +13,9 @@ const real =
     " ",
   );
 const fake =
-  "glinterp shroven plavish trenful zorment clibber frandish dremple blovent sprolly flintery prindleth".split(" ");
+  "glinterp shroven plavish trenful zorment clibber frandish dremple blovent sprolly flintery prindleth".split(
+    " ",
+  );
 const texts = [
   "On Monday morning, Ben visited a small farm near his town. He wanted to buy fresh eggs for his family. The shop was closed, so he walked around the garden while he waited. He saw five hens by the gate. A farmer came out and offered him a basket of red apples. Ben took two apples and thanked her. When the shop opened, he bought a box of eggs and went home by bus. He made lunch with his sister. They saved the fruit for later.",
   "A library in Bristol has begun lending tools to local residents. The scheme opened in May with a collection donated by builders. Although members pay nothing to borrow equipment, they leave a deposit that is returned when each item comes back. Initially the organisers expected drills to be the most popular choice. In practice, ladders were requested far more frequently. To keep the service affordable, volunteers now inspect the tools every Friday. An expansion into nearby towns has been proposed, but the committee will wait until winter before making a decision.",
@@ -34,7 +40,12 @@ const tasks = [
     "Wind affected evening comparisons.|TRUE",
     "A university guaranteed funding.|NOT GIVEN",
   ],
-  ["First name|David", "Surname|Okafor", "Final number of bikes|3", "Requested month|June"],
+  [
+    "First name|David",
+    "Surname|Okafor",
+    "Final number of bikes|3",
+    "Requested month|June",
+  ],
   [
     "Festival name — ___ Book Festival|Lakeside",
     "Previous venue — public ___|library",
@@ -49,9 +60,18 @@ const tasks = [
   ],
 ];
 const clips = ["ld-form", "ld-mcq", "ld-note"];
-export type Start = Levels & { method: string; minutes: number; at: number; basic: boolean };
+export type Start = Levels & {
+  method: string;
+  minutes: number;
+  at: number;
+  basic: boolean;
+};
 type State = {
   phase: string;
+  step?: number;
+  later?: number;
+  listening?: number;
+  errors?: string[];
   minutes: number;
   deck: string[];
   known: string[];
@@ -62,11 +82,18 @@ type State = {
   basic: boolean;
   answers: string[];
 };
-export function Placement({ finish, min }: { finish: (v: Start) => void; min: number }) {
+export function Placement({
+  finish,
+  min,
+}: {
+  finish: (v: Start) => void;
+  min: number;
+}) {
   const user = useUser(),
     [profile, save] = useProfile();
-  const [bands, setBands] = useState({ reading: 5.5, listening: 5.5 });
-  const [s, write] = useStore<State>("placementDraft", {
+  const now = useNow();
+  const [sound] = useStore("studySound", false);
+  const [s, write] = useStore<State>("placementDraft16", {
     phase: "goal",
     minutes: 30,
     deck: [],
@@ -79,34 +106,78 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
     answers: [],
   });
   const patch = (v: Partial<State>) => write({ ...s, ...v });
-  function done(reading: number, listening: number, basic = false) {
-    finish({ reading, listening, basic, method: s.phase, minutes: s.minutes, at: Date.now() });
-  }
-  const w = s.deck[s.known.length],
-    audio = s.index >= 3;
+  useEffect(() => {
+    if (s.phase !== "building") return;
+    const t = setTimeout(() => write({ ...s, phase: "ready" }), 3200);
+    return () => clearTimeout(t);
+  }, [s, write]);
+  const step = s.step ?? 0,
+    audio = s.index >= 3,
+    w = s.deck[s.known.length];
   function mark(yes: boolean) {
     const known = [...s.known, yes ? w : ""];
-    if (known.length < 40) return patch({ known });
+    if (known.length < 16) return patch({ known });
     const words =
-      100 * (known.filter((x) => real.includes(x)).length / 28 - known.filter((x) => fake.includes(x)).length / 12);
-    patch({ known, words, phase: "test", index: 1 });
+      100 *
+      (known.filter((x) => real.includes(x)).length / 12 -
+        known.filter((x) => fake.includes(x)).length / 4);
+    patch({ known, words, index: 1, phase: "reading" });
   }
   function check() {
-    const score = tasks[s.index].filter(
-      (q, i) => q.split("|")[1].toLowerCase() === s.answers[i]?.trim().toLowerCase(),
-    ).length;
-    if (s.index % 3 === 1) return patch({ mid: score, index: s.index + (score >= 3 ? 1 : -1), answers: [] });
-    const level = placement(s.mid, score, s.words, min),
-      basic = s.basic || (s.mid < 3 && score < 3 && s.words < 20);
-    if (audio) done(s.reading, level, basic);
-    else patch({ reading: level, basic, index: 4, answers: [] });
+    if (step < 2) return patch({ step: step + 1 });
+    const missed = tasks[s.index]
+      .slice(0, 3)
+      .filter(
+        (q, i) =>
+          q.split("|")[1].toLowerCase() !== s.answers[i]?.trim().toLowerCase(),
+      );
+    const score = 3 - missed.length,
+      errors = [...(s.errors ?? []), ...missed.map((q) => s.index + "|" + q)];
+    const reset = { errors, answers: [], step: 0 };
+    if (s.index % 3 === 1)
+      return patch({
+        ...reset,
+        mid: score,
+        index: s.index + (score >= 2 ? 1 : -1),
+      });
+    const level = placement(s.mid, score, s.words, min);
+    if (audio) {
+      if (sound) chime();
+      patch({ ...reset, listening: level, phase: "party" });
+    } else
+      patch({
+        ...reset,
+        reading: level,
+        basic: s.mid < 2 && score < 2 && s.words < 20,
+        index: 4,
+        phase: "listening",
+      });
   }
+  const button = (text: string, phase: string) => (
+    <button className="btn-primary w-full" onClick={() => patch({ phase })}>
+      {text}
+    </button>
+  );
+  const progress = s.phase === "reading" ? 1 : s.phase === "listening" ? 2 : 0;
   return (
     <section className="card space-y-5 p-5 sm:p-8">
+      {s.phase !== "goal" && (
+        <Reminder
+          lesson={
+            audio
+              ? "Listening · 4 daqiqa"
+              : "Birinchi kun · rejangizni tayyorlang"
+          }
+          finished={["party", "ready", "building", "later"].includes(s.phase)}
+          days={0}
+        />
+      )}
       {s.phase === "goal" ? (
         <>
           <h1 className="text-2xl font-bold">Maqsadingiz nima?</h1>
-          <p>Taxminiy darajangizni aniqlaymiz · 12 daqiqa</p>
+          <p>
+            Taxminiy darajangizni aniqlaymiz · 3 ta qisqa vazifa · 10 daqiqa
+          </p>
           <label className="block">
             Maqsadli band
             <select
@@ -130,7 +201,7 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
           </label>
           {user && <TelegramField userId={user.id} />}
           <p>Kuniga qancha vaqt ajratasiz?</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[30, 60, 120].map((m) => (
               <button
                 key={m}
@@ -143,50 +214,116 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
           </div>
           <button
             className="btn-primary w-full"
-            onClick={() => patch({ phase: "words", deck: [...real, ...fake].sort(() => Math.random() - 0.5) })}
+            onClick={() =>
+              patch({
+                phase: "intro",
+                deck: [
+                  ...real.slice(0, 8),
+                  ...real.slice(15, 19),
+                  ...fake.slice(0, 4),
+                ].sort(() => Math.random() - 0.5),
+              })
+            }
           >
-            Darajani aniqlash
-          </button>
-          <button className="btn-secondary w-full" onClick={() => patch({ phase: "bands" })}>
-            IELTS natijam bor
-          </button>
-          <button className="btn-secondary w-full" onClick={() => patch({ phase: "samples" })}>
-            Matn orqali tanlash
+            Davom etish
           </button>
         </>
-      ) : s.phase === "bands" ? (
+      ) : s.phase === "intro" ? (
         <>
-          {skills.map((k) => (
-            <label key={k} className="block capitalize">
-              {k}
-              <select className="input" value={bands[k]} onChange={(e) => setBands({ ...bands, [k]: +e.target.value })}>
-                {Array.from({ length: 19 }, (_, i) => (
-                  <option key={i}>{i / 2}</option>
-                ))}
-              </select>
-            </label>
-          ))}
-          <button className="btn-primary" onClick={() => done(fromBand(bands.reading), fromBand(bands.listening))}>
-            Natijamni saqlash
-          </button>
+          <GuideVideo topic="intro-level" />
+          <h2>Bugun nega 3 ta vazifa qilamiz?</h2>
+          <p>
+            So‘z boyligingiz, o‘qish va tinglash ko‘nikmalaringizga mos birinchi
+            darsni tanlaymiz.
+          </p>
+          {button("Tushundim", "tasks")}
         </>
-      ) : s.phase === "samples" ? (
+      ) : ["tasks", "reading", "listening"].includes(s.phase) ? (
         <>
-          <h2>Bemalol tushungan eng murakkab matnni tanlang</h2>
-          {texts.map((t, i) => (
+          <h2 className="text-xl font-bold">
+            {progress
+              ? "Barakalla! " + progress + " ta vazifa tayyor"
+              : "Rejangizga 3 qadam qoldi"}
+          </h2>
+          <progress
+            className="w-full accent-orange-600"
+            value={progress}
+            max={3}
+          />{" "}
+          {Math.round((progress * 100) / 3)}%
+          {["So‘zlar · 2 daq", "Reading · 4 daq", "Listening · 4 daq"].map(
+            (t, i) => (
+              <p key={t}>
+                {i < progress ? "✓" : i + 1 + ". "}
+                {t}
+              </p>
+            ),
+          )}
+          {button(
+            progress === 2
+              ? "Listeningni hozir qilaman"
+              : progress
+                ? "Keyingisi · Reading"
+                : "Boshlash",
+            progress ? "test" : "words",
+          )}
+          {progress === 2 && s.minutes === 30 && (
             <button
-              key={i}
-              className="rounded-xl border p-4 text-left hover:border-orange-500"
-              onClick={() => done(i + 1, i + 1)}
+              className="btn-secondary"
+              onClick={() =>
+                patch({
+                  phase: "later",
+                  later: Math.floor((Date.now() + 18000000) / 86400000) + 1,
+                })
+              }
             >
-              {t}
+              Ertaga
             </button>
-          ))}
+          )}
+        </>
+      ) : s.phase === "later" ? (
+        <>
+          {Math.floor((now + 18000000) / 86400000) < (s.later ?? 0) && (
+            <p>Bugun tayyor ✓ Ertaga Listening qoldi.</p>
+          )}
+          {button("Listeningni boshlash", "test")}
+        </>
+      ) : s.phase === "party" ? (
+        <>
+          <Celebrate title="Hammasi tugadi! 3 ta vazifa tayyor" />
+          {button("Rejamni ko‘rish", "building")}
+        </>
+      ) : s.phase === "building" ? (
+        <p role="status" className="animate-pulse">
+          Rejangiz tuzilmoqda… Haftalar va birinchi dars tayyorlanmoqda.
+        </p>
+      ) : s.phase === "ready" ? (
+        <>
+          <h2>Taxminiy darajangiz</h2>
+          <p>
+            Reading · {s.reading} / Listening · {s.listening}
+          </p>
+          <p>Maqsad · {profile.target}</p>
+          <button
+            className="btn-primary w-full"
+            onClick={() =>
+              finish({
+                reading: s.reading,
+                listening: s.listening!,
+                minutes: s.minutes,
+                basic: s.basic,
+                method: "quick",
+                at: Date.now(),
+              })
+            }
+          >
+            Haftalar xaritasini ochish
+          </button>
         </>
       ) : s.phase === "words" ? (
         <>
-          <p>Lug‘at · {s.known.length + 1}/40 · 3 daqiqa</p>
-          <h2 className="py-10 text-center text-3xl font-bold">{w}</h2>
+          <p>So‘zlar · {s.known.length + 1}/16</p>
+          <h2 className="text-3xl">{w}</h2>
           <button className="btn-primary w-full" onClick={() => mark(true)}>
             Bilaman
           </button>
@@ -196,15 +333,22 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
         </>
       ) : (
         <>
-          <h2 className="text-xl font-bold">
-            {audio ? "Listening" : "Reading"} · {s.index % 3 === 1 ? 1 : 2}/2 · jami 4 daqiqa
+          <h2>
+            {audio ? "Listening" : "Reading"} · {s.index % 3 === 1 ? 1 : 2}/2 ·
+            savol {step + 1}/3
           </h2>
           {audio ? (
-            <audio className="w-full" controls src={"/audio/listening/" + clips[s.index - 3] + ".mp3"} />
+            <audio
+              key={s.index}
+              className="w-full"
+              controls
+              src={"/audio/listening/" + clips[s.index - 3] + ".mp3"}
+            />
           ) : (
             <p className="leading-7">{texts[s.index]}</p>
           )}
-          {tasks[s.index].map((q, i) => {
+          {tasks[s.index].slice(step, step + 1).map((q) => {
+            const i = step;
             const change = (v: string) => {
               const answers = s.answers.slice();
               answers[i] = v;
@@ -214,9 +358,17 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
               <label key={q} className="block">
                 {q.split("|")[0]}
                 {audio ? (
-                  <input className="input" value={s.answers[i] ?? ""} onChange={(e) => change(e.target.value)} />
+                  <input
+                    className="input"
+                    value={s.answers[i] ?? ""}
+                    onChange={(e) => change(e.target.value)}
+                  />
                 ) : (
-                  <select className="input" value={s.answers[i] ?? ""} onChange={(e) => change(e.target.value)}>
+                  <select
+                    className="input"
+                    value={s.answers[i] ?? ""}
+                    onChange={(e) => change(e.target.value)}
+                  >
                     <option value="">Tanlang</option>
                     <option>TRUE</option>
                     <option>FALSE</option>
@@ -226,19 +378,46 @@ export function Placement({ finish, min }: { finish: (v: Start) => void; min: nu
               </label>
             );
           })}
-          <button className="btn-primary" onClick={check}>
+          <button
+            className="btn-primary"
+            disabled={!s.answers[step]?.trim()}
+            onClick={check}
+          >
             Davom etish
           </button>
         </>
       )}
-      {s.phase !== "goal" && (
-        <button
-          className="btn-secondary"
-          onClick={() => patch({ phase: "goal", known: [], answers: [], basic: false })}
-        >
-          Boshiga qaytish
-        </button>
+    </section>
+  );
+}
+export function FirstRecall({ at }: { at: number }) {
+  const [draft] = useStore<{ errors?: string[] }>("placementDraft16", {});
+  const [i, next] = useStore("placementRecall" + at, 0);
+  const now = useNow();
+  const row = draft.errors?.[i];
+  if (
+    !row ||
+    Math.floor((now + 18000000) / 86400000) <=
+      Math.floor((at + 18000000) / 86400000)
+  )
+    return null;
+  const [id, q, a] = row.split("|");
+  return (
+    <section className="card space-y-3 p-4" key={row}>
+      <h3>Birinchi kundan takrorlash</h3>
+      {+id < 3 ? (
+        <p>{texts[+id]}</p>
+      ) : (
+        <audio controls src={"/audio/listening/" + clips[+id - 3] + ".mp3"} />
       )}
+      <p>{q}</p>
+      <details>
+        <summary>Javobni esladim</summary>
+        {a}
+        <button className="btn-secondary" onClick={() => next(i + 1)}>
+          Davom etish
+        </button>
+      </details>
     </section>
   );
 }

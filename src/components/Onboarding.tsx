@@ -54,7 +54,6 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
 
 export function DashboardGoal() {
   const user = useUser();
-  const [open, show] = useState(false);
   const { data } = useRules();
   const [result, setResult] = useState<Start | null>(null);
   const [failed, setFailed] = useState(false);
@@ -73,16 +72,11 @@ export function DashboardGoal() {
   if (!user || user.user_metadata?.initial_placement || user.user_metadata?.placement_pending === false) return null;
   return (
     <section className="card mb-4 space-y-3 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-xl font-bold">Boshlang‘ich darajangiz</h2>
-        <p className="text-sm text-ink-600">12 daqiqalik test yoki mavjud IELTS natijangiz asosida reja tuzing.</p></div>
-        <button className="btn-primary" aria-expanded={open} onClick={()=>show(!open)}>{open ? "Yig‘ish" : "Darajani aniqlash"}</button>
-      </div>
-      {open && <div className="mx-auto max-w-xl">
+      <div className="mx-auto max-w-xl">
       {!result ? <Placement finish={finish} min={data.rules.words} /> : failed ? (
         <div role="alert">Saqlab bo‘lmadi. <button className="btn-primary" onClick={() => finish(result)}>Qayta urinish</button></div>
       ) : <p role="status">Saqlanmoqda…</p>}
-      </div>}
+      </div>
     </section>
   );
 }

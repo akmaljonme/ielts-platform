@@ -47,7 +47,7 @@ export function RecallList({
       .then(({ data, error }) => {
         if (!on) return;
         if (error) setMessage("Takrorlash ro'yxatini yuklab bo'lmadi. Sahifani yangilang.");
-        else setRows((data as Row[]) ?? []);
+        else setRows(((data as Row[]) ?? []).sort((a,b)=>a.due_on.localeCompare(b.due_on)));
       });
     return () => {
       on = false;

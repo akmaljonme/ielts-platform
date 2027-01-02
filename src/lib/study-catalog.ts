@@ -1,10 +1,11 @@
-import { hubData } from "@/content";
+import { hubData,readingMocks } from "@/content";
 import { skills, type Exercise } from "@/lib/learning";
 export function studyCatalog() {
   const catalog: Exercise[] = skills.flatMap((skill) => {
     const d = hubData(skill);
     return [
       ...d.drills.map((x) => ({
+        count:x.count,
         id: x.id,
         title: x.title,
         skill,
@@ -12,6 +13,7 @@ export function studyCatalog() {
         href: "/" + skill + "/types/" + x.id,
       })),
       ...d.units.map((x) => ({
+        count:x.count,
         id: x.id,
         title: x.title,
         skill,
@@ -29,6 +31,7 @@ export function studyCatalog() {
         skill,
         type: "Mock",
         mock: true,
+        parts:readingMocks.find(m=>m.id===x.id)?.passageIds,
         href: "/" + skill + "/mock/" + x.id,
       })),
     ];

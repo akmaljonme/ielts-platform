@@ -2,7 +2,6 @@
 import { SaveButton } from "./SaveButton";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, RotateCcw } from "lucide-react";
 import { ieltsOnly } from "@/lib/progress";
 import { useAttempts, useStore } from "@/lib/storage";
 import { cn, fmtDate } from "@/lib/utils";
@@ -21,11 +20,10 @@ interface Row {
 
 /**
  * Xatolar daftari: testlarda noto'g'ri javob berilgan savollar bir joyda.
- * Ma'lumot haqiqiy urinishlardan olinadi (attempts[].wrong); "O'zlashtirdim" belgilari hisobda saqlanadi.
  */
 export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
   const [all] = useAttempts();
-  const [done, setDone] = useStore<string[]>("mistakes-done", []);
+  const [done] = useStore<string[]>("mistakes-done", []);
   const [type, setType] = useState("all");
   const [showDone, setShowDone] = useState(false);
 
@@ -45,7 +43,6 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
   }, [open]);
   const shown = (showDone ? rows.filter((r) => doneSet.has(r.key)) : open).filter((r) => type === "all" || r.type === type);
 
-  const toggle = (key: string) => setDone((d) => (d.includes(key) ? d.filter((x) => x !== key) : [key, ...d].slice(0, 3000)));
 
   // `embedded` — "Saved & Mistakes" sahifasining yorlig'i ichida: sarlavhasiz va tashqi ramkasiz
   const Wrap = embedded ? Bare : Container;
@@ -55,7 +52,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
         <PageHeader
           eyebrow="IELTS Academic"
           title="Xatolar daftari"
-          desc="Testlarda noto'g'ri javob bergan savollaringiz shu yerda to'planadi. Har birini qayta ko'rib chiqing va tushunganingizdan so'ng “O'zlashtirdim” deb belgilang."
+          desc="Xatolar 1, 3 va 7 kunlik takrorlash orqali mustahkamlanadi."
         />
       )}
 
@@ -76,7 +73,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
             </div>
             <div className="p-5">
               <div className="num text-3xl">{rows.length - open.length}</div>
-              <div className="mt-1 text-xs text-ink-500">O&apos;zlashtirilgan</div>
+              <div className="mt-1 text-xs text-ink-500">Eski arxiv</div>
             </div>
             <div className="col-span-2 p-5 sm:col-span-1">
               <div className="truncate text-lg font-extrabold">{byType[0]?.[0] ?? "—"}</div>
@@ -96,7 +93,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
             <div className="flex rounded-full bg-[var(--glass-strong)] p-1 text-sm font-bold">
               {[
                 [false, `Ko'rib chiqish (${open.length})`],
-                [true, `O'zlashtirilgan (${rows.length - open.length})`],
+                [true, `Eski arxiv (${rows.length - open.length})`],
               ].map(([v, label]) => (
                 <button key={String(v)} onClick={() => setShowDone(v as boolean)} aria-pressed={showDone === v} className={cn("rounded-full px-4 py-1.5 transition-colors", showDone === v ? "bg-ink-900 text-white" : "text-ink-600 hover:text-ink-900")}>
                   {label}
@@ -121,17 +118,9 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
                     <div className="text-xs font-bold text-red-700">Sizning javobingiz</div>
                     <div className="mt-0.5 font-semibold">{r.yours || "Javob berilmagan"}</div>
                   </div>
-                  <div className="rounded-2xl bg-emerald-500/15 px-4 py-2.5 text-sm">
-                    <div className="text-xs font-bold text-emerald-700">To&apos;g&apos;ri javob</div>
-                    <div className="mt-0.5 font-semibold">{r.correct}</div>
-                  </div>
                 </div>
                 <div className="mt-3 flex flex-wrap justify-end gap-2">
                   <SaveButton item={{ key: r.key, exam: "ielts", type: r.type, prompt: r.prompt, yours: r.yours, correct: r.correct, title: `${r.title} · ${r.n}-savol` }} />
-                  <button onClick={() => toggle(r.key)} className={doneSet.has(r.key) ? "btn-ghost btn-sm" : "btn-secondary btn-sm"}>
-                    {doneSet.has(r.key) ? <RotateCcw className="h-3.5 w-3.5" /> : <Check className="h-3.5 w-3.5" />}
-                    {doneSet.has(r.key) ? "Qayta ko'rib chiqishga qaytarish" : "O'zlashtirdim"}
-                  </button>
                 </div>
               </li>
             ))}

@@ -12,7 +12,7 @@ interface Row {
 }
 const CAUSES = [
   ["vocabulary", "Lug'at"],
-  ["paraphrase","Boshqacha ifoda"],
+  ["paraphrase","Parafraz"],
   ["time", "Vaqt"],
   ["misread", "Noto'g'ri o'qish"],
   ["trap", "Tuzoq"],

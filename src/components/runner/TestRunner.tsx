@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import type { Question, QuestionGroup } from "@/content/types";
 import { bandFromRaw, formatBand, isCorrect } from "@/lib/scoring";
-import { addAttempt } from "@/lib/storage";
+import { addAttempt,useStore } from "@/lib/storage";
 import { loadDraft, removeDraft, saveDraft } from "@/lib/exam-draft";
 import { cn, fmtTime, isVideoFile, toEmbed } from "@/lib/utils";
 import { QUESTION_TYPE_LABELS } from "../skills";
@@ -134,8 +134,10 @@ export function TestRunner(base: RunnerConfig) {
     [cfg.parts],
   );
   const total = allQuestions.length;
+  const [study]=useStore<{queue?:{id:string;seconds?:number}[]}|null>("activeStudy",null);
+  const targetSeconds=study?.queue?.find(q=>q.id===cfg.refId)?.seconds;
   const timeLimit = mode === "exam" ? (isListening ? 1800 : cfg.examTimeSec) : undefined;
-  const timeLeft = timeLimit ? Math.max(0,timeLimit - elapsed) : undefined;
+  const timeLeft = timeLimit ? Math.max(0,timeLimit - elapsed) : targetSeconds?Math.max(0,targetSeconds-elapsed):undefined;
 
   // ---------- Natija ----------
   const result = useMemo(() => calcResult(cfg.parts, answers, cfg.skill,bands), [cfg.parts, answers, cfg.skill,bands]);
@@ -363,7 +365,7 @@ export function TestRunner(base: RunnerConfig) {
   const context = partContext(part);
 
   // ============ INTRO ============
-  if(request)return <><GuideVideo topic="intro-review"/><Reflection summary={mode==="exam"?request.score+"/"+total+" · Band "+bandFromRaw(isListening?"listening":"reading",request.score??0,total,bands):undefined} request={request} test={cfg.refId}/></>;
+  if(request)return <><GuideVideo topic="intro-review"/><Reflection passage={cfg.parts.filter(p=>p.paragraphs).map(partContext).join("\n\n")} summary={mode==="exam"?request.score+"/"+total+" · Band "+bandFromRaw(isListening?"listening":"reading",request.score??0,total,bands):undefined} request={request} test={cfg.refId}/></>;
   if (phase === "intro") return <>{!cfg.isMock&&<GuideVideo topic="intro-practice"/>}<Intro cfg={cfg} mode={mode} setMode={setMode} total={total} onStart={() => (mode === "exam" && cfg.isMock ? setPhase("brief") : start())} /></>;
   if (phase === "brief")
     return (
@@ -517,7 +519,7 @@ export function TestRunner(base: RunnerConfig) {
               {reviewLeft !== null
                 ? `Tekshirish: ${fmtTime(reviewLeft)}`
                 : timeLeft !== undefined
-                  ? `${fmtTime(timeLeft)} qoldi`
+                  ? timeLeft===0&&!timeLimit?"Vaqt tugadi":`${fmtTime(timeLeft)} qoldi`
                   : isListening && mode === "exam"
                     ? "Audio davom etmoqda"
                     : fmtTime(elapsed)}
@@ -589,15 +591,15 @@ export function TestRunner(base: RunnerConfig) {
         </div>
       )}
       {/* ---------- Asosiy qism ---------- */}
-      <div className={cn("exam-main grid min-h-0 flex-1 gap-3 p-3", twoPane ? "lg:grid-cols-2" : "grid-cols-1")} style={exam && zoom !== 1 ? ({ "--exam-zoom": zoom } as React.CSSProperties) : undefined}>
+      <div className={cn("exam-main grid min-h-0 flex-1 gap-3 p-3", twoPane ? "max-lg:grid-rows-2 lg:grid-cols-2" : "grid-cols-1")} style={exam && zoom !== 1 ? ({ "--exam-zoom": zoom } as React.CSSProperties) : undefined}>
         {twoPane && (
           <div ref={leftRef} className="glass min-h-0 overflow-y-auto rounded-3xl !bg-[var(--glass-strong)]">
-            <div className="mx-auto max-w-3xl px-5 py-6 sm:px-8">
+            <div className="mx-auto max-w-3xl px-4 py-3 lg:py-6 sm:px-8">
               {isListening && <ListeningHeader part={part} />}
               {!isListening && (
                 <>
                   <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-reading">{part.label}</div>
-                  <h2 className="plain-heading mb-5 text-3xl text-ink-900">{part.title}</h2>
+                  <h2 className="plain-heading mb-3 break-words text-lg lg:text-3xl text-ink-900">{part.title}</h2>
                 </>
               )}
               {phase === "review" && part.videoUrl && (

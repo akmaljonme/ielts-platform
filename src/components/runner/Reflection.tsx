@@ -14,10 +14,12 @@ export function Reflection({
   request: { rows: original, finish },
   test,
   summary,
+  passage,
 }: {
   request: RequestReview;
   test: string;
   summary?: string;
+  passage?: string;
 }) {
   const rows = [...original].sort((a,b)=> Number(!b.ok && b.s) - Number(!a.ok && a.s));
   const [step, set] = useState(1),
@@ -30,6 +32,7 @@ export function Reflection({
   return (
     <main className="mx-auto max-w-xl space-y-5 p-5">
       {summary && <h2 className="text-2xl font-bold">{summary}</h2>}
+      {passage && <details className="card p-4"><summary className="cursor-pointer font-bold">Matnni ko‘rish</summary><div className="mt-3 max-h-[48dvh] overflow-y-auto whitespace-pre-line leading-7">{passage}</div></details>}
       <p className="text-sm font-bold">Xatolar tahlili · {step}/4</p>
       {step === 1 ? (
         <>

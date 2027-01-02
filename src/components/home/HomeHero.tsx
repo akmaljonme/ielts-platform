@@ -31,7 +31,7 @@ export function HomeHero({
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <span className="hidden max-w-48 rounded-2xl rounded-br-sm bg-orange-50 p-3 text-sm font-medium text-orange-950 sm:block">
-          Bugun qaysi ko‘nikmangizni yaxshilamoqchisiz?
+          Bugungi darsni birga boshlaymiz!
         </span>
         <StudyCat thinking={away} />
       </div>

@@ -18,7 +18,6 @@ const label = (n: number, options: Intl.DateTimeFormatOptions) =>
     timeZone: "UTC",
     ...options,
   });
-const bot = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME;
 type Props = {
   now: number;
   day: number;
@@ -332,16 +331,6 @@ export function StudyCalendar({
           </>
         ) : (
           <Link href="/profile">Imtihon sanasini yangilang</Link>
-        )}
-        {bot && (
-          <a
-            className="btn-primary btn-sm"
-            href={`https://t.me/${bot}?start=study_${time.replace(":", "")}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Telegram eslatmasini yoqish
-          </a>
         )}
       </details>
     </section>

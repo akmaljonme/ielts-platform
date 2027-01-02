@@ -12,7 +12,7 @@ import { MistakeBook } from "./MistakeBook";
 import { MistakeReview } from "./MistakeReview";
 
 type Tab = "saved" | "mistakes" | "notes" | "collections";
-const TITLE: Record<Tab, string> = { saved: "Saved Questions", mistakes: "Mistakes Log", notes: "Notes", collections: "Collections" };
+const TITLE: Record<Tab, string> = { saved: "Saqlangan savollar", mistakes: "Xatolar tarixi", notes: "Izohlar", collections: "To‘plamlar" };
 
 /** Saved & Mistakes: saqlangan savollar, xatolar daftari, izohlar va to'plamlar — bitta sahifada, yorliqlar bilan. */
 export function SavedMistakes() {

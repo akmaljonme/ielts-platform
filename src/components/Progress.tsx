@@ -61,7 +61,7 @@ export function Progress() {
 
   return (
     <Container>
-      <PageHeader image="/brand/icons/results.webp" eyebrow="IELTS Academic" title="Analytics" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Ma'lumot shu brauzerda saqlanadi." />
+      <PageHeader image="/brand/icons/results.webp" eyebrow="IELTS Academic" title="Natijalar" desc="Barcha urinishlaringiz, ball o'zgarishi va savol turlari bo'yicha aniqlik. Hisobga kirganingizda natijalar hisobingiz bilan sinxronlanadi." />
 
       <WeeklyReport />
 

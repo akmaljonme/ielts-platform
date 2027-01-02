@@ -1,4 +1,6 @@
 "use client";
+import {News} from "../home/Reminder";
+import {groupInfo,types,label} from "@/lib/learning";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Copy, Eye, EyeOff, ExternalLink, Loader2, Pencil, Plus, Sparkles, Trash2, Upload } from "lucide-react";
@@ -186,6 +188,8 @@ export function TestsAdmin({ exam, openId, onOpened }: { exam: CustomExam; openI
   return (
     <div className="space-y-4">
       <div className="card p-5 sm:p-6">
+        <News/>
+        {rows && <details className="mb-4"><summary className="cursor-pointer font-bold">1-daraja · nashrdagi mijoz materiallari</summary>{[...types,"listening"].map(t=>{const listening=t==="listening",need=listening?15:3;const n=rows.filter(r=>{const f=r.form as ReadingForm & {level?:number;section?:number;audioUrl?:string};const g=groupInfo(f.groups);return r.published&&(!f.level||f.level===1)&&(listening?r.kind==="listening"&&f.section===1&&f.audioUrl&&g.count===10:r.kind==="reading"&&g.type===t&&g.count===7)}).length;return <p key={t}>{label(t)} · {n}/{need} · {Math.max(0,need-n)} ta yetishmaydi</p>})}</details>}
         <h2 className="text-3xl">Yangi test qo&apos;shish</h2>
         <p className="mt-2 text-sm text-ink-600">Test turini tanlang. Saqlaganingizdan so&apos;ng u o&apos;quvchilarga tegishli bo&apos;limda &quot;Qo&apos;shimcha testlar&quot; ostida ko&apos;rinadi.</p>
         <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

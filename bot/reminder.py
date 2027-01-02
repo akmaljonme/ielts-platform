@@ -1,4 +1,5 @@
 """IDROK. Run one long-polling worker with a persistent SQLite volume."""
+from bridge import init_bridge, bind, select_message, serve
 import datetime as dt
 import json
 import os
@@ -19,6 +20,7 @@ def api(method, **data):
         return json.load(response)["result"]
 
 def init(db):
+    init_bridge(db)
     db.executescript("""
     CREATE TABLE IF NOT EXISTS subscriptions(
       chat INTEGER PRIMARY KEY, clock TEXT NOT NULL, active INTEGER NOT NULL, sent TEXT);
@@ -33,7 +35,9 @@ def command(db, message):
     cid = chat["id"]
     text = message.get("text","").strip()
     match = re.fullmatch(r"(?:/start study_|/time )([01]\d|2[0-3]):?([0-5]\d)", text)
-    if text=="/stop":
+    if re.fullmatch(r"/start [a-zA-Z0-9_-]{32}",text):
+        return cid,bind(db,cid,text.split()[1],dt.datetime.now(ZONE))
+    if text in ("/stop","To‘xtatish","To'xtatish"):
         db.execute("UPDATE subscriptions SET active=0 WHERE chat=?", (cid,))
         reply="Eslatmalar to‘xtatildi."
     elif match or text == "/start":
@@ -47,23 +51,30 @@ def command(db, message):
 
 def tick(db, now, send):
     date=now.date().isoformat()
-    for cid,clock in db.execute("SELECT chat, clock FROM subscriptions WHERE active=1 AND sent IS NOT ?", (date,)).fetchall():
-        elapsed=now.hour*60+now.minute-int(clock[:2])*60-int(clock[3:])
-        if not 0<=elapsed<10:
+    for cid,clock in db.execute("SELECT chat,clock FROM subscriptions WHERE active=1").fetchall():
+        item=select_message(db,cid,clock,now)
+        if not item:
             continue
+        slot,text,path=item
         try:
-            send(cid, "Assalomu alaykum! Bugungi IELTS mashg‘ulotingiz vaqti keldi. Avval kechagi xatoni eslang, so‘ng rejani oching. "+SITE)
+            send(cid,text,path)
         except HTTPError as error:
             if error.code==403:
-                db.execute("UPDATE subscriptions SET active=0 WHERE chat=?", (cid,))
+                db.execute("UPDATE subscriptions SET active=0 WHERE chat=?",(cid,))
                 db.commit()
             continue
-        db.execute("UPDATE subscriptions SET sent=? WHERE chat=?", (date,cid))
-        db.commit()
+        with db:
+            db.execute("INSERT OR IGNORE INTO delivery VALUES(?,?,?)",(cid,date,slot))
+            if slot=="return":
+                db.execute("UPDATE plans SET returned=1 WHERE chat=?",(cid,))
+            if slot in ("news","event"):
+                db.execute("UPDATE plans SET "+slot+"=NULL WHERE chat=?",(cid,))
         time.sleep(.05)
 
-def send(cid,text):
-    api("sendMessage",chat_id=cid,text=text)
+def send(cid,text,path="dashboard"):
+    label={"study":"Davom etish","dashboard":"Saytni ochish","videos":"Videoni ko‘rish","progress":"Hisobotni ko‘rish"}[path]
+    api("sendMessage",chat_id=cid,text=text,parse_mode=None,
+        reply_markup={"inline_keyboard":[[{"text":label,"url":SITE.rsplit("/",1)[0]+"/"+path}]]})
 
 if __name__=="__main__":
     if not os.getenv("TELEGRAM_BOT_TOKEN"):
@@ -71,6 +82,7 @@ if __name__=="__main__":
     os.umask(0o077)
     db=sqlite3.connect(os.getenv("BOT_DB","reminders.sqlite3"))
     init(db)
+    serve(os.getenv("BOT_DB","reminders.sqlite3"))
     while True:
         try:
             offset=db.execute("SELECT next_id FROM cursor_id WHERE id=1").fetchone()[0]
