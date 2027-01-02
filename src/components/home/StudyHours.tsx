@@ -45,7 +45,7 @@ export function StudyHours({
       <dialog
         ref={dialog}
         aria-label="Dars vaqti"
-        className="study-box fixed inset-0 m-auto w-[min(94vw,760px)] max-h-[88dvh] overflow-auto rounded-3xl p-5 shadow-xl backdrop:bg-black/50"
+        className="study-box paper-solid fixed inset-0 m-auto w-[min(94vw,760px)] max-h-[88dvh] overflow-auto rounded-3xl p-5 shadow-xl backdrop:bg-[rgba(0,0,0,0.5)]"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-2xl font-bold">Dars vaqti</h2>
