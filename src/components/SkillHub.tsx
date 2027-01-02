@@ -1,5 +1,9 @@
 "use client";
-import { CustomList } from "@/components/CustomList";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/account";
+import { label } from "@/lib/learning";
+import { useHiddenReady } from "@/lib/hidden";
+import { mockPartRef } from "@/lib/custom";
 import { useHidden } from "@/lib/hidden";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle, Lock, GraduationCap, PlayCircle, MessageSquareText, Video, Layers, FileText, Trophy } from "lucide-react";
@@ -16,6 +20,36 @@ function best(attempts: Attempt[], refId: string) {
   const mine = attempts.filter((a) => a.refId === refId && a.total);
   if (!mine.length) return null;
   return mine.reduce((b, a) => ((a.score ?? 0) / (a.total ?? 1) > (b.score ?? 0) / (b.total ?? 1) ? a : b));
+}
+
+type Entry = { id: string; title: string; types: string[]; mock: boolean };
+
+function usePublished(skill: "reading" | "listening") {
+  const [catalog, setCatalog] = useState<{ skill: string; rows: Entry[]; failed: boolean }>();
+  useEffect(() => {
+    let active = true;
+    void supabase().from("custom_tests")
+      .select("id,title,kind,groups:form->groups,reading:form->reading,listening:form->listening")
+      .eq("exam", "ielts").eq("published", true).in("kind", [skill, "mock"])
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        const rows = (data ?? []).flatMap((r): Entry[] => {
+          const mock = r.kind === "mock";
+          if (mock && (!Array.isArray(r[skill]) || !r[skill].length)) return [];
+          const types = new Set<string>();
+          if (Array.isArray(r.groups)) {
+            for (const g of r.groups) {
+              if (g && typeof g === "object" && !Array.isArray(g) && typeof g.type === "string" && Array.isArray(g.questions) && g.questions.length) types.add(g.type);
+            }
+          }
+          return [{ id: r.id, title: r.title, mock, types: [...types] }];
+        });
+        setCatalog({ skill, rows, failed: !!error });
+      });
+    return () => { active = false; };
+  }, [skill]);
+  return catalog?.skill === skill ? catalog : undefined;
 }
 
 export function SkillHub({ skill, data: all }: { skill: "reading" | "listening"; data: HubData }) {
@@ -35,9 +69,12 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
   const unitDone = data.units.filter((u) => best(attempts, u.id)).length;
   const mockDone = data.mocks.filter((m) => best(attempts, m.id)).length;
 
-  const stage1Complete = drillDone === data.drills.length;
-  const stage2Complete = unitDone === data.units.length;
-  const recommended = !stage1Complete ? 1 : !stage2Complete ? 2 : 3;
+  const ready = useHiddenReady();
+  const catalog = usePublished(skill);
+  const units = catalog?.rows.filter(r => !r.mock) ?? [];
+  const mocks = catalog?.rows.filter(r => r.mock) ?? [];
+  const types = [...new Set(units.flatMap(r => r.types))].filter(t => !data.drills.some(d => d.type === t));
+  const completed = (row: Entry) => !!best(attempts, row.mock ? mockPartRef(row.id, skill) : "custom:" + row.id);
 
   // Eng zaif savol turi (barcha urinishlar bo'yicha)
   const typeStats: Record<string, { c: number; t: number }> = {};
@@ -53,14 +90,29 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
     .sort((a, b) => a.pct - b.pct)[0];
   const weakDrill = weak && weak.pct < PASS ? data.drills.find((d) => d.type === weak.t) : undefined;
 
+  const mastered = (t: string) => typeStats[t]?.t > 0 && typeStats[t].c / typeStats[t].t >= PASS;
   const stages = [
-    { n: 1, title: "Savol turlari", desc: "Har bir savol turini alohida o'zlashtiring", done: drillDone, total: data.drills.length, icon: Layers, anchor: "#types" },
-    { n: 2, title: isReading ? "Passage'lar" : "Bo'limlar (Parts)", desc: isReading ? "Alohida passage'larni yeching" : "Alohida bo'limlarni tinglang", done: unitDone, total: data.units.length, icon: FileText, anchor: "#units" },
-    { n: 3, title: "Mock testlar", desc: "Haqiqiy imtihon formatida to'liq test", done: mockDone, total: data.mocks.length, icon: Trophy, anchor: "#mocks" },
+    { n: 1, title: "Savol turlari", desc: "Har bir savol turini alohida o'zlashtiring", done: drillDone + types.filter(mastered).length, total: data.drills.length + types.length, icon: Layers, anchor: "#types" },
+    { n: 2, title: isReading ? "Passage'lar" : "Bo'limlar (Parts)", desc: isReading ? "Alohida passage'larni yeching" : "Alohida bo'limlarni tinglang", done: unitDone + units.filter(completed).length, total: data.units.length + units.length, icon: FileText, anchor: "#units" },
+    { n: 3, title: "Mock testlar", desc: "Haqiqiy imtihon formatida to'liq test", done: mockDone + mocks.filter(completed).length, total: data.mocks.length + mocks.length, icon: Trophy, anchor: "#mocks" },
   ];
 
+  if (!ready || !catalog) return <Container><p role="status">Mashqlar yuklanmoqda…</p></Container>;
+  const recommended = catalog.failed || (!stages[0].total && !stages[1].total) ? undefined : stages.find(s => s.total > s.done)?.n;
+  const card = (r: Entry) => (
+    <Link key={r.id} className="card flex items-center justify-between gap-3 p-5"
+      href={`/custom?id=${r.id}${r.mock ? "&part=" + skill : ""}`}>
+      <span className="min-w-0 break-words font-semibold">{r.title}
+        <span className="mt-1 block text-sm font-normal text-ink-600">
+          {r.mock ? skill === "reading" ? "Reading" : "Listening" : r.types.map(label).join(" · ")}
+        </span>
+      </span>
+      {completed(r) ? <CheckCircle2 aria-label="Bajarildi" className="shrink-0 text-emerald-600" /> : <ArrowRight className="shrink-0" />}
+    </Link>
+  );
   return (
     <Container>
+      {catalog.failed && <p role="alert">Testlarni yuklab bo‘lmadi. <button className="underline" onClick={() => location.reload()}>Qayta urinish</button></p>}
       <PageHeader image={isReading ? "/brand/sections/reading.webp" : "/brand/sections/listening.webp"}
         eyebrow={isReading ? "Reading" : "Listening"}
         title={isReading ? "Reading — bosqichma-bosqich" : "Listening — bosqichma-bosqich"}
@@ -69,13 +121,13 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
 
       {/* Yo'l xaritasi */}
       <div className="card mb-10 overflow-hidden">
-        <div className="grid divide-y divide-ink-900/10 md:grid-cols-3 md:divide-x md:divide-y-0">
-          {stages.map((s) => {
+        <div className="grid divide-y divide-ink-900/10 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))] md:divide-x md:divide-y-0">
+          {stages.filter(s => s.total > 0).map((s) => {
             const complete = s.done === s.total && s.total > 0;
             const rec = s.n === recommended;
             return (
               <a key={s.n} href={s.anchor} className={cn("group relative block p-5 transition", rec ? "bg-white/60" : "hover:bg-white/40")}>
-                {rec && <span className="chip absolute right-4 top-4 bg-ink-900 text-white">Shundan boshlang</span>}
+                {rec && <span className="chip float-right mb-2 bg-ink-900 text-white">Shundan boshlang</span>}
                 <div className="flex items-center gap-3">
                   <div className={cn("grid h-11 w-11 place-items-center rounded-full num text-lg", complete ? "bg-emerald-500/15 text-emerald-700" : rec ? "bg-ink-900 text-white" : "bg-ink-900/[0.07]")}>
                     {complete ? <CheckCircle2 className="h-5 w-5" /> : s.n}
@@ -110,9 +162,17 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
         </Link>
       )}
 
+      {stages[0].total > 0 && <>
       {/* 1-bosqich */}
-      <SectionTitle id="types" n={1} title="Savol turlari bo'yicha mashq" desc="Har bir mashqda strategiya, qisqa matn va AI izohlari bor." />
+      <SectionTitle id="types" n={1} title="Savol turlari bo'yicha mashq" desc="Savol turini tanlang va shu turdagi savollar qatnashgan testni oching." />
       <div className="mb-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {types.map(t => {
+          const matches = units.filter(r => r.types.includes(t));
+          return <details key={t} className="card self-start p-4">
+            <summary className="cursor-pointer font-semibold">{label(t)} · {matches.length} ta test {mastered(t) && "✓"}</summary>
+            <div className="mt-3 grid gap-2">{matches.map(card)}</div>
+          </details>;
+        })}
         {data.drills.map((d) => {
           const b = best(attempts, d.id);
           const pct = b ? Math.round(((b.score ?? 0) / (b.total ?? 1)) * 100) : null;
@@ -134,14 +194,17 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
         })}
       </div>
 
+      </>}
+      {stages[1].total > 0 && <>
       {/* 2-bosqich */}
       <SectionTitle
         id="units"
         n={2}
         title={isReading ? "Alohida passage'lar" : "Alohida bo'limlar"}
-        desc={isReading ? "Passage 1 — eng oson, Passage 3 — eng qiyin. Ba'zilarida video tushuntirish bor." : "Yechgandan so'ng skript va har bir javobning joyi ko'rsatiladi."}
+        desc={isReading ? "Matnni tanlang va savollarga javob bering." : "Yechgandan so'ng skript va har bir javobning joyi ko'rsatiladi."}
       />
       <div className="mb-12 grid gap-3 md:grid-cols-2">
+        {units.map(card)}
         {data.units.map((u) => {
           const b = best(attempts, u.id);
           const pct = b ? Math.round(((b.score ?? 0) / (b.total ?? 1)) * 100) : null;
@@ -165,9 +228,12 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
         })}
       </div>
 
+      </>}
+      {stages[2].total > 0 && <>
       {/* 3-bosqich */}
       <SectionTitle id="mocks" n={3} title="Mock testlar" desc="Ikki rejim: qattiq Imtihon rejimi va AI yordamli Mashq rejimi." />
       <div className="grid gap-3 md:grid-cols-2">
+        {mocks.map(card)}
         {data.mocks.map((m) => {
           const tries = attempts.filter((a) => a.refId === m.id);
           const bestBand = tries.length ? Math.max(...tries.map((t) => t.band ?? 0)) : null;
@@ -201,7 +267,8 @@ export function SkillHub({ skill, data: all }: { skill: "reading" | "listening";
           Yangi mock testlar tez orada qo&apos;shiladi
         </div>
       </div>
-      <CustomList kind={skill} className="mt-12" />
+      </>}
+      {!catalog.failed && !stages.some(s => s.total) && <p>Hozircha mashqlar mavjud emas.</p>}
     </Container>
   );
 }
