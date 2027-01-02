@@ -8,6 +8,7 @@ import {
   compileMockSkill, compileRunner, compileSpeaking, compileWriting, mockPartRef,
   type CustomRow, type MockForm,
 } from "@/lib/custom";
+import { firstSection,hasFirstSection } from "@/lib/learning";
 import { formatBand } from "@/lib/scoring";
 import { useAttempts } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -84,6 +85,16 @@ export function CustomTest() {
 
   if (row.kind === "mock") return <IeltsMock key={`${row.id}:${part ?? ""}`} row={row} part={part} />;
   const cfg = compileRunner(row);
+  if(part==="section1"){
+    if(!cfg||row.kind!=="listening")return <NotFound />;
+    const f=row.form as {groups?:unknown;audioUrl?:string};
+    if(!hasFirstSection(f.groups,f.audioUrl))return <NotFound />;
+    const unit=firstSection(row.id,row.title);
+    const first=cfg.parts[0];
+    return <TestRunner key={unit.id} {...cfg} refId={unit.id} title={unit.title} backHref="/study"
+      parts={[{...first,title:unit.title,label:"1-bo‘lim",groups:first.groups.slice(0,1),
+        listening:first.listening && {...first.listening,context:"Faqat birinchi bo‘limni tinglang. 10-savoldan keyin audioni to‘xtating."}}]} />;
+  }
   return cfg ? <TestRunner key={row.id} {...cfg} /> : <NotFound />;
 }
 

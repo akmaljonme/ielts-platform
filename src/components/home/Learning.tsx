@@ -5,7 +5,14 @@ import { useHidden } from "@/lib/hidden";
 import { FirstRecall } from "./Placement";
 import { Celebrate, chime } from "./Celebrate";
 import { Lesson } from "./Lesson";
-import { topic, groupInfo, label } from "@/lib/learning";
+import {
+  topic,
+  groupInfo,
+  label,
+  firstSection,
+  hasFirstSection,
+  completeQueue,
+} from "@/lib/learning";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAttempts, useProfile, useStore } from "@/lib/storage";
@@ -87,20 +94,24 @@ export function Learning({
                       title: x.title,
                       type: "Mock",
                     }))
-                : [
-                    {
-                      id: "custom:" + x.id,
-                      href: "/custom?id=" + x.id,
-                      skill: x.kind,
-                      title: x.title,
-                      ...groupInfo(x.groups),
-                      ...(x.kind === "listening" && !x.audio
-                        ? { count: 0 }
-                        : {}),
-                      section: Number(x.section) || undefined,
-                      level: Number(x.level) || undefined,
-                    },
-                  ],
+                : x.kind === "listening" &&
+                    !Number(x.level) &&
+                    hasFirstSection(x.groups, x.audio)
+                  ? [firstSection(x.id, x.title)]
+                  : [
+                      {
+                        id: "custom:" + x.id,
+                        href: "/custom?id=" + x.id,
+                        skill: x.kind,
+                        title: x.title,
+                        ...groupInfo(x.groups),
+                        ...(x.kind === "listening" && !x.audio
+                          ? { count: 0 }
+                          : {}),
+                        section: Number(x.section) || undefined,
+                        level: Number(x.level) || undefined,
+                      },
+                    ],
             ),
           );
       });
@@ -183,7 +194,7 @@ export function Learning({
     Date.parse(profile.examDate) >= now;
   const today =
     day === 7 ? mixed : plan(minutes, day, levels, all, history, week, final);
-  const queue = session?.queue ?? today;
+  const queue = completeQueue(session?.queue, today, minutes, day);
   let index = 0;
   if (session)
     for (const a of [...history].reverse())
@@ -436,7 +447,12 @@ export function Learning({
                       className="btn-primary w-full"
                       onClick={() => {
                         learn(key);
-                        if (!session) begin({ at: Date.now(), queue, minutes });
+                        if (!session || queue.length !== session.queue.length)
+                          begin({
+                            at: session?.at ?? finishTime(),
+                            queue,
+                            minutes,
+                          });
                       }}
                     >
                       Tushundim, mashqqa o‘tish
@@ -447,7 +463,12 @@ export function Learning({
                     className="btn-primary w-full"
                     href={current.href}
                     onClick={() => {
-                      if (!session) begin({ at: Date.now(), queue, minutes });
+                      if (!session || queue.length !== session.queue.length)
+                        begin({
+                          at: session?.at ?? finishTime(),
+                          queue,
+                          minutes,
+                        });
                     }}
                   >
                     {session ? "Davom etish" : "Boshlash"}

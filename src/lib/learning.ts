@@ -163,7 +163,7 @@ export const listeningNames = [
   "Jadval va eslatma",
   "Tez nutq va aksent",
 ];
-export const QUESTION_TYPE_LABELS: Record<string,string> = {
+export const QUESTION_TYPE_LABELS: Record<string, string> = {
   tfng: "True / False / Not Given — To‘g‘ri / Noto‘g‘ri / Matnda aytilmagan",
   ynng: "Yes / No / Not Given — Ha / Yo‘q / Muallif fikri bildirilmagan",
   mcq: "Multiple Choice — Variantlardan javob tanlash",
@@ -179,9 +179,13 @@ export const QUESTION_TYPE_LABELS: Record<string,string> = {
   "map-labelling": "Xaritada joylarni belgilash",
 };
 export function label(t: string) {
-  const key=t.trim().toLowerCase().replaceAll("/", "");
-  if(Object.hasOwn(QUESTION_TYPE_LABELS,key))return QUESTION_TYPE_LABELS[key];
-  return t.replace(/\b(?:tfng|ynng|mcq|t\/f\/ng|y\/n\/ng)\b/gi, code=>QUESTION_TYPE_LABELS[code.toLowerCase().replaceAll("/", "")]);
+  const key = t.trim().toLowerCase().replaceAll("/", "");
+  if (Object.hasOwn(QUESTION_TYPE_LABELS, key))
+    return QUESTION_TYPE_LABELS[key];
+  return t.replace(
+    /\b(?:tfng|ynng|mcq|t\/f\/ng|y\/n\/ng)\b/gi,
+    (code) => QUESTION_TYPE_LABELS[code.toLowerCase().replaceAll("/", "")],
+  );
 }
 export function topic(skill: Skill, level: number, week: number) {
   if (level === 1)
@@ -356,6 +360,56 @@ export function plan(
           : c,
       );
     }
+  }
+  return result;
+}
+
+/** Only a clearly numbered first group can be graded with its original g0 keys. */
+export function hasFirstSection(groups: unknown, audio: unknown) {
+  return (
+    typeof audio === "string" &&
+    !!audio.trim() &&
+    Array.isArray(groups) &&
+    groups.length === 4 &&
+    groups.every(
+      (g) => Array.isArray(g?.questions) && g.questions.length === 10,
+    ) &&
+    /^\s*(?:part|section)\s*1\b/i.test(groups[0]?.instructions ?? "")
+  );
+}
+export function firstSection(id: string, title: string): Exercise {
+  return {
+    id: "custom:" + id + ":part1",
+    title: title + " · 1-bo‘lim",
+    skill: "listening",
+    href: "/custom?id=" + encodeURIComponent(id) + "&part=section1",
+    type: "1-bo‘lim",
+    section: 1,
+    count: 10,
+  };
+}
+export function completeQueue(
+  saved: Exercise[] | undefined,
+  today: Exercise[],
+  minutes: number,
+  day: number,
+) {
+  if (!saved) return today;
+  if (
+    day === 7 ||
+    minutes === 30 ||
+    saved.some((q) => q.mock) ||
+    today.some((q) => q.mock)
+  )
+    return saved;
+  const limit = minutes === 120 ? 2 : 1;
+  const result = [...saved];
+  for (const q of today) {
+    if (
+      !result.some((r) => r.id === q.id) &&
+      result.filter((r) => r.skill === q.skill).length < limit
+    )
+      result.push(q);
   }
   return result;
 }

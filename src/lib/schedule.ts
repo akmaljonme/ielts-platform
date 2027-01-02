@@ -57,3 +57,9 @@ export function calendar(query: URLSearchParams) {
   }
   return [...out, "END:VCALENDAR", ""].join("\r\n");
 }
+
+export function studyWindow(exam:string,today:number){
+  const date=Date.parse(exam)/DAY;
+  const expired=Number.isFinite(date)&&date<today;
+  return {expired,last:!expired&&Number.isFinite(date)?date-1:Infinity};
+}

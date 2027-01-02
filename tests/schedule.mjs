@@ -18,3 +18,12 @@ test("ICS — kabisa yilida uch kun, UTC va vaqt chegaralari",()=>{
   assert.equal(calendar(edited),null);
  }
 });
+
+test("O‘tgan sana jadvalni yopmaydi, kelajakdagi chegara saqlanadi",async()=>{
+ const {studyWindow}=await import("../src/lib/schedule.ts");
+ const today=localDay(Date.parse("2027-01-02T00:00:00+05:00"));
+ assert.deepEqual(studyWindow("2011-10-02",today),{expired:true,last:Infinity});
+ assert.deepEqual(studyWindow("",today),{expired:false,last:Infinity});
+ assert.equal(studyWindow("2027-01-02",today).last,today-1);
+ assert.equal(studyWindow("2027-01-10",today).last,today+7);
+});

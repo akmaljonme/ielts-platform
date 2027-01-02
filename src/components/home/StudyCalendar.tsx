@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { Exercise } from "@/lib/learning";
 import { useStore } from "@/lib/storage";
-import { DAY, dateKey, focusFor, localDay } from "@/lib/schedule";
+import { DAY, dateKey, focusFor, localDay, studyWindow } from "@/lib/schedule";
 
 const views = ["Kun", "Hafta", "Oy", "Yil"];
 const months = [
@@ -84,9 +84,7 @@ export function StudyCalendar({
         : first(view === 2 ? month + i : 12 * i),
     );
   const recorded = new Set(log.map((x) => localDay(x.at)));
-  const last = Number.isFinite(Date.parse(exam))
-    ? Date.parse(exam) / DAY - 1
-    : Infinity;
+  const {expired,last}=studyWindow(exam,today);
   const offset = day - 1 - (finished ? 1 : 0);
   const focus = (n: number) =>
     recorded.has(n)
@@ -177,6 +175,7 @@ export function StudyCalendar({
             {minutes} daq · {time}
           </span>
         </div>
+        {expired && <p className="mb-3 rounded-xl bg-amber-500/10 p-3 text-sm">Imtihon sanasi o‘tgan. Reja vaqtincha tugash sanasisiz davom etadi. <Link className="font-semibold underline" href="/profile">Sanani yangilash</Link></p>}
         {view === 1 ? (
           <WeekGrid
             key={start}

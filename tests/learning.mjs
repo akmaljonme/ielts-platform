@@ -153,3 +153,22 @@ test("Savol kodlari to‘liq nom bilan ko‘rsatiladi",async()=>{
  assert.match(label("mcq"),/Variantlardan/);
  assert.equal(label("Reading · 2-bo‘lim"),"Reading · 2-bo‘lim");
 });
+
+test("Listening 1-bo‘limi 60 daqiqalik eski rejani to‘ldiradi", async()=>{
+ const {hasFirstSection,firstSection,completeQueue}=await import("../src/lib/learning.ts");
+ const groups=Array.from({length:4},(_,i)=>({instructions:"Section "+(i+1)+" Questions",questions:Array(10).fill({})}));
+ assert.ok(hasFirstSection(groups,"audio.mp3"));
+ assert.equal(hasFirstSection(groups,""),false);
+ assert.equal(hasFirstSection(groups.slice(1), "audio.mp3"),false);
+ assert.equal(hasFirstSection(groups.toReversed(),"audio.mp3"),false);
+ const listening=firstSection("a","Listening");
+ const reading={skill:"reading",id:"old",type:"ynng"};
+ const fresh=plan(60,1,{reading:1,listening:1},[listening],[]);
+ const old=[reading];
+ const updated=completeQueue(old,fresh,60,1);
+ assert.deepEqual(updated,[reading,listening]);
+ assert.equal(updated[1].count,10);
+ assert.deepEqual(completeQueue(updated,fresh,60,1),updated);
+ assert.deepEqual(completeQueue(old,fresh,30,1),old);
+ assert.deepEqual(completeQueue(old,fresh,60,7),old);
+});
