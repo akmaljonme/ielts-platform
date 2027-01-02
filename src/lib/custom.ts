@@ -1,3 +1,4 @@
+import {inlinePrompts} from "./inline-prompts";
 // Admin panel orqali qo'shilgan testlar: forma holati (bazada saqlanadi) va uni
 // test dvigatellari tushunadigan ko'rinishga aylantirish. Bir joyda turadi, chunki
 // tahrirlagich ham, o'quvchi sahifasi ham shu qoidalardan foydalanadi.
@@ -171,6 +172,7 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
     const shared = meta.mode === "shared" ? sharedOptions(g) : undefined;
     const table = meta.mode === "text" ? parseTable(g.table) : null;
     const startOfGroup = n;
+    const inline = meta.mode==="text" && !table ? inlinePrompts(g.instructions,g.questions.map(q=>q.prompt)) : null;
     const cellPrompts: string[] = [];
     table?.rows.forEach((row) =>
       row.forEach((cell) => {
@@ -185,7 +187,7 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
     const questions: Question[] = g.questions.map((q, qi) => {
       n += 1;
       // Jadvalli guruhda savol matni yozilmagan bo'lsa, o'sha katak matni ishlatiladi (izoh va AI tahlili uchun)
-      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: q.prompt.trim() || cellPrompts[n - startOfGroup - 1] || "", evidence: (q.evidence ?? "").trim(), explanation: (q.explanation ?? "").trim(), gk: { ref: `custom:${id}`, k: `g${gi}-q${qi}` } };
+      const base = { id: `${id}-g${gi}-q${n}`, number: n, prompt: inline?.prompts[qi] || q.prompt.trim() || cellPrompts[n - startOfGroup - 1] || "", evidence: (q.evidence ?? "").trim(), explanation: (q.explanation ?? "").trim(), gk: { ref: `custom:${id}`, k: `g${gi}-q${qi}` } };
       if (meta.mode === "text") return { ...base, kind: "text", answer: q.answer.split("/").map((a) => a.trim()).filter(Boolean) };
       if (meta.mode === "fixed") return { ...base, kind: "choice", options: meta.fixed!.map((v) => ({ value: v, label: v })), answer: [q.answer] };
       if (meta.mode === "mcq") return { ...base, kind: "choice", options: mcqOptions(q), answer: [q.answer] };
@@ -194,7 +196,7 @@ function compileGroups(id: string, groups: GroupForm[], startAt = 0): QuestionGr
     const first = questions[0]?.number ?? n;
     const last = questions[questions.length - 1]?.number ?? n;
     const range = first === last ? `Questions ${first}` : `Questions ${first}–${last}`;
-    return { id: `${id}-g${gi}`, type: g.type, instructions: `${range}\n${g.instructions.trim()}`, sharedOptions: shared, questions, title: g.title?.trim() || undefined, table: table ?? undefined };
+    return { id: `${id}-g${gi}`, type: g.type, instructions: `${range}\n${inline?.instructions ?? g.instructions.trim()}`, sharedOptions: shared, questions, title: g.title?.trim() || undefined, table: table ?? undefined };
   });
 }
 

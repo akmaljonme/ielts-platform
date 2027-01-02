@@ -2,6 +2,7 @@
 import { label as questionName } from "@/lib/learning";
 import { WeekGrid, PlannerWelcome } from "./WeekGrid";
 import Link from "next/link";
+import { CalendarSubscription } from "./CalendarSubscription";
 import { useState } from "react";
 import {
   CalendarDays,
@@ -69,7 +70,7 @@ export function StudyCalendar({
   const [view, setView] = useState(1),
     [selected, choose] = useState<number | null>(null);
   const [time, setTime] = useStore("study-clock", "18:00");
-  const [copied, copy] = useState(false);
+
   const cursor = selected ?? today,
     d = new Date(cursor * DAY),
     year = d.getUTCFullYear(),
@@ -84,7 +85,7 @@ export function StudyCalendar({
         : first(view === 2 ? month + i : 12 * i),
     );
   const recorded = new Set(log.map((x) => localDay(x.at)));
-  const {expired,last}=studyWindow(exam,today);
+  const { expired, last } = studyWindow(exam, today);
   const offset = day - 1 - (finished ? 1 : 0);
   const focus = (n: number) =>
     recorded.has(n)
@@ -104,8 +105,6 @@ export function StudyCalendar({
     time,
   });
   const feed = "/api/study-calendar?" + params;
-  const url =
-    typeof window === "undefined" ? "" : window.location.origin + feed;
   const [intention, write] = useStore("focus-" + dateKey(today), "");
   const isToday = !view && cursor === today;
   return (
@@ -175,7 +174,14 @@ export function StudyCalendar({
             {minutes} daq · {time}
           </span>
         </div>
-        {expired && <p className="mb-3 rounded-xl bg-amber-500/10 p-3 text-sm">Imtihon sanasi o‘tgan. Reja vaqtincha tugash sanasisiz davom etadi. <Link className="font-semibold underline" href="/profile">Sanani yangilash</Link></p>}
+        {expired && (
+          <p className="mb-3 rounded-xl bg-amber-500/10 p-3 text-sm">
+            Imtihon sanasi o‘tgan. Reja vaqtincha tugash sanasisiz davom etadi.{" "}
+            <Link className="font-semibold underline" href="/profile">
+              Sanani yangilash
+            </Link>
+          </p>
+        )}
         {view === 1 ? (
           <WeekGrid
             key={start}
@@ -343,48 +349,18 @@ export function StudyCalendar({
               value={time}
               onChange={(e) => {
                 if (e.target.value) setTime(e.target.value);
-                copy(false);
               }}
             />
           </label>
+          <CalendarSubscription minutes={minutes} />
           {last >= today ? (
-            <>
-              <p>
-                Google Calendar’da «Boshqa kalendarlar → URL orqali» bo‘limiga
-                havolani kiriting. Obuna mashg‘ulot vaqti va yo‘nalishini
-                ko‘rsatadi. Vaqt yoki reja o‘zgarsa, havolani almashtiring.
-              </p>
-              <div className="my-3 flex flex-wrap gap-2">
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(url);
-                      copy(true);
-                    } catch {
-                      window.prompt("Obuna havolasi", url);
-                    }
-                  }}
-                >
-                  {copied ? "Nusxalandi" : "Havolani nusxalash"}
-                </button>
-                <a
-                  className="btn-secondary btn-sm"
-                  href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Google Calendar ↗
-                </a>
-                <a
-                  className="btn-secondary btn-sm"
-                  href={feed}
-                  download="IDROK.ics"
-                >
-                  .ics yuklash
-                </a>
-              </div>
-            </>
+            <a
+              className="btn-secondary btn-sm"
+              href={feed}
+              download="IDROK.ics"
+            >
+              Bir martalik .ics yuklash
+            </a>
           ) : (
             <Link href="/profile">Imtihon sanasini yangilang</Link>
           )}

@@ -10,7 +10,16 @@ export function focusFor(cycle: number, minutes: number) {
     ? first
     : first + (day % 2 ? " + Reading" : " + Listening");
 }
-export function calendar(query: URLSearchParams) {
+export function calendar(
+  query: URLSearchParams,
+  live?: {
+    id: string;
+    version: number;
+    changeDay: number;
+    duration: number;
+    empty: boolean;
+  },
+) {
   const start = query.get("start") || "",
     until = query.get("until") || "",
     time = query.get("time") || "";
@@ -41,15 +50,20 @@ export function calendar(query: URLSearchParams) {
     "PRODID:-//IDROK//IELTS//UZ",
     "X-WR-CALNAME:IDROK IELTS",
   ];
-  for (let n = 0; n <= length; n++) {
+  for (let n = 0; !live?.empty && n <= length; n++) {
     const ms = from + n * DAY;
+    const date = Date.parse(start) / DAY + n;
+    const duration = live && date >= live.changeDay ? live.duration : mins;
     out.push(
       "BEGIN:VEVENT",
-      "UID:" + stamp(ms) + "@idrok-ielts",
-      "DTSTAMP:" + stamp(Date.parse(start)),
+      "UID:" +
+        (live ? live.id + "-" + dateKey(date) : stamp(ms)) +
+        "@idrok-ielts",
+      ...(live ? ["SEQUENCE:" + live.version] : []),
+      "DTSTAMP:" + stamp(live ? live.version * 1000 : Date.parse(start)),
       "DTSTART:" + stamp(ms),
-      "DTEND:" + stamp(ms + mins * 60000),
-      "SUMMARY:IELTS - " + focusFor(cycle + n, mins),
+      "DTEND:" + stamp(ms + duration * 60000),
+      "SUMMARY:IELTS - " + focusFor(cycle + n, duration),
       "DESCRIPTION:Bugungi mashqlar va xatolar tahlili",
       "URL:https://ielts-platformm.vercel.app/study",
       "END:VEVENT",
@@ -58,8 +72,44 @@ export function calendar(query: URLSearchParams) {
   return [...out, "END:VCALENDAR", ""].join("\r\n");
 }
 
-export function studyWindow(exam:string,today:number){
-  const date=Date.parse(exam)/DAY;
-  const expired=Number.isFinite(date)&&date<today;
-  return {expired,last:!expired&&Number.isFinite(date)?date-1:Infinity};
+export function studyWindow(exam: string, today: number) {
+  const date = Date.parse(exam) / DAY;
+  const expired = Number.isFinite(date) && date < today;
+  return {
+    expired,
+    last: !expired && Number.isFinite(date) ? date - 1 : Infinity,
+  };
+}
+
+export type Subscription = {
+  minutes: number;
+  clock: string | null;
+  exam: string | null;
+  days: number | null;
+  last: string | null;
+  from: string | null;
+  duration: string | null;
+  version: number | null;
+};
+export function liveCalendar(data: Subscription, id: string, now: number) {
+  const today = localDay(now);
+  const { last } = studyWindow(data.exam ?? "", today);
+  const done = localDay(Number(data.last)) === today;
+  const cycle = ((data.days ?? 0) + 7 - Number(done)) % 7;
+  const params = new URLSearchParams({
+    start: dateKey(today),
+    until: dateKey(Math.max(today, Math.min(today + 365, last))),
+    cycle: String(cycle),
+    minutes: String(data.minutes),
+    time: data.clock ?? "18:00",
+  });
+  return calendar(params, {
+    id,
+    version: Math.max(today * 86400, Number(data.version) || 0),
+    empty: last < today,
+    changeDay: Number(data.from) || Infinity,
+    duration: [30, 60, 120].includes(Number(data.duration))
+      ? Number(data.duration)
+      : data.minutes,
+  });
 }

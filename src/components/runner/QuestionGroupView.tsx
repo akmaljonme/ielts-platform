@@ -345,7 +345,7 @@ function GapPrompt(props: { q: Question; value: string; onChange: (v: string) =>
     );
   return (
     <div className="text-[15px] leading-[2.3]">
-      {parts[0]}
+      <span className="whitespace-pre-line">{parts[0]}</span>
       {input}
       {parts.slice(1).join("____")}
     </div>

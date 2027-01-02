@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const quick = ["/dashboard", "/mocks", "/videos", "/tutor"].flatMap((h) => all.filter((n) => n.href === h));
 
   return (
-    <div data-exam="ielts" className={cn("min-h-screen bg-ink-100", path === "/dashboard" && "landing", path === "/planner" && "planner-shell")}>
+    <div data-section={path.split("/")[1]} data-exam="ielts" className={cn("min-h-screen bg-ink-100", path === "/dashboard" && "landing", path === "/planner" && "planner-shell")}>
       <Snowfall />
       {/* ---------- Yon panel (kompyuter): siyoh blok ---------- */}
       {/* O'lchamlar `em`da: shrift ekran balandligiga bog'langan, shuning uchun menyu past ekranda

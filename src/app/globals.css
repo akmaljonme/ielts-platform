@@ -1133,3 +1133,38 @@ html[data-theme=dark] .plan-event[data-kind=haftalik]{color:#cffdef!important;ba
  .plan-next {margin-top:12px;padding:9px 14px}
  .plan-sky .study-box h2 {font-size:19px}
 }
+
+/* Each section keeps the IDROK coral controls and a distinct tinted surface. */
+[data-exam][data-section] { --area:#ae452e; --wash:#ff9468 }
+[data-exam][data-section=planner] { --area:#174f6d; --wash:#22bbdc }
+[data-exam][data-section=reading] { --area:#99402a; --wash:#ff8156 }
+[data-exam][data-section=listening] { --area:#08605c; --wash:#29c4ac }
+[data-exam][data-section=writing] { --area:#75451d; --wash:#ffbd55 }
+[data-exam][data-section=speaking] { --area:#753753; --wash:#fa759e }
+[data-exam][data-section=shadowing] { --area:#35518f; --wash:#7c9fff }
+[data-exam][data-section=mocks] { --area:#493779; --wash:#ae88f5 }
+[data-exam][data-section=videos] { --area:#94354b; --wash:#ff7680 }
+[data-exam][data-section=vocab] { --area:#366332; --wash:#9dcc6b }
+[data-exam][data-section=progress] { --area:#205479; --wash:#48acf1 }
+[data-exam][data-section=mistakes] { --area:#87432c; --wash:#ee9161 }
+[data-exam][data-section=pro] { --area:#705019; --wash:#f9c74e }
+[data-exam][data-section=tutor] { --area:#583677; --wash:#c295fc }
+[data-exam][data-section=profile] { --area:#365067; --wash:#82aecb }
+[data-exam][data-section=playlist] { --area:#794067; --wash:#ef9bdc }
+[data-exam][data-section=study] { --area:#145779; --wash:#63c7eb }
+[data-exam][data-section=daily] { --area:#944627; --wash:#ff9e55 }
+[data-exam][data-section].min-h-screen {
+ background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--wash) 32%,transparent),transparent 57%),linear-gradient(135deg,color-mix(in srgb,var(--wash) 14%,transparent),transparent 60%)!important;
+}
+[data-exam][data-section] aside.glass-panel {
+ background:linear-gradient(160deg,color-mix(in srgb,var(--area) 82%,var(--wash)),var(--area) 45%,color-mix(in srgb,var(--area) 83%,black))!important;color:white!important;
+}
+[data-exam][data-section] aside nav :is(.nav-label,.nav-ico,.text-ink-400),
+[data-exam][data-section] aside a:is([href="/profile"],[href="/login"]) span {color:#fff!important}
+[data-exam][data-section] aside nav a:is([aria-current],:hover),
+[data-exam][data-section] aside a:is([href="/profile"],[href="/login"]):hover {background:#ffffff25!important;box-shadow:none}
+[data-exam][data-section] aside nav a[aria-current] .nav-box,
+[data-exam][data-section] > nav [data-tour].bg-brand-500 {background:var(--area)!important;color:white!important}
+[data-exam][data-section] aside nav a[aria-current] .nav-box {background:var(--wash)!important;color:#132536!important}
+[data-exam][data-section] > header {border-bottom:3px solid var(--wash)}
+[data-exam][data-section] > main .page-art {filter:drop-shadow(0 9px 16px color-mix(in srgb,var(--wash) 40%,transparent))}
