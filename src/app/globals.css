@@ -1067,3 +1067,9 @@ html[data-theme="dark"] .tutor-danger { color: #ff8f8f; }
 /* Yon menyu tepasi: logotip, qor va mavzu tugmalari siqilmasin */
 .side-head > a { font-size: 22px; }
 .side-head .snow-toggle { width: 2rem; height: 2rem; font-size: 0.95rem; }
+
+.study-box,.tutor-bubble.theirs { background:#fff; color:#212127 }
+.paper-solid { background:#fffefa !important; color:#212127 !important; isolation:isolate; overscroll-behavior:contain }
+html[data-theme="dark"] :is(.study-box,.tutor-bubble.theirs,.paper-solid) { background:#22232a !important; color:#fafafa !important }
+.tutor-bubble { width:fit-content; max-width:90%; padding:.75rem 1rem; margin:.6rem 0; border-radius:20px 20px 20px 4px; overflow-wrap:anywhere; box-shadow:0 2px 8px #25140a10 }
+.tutor-bubble.mine { margin-left:auto; background:#ac371b; color:white; border-radius:20px 20px 4px 20px }

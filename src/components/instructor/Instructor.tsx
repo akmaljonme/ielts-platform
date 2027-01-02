@@ -7,11 +7,12 @@ import { Markdown } from "../Markdown";
 import { useAIStream } from "../useAIStream";
 import { Panther, type Mood, type Persona } from "./Panther";
 
-interface Msg { role: "user" | "assistant"; content: string; mood?: Mood }
+function messageTime() { return Date.now(); }
+interface Msg { at?: number; role: "user" | "assistant"; content: string; mood?: Mood }
 
 const PERSONAS: Record<Persona, { name: string; tag: string; hello: string; placeholder: string; thinking: string }> = {
-  mafia: { name: "Don Pantera", tag: "Qattiqqo'l, lekin o'rgatadi", hello: "Xo'sh, shogird. Nima muammo? Qisqa gapir — vaqt pul.", placeholder: "Tell me your problem…", thinking: "Hmm… bir daqiqa, shogird." },
-  professor: { name: "Professor Pantera", tag: "Akademik va batafsil", hello: "Xush kelibsiz, hurmatli talaba. Qaysi mavzuni birga ko'rib chiqamiz?", placeholder: "You can ask me…", thinking: "Keling, buni tartib bilan ko'rib chiqaylik…" },
+  mafia: { name: "Don Pantera", tag: "Amaliy va samimiy", hello: "Salom! Qaysi savolni birga tahlil qilamiz?", placeholder: "Savolingizni yozing…", thinking: "Javob tayyorlayapman…" },
+  professor: { name: "Professor Pantera", tag: "Akademik va batafsil", hello: "Xush kelibsiz, hurmatli talaba. Qaysi mavzuni birga ko'rib chiqamiz?", placeholder: "Savolingizni yozing…", thinking: "Keling, buni tartib bilan ko'rib chiqaylik…" },
 };
 const STARTERS = ["Menga 6.5 band uchun 2 oylik reja tuzib ber", "True/False/Not Given'ni qanday yechaman?", "Task 2 opinion essay tuzilishini tushuntir", "Meni Speaking Part 1'dan sinab ko'r"];
 
@@ -56,17 +57,14 @@ export function Instructor() {
   }, []);
   useEffect(() => () => rec.current?.stop(), []);
 
-  const lastUser = [...messages].reverse().find((m) => m.role === "user");
   const lastAnswer = messages.at(-1)?.role === "assistant" ? messages.at(-1)! : null;
   const live = split(ai.text);
-  const answer = ai.loading ? live.text : (lastAnswer?.content ?? "");
   const mood: Mood = ai.loading ? (live.mood ?? "thinking") : ai.error ? "thinking" : (lastAnswer?.mood ?? "calm");
   const talking = ai.loading && live.text.length > 0;
 
   useEffect(() => {
-    if (!ai.loading) return;
     answerRef.current?.scrollTo({ top: answerRef.current.scrollHeight });
-  }, [ai.text, ai.loading]);
+  }, [ai.text, ai.loading, messages]);
 
   const save = (next: Msg[]) => setChats((p) => ({ ...p, [persona]: next.slice(-40) }));
 
@@ -75,7 +73,7 @@ export function Instructor() {
     if (!t || ai.loading) return;
     rec.current?.stop();
     setMenu(false);
-    const next: Msg[] = [...messages, { role: "user", content: t.slice(0, 4000) }];
+    const next: Msg[] = [...messages, { at: messageTime(), role: "user", content: t.slice(0, 4000) }];
     save(next);
     setInput("");
     const raw = await ai.run({
@@ -86,7 +84,7 @@ export function Instructor() {
     if (raw) {
       const r = split(raw);
       if (r.text.trim()) {
-        save([...next, { role: "assistant", content: r.text.trim(), mood: r.mood ?? "calm" }]);
+        save([...next, { at: messageTime(), role: "assistant", content: r.text.trim(), mood: r.mood ?? "calm" }]);
       }
     }
     ai.setText("");
@@ -131,22 +129,22 @@ export function Instructor() {
       </div>
 
       {/* ---------- Sahna ---------- */}
-      <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_clamp(5rem,16dvh,9rem)] gap-x-4 md:grid-cols-2 md:grid-rows-1">
+      <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-x-4 md:grid-cols-[minmax(0,1fr)_30%] md:grid-rows-1">
         {/* Javob: chapda */}
         <section className="flex min-h-0 min-w-0 flex-col" aria-live="polite" aria-label={`${P.name} javobi`}>
           <div className="mb-1.5 flex items-center gap-2">
-            <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-ink-900 text-sm font-bold">1</span>
+            <Panther persona={persona} mood={mood} talking={talking} className="relative h-10 w-10 overflow-hidden rounded-full bg-orange-100" />
             <span className="text-sm font-bold">{P.name}</span>
             <span className="hidden text-xs text-ink-500 sm:inline">· {P.tag}</span>
           </div>
           <div ref={answerRef} className="min-h-0 flex-1 overflow-y-auto pb-3 pr-1 text-[15px] leading-relaxed [scrollbar-width:thin]">
-            {ai.error ? (
-              <p role="alert" className="rounded-2xl bg-red-500/10 p-3 text-sm font-semibold text-red-700">{ai.error}</p>
-            ) : answer ? (
-              <div className="animate-fade-up"><Markdown>{answer}</Markdown></div>
-            ) : ai.loading ? (
-              <p className="text-ink-500">{P.thinking}</p>
-            ) : (
+            {messages.map((m,i)=><article key={i} className={"tutor-bubble "+(m.role==="user"?"mine":"theirs")}>
+              {m.role==="user"?<p className="whitespace-pre-wrap">{m.content}</p>:<Markdown>{m.content}</Markdown>}
+              {m.at&&<time className="block text-right text-xs opacity-80">{new Date(m.at).toLocaleTimeString("uz-UZ",{hour:"2-digit",minute:"2-digit"})}</time>}
+            </article>)}
+            {ai.loading&&<article className="tutor-bubble theirs"><Markdown>{live.text||P.thinking}</Markdown></article>}
+            {ai.error&&<p role="alert" className="rounded-xl bg-red-100 p-3 text-red-900">{ai.error}</p>}
+            {!messages.length&&!ai.loading&&(
               <div className="animate-fade-up">
                 <p className="text-lg font-bold">{P.hello}</p>
                 <div className="mt-3 grid gap-2 sm:max-w-md">
@@ -160,15 +158,7 @@ export function Instructor() {
         </section>
 
         {/* O'ngda: "You:" va qahramon */}
-        <section className="flex min-h-0 min-w-0 items-center overflow-hidden md:flex-col md:items-stretch md:overflow-visible">
-          <div className="min-w-0 flex-1 empty:hidden md:min-h-[2.75rem] md:flex-none md:empty:block">
-            {lastUser && (
-              <p className="line-clamp-3 text-[15px] leading-snug" title={lastUser.content}>
-                <span className="mr-2 font-bold">You:</span>
-                <span className="text-ink-700">{lastUser.content}</span>
-              </p>
-            )}
-          </div>
+        <section className="hidden min-h-0 min-w-0 items-center overflow-hidden md:flex md:flex-col md:items-stretch md:overflow-visible">
           <div className="relative mx-auto h-full aspect-square shrink-0 md:mx-0 md:h-auto md:min-h-[150px] md:aspect-auto md:flex-1">
             <Panther persona={persona} mood={mood} talking={talking} className="absolute bottom-0 left-1/2 h-full md:bottom-[-6%] md:h-[106%] max-h-[480px] -translate-x-1/2 md:left-[56%]" />
           </div>
@@ -176,7 +166,7 @@ export function Instructor() {
       </div>
 
       {/* ---------- Stol va yozish qatori ---------- */}
-      <div className={cn("instructor-desk relative z-10 -mt-px shrink-0 px-[9%] pb-4 pt-5 sm:pb-6 sm:pt-7", persona === "professor" && "is-professor")}>
+      <div className={cn("relative z-10 shrink-0 py-3", persona === "professor" && "is-professor")}>
         <form
           onSubmit={(e) => {
             e.preventDefault();

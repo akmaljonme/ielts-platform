@@ -1,4 +1,5 @@
 "use client";
+import { StudyCalendar } from "./StudyCalendar";
 import { useHidden } from "@/lib/hidden";
 import { GuideVideo } from "../GuideVideo";
 import { useState, useEffect } from "react";
@@ -19,7 +20,7 @@ function finishTime() {
 type Session = { at: number; queue: Exercise[] };
 type Log = { at: number; note: string; ids: string[] };
 const bands = ["", "4–5", "5.5–6.5", "7+"];
-export function Learning({ catalog }: { catalog: Exercise[] }) {
+export function Learning({ catalog, embedded = false }: { catalog: Exercise[]; embedded?: boolean }) {
   const hidden = useHidden(),
     user = useUser(),
     [profile] = useProfile(),
@@ -124,6 +125,8 @@ export function Learning({ catalog }: { catalog: Exercise[] }) {
   const current = queue[index];
   const tomorrow = plan(start.minutes, (day % 7) + 1, levels, all, history)[0];
   const finished = log[0] && Math.floor((log[0].at + 18000000) / dayMs) >= Math.floor((now + 18000000) / dayMs);
+  if (embedded) return <StudyCalendar now={now} day={day} week={week} minutes={start.minutes} exam={profile.examDate}
+    finished={!!finished} queue={queue} index={index} previous={log[0]?.note} log={log} />;
   return (
     <main className="mx-auto max-w-2xl space-y-4 px-4 py-6">
       {!log.length && <GuideVideo topic="intro-level" />}

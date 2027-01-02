@@ -1,34 +1,39 @@
 "use client";
-import { cn } from "@/lib/utils";
-import { Mascot } from "../shared/Mascot";
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-/**
- * Kabinet bosh sahifasining salomlashuvi: yirik pufak harfli "GOOD morning", maskot so'z ustida yotib salom beradi.
- * `away` — sahifa surilgan: maskot bu yerdan ketadi (pastdagi zinaga yoki yo'lga o'tadi).
- * `awayClass` — qaysi ekranlarda ketishi (masalan, faqat kompyuterda: "lg:translate-y-3 lg:scale-75 lg:opacity-0").
- */
-export function HomeHero({ now, name, note, away, awayClass = "translate-y-3 scale-75 opacity-0" }: { now: number; name: string; note: string; away: boolean; awayClass?: string }) {
-  const date = now ? new Date(now) : null;
-  const hour = date?.getHours() ?? 9;
-  const part = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+import { StudyCat } from "./StudyCat";
+export function HomeHero({
+  now,
+  name,
+  note,
+  away,
+}: {
+  now: number;
+  name: string;
+  note: string;
+  away: boolean;
+  awayClass?: string;
+}) {
   return (
-    <header className="relative pb-3 pt-[clamp(48px,6vw,84px)]">
-      <h1 className="flex flex-wrap items-end gap-x-[clamp(10px,1.6vw,26px)] gap-y-1" aria-label={`Good ${part}`}>
-        <span className="hero-word text-[clamp(84px,13.5vw,196px)]">GOOD</span>
-        <span className="relative mb-[0.5vw]">
-          <span className={cn("pointer-events-none absolute bottom-[50%] left-[14%] block transition-all duration-300 max-sm:bottom-[-12%] max-sm:left-[104%]", away && awayClass)}>
-            <span className="absolute bottom-[34%] left-[92%] block max-sm:hidden"><span className="speech speech-left block w-max max-w-[200px]">{name ? `Salom, ${name}!` : "Salom!"}</span></span>
-            <span className="mascot-wobble block"><Mascot pose="lie" className="h-[clamp(92px,10.5vw,150px)] w-[clamp(92px,10.5vw,150px)]" /></span>
-          </span>
-          <span className="hero-word block text-[clamp(44px,6.6vw,96px)]">{part}</span>
+    <header className="flex items-center justify-between gap-3 py-5">
+      <div className="min-w-0">
+        <p className="eyebrow">
+          {now
+            ? new Date(now).toLocaleDateString("uz-UZ", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })
+            : "IELTS"}
+        </p>
+        <h1 className="my-2 break-words text-3xl font-bold sm:text-4xl">
+          Salom{name ? ", " + name : ""}!
+        </h1>
+        <p className="text-sm text-ink-600">{note}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="hidden max-w-48 rounded-2xl rounded-br-sm bg-orange-50 p-3 text-sm font-medium text-orange-950 sm:block">
+          Bugun qaysi ko‘nikmangizni yaxshilamoqchisiz?
         </span>
-      </h1>
-      <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t-2 border-ink-900/80 pt-3">
-        {date && <div className="text-2xl font-bold sm:text-3xl">{MONTHS[date.getMonth()]} {date.getDate()}, <span className="text-ink-500">{DAYS[date.getDay()]}</span></div>}
-        <p className="text-[15px] text-ink-600">{note}</p>
+        <StudyCat thinking={away} />
       </div>
     </header>
   );

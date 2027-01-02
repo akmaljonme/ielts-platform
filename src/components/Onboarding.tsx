@@ -49,33 +49,41 @@ export function OnboardingGate({ children }: { children: React.ReactNode }) {
     if (user && !need) syncFromMetadata(user);
   }, [user, need]);
   if (user && need) return <OnboardingScreen key={user.id} />;
-  if (user?.user_metadata?.placement_pending === true) return <RegistrationGoal key={user.id} />;
   return <>{children}</>;
 }
 
-function RegistrationGoal() {
+export function DashboardGoal() {
+  const user = useUser();
+  const [open, show] = useState(false);
   const { data } = useRules();
   const [result, setResult] = useState<Start | null>(null);
   const [failed, setFailed] = useState(false);
   async function finish(value: Start) {
     setResult(value);
     setFailed(false);
-    writeStore("placement", value);
+
     try {
       const { error } = await supabase().auth.updateUser({ data: { placement_pending: false, initial_placement: value } });
       if (error) setFailed(true);
+      else writeStore("placement", value);
     } catch {
       setFailed(true);
     }
   }
+  if (!user || user.user_metadata?.initial_placement || user.user_metadata?.placement_pending === false) return null;
   return (
-    <main className="mx-auto min-h-screen max-w-xl space-y-4 px-4 py-8">
-      <Logo href="/" />
-      <p className="font-semibold">Ro‘yxatdan o‘tish · Oxirgi qadam</p>
+    <section className="card mb-4 space-y-3 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="text-xl font-bold">Boshlang‘ich darajangiz</h2>
+        <p className="text-sm text-ink-600">12 daqiqalik test yoki mavjud IELTS natijangiz asosida reja tuzing.</p></div>
+        <button className="btn-primary" aria-expanded={open} onClick={()=>show(!open)}>{open ? "Yig‘ish" : "Darajani aniqlash"}</button>
+      </div>
+      {open && <div className="mx-auto max-w-xl">
       {!result ? <Placement finish={finish} min={data.rules.words} /> : failed ? (
         <div role="alert">Saqlab bo‘lmadi. <button className="btn-primary" onClick={() => finish(result)}>Qayta urinish</button></div>
       ) : <p role="status">Saqlanmoqda…</p>}
-    </main>
+      </div>}
+    </section>
   );
 }
 

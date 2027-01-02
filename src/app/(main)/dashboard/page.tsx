@@ -1,3 +1,4 @@
+import { studyCatalog } from "@/lib/study-catalog";
 import { IeltsHome } from "@/components/home/IeltsHome";
 import { hubData } from "@/content";
 
@@ -13,5 +14,5 @@ function exercises(skill: "reading" | "listening") {
 }
 
 export default function Page() {
-  return <IeltsHome exercises={{ reading: exercises("reading"), listening: exercises("listening") }} />;
+  return <IeltsHome catalog={studyCatalog()} exercises={{ reading: exercises("reading"), listening: exercises("listening") }} />;
 }

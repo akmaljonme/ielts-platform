@@ -11,7 +11,7 @@ const causes = {
   time: "Vaqt",
 };
 export function Reflection({
-  request: { rows, finish },
+  request: { rows: original, finish },
   test,
   summary,
 }: {
@@ -19,6 +19,7 @@ export function Reflection({
   test: string;
   summary?: string;
 }) {
+  const rows = [...original].sort((a,b)=> Number(!b.ok && b.s) - Number(!a.ok && a.s));
   const [step, set] = useState(1),
     [index, next] = useState(0);
   const [notes, write] = useStore<Notes>("reflection-" + test, {});
@@ -53,10 +54,10 @@ export function Reflection({
           <p>Javobingiz — {row.v}</p>
           <h2 className="text-xl font-bold">
             {step === 2
-              ? "O‘shanda nima deb o‘yladingiz?"
+              ? "Javob tanlashda qaysi dalilga tayandingiz?"
               : step === 3
                 ? "Sababini tanlang"
-                : "Keyingi safar nima qilasiz?"}
+                : "Keyingi savolda javobingizni qanday tekshirasiz?"}
           </h2>
           {step === 3 ? (
             Object.entries(causes).map(([cause, label]) => (

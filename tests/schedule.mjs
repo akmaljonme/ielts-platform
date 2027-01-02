@@ -1,0 +1,20 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {calendar,localDay,dateKey,focusFor} from "../src/lib/schedule.ts";
+test("Toshkentda yarim tun va hafta chegarasi",()=>{
+ assert.equal(dateKey(localDay(Date.parse("2027-12-31T19:00Z"))),"2028-01-01");
+ assert.equal(focusFor(6,30),"Haftalik tekshiruv");
+ assert.equal(focusFor(7,30),"Reading");
+ assert.equal(focusFor(1,60),"Listening + Reading");
+});
+test("ICS — kabisa yilida uch kun, UTC va vaqt chegaralari",()=>{
+ const params=new URLSearchParams("start=2028-02-28&until=2028-03-01&time=00:30&minutes=60&cycle=5");
+ const feed=calendar(params);
+ assert.equal(feed.match(/BEGIN:VEVENT/g).length,3);
+ assert.ok(feed.includes("DTSTART:20280227T193000Z\r\nDTEND:20280227T203000Z"));
+ assert.ok(feed.includes("Haftalik tekshiruv"));
+ for(const [key,value] of [["time","24:01"],["start","2027-02-29"],["until","2030-01-01"],["minutes","-2"],["cycle","9"]]){
+  const edited=new URLSearchParams(params); edited.set(key,value);
+  assert.equal(calendar(edited),null);
+ }
+});

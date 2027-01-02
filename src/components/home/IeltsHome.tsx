@@ -17,6 +17,9 @@ import { MiniCalendar } from "../shared/MiniCalendar";
 import { dayKey, usePlan } from "@/lib/plan";
 import { TeacherNotes } from "../TeacherNotes";
 import { useNow } from "../useNow";
+import { DashboardGoal } from "../Onboarding";
+import { Learning } from "./Learning";
+import type { Exercise } from "@/lib/learning";
 import { HomeHero } from "./HomeHero";
 import { useIeltsDailyLog } from "./IeltsDaily";
 import { Passport, STAMP_ICONS, type Stamp } from "./Passport";
@@ -38,7 +41,7 @@ interface Focus { id: string; text: string; below: boolean }
  * Har bekatda shu ko'nikmaning bugungi vazifasi va oxirgi bandi. Maskot sahifa surilganda yo'l bo'ylab yuradi,
  * to'xtaganda yonidagi bekatni ko'rsatib, nima qilishni aytadi.
  */
-export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listening", ExerciseRef[]> }) {
+export function IeltsHome({ exercises, catalog }: { catalog: Exercise[]; exercises: Record<"reading" | "listening", ExerciseRef[]> }) {
   const [profile] = useProfile();
   const [all] = useAttempts();
   const [words] = useSavedWords();
@@ -143,10 +146,10 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
       ...tasks.map((t) => {
         const b = bands[t.skill];
         if (plan.isDone(t)) return `${LABEL[t.skill]} bugun bajarildi. Zo'r!`;
-        if (t.skill === weakest) return `${LABEL[t.skill]} ${formatBand(b!)} — eng zaifi shu. Bugun ishlaymizmi?`;
-        return b === null ? `${LABEL[t.skill]}: hali ball yo'q. Boshlab ko'ramizmi?` : `${LABEL[t.skill]} ${formatBand(b)}. Buni bajarasanmi?`;
+        if (t.skill === weakest) return `${LABEL[t.skill]} ${formatBand(b!)} — bo‘yicha birga mashq qilamizmi?`;
+        return b === null ? `${LABEL[t.skill]}: hali ball yo'q. Boshlab ko'ramizmi?` : `${LABEL[t.skill]} ${formatBand(b)}. Davom etamizmi?`;
       }),
-      daysLeft !== null && daysLeft >= 0 ? `Imtihongacha ${daysLeft} kun. To'liq mock yechib ko'r!` : "Imtihon sanasini belgilab qo'y — yo'l aniq bo'ladi.",
+      daysLeft !== null && daysLeft >= 0 ? `Imtihongacha ${daysLeft} kun. To'liq mock yechib ko‘rishingiz mumkin.` : "Imtihon sanasini belgilasangiz, rejangizni moslaymiz.",
     ];
   });
 
@@ -206,11 +209,12 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
         now={now}
         name={name}
         away={view === "road" && onRoad}
-        note={`${left ? (view === "road" ? `Bugungi yo'lda ${left} ta bekat kutmoqda — birinchisidan boshlang.` : `Bugun ${left} ta vazifa kutmoqda — birinchisidan boshlang.`) : "Bugungi vazifalar bajarildi. Barakalla!"}${daysLeft !== null && daysLeft >= 0 ? ` Imtihongacha ${daysLeft} kun.` : ""}`}
+        note={daysLeft !== null && daysLeft >= 0 ? `Imtihongacha ${daysLeft} kun · Maqsad ${formatBand(profile.target)}` : `IELTS Academic · Maqsad ${formatBand(profile.target)}`}
       />
 
       <BoardTop exam="ielts" />
-      <Link href="/study" className="btn-secondary mb-3">Kunlik reja <ArrowRight className="h-4 w-4" /></Link>
+      <DashboardGoal />
+      <Learning catalog={catalog} embedded />
       <Link href="/mistakes#mistakes" className="card mb-3 flex items-center justify-between gap-3 p-4 text-sm font-bold">
         <span>Xatolarni takrorlash va tahlil qilish</span>
         <ArrowRight className="h-4 w-4" />
@@ -229,7 +233,7 @@ export function IeltsHome({ exercises }: { exercises: Record<"reading" | "listen
           <div className="flex min-w-0 flex-col gap-4 sm:pt-16">
             <Passport name={name} no={no ? String(no) : ""} overall={overall} target={profile.target} examDate={profile.examDate} daysLeft={daysLeft} stamps={stamps} />
             <section data-tour="plan" className="glass-3 p-5 sm:p-6">
-              <h2 className="text-3xl">Today&apos;s plan</h2>
+              <h2 className="text-3xl">Qo‘shimcha mashqlar</h2>
               <div className="mt-4"><PlanRows tasks={tasks.map((t) => ({ ...t, title: `${LABEL[t.skill]}: ${t.title}` }))} isDone={plan.isDone} toggle={plan.toggle} doneCount={tasks.length - left} /></div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href="/mocks" className="btn-primary">To&apos;liq mock <ArrowRight className="h-4 w-4" /></Link>

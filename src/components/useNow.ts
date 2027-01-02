@@ -9,6 +9,14 @@ function subscribe(cb: () => void) {
   listeners.add(cb);
   if (!wired && typeof document !== "undefined") {
     wired = true;
+    // Sahifa ochiq turganda ham Toshkent kuni almashishi bilan rejani yangilaymiz.
+    window.setInterval(() => {
+      const now = Date.now();
+      if (Math.floor((now+18_000_000)/86_400_000) !== Math.floor((cached+18_000_000)/86_400_000)) {
+        cached = now;
+        listeners.forEach((listener) => listener());
+      }
+    }, 60_000);
     // Vkladkaga qaytilganda vaqt yangilanadi: sahifa tun bo'yi ochiq qolsa ham "bugun" to'g'ri bo'ladi
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible" || Date.now() - cached < 60_000) return;

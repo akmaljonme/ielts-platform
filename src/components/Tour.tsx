@@ -19,7 +19,7 @@ function steps(name: string): Step[] {
   const hi = name ? `Salom, ${name}!` : "Salom!";
   return [
     { title: `${hi} Men AI ustozman`, text: "Bir daqiqada platformani ko'rsatib chiqaman: qayerda nima borligini bilib olasiz. Xohlasangiz, istalgan payt o'tkazib yuborishingiz mumkin." },
-    { targets: ["plan"], title: "Bugungi reja", text: "Har kuni uchta aniq vazifa. Natijalaringiz to'plangach, rejani men zaif joylaringizga qarab tuzaman. Bajarganingizni belgilab boring." },
+    { targets: ["plan"], title: "Bugungi reja", text: "Darajangizni aniqlang va bugungi mashqlarni ko‘ring. Reja natijalaringiz va ajratgan vaqtingizga moslashadi." },
     { targets: ["level"], title: "Hozirgi darajangiz", text: "Oxirgi natijalaringiz o'rtachasi va maqsad bandgacha qancha qolgani. Maqsadni Profil sahifasida o'zgartirasiz." },
     {
       targets: ["skills"],
@@ -36,7 +36,7 @@ function steps(name: string): Step[] {
     { targets: ["nav:/progress", "menu"], viaMenu: true, title: "Natijalar", text: "Barcha urinishlaringiz, band grafigi va qaysi savol turida ko'proq xato qilayotganingiz. O'sishingizni shu yerdan kuzatasiz." },
     { targets: ["nav:/tutor"], title: "AI Ustoz — bu men", text: "Istalgan savolni o'zbek tilida so'rang: grammatika, esse rejasi yoki o'quv reja. Kechayu kunduz shu yerdaman." },
     { targets: ["nav:/pro", "menu"], viaMenu: true, title: "Pro obuna", text: "Pro bilan barcha video darslar va ularning AI yordamchisi ochiladi. Mashqlar va mock testlarni bepul ham boshlashingiz mumkin." },
-    { title: "Tayyor! Boshlaymizmi?", text: "Eng yaxshi birinchi qadam — bitta mock test: darajangizni bilib olamiz va reja tuzamiz. Bu yo'riqnomani keyin Profil sahifasidan qayta ko'rishingiz mumkin." },
+    { title: "Tayyor! Boshlaymizmi?", text: "Bosh sahifada boshlang‘ich darajangizni aniqlab, kunlik rejani boshlashingiz mumkin. Bu yo'riqnomani keyin Profil sahifasidan qayta ko'rishingiz mumkin." },
   ];
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import {createPortal} from "react-dom";
 import { aiFetch } from "@/lib/account";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Highlighter, Languages, Loader2, X, Check, Eraser } from "lucide-react";
@@ -80,11 +81,11 @@ export function SelectionTools({
 
   return (
     <>
-      {pos && selected && (
+      {pos && selected && createPortal(
         <div
           data-seltools
-          className="fixed z-50 flex -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-xl bg-ink-900 p-1 text-white shadow-xl"
-          style={{ left: pos.x, top: pos.y - 8 }}
+          className="fixed z-[1150] flex w-max max-w-[98vw] -translate-x-1/2 -translate-y-full items-center gap-0.5 rounded-xl bg-ink-900 p-1 text-white shadow-xl"
+          style={{ left: Math.max(148,Math.min(window.innerWidth-148,pos.x)), top: Math.max(65,pos.y - 8) }}
         >
           <ToolBtn onClick={highlight} icon={<Highlighter className="h-4 w-4" />} label="Belgilash" />
           <ToolBtn onClick={clearHighlights} icon={<Eraser className="h-4 w-4" />} label="Tozalash" />
@@ -98,9 +99,9 @@ export function SelectionTools({
               label="Lug'at"
             />
           )}
-        </div>
+        </div>, document.body
       )}
-      {lookup && <WordLookup word={lookup.word} sentence={lookup.sentence} source={source} onClose={() => setLookup(null)} />}
+      {lookup && createPortal(<WordLookup word={lookup.word} sentence={lookup.sentence} source={source} onClose={() => setLookup(null)} />,document.body)}
     </>
   );
 }
@@ -164,8 +165,8 @@ export function WordLookup({ word, sentence, source, onClose }: { word: string; 
   }
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
-      <div className="card w-full max-w-md p-5 animate-fade-up" onClick={(e) => e.stopPropagation()}>
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-[1400] grid place-items-center bg-ink-900/50 p-4" onClick={onClose}>
+      <div className="paper-solid max-h-[85dvh] overflow-y-auto rounded-3xl w-full max-w-md p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between">
           <div>
             <div className="text-xl font-bold">{def?.lemma ?? word}</div>
