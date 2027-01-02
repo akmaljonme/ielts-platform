@@ -40,7 +40,13 @@ export function Lesson({ q, week }: { q: Exercise; week: number }) {
   const i = types.indexOf(q.type);
   const lines =
     q.skill === "reading"
-      ? (tips[i] ?? tips[4])
+      ? q.type === "ynng" ? [
+        "agree — qo‘shilmoq · oppose — qarshi bo‘lmoq",
+        "Savoldagi fikrni muallifning fikri bilan solishtiring.",
+        "Muallif shu fikrni qo‘llasa, YES ni tanlang.",
+        "Muallif qarshi fikr bildirsa, NO ni tanlang.",
+        "Muallifning munosabati noma’lum bo‘lsa, NOT GIVEN ni tanlang.",
+      ] : (tips[i] ?? tips[4])
       : [
           [
             "double — ikkita · spell — harflab aytish",

@@ -125,7 +125,7 @@ export function Progress() {
               {acc.map((w) => (
                 <div key={w.type} className="text-sm">
                   <div className="flex justify-between gap-3">
-                    <span className="truncate">{labels[w.type] ?? w.type}</span>
+                    <span className="min-w-0 break-words">{labels[w.type] ?? w.type}</span>
                     <span className="shrink-0 font-mono text-xs tabular-nums text-ink-600">
                       {w.correct}/{w.total} · {Math.round(w.pct * 100)}%
                     </span>

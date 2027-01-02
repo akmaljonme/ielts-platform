@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "@/lib/storage";
 import Link from "next/link";
 import { supabase, useUser } from "@/lib/account";
-import { QUESTION_TYPE_LABELS } from "./skills";
+import { label } from "@/lib/learning";
 
 interface Row {
   qtype: string;
@@ -64,7 +64,7 @@ export function WeeklyReport({ archive }: { archive?: number }) {
       (r) => r.cause!,
     );
     const sure = rows.filter((r) => r.sure && !r.was_correct).map((r) => now - Date.parse(r.created_at));
-    const focus = [CAUSE[causes[0]?.[0]], count(open, (r) => r.qtype)[0]?.[0]].filter(Boolean).join(" · ");
+    const focus = [CAUSE[causes[0]?.[0]], count(open, (r) => label(r.qtype))[0]?.[0]].filter(Boolean).join(" · ");
     save({
       ...reports,
       [archive]: {
@@ -101,7 +101,7 @@ export function WeeklyReport({ archive }: { archive?: number }) {
   const list = (rs: Row[]) =>
     rs.length ? (
       <ul className="mt-1 text-sm">
-        {count(rs, (r) => (QUESTION_TYPE_LABELS as Record<string, string>)[r.qtype] ?? r.qtype).map(([k, n]) => (
+        {count(rs, (r) => label(r.qtype)).map(([k, n]) => (
           <li key={k}>
             {k}: {n}
           </li>
@@ -145,7 +145,7 @@ export function WeeklyReport({ archive }: { archive?: number }) {
       </p>
       {causes.length > 0 && (
         <p className="mt-2 font-semibold">
-          Keyingi hafta — {CAUSE[causes[0][0]]} · {count(open, (r) => r.qtype)[0]?.[0]}
+          Keyingi hafta — {CAUSE[causes[0][0]]} · {count(open, (r) => label(r.qtype))[0]?.[0]}
         </p>
       )}
       {causes.length > 0 && (

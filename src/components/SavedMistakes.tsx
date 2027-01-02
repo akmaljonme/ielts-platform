@@ -1,4 +1,5 @@
 "use client";
+import { label as questionName } from "@/lib/learning";
 import { RecallList } from "./RecallList";
 import { useState } from "react";
 import Link from "next/link";
@@ -39,7 +40,7 @@ export function SavedMistakes() {
   const card = (q: SavedQ) => (
     <li key={q.key} className="card p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-ink-500">
-        <span className="chip bg-ink-100 text-ink-700">{q.type}</span>
+        <span className="chip bg-ink-100 text-ink-700">{questionName(q.type)}</span>
         <span className="min-w-0 truncate">{q.title}</span>
         <span className="ml-auto shrink-0">{fmtDate(q.at, true)}</span>
       </div>
@@ -126,7 +127,7 @@ export function SavedMistakes() {
             <ul className="space-y-3">
               {notes.map((q) => (
                 <li key={q.key} className="card p-5">
-                  <div className="flex flex-wrap items-center gap-x-3 text-xs font-semibold text-ink-500"><span className="chip bg-ink-100 text-ink-700">{q.type}</span><span className="min-w-0 truncate">{q.title}</span></div>
+                  <div className="flex flex-wrap items-center gap-x-3 text-xs font-semibold text-ink-500"><span className="chip bg-ink-100 text-ink-700">{questionName(q.type)}</span><span className="min-w-0 truncate">{q.title}</span></div>
                   <p className="mt-3 whitespace-pre-line rounded-2xl bg-amber-400/25 px-4 py-3 text-[15px] font-medium leading-relaxed">{q.note}</p>
                   <p className="mt-3 line-clamp-3 whitespace-pre-line text-sm text-ink-600">{q.prompt}</p>
                 </li>

@@ -409,7 +409,7 @@ export function Learning({
             {current ? (
               <>
                 <h2 className="text-xl font-bold capitalize">
-                  {current.skill} · {current.title}
+                  {current.skill} · {label(current.title)}
                 </h2>
                 <p>
                   {index + 1} / {queue.length} · {label(current.type)}{" "}

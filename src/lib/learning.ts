@@ -163,8 +163,25 @@ export const listeningNames = [
   "Jadval va eslatma",
   "Tez nutq va aksent",
 ];
+export const QUESTION_TYPE_LABELS: Record<string,string> = {
+  tfng: "True / False / Not Given — To‘g‘ri / Noto‘g‘ri / Matnda aytilmagan",
+  ynng: "Yes / No / Not Given — Ha / Yo‘q / Muallif fikri bildirilmagan",
+  mcq: "Multiple Choice — Variantlardan javob tanlash",
+  "matching-headings": "Abzaslarga mos sarlavha tanlash",
+  "matching-information": "Ma’lumot qaysi abzasda berilganini topish",
+  "matching-features": "Belgilarni moslashtirish",
+  "sentence-completion": "Gapni to‘ldirish",
+  "summary-completion": "Qisqa mazmunni to‘ldirish",
+  "short-answer": "Qisqa javob yozish",
+  "form-completion": "Anketani to‘ldirish",
+  "note-completion": "Qaydlarni to‘ldirish",
+  "table-completion": "Jadvalni to‘ldirish",
+  "map-labelling": "Xaritada joylarni belgilash",
+};
 export function label(t: string) {
-  return readingNames[types.indexOf(t)] ?? t;
+  const key=t.trim().toLowerCase().replaceAll("/", "");
+  if(Object.hasOwn(QUESTION_TYPE_LABELS,key))return QUESTION_TYPE_LABELS[key];
+  return t.replace(/\b(?:tfng|ynng|mcq|t\/f\/ng|y\/n\/ng)\b/gi, code=>QUESTION_TYPE_LABELS[code.toLowerCase().replaceAll("/", "")]);
 }
 export function topic(skill: Skill, level: number, week: number) {
   if (level === 1)

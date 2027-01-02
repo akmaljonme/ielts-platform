@@ -1,4 +1,5 @@
 "use client";
+import { label as questionName } from "@/lib/learning";
 import { SaveButton } from "./SaveButton";
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -30,7 +31,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
   const rows = useMemo<Row[]>(
     () =>
       ieltsOnly(all).flatMap((a) =>
-        (a.wrong ?? []).filter((w) => w.yours.trim()).map((w) => ({ key: `${a.id}:${w.n}`, n: w.n, type: w.type, prompt: w.prompt, yours: w.yours, correct: w.correct, title: a.title, at: a.at })),
+        (a.wrong ?? []).filter((w) => w.yours.trim()).map((w) => ({ key: `${a.id}:${w.n}`, n: w.n, type: questionName(w.type), prompt: w.prompt, yours: w.yours, correct: w.correct, title: a.title, at: a.at })),
       ),
     [all],
   );
@@ -76,7 +77,7 @@ export function MistakeBook({ embedded }: { embedded?: boolean } = {}) {
               <div className="mt-1 text-xs text-ink-500">Eski arxiv</div>
             </div>
             <div className="col-span-2 p-5 sm:col-span-1">
-              <div className="truncate text-lg font-extrabold">{byType[0]?.[0] ?? "—"}</div>
+              <div className="break-words text-lg font-extrabold">{byType[0]?.[0] ?? "—"}</div>
               <div className="mt-1 text-xs text-ink-500">Eng ko&apos;p xato qilinayotgan savol turi{byType[0] ? ` · ${byType[0][1]} ta` : ""}</div>
             </div>
           </div>

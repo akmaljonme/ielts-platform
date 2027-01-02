@@ -144,3 +144,12 @@ test("30 daqiqalik yuqori daraja bitta mockni uchga bo‘ladi", () => {
     attempts.push({ refId: q.id, kind: "reading-passage" });
   }
 });
+
+test("Savol kodlari to‘liq nom bilan ko‘rsatiladi",async()=>{
+ const {label,QUESTION_TYPE_LABELS}=await import("../src/lib/learning.ts");
+ for(const key of Object.keys(QUESTION_TYPE_LABELS))assert.notEqual(label(key),key);
+ for(const code of ["ynng","YNNG","Y/N/NG"])assert.match(label(code),/^Yes \/ No \/ Not Given/);
+ assert.match(label("Reading · TFNG"),/True \/ False \/ Not Given/);
+ assert.match(label("mcq"),/Variantlardan/);
+ assert.equal(label("Reading · 2-bo‘lim"),"Reading · 2-bo‘lim");
+});

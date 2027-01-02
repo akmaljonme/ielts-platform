@@ -24,18 +24,4 @@ export const NAV: { href: string; label: string; icon: typeof BookOpen; color: s
   { href: "/tutor", label: "AI Ustoz", icon: MessageSquareText, color: "#f85737" },
 ];
 
-export const QUESTION_TYPE_LABELS: Record<string, string> = {
-  tfng: "True / False / Not Given",
-  ynng: "Yes / No / Not Given",
-  mcq: "Multiple Choice",
-  "matching-headings": "Matching Headings",
-  "matching-information": "Matching Information",
-  "matching-features": "Matching Features",
-  "sentence-completion": "Sentence Completion",
-  "summary-completion": "Summary Completion",
-  "short-answer": "Short Answer",
-  "form-completion": "Form Completion",
-  "note-completion": "Note Completion",
-  "table-completion": "Table Completion",
-  "map-labelling": "Map Labelling",
-};
+export { QUESTION_TYPE_LABELS } from "@/lib/learning";

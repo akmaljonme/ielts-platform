@@ -1,4 +1,5 @@
 "use client";
+import { label as questionName } from "@/lib/learning";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -169,7 +170,7 @@ export function StudyCalendar({
                   )}
                   <div className="min-w-0">
                     <small className="capitalize">{q.skill}</small>
-                    <div className="break-words font-semibold">{q.title}</div>
+                    <div className="break-words font-semibold">{questionName(q.title)}</div>
                   </div>
                 </div>
               ))
